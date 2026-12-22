@@ -6775,6 +6775,166 @@
    }
   }
  },
+ "scripts/modal_study.py": {
+  "description": "HS3: the modal study. Classes every clause-final predicate of the pinned legalize-kr text by the harness's own modality",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "read only the first N law files (trial)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 30000,
+    "dest": "target",
+    "flags": [
+     "--target"
+    ],
+    "help": "about this many sample lines over all sampled modalities",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "target",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 20261222,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "sampling seed",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "scan processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 10,
+    "dest": "min_group",
+    "flags": [
+     "--min-group"
+    ],
+    "help": "verb groups with fewer distinct sentences are pooled as (rare)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "min_group",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 500,
+    "dest": "rare_cap",
+    "flags": [
+     "--rare-cap"
+    ],
+    "help": "sample cap of each modality's (rare) pool",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "rare_cap",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "include_cannot",
+    "flags": [
+     "--include-cannot"
+    ],
+    "help": "also sample and pack the cannot modality (done by HS1)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "include_cannot",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (trial, no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines (the default)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/numeric_ranges.py": {
   "description": "Numeric variance and hierarchy ranges (XK11+XK13). Reads, never calls a model.",
   "options": [],

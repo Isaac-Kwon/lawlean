@@ -1156,6 +1156,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.survey-legal-checks": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
     "analysis.survey-penalty": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
     "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
+    "analysis.cannot-study": "말뭉치의 모든 '~할 수 없다' 꼴을 붙는 동사별로 묶고 라벨링용 묶음을 만듦 (HS1)",
+    "analysis.modal-study": "하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)",
     "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-similar": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
@@ -1522,4 +1524,12 @@ KO.update({
     "verdict files written by the judge": "판정자가 쓴 판정 파일을 지정합니다.",
     "print only the result line of each file, not each problem": "문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다.",
     "interpretation record files (units.jsonl) to validate": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
+})
+KO.update({
+    "about this many sample lines over all sampled modalities": "표본으로 뽑는 줄의 수(표본을 뽑는 모든 양태의 합계, 대략).",
+    "sampling seed": "표본 추출의 시드.",
+    "scan processes (1 = in this process)": "읽기 프로세스 수(1이면 이 프로세스에서 처리).",
+    "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
+    "verb groups with fewer distinct sentences are pooled as (rare)": "서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다.",
+    "sample cap of each modality's (rare) pool": "양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한.",
 })
