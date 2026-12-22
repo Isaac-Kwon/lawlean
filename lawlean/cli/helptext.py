@@ -1456,3 +1456,11 @@ KO.update({
     "numeric-ranges run (id under out/runs or directory)": "numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
     "read only the pilot income tax law, not its companion laws": "관련 법령 없이 시범 대상인 소득세법만 읽습니다.",
 })
+KO.update({
+    "data-and-usage record of the runs (corpora, collections, lineage, models, gaps) as Markdown or JSON": "실행들의 자료·사용 기록(코퍼스, 컬렉션, 입력 계보, 모델, 빈틈)을 Markdown이나 JSON으로 만듭니다.",
+    "directory that holds the runs (out/runs by default)": "실행들이 있는 디렉터리(기본: out/runs).",
+    "write record.md and record.json here instead of printing": "출력 대신 이 디렉터리에 record.md와 record.json을 씁니다.",
+    "only runs of this stage": "이 단계의 실행만 다룹니다.",
+    "only runs that out/current points to": "out/current가 가리키는 실행만 다룹니다.",
+    "print the record as JSON": "기록을 JSON으로 출력합니다.",
+})
