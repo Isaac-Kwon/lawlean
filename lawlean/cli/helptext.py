@@ -1221,6 +1221,10 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.codes-build-coverage": "채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3)",
     "analysis.codes-record-check": "기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)",
     "analysis.codes-judge-packets": "기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6)",
+    "analysis.codes-free-coverage": "하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3)",
+    "analysis.codes-free-record": "하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)",
+    "analysis.codes-free-check": "하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)",
+    "analysis.codes-free-all": "하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (FN3, FN4, FN5)",
     "analysis.codes-judge-read": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
     "analysis.cannot-study": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
     "analysis.codes-chunks": "여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)",
@@ -1533,4 +1537,17 @@ KO.update({
     "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
     "verb groups with fewer distinct sentences are pooled as (rare)": "서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다.",
     "sample cap of each modality's (rare) pool": "양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한.",
+})
+KO.update({
+    "no-harness run to examine (id under out/runs or directory)": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+    "write the outputs here instead of a new run": "새 실행 대신 이 디렉터리에 결과를 씁니다.",
+    "units listing (units_<code>.jsonl) or the codes_units run holding it": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+    "code name of the listing when --units is a run directory": "--units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다.",
+    "article range to check, e.g. 1-39 (default: all)": "점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다.",
+    "Lake project to run single files from (default: lean/ of the workspace)": "파일을 하나씩 실행할 Lake 프로젝트를 지정합니다. 기본값은 작업 공간의 lean/입니다.",
+    "write the manifest with the lineage block to this file": "출처 블록을 넣은 매니페스트를 이 파일에 씁니다.",
+    "update manifest.json of the run itself": "실행 자체의 manifest.json을 고쳐 씁니다.",
+    "print the lineage JSON only (the default without the other two)": "출처 JSON만 출력합니다(나머지 둘이 없으면 기본값).",
+    "check.json of an earlier check, for the compile result": "컴파일 결과를 가져올 이전 검사의 check.json을 지정합니다.",
+    "skip the `#print axioms` compile": "`#print axioms` 컴파일을 건너뜁니다.",
 })
