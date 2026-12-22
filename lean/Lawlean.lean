@@ -25,3 +25,4 @@ import Lawlean.Civil.MinorTable
 import Lawlean.Tax
 import Lawlean.Codes
 import Lawlean.Terms
+import Lawlean.Treaty

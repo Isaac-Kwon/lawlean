@@ -1750,7 +1750,7 @@
   "subcommands": {}
  },
  "module:lawlean.terms.cli": {
-  "description": "lawlean-cli terms: the term-relations layer as five commands, each a run with a manifest.",
+  "description": "lawlean-cli terms: the term-relations layer as six commands, each a run with a manifest.",
   "options": [],
   "subcommands": {
    "apply": {
@@ -2162,6 +2162,116 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "Print plain lines instead of the dashboard.",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "treaty-lean": {
+    "description": "Write the generated Lean files into the run; with --install also into the lean project, with --build run lake build. The domestic effect of a treaty is an open hypothesis, never assumed.",
+    "help": "generate the Lean modules Lawlean.Treaty (holdsByTreaty) from a treaty_ext run",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "treaty_ext run (id under out/runs or directory) with extension.jsonl, treaties.tsv, rights.tsv",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "install",
+      "flags": [
+       "--install"
+      ],
+      "help": "also write the files into the lean project (lean/Lawlean/Treaty/Gen)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "install",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lean_dir",
+      "flags": [
+       "--lean-dir"
+      ],
+      "help": "the lean project directory (default: lean/ of this repository)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lean_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "build",
+      "flags": [
+       "--build"
+      ],
+      "help": "run `lake build Lawlean.Treaty` in the lean project and record the result",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "build",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run (the platform tool wrapper does this)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
      },
      {
       "choices": null,
