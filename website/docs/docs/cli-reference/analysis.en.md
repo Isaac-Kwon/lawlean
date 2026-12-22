@@ -1460,6 +1460,7 @@ lawlean-cli analysis modal-study
 | `--min-group` | `integer` | `10` |  | free number | verb groups with fewer distinct sentences are pooled as (rare) |
 | `--rare-cap` | `integer` | `500` |  | free number | sample cap of each modality's (rare) pool |
 | `--include-cannot` | `boolean` | `false` |  | switch | also sample and pack the cannot modality (done by HS1) |
+| `--replaces` | `string` |  |  | free text | run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

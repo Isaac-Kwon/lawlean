@@ -188,3 +188,85 @@ def test_opencode_not_alphabetical():
     assert oc == sample.opencode_sample(lines, 5, "may", weight=weight) and oc != sample.opencode_sample(lines, 6, "may", weight=weight)
     # without weights, tied groups are not ranked by name
     nw = sample.opencode_sample(lines, 5, "may")
+
+
+# ---- HSX regressions: real sentences flagged by the HS5 labelling study ----
+
+def test_proviso_from_own_sentence_and_heading_strip():
+    h = only("제5조 (공업단지등에 관한 경과조치) ①이 법 시행당시 종전의 공업단지관리법의 적용을 받는 공업단지는 제2조제6호의 규정에 의한 공업단지로 본다.", "deeming")
+    assert not h["proviso"] and h["sentence"].startswith("①이 법")                       # the heading is not part of the sentence
+    h = only("제3조의2 (관할에 대한 특례) 지방법원 또는 그 지원의 판사는 즉결심판청구사건을 심판할 수 있다.", "may")
+    assert not h["proviso"] and not h["sentence"].startswith("제3조의2")
+    h = only("②이 법 시행당시 임원 및 대의원은 임원으로 보되, 그 임기는 종전의 규정에 의한 임기만료일까지로 한다.", "declarative")
+    assert not h["proviso"]
+    assert extract.is_proviso("단, 필요한 경우에는 그러하지 아니하다.") and extract.is_proviso("다만, 그러하지 아니하다.")
+    assert not extract.is_proviso("이 경우 신고하여야 한다.")
+
+
+def test_list_item_and_proviso_are_split():
+    t = "시가지의 도로노면밑에 매설하는 경우에는 깊이 1.5미터 이상으로 할 것. 다만, 방호구조물안에 설치하는 경우에는 깊이를 1.2미터 이상으로 할 수 있다."
+    hs = hits(t)
+    may = [h for h in hs if h["modality"] == "may"]
+    assert len(may) == 1 and may[0]["proviso"] and may[0]["sentence"].startswith("다만,") and "할 것" not in may[0]["clause"]
+    item = [h for h in hs if not h["proviso"]]
+    assert item and all("다만" not in h["sentence"] for h in item)
+    t2 = "제1차시험: 선택형 필기시험. 다만, 기입형을 가미할 수 있다. 이 경우 가점은 없다."
+    sents = [h["sentence"] for h in hits(t2)]
+    assert "다만, 기입형을 가미할 수 있다." in sents and all("다만" not in s for s in sents if not s.startswith("다만"))
+    # never cut inside a parenthesis
+    t3 = '가(이하 "나"라 한다. 다만, 다라 한다)는 신고하여야 한다.'
+    assert all(h["sentence"] == t3 for h in hits(t3))
+
+
+def test_bracket_does_not_start_a_sentence():
+    t = '재화의 수입은 물품을 반입하는 것[보세구역(이하 이 조에서 "보세구역"이라 한다)에서 반입하는 것을 말한다. 이하 같다]을 확인할 수 있다.'
+    hs = hits(t)
+    assert hs and all(h["sentence"] == t for h in hs) and not any(h["sentence"].startswith("이하") for h in hs)
+    assert "]" not in only(t, "may")["attached"]
+    assert extract.merge_paren_splits([(0, "가[나 한다."), (7, "이하 같다]를 한다.")]) == [(0, "가[나 한다. 이하 같다]를 한다.")]
+
+
+def test_noun_endings_are_not_verbs():
+    for t in ("손해", "내부통제와 관련하여 이사회, 임원 및 준법감시인이 수행하여야 하는 역할", "해당 사업구역의 분양가격이나 임대료의 인하",
+              "토지분할: 다음 각 목의 어느 하나에 해당하는 토지의 분할(「건축법」 제57조에 따른 건축물이 있는 대지는 제외한다)", "조정신청의 취하",
+              "질병 또는 상해", "공중보건에 심각한 위해(危害)를 끼칠 우려가 있다고 인정하는 피해", "상표등록출원의 포기 또는 취하"):
+        hs = hits(t)
+        assert all(h["modality"] == "non_predicate" and h["attached"] == extract.NONE for h in hs), (t, hs)
+    assert only("가목부터 다목까지에 준하는 질병 또는 상해로서 인정하는 질병 또는 상해", "non_predicate")
+    h = only("내부통제를 수행하여야 한다.", "obligation")
+    assert h["attached"] == "수행하다"
+    assert only("이 법은 공포한 날부터 시행한다.", "declarative")["attached"] == "시행하다"
+    assert only("│구분 │종류 │검사시기 │ ├───┼─────┤ │가. 여객선 │제1종 │3개월 이내 │다", "non_predicate")
+
+
+def test_role_of_coordinated_rules():
+    hs = hits("식품의약품안전처장은 다음 각 호의 사항을 관보에 예고하여야 하고, 임시마약류를 지정한 때에는 관보에 공고하여야 한다.")
+    ob = [h for h in hs if h["modality"] == "obligation"]
+    assert [h["role"] for h in ob] == ["coordinated", "assertion"]
+    hs = hits("경찰관은 다음 각 호의 장소에 상시적으로 출입해서는 안 되며, 정보활동을 위해 필요한 경우에 한정하여 일시적으로만 출입해야 한다.")
+    assert [h["role"] for h in hs] == ["coordinated", "assertion"]
+    hs = hits("신청서류를 검토하고 현지확인을 하여야 하며, 시설을 갖추었다고 인정되면 등록증을 발급하여야 한다.")
+    assert [h["role"] for h in hs if h["modality"] == "obligation"] == ["coordinated", "assertion"]
+    # a negation joined by 하고 is the manner of the next act, joined by 하거나 a condition; neither is `coordinated`
+    n = [h for h in hits("소청은 구두심문을 행하지 아니하고 관계문서를 심사하여 결정한다.") if h["modality"] == "negation"]
+    assert n and n[0]["role"] == "adverbial"
+    n = [h for h in hits("수수료를 내지 아니하거나 의무를 이행하지 아니한 경우에는 신청을 거부한다.") if h["modality"] == "negation"]
+    assert n and all(h["role"] in ("condition", "assertion") for h in n)
+
+
+def test_no_light_verb_on_adverb():
+    h = only("구호기관은 이재민의 피해 정도를 고려하여 위생지도를 지체 없이 하여야 한다.", "obligation")
+    assert h["attached"] == "위생지도 하다" and not h["attached"].startswith("없")
+    assert extract.attached_quality(h["attached"]) == "ok"
+
+
+def test_not_forms_with_ahn():
+    h = only("지방자치단체의 장은 교육훈련 이수시간을 승진임용에 반영하지 않을 수 있다.", "may")
+    assert h["negated"] and h["modality_full"] == "may+not" and h["attached"] == "반영하다"
+    h = only("피고인의 주거가 분명하지 아니할 때에는 주거를 적지 않을 수 있다.", "may")
+    assert h["negated"] and h["attached"] == "적다"
+    h = only("협의결과문의 내용은 중대한 공익을 침해하지 않아야 한다.", "obligation")
+    assert h["negated"] and h["attached"] == "침해하다"
+    h = only("단원은 심의 과정에 참여하지 않는다.", "negation")
+    assert h["attached"] in ("참여하다", "참여")
+    assert only("배서인이 그 처소를 적지 아니한 때에는 효력이 없고 이를 적지 아니한다.", "negation")["attached"] == "적다"

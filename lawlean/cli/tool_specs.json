@@ -8067,6 +8067,23 @@
     "choices": null,
     "count": false,
     "default": null,
+    "dest": "replaces",
+    "flags": [
+     "--replaces"
+    ],
+    "help": "run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`)",
+    "many": false,
+    "metavar": "RUN_ID",
+    "multiple": false,
+    "name": "replaces",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
     "dest": "out_dir",
     "flags": [
      "--out-dir"

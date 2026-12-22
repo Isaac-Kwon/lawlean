@@ -7,7 +7,7 @@ capped at K, groups under --min-group pooled per modality as (rare) and capped a
 modality. The `cannot` modality is counted but not sampled unless --include-cannot (HS1 did it: scripts/cannot_study.py).
 No model is called.
 
-  python scripts/modal_study.py [--limit N] [--target 30000] [--seed S] [--workers N] [--include-cannot] [--out-dir DIR]
+  python scripts/modal_study.py [--limit N] [--target 30000] [--seed S] [--workers N] [--include-cannot] [--replaces RUN_ID] [--out-dir DIR]
 
 Without --out-dir a run is made under out/runs (manifest: every input file with sha256, corpus pin, code commit, command, K, seed).
 --limit reads only the first N law files (a trial; the run is marked so in its params). Status lines go to stderr (`--plain`
@@ -46,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--min-group", type=int, default=modal.MIN_GROUP, help="verb groups with fewer distinct sentences are pooled as (rare)")
     ap.add_argument("--rare-cap", type=int, default=modal.RARE_CAP, help="sample cap of each modality's (rare) pool")
     ap.add_argument("--include-cannot", action="store_true", help="also sample and pack the cannot modality (done by HS1)")
+    ap.add_argument("--replaces", metavar="RUN_ID", help="run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`)")
     ap.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (trial, no manifest)")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines (the default)")
     a = ap.parse_args(argv)
@@ -72,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
               + (" --include-cannot" if a.include_cannot else ""),
               "limit": a.limit, "pin_date": pin_date, "target_total": a.target, "seed": a.seed, "include_cannot": a.include_cannot,
               "min_group": a.min_group, "rare_cap": a.rare_cap, "workers": a.workers, "opencode_prompt_sha256": modal.prompt_sha(), "packet_target": 250, "opencode_lines": 300}
+    if a.replaces:
+        params["replaces"] = a.replaces
     with stage_run(ws, STAGE, params, inputs, pins) as sr:
         s = modal.run(repo, sr.dir, pin_date, **kw)
         for p in sorted(sr.dir.rglob("*")):

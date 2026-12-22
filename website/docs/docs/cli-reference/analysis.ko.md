@@ -1460,6 +1460,7 @@ lawlean-cli analysis modal-study
 | `--min-group` | `integer` | `10` |  | 자유 입력 (number) | 서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다. |
 | `--rare-cap` | `integer` | `500` |  | 자유 입력 (number) | 양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한. |
 | `--include-cannot` | `boolean` | `false` |  | 켜고 끄는 스위치 | 불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함). |
+| `--replaces` | `string` |  |  | 자유 입력 (text) | 이 실행이 대체하는 이전 양태 연구의 실행 id. 매니페스트 params의 `replaces`에 기록됩니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 한 줄씩 상태를 출력합니다(기본값). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

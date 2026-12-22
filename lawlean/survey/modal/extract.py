@@ -48,16 +48,91 @@ def is_amendment(sent: str) -> bool:
     return any(rx.search(sent) for rx in AMEND_RX)
 
 
+def _open(s: str) -> bool:
+    """The text leaves a '(' or '[' unclosed."""
+    return s.count("(") > s.count(")") or s.count("[") > s.count("]")
+
+
 def merge_paren_splits(parts: list[tuple[int, str]]) -> list[tuple[int, str]]:
-    """The sentence splitter also cuts inside a definition parenthetical ('(이하 "청장"이라 한다. 이하 같다)'): a piece that leaves
-    a '(' open is joined to the next piece, so a closing parenthesis never starts a clause."""
+    """The sentence splitter also cuts inside a definition parenthetical ('(이하 "청장"이라 한다. 이하 같다)') or bracket
+    ('[... 이하 "무인"이라 한다. 이하 같다]'): a piece that leaves a '(' or '[' open is joined to the next piece, so a closing
+    bracket never starts a clause."""
     out: list[tuple[int, str]] = []
     for off, s in parts:
-        if out and out[-1][1].count("(") > out[-1][1].count(")"):
+        if out and _open(out[-1][1]):
             out[-1] = (out[-1][0], out[-1][1] + " " + s)
         else:
             out.append((off, s))
     return out
+
+
+_PROVISO_SPLIT = re.compile(r"\.\s+(?=(?:다만|단)\s*,|이\s*경우)")
+_HEADING = re.compile(r"^제\d+조(?:의\d+)?\s*\([^()]{1,60}\)\s*")
+_MARK = re.compile(r"^[①-⑳\d]+[.)]?\s*")
+
+
+def split_provisos(parts: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """A list item or sentence that ends in '것.' / '때.' and is followed by a '다만,' / '단,' / '이 경우' sentence is cut there (the
+    base splitter only cuts after 다, 음, 함, 임), never inside a parenthesis or bracket."""
+    out: list[tuple[int, str]] = []
+    for off, s in parts:
+        start = 0
+        for m in _PROVISO_SPLIT.finditer(s):
+            if _open(s[:m.start()]):
+                continue
+            piece = s[start:m.start() + 1]
+            if piece.strip():
+                out.append((off + start, piece.strip()))
+            start = m.end()
+        tail = s[start:]
+        if tail.strip():
+            out.append((off + start, tail.strip()))
+    return out
+
+
+def strip_heading(sent: str) -> str:
+    """Addenda fuse an article heading into the first sentence ('제5조 (공업단지등에 관한 경과조치) ①이 법 시행당시 ...'): the heading
+    is not part of the sentence."""
+    m = _HEADING.match(sent)
+    return sent[m.end():].lstrip() if m else sent
+
+
+_PROVISO_RX = re.compile(r"(?:^|[\s.;,])(?:다만|단)\s*,|^(?:다만)\s")
+
+
+def is_proviso(sent: str) -> bool:
+    """Decided from the clause's own sentence: it has a '다만,' / '단,' marker (at its start or after a break)."""
+    return bool(_PROVISO_RX.search(strip_heading(sent)))
+
+
+_NOT_FORMS = (("않아야", "아니하여야"), ("않을", "아니할"), ("않는다", "아니한다"), ("않다", "아니하다"), ("않으면", "아니하면"), ("않고", "아니하고"),
+              ("않으며", "아니하며"), ("않아도", "아니하여도"), ("않도록", "아니하도록"), ("않게", "아니하게"), ("않은", "아니한"), ("않아", "아니하여"))
+_NOT_RX = re.compile(r"지\s*(않(?:아야|을|는다|다|으면|고|으며|아도|도록|게|은|아))")
+
+
+def norm_not(clause: str) -> str:
+    """'하지 않을 수 있다' -> '하지 아니할 수 있다': the harness patterns and `lemma` know the 아니 form only."""
+    def sub(m: re.Match) -> str:
+        w = m.group(1)
+        for a, b in _NOT_FORMS:
+            if w == a:
+                return "지 " + b
+        return m.group(0)
+    return _NOT_RX.sub(sub, clause or "")
+
+
+def role_of(base: str, joiner: str, before_cond: bool) -> str:
+    """Role of a clause that is not the last of its sentence. Only a negation clause ('~하지 아니하고/아니하거나') can be a condition
+    or a manner ('without doing X, ...'); a clause with a modal tail of its own (obligation, may, prohibition, deeming, presumption,
+    cannot) joined by 하며/하고/되며 is a rule of its own: it is `coordinated` even when a condition head follows it.
+    condition: before a condition head, or a negation clause joined by 하거나; adverbial: a negation clause joined by 하고."""
+    if base != "negation":
+        return "coordinated"
+    if before_cond or joiner.startswith("하거나"):
+        return "condition"
+    if joiner.startswith(("하고", "하여")):
+        return "adverbial"
+    return "coordinated"
 
 
 _COND_HEAD = re.compile(r"^(?:\S+\s+){0,7}?\S*(?:경우|때|자|것|사람|날|면)(?:에는|에도|에|는|가|이|도|를|을|로|와|과|은)?(?:\s|$)")
@@ -102,9 +177,17 @@ def verb_before_keot(word: str) -> str:
     return w
 
 
+def drop_brackets(clause: str) -> str:
+    """Remove '[ ... ]' glosses (they hold whole sentences: '[... 이하 같다]'), innermost first."""
+    prev = None
+    while prev != clause:
+        prev, clause = clause, re.sub(r"\[[^\[\]]*\]", "", clause or "")
+    return clause
+
+
 def tail_of(clause: str) -> str:
     """The modal tail text that `lemma` strips from a clause (same loop as lemma), or the last word for a declarative clause."""
-    c = re.sub(r"\([^()]*\)", "", clause or "")
+    c = re.sub(r"\([^()]*\)", "", norm_not(drop_brackets(clause)))
     c = re.sub(r"[.\s]+$", "", c)
     for rx, _ in MODAL_TAILS:
         m = rx.search(c)
@@ -123,12 +206,27 @@ _JOSA_END = re.compile(r"(으로|로|으|을|를|이|가|은|는|에|의|도|만
 NONE = "(none)"
 
 
+_FINITE = re.compile(r"[가-힣]다$")
+_ADVERB = re.compile(r"(?:지체\s*)?없이\s+")
+
+
 def classify(clause: str) -> tuple[str, str, str, str] | None:
     """(modality incl. +not, action key, verb lemma, source) of a clause. `lemma` is used first. Where it gives no result
     although a modal tail is there (사망한 것으로 본다: the verb is part of the tail, so it returns None) the modality is read with
-    the same MODAL_TAILS loop and the attached word is the word before the tail without its particle (것, 대리인), source `tail`."""
+    the same MODAL_TAILS loop and the attached word is the word before the tail without its particle (것, 대리인), source `tail`.
+    A clause with no modal tail whose last word is not a finite verb (a list item or heading ending in a noun: 손해, 역할, 인하)
+    has no predicate: `lemma` would read its ending 해/할/하 as a 하다 verb (손해 -> 손하다), so it is not a hit of a verb here.
+    '않' is read as '아니' (하지 않을 수 있다 = 하지 아니할 수 있다), and '지체 없이 하여야' takes the object before the adverb."""
+    clause = norm_not(drop_brackets(clause))
     r = lemma(clause)
+    if r is not None and r[1].startswith("없"):                  # '위생지도를 지체 없이 하여야 한다': 없이 is no object
+        r = lemma(_ADVERB.sub("", clause)) or r
     if r is not None:
+        if r[2] == "declarative":
+            c0 = re.sub(r"\([^()]*\)", "", clause or "")
+            last = (re.sub(r"[.\s]+$", "", c0).split() or [""])[-1]
+            if not _FINITE.search(last):
+                return "declarative", NONE, NONE, "none"
         return r[2], r[0], r[1], "lemma"
     c = re.sub(r"\([^()]*\)", "", clause or "")
     c = re.sub(r"[.\s]+$", "", c)
@@ -140,6 +238,8 @@ def classify(clause: str) -> tuple[str, str, str, str] | None:
                 v = verb_before_keot(words[-2])
                 if v:
                     return m, v, v, "tail_keot"
+            if m == "negation" and w and not w.endswith("다"):    # '적지 아니한다': the stem before 지 is the verb
+                w += "다"
             return m, w or NONE, w or NONE, "tail"
     return "declarative", NONE, NONE, "none"
 
@@ -155,17 +255,18 @@ def hits_in_unit(text: str) -> Iterator[dict]:
     """Hits of one unit text: dicts with the fields of the packet line that need only the text."""
     if not text or not text.strip():
         return
-    proviso_at = None
-    m0 = re.search(r"(?:^|[ .,])(?:다만|단)\s*,", text)
-    if m0:
-        proviso_at = m0.start()
-    for off, sent in merge_paren_splits(cx.split_sentences(text)):
+    parts = split_provisos(merge_paren_splits(cx.split_sentences(text)))
+    for off, sent in parts:
+        sent = strip_heading(sent)
+        if not sent:
+            continue
+        proviso = is_proviso(sent)
         if is_amendment(sent):
             v = amendment_verb(sent)
             yield {"sentence": sent, "offset": off * 100, "clause": sent, "modality": "amendment", "modality_full": "amendment", "negated": False,
                    "attached": v, "attached_source": "amendment", "attached_quality": "ok", "action": v, "noun": "", "form": sent[-12:], "role": "assertion",
                    "object": "", "subject": "", "condition": "", "passive": False, "joiner": "",
-                   "proviso": bool(re.match(r"^(?:다만|단)\s*,", sent)) or (proviso_at is not None and off > proviso_at), "junyong": "준용" in sent}
+                   "proviso": proviso, "junyong": "준용" in sent}
             continue
         try:
             clauses = decompose(sent)
@@ -214,11 +315,11 @@ def hits_in_unit(text: str) -> Iterator[dict]:
                 "form": tail_of(t),
                 "attached_quality": attached_quality(lem),
                 "joiner": joiner,
-                "role": "assertion" if last else ("condition" if is_cond[i] else "coordinated"),
+                "role": "assertion" if last else role_of(base, joiner, is_cond[i]),
                 "object": cx.find_object(body),
                 "subject": cx.find_subject(body),
                 "condition": str(cond)[:240],
                 "passive": lem.endswith(("되다", "받다", "당하다")),
-                "proviso": bool(re.match(r"^(?:다만|단)\s*,", sent)) or (proviso_at is not None and off > proviso_at),
+                "proviso": proviso,
                 "junyong": "준용" in sent,
             }

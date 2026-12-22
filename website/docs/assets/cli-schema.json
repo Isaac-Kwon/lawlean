@@ -20316,6 +20316,27 @@
     },
     {
      "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--replaces"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`)",
+     "help_ko": "이 실행이 대체하는 이전 양태 연구의 실행 id. 매니페스트 params의 `replaces`에 기록됩니다.",
+     "multiple": false,
+     "name": "replaces",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
      "aliases": [
       "--plain"
      ],

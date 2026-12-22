@@ -95,7 +95,7 @@ class Acc:
         self.by_mod_source[(m, h["attached_source"])] += 1
         self.negated[m] += bool(h["negated"])
         self.by_mod_quality[(m, h["attached_quality"])] += 1
-        g = self.groups.setdefault((m, a), {"modality": m, "attached": a, "hits": 0, "in_force": 0, "not_yet_in_force": 0, "assertion": 0, "coordinated": 0, "condition": 0,
+        g = self.groups.setdefault((m, a), {"modality": m, "attached": a, "hits": 0, "in_force": 0, "not_yet_in_force": 0, "assertion": 0, "coordinated": 0, "condition": 0, "adverbial": 0,
                                            "negated": 0, "passive": 0, "proviso": 0, "junyong": 0, "kinds": Counter(), "laws": set()})
         g["hits"] += 1
         g[fk] += 1
@@ -135,7 +135,7 @@ def group_rows(acc: Acc, reps_by_group: dict, sampled_by_group: dict, k: int, in
                      "sampled_시행규칙": sum(h["kind"] == "시행규칙" for h in smp),
                      "kind_법률": g["kinds"].get("법률", 0), "kind_시행령": g["kinds"].get("시행령", 0), "kind_시행규칙": g["kinds"].get("시행규칙", 0),
                      "kind_other": sum(v for kk, v in g["kinds"].items() if kk not in ("법률", "시행령", "시행규칙")), "laws": len(g["laws"]),
-                     "assertion": g["assertion"], "coordinated": g["coordinated"], "condition": g["condition"], "negated": g["negated"], "passive": g["passive"],
+                     "assertion": g["assertion"], "coordinated": g["coordinated"], "condition": g["condition"], "adverbial": g["adverbial"], "negated": g["negated"], "passive": g["passive"],
                      "proviso": g["proviso"], "junyong": g["junyong"],
                      "example": (reps[0]["sentence"][:160] if reps else "")})
     rows.sort(key=lambda r: (r["modality"], -r["hits"], r["attached"]))
@@ -231,7 +231,7 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
                           "negated_hits": acc.negated.get(m, 0), "excluded": True}
     rows = group_rows(acc, reps_by_group, sampled_by_group, k, include, pool_name, pools, sampled_by_pool)
     cols = ["modality", "attached", "hits", "in_force", "not_yet_in_force", "reps", "sampled", "pool", "mode", "weight", "sampled_in_force", "sampled_법률", "sampled_시행령",
-            "sampled_시행규칙", "kind_법률", "kind_시행령", "kind_시행규칙", "kind_other", "laws", "assertion", "coordinated", "condition", "negated", "passive", "proviso",
+            "sampled_시행규칙", "kind_법률", "kind_시행령", "kind_시행규칙", "kind_other", "laws", "assertion", "coordinated", "condition", "adverbial", "negated", "passive", "proviso",
             "junyong", "example"]
     write_tsv(out_dir / "groups.tsv", cols, rows)
     write_tsv(out_dir / "pid_alias.tsv", ["pid", "representative"], acc.alias_rows())

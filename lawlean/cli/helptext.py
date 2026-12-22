@@ -1555,6 +1555,7 @@ KO.update({
     "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
     "verb groups with fewer distinct sentences are pooled as (rare)": "서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다.",
     "sample cap of each modality's (rare) pool": "양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한.",
+    "run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`)": "이 실행이 대체하는 이전 양태 연구의 실행 id. 매니페스트 params의 `replaces`에 기록됩니다.",
 })
 KO.update({
     "no-harness run to examine (id under out/runs or directory)": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
