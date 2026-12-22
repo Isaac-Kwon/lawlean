@@ -863,6 +863,13 @@ def main() -> None:
         client = SimpleNamespace(backend=be, model=model, host="dry-run", workers=1)
     else:
         client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
+    if a.recheck and not a.model and not os.environ.get("LAWLEAN_MODEL"):
+        # --recheck asks no model: the default client's model (qwen4:latest) is not the one that answered.
+        # Name the models recorded on the answers (batch response metadata), as report.json/runlog/history use client.model.
+        from lawlean.llmops import recheck as recheck_models
+        said = recheck_models.recorded_models(od / "answers.jsonl")
+        if said:
+            client.model = ", ".join(said)
     a.workers = a.workers or getattr(client, "workers", 0) or config.settings_workers() or 8
     try:
         if not a.recheck and not a.dump_requests:

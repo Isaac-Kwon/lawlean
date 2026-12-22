@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.llmops import recover, runs  # noqa: E402
+from lawlean.llmops import recheck as recheck_mod, recover, runs  # noqa: E402
 from lawlean.platform import interrupt, log, progress  # noqa: E402
 
 STAGE = "batch-recover"
@@ -192,7 +192,9 @@ def cmd_map(a) -> None:
     runs.write_manifest(rd, STAGE,
                         params={"command": "map", "recheck": a.recheck, "configs": [c.__dict__ for c in cfg]},
                         inputs=inputs_of(a.out) + [{"file": str(p), "sha256": runs.sha256(p)} for p in batch_files],
-                        outputs=outputs, status="failed" if failed else "ok")
+                        outputs=outputs, status="failed" if failed else "ok",
+                        model=", ".join(sorted({m for od in done.values()
+                                                for m in recheck_mod.recorded_models(od / "answers.jsonl")})))
     print((rd / "recover_report.md").read_text(encoding="utf-8").split("## Mismatches")[0])
     for name, od in done.items():
         print(f"{name}: {od}")

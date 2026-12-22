@@ -23,6 +23,24 @@ FIELDS = ("vocab", "norms", "sanctions", "deemings")
 _W: dict = {}       # per worker process: the 13_sym_run module, the pipeline out dir, the base vocabulary
 
 
+def recorded_models(ans_p: Path) -> list[str]:
+    """Models the answers in answers.jsonl say they came from (the batch response's model, written by
+    lawlean.llmops.recover and by 13_sym_run), sorted. A --recheck asks no model, so the report must name these
+    and not the default client's model. Empty when the file has none."""
+    found: set[str] = set()
+    if ans_p.is_file():
+        with ans_p.open("rb") as fh:
+            for ln in fh:
+                if b'"model"' in ln:
+                    try:
+                        m = json.loads(ln).get("model")
+                    except ValueError:      # a truncated last line (crashed run) must not abort the recheck
+                        continue
+                    if isinstance(m, str) and m:
+                        found.add(m)
+    return sorted(found)
+
+
 def candidates(ans_p: Path) -> list[tuple[str, str, int]]:
     """[(article, law, byte offset of its last answered row)] for articles with no accepted row, in the order
     of their first answer. Streams the file: answers are not kept in memory."""

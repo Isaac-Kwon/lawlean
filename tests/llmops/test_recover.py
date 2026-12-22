@@ -216,6 +216,9 @@ def test_recover_recheck_stats(tmp_path):
     assert r.returncode == 0, r.stderr[-3000:]
     rows = [json.loads(x) for x in (od / "answers.jsonl").open(encoding="utf-8")]
     assert {x["key"] for x in rows if x["ok"]} == set(plan)
+    rep = json.loads((od / "report.json").read_text(encoding="utf-8"))     # the batch response's model, not the default client's
+    assert rep["model"] == "claude-haiku-5-5"
+    assert "`claude-haiku-5-5`" in (od / "report.md").read_text(encoding="utf-8")
 
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "18_batch_stats.py"), "--out", str(out),
                         "--run-dir", str(od)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
@@ -287,6 +290,8 @@ def test_map_recheck_passes_judge_workers(tmp_path, monkeypatch):
               "--recheck", "--judge-workers", "10"])
     (cmd,) = calls
     assert cmd[cmd.index("--judge-workers") + 1] == "10"
+    m = json.loads((rd / "manifest.json").read_text(encoding="utf-8"))
+    assert m["model"] == "claude-haiku-5-5"
 
 
 def test_rounds_beyond_the_default_retries(tmp_path):
@@ -304,3 +309,20 @@ def test_rounds_beyond_the_default_retries(tmp_path):
     assert "mapping rate: **12/12 (100.0%)**" in (rd / "recover_report.md").read_text(encoding="utf-8")
     st = json.loads((od / "batch_state.json").read_text(encoding="utf-8"))
     assert [st["rounds"][3]["items"][c]["key"] for c in ("r3_0", "r3_1")] == [plan[2], plan[4]]
+
+
+def test_recorded_models(tmp_path):
+    from lawlean.llmops import recheck
+    p = tmp_path / "answers.jsonl"
+    assert recheck.recorded_models(p) == []
+    p.write_text("".join(json.dumps(x) + "\n" for x in (
+        {"key": "a", "model": "claude-haiku-5-5"}, {"key": "b", "model": None}, {"key": "c"},
+        {"key": "d", "model": "claude-haiku-5-5"})), encoding="utf-8")
+    assert recheck.recorded_models(p) == ["claude-haiku-5-5"]
+
+
+def test_recorded_models_skips_a_truncated_line(tmp_path):
+    from lawlean.llmops import recheck
+    p = tmp_path / "answers.jsonl"
+    p.write_text(json.dumps({"key": "a", "model": "m1"}) + "\n" + '{"key": "b", "model": "m2', encoding="utf-8")
+    assert recheck.recorded_models(p) == ["m1"]
