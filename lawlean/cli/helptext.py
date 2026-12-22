@@ -1284,6 +1284,8 @@ SUMMARY_KO: dict[str, str] = {
     "export.precedent": "뷰어용 판례 데이터 쓰기",
     "export.release": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
     "export.analyses": "지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기",
+    "export.interp-measure": "법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임",
+    "export.interp-index": "법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄",
     "export.split": "내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기",
     "ml.baselines": "lawlean에 저장된 정답 기준선 채점",
     "ml.build": "복구한 실행으로 학습 데이터셋 쓰기",

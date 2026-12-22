@@ -181,6 +181,8 @@ TOOLS: list[Tool] = [
       run_as="lawlean.export.release"),
     T("export", "analyses", "scripts/export_analyses.py",
       "Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/)"),
+    T("export", "interp-measure", "scripts/interp_export.py", "Size the per-law interpretation outputs per producer track (harness, batch, haiku, free) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law", sub="measure", out_flag="out"),
+    T("export", "interp-index", "scripts/interp_export.py", "Stage index per law and producer track (run, model, date, file hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs", sub="index", out_flag="out"),
     T("export", "split", "scripts/split_export.py", "Split one export tree into a data tree and a Lean tree"),
     T("export", "precedent", "manual:precedent_export", "Write the viewer's precedent data", run_as="lawlean.precedent.export"),
     # --- ml (lawlean-ml, optional)
