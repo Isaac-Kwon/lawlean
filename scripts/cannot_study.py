@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         for p in sorted(sr.dir.rglob("*")):
             if p.is_file() and "logs" not in p.parts and p.name != "manifest.json":
                 sr.artifacts.append((p.relative_to(sr.dir).as_posix(), "survey"))
-        sr.counts = {"unit": "hit", "total": s["hits"]}
+        sr.counts = {"unit": "row", "total": s["hits"]}
     print(sr.dir)
     print(json.dumps({k: s[k] for k in ("hits", "in_force", "not_yet_in_force", "representatives")}, ensure_ascii=False))
     return 0
