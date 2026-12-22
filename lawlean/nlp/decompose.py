@@ -93,6 +93,9 @@ def _first_verb(words: list[tuple[int, int, str]], i: int) -> tuple[str, str] | 
 
 _COND = re.compile(r"^(?P<cond>.*?(?:경우에는|경우에도|때에는|때에도|경우|때|한하여|한정하여))[,\s]+", re.S)
 _ACTOR = re.compile(r"^(?P<actor>(?:[^\s,]+\s){0,6}?[^\s,]*?[가-힣)」](?<!에)(?<!에서)(?<!로)(?<!으로)(?<!경우에)(?<!때에)(?<!또)(?<!혹)(?<!하)(?<!되)(?<!받)(?<!있)(?<!없)(?<!않)(?:은|는))[,\s]")
+# "방해하여서는 아니 된다" / "공개해서는 안 된다": the verb + 서는 of a prohibition ends in 는 too, but it is the predicate, never an actor
+# (에서는 / 로서는 / 으로서는 stay postpositions)
+_PROHIB_SEO = re.compile(r"[가-힣](?<!에서)(?<!로서)\s*서는[,\s]?$")
 _ACTOR_GA = re.compile(r"^(?P<actor>(?:[^\s,]+\s){0,3}?[^\s,]*?[가-힣)」](?:이|가))[,\s]")
 # actor lists: "A와 C는" / "A, B 및 C는" → one clause per actor; "A나 C가" / "A 또는 C는" → any_of (not split)
 _LIST_SEP_AND = re.compile(r"(?<=[가-힣])(?:와|과)\s|,\s|\s및\s")
@@ -276,7 +279,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
             and not re.search(r"[가-힣](며|고|거나),?\s", m.group("cond")):
         cond, body = m.group("cond"), s[m.end():]
     m = _ACTOR.match(body) or _ACTOR_GA.match(body)
-    if m and not re.search(r"(경우|때)", m.group("actor")) and not _split_points(m.group("actor") + " 한다"):
+    if m and not re.search(r"(경우|때)", m.group("actor")) and not _PROHIB_SEO.search(m.group("actor")) and not _split_points(m.group("actor") + " 한다"):
         actor, body = m.group("actor"), body[m.end():]
     pts = [] if _RX["definition"].search(s) else _split_points(body)   # "X란 … 말한다": the body is one noun phrase
     raw, cur = [], 0
