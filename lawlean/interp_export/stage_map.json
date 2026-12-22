@@ -158,6 +158,21 @@
       "producer": "fable-agent",
       "note": "Fable term relations"
     },
+    "terms_build": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "term relations layer built by lawlean code from the vocab/terms data"
+    },
+    "terms_apply": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "term relations applied to the holders survey by lawlean code"
+    },
+    "terms_lean": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "generated Lean module of the term relations layer"
+    },
     "tax_gold_fable": {
       "scope": "study",
       "producer": "fable-agent",
