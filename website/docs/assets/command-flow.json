@@ -1148,6 +1148,10 @@
     "analysis.codes-build-coverage",
     "analysis.codes-build-init",
     "analysis.codes-chunks",
+    "analysis.codes-free-all",
+    "analysis.codes-free-check",
+    "analysis.codes-free-coverage",
+    "analysis.codes-free-record",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
     "analysis.codes-record-check",
@@ -1163,6 +1167,7 @@
     "analysis.interp-vs-findings",
     "analysis.interp-vs-questions",
     "analysis.law-dates",
+    "analysis.modal-study",
     "analysis.numeric-ranges",
     "analysis.numeric-ranges-sample",
     "analysis.official-aliases",
@@ -1190,6 +1195,7 @@
     "analysis.survey-boilerplate",
     "analysis.survey-complexity",
     "analysis.survey-delegation-scope",
+    "analysis.survey-holders",
     "analysis.survey-legal-checks",
     "analysis.survey-network",
     "analysis.survey-penalty",
@@ -1847,6 +1853,28 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.cc-status"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-free-all"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-free-coverage"
   },
   {
    "artifacts": [
@@ -3923,6 +3951,17 @@
     }
    ],
    "from": "graph.build",
+   "to": "analysis.survey-holders"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
    "to": "analysis.survey-legal-checks"
   },
   {
@@ -5115,6 +5154,30 @@
  "gaps": {
   "run_inputs_unspecified": [
    {
+    "command": "analysis.codes-free-all",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-check",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-coverage",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-record",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "analysis.extract-rules",
     "options": [
      "--gate"
@@ -5227,12 +5290,15 @@
    "analysis.codes-build-coverage",
    "analysis.codes-build-init",
    "analysis.codes-chunks",
+   "analysis.codes-free-check",
+   "analysis.codes-free-record",
    "analysis.codes-judge-read",
    "analysis.codes-record-check",
    "analysis.codes-units",
    "analysis.foundation-measure",
    "analysis.gosi-link",
    "analysis.law-dates",
+   "analysis.modal-study",
    "analysis.numeric-ranges-sample",
    "analysis.prefilter",
    "analysis.q5-corpus",
@@ -5285,6 +5351,10 @@
    "analysis.codes-build-coverage",
    "analysis.codes-build-init",
    "analysis.codes-chunks",
+   "analysis.codes-free-all",
+   "analysis.codes-free-check",
+   "analysis.codes-free-coverage",
+   "analysis.codes-free-record",
    "analysis.codes-judge-packets",
    "analysis.codes-judge-read",
    "analysis.codes-record-check",
@@ -5293,6 +5363,7 @@
    "analysis.foundation-measure",
    "analysis.gosi-link",
    "analysis.law-dates",
+   "analysis.modal-study",
    "analysis.numeric-ranges",
    "analysis.numeric-ranges-sample",
    "analysis.prefilter",
@@ -5311,6 +5382,7 @@
    "analysis.survey-boilerplate",
    "analysis.survey-complexity",
    "analysis.survey-delegation-scope",
+   "analysis.survey-holders",
    "analysis.survey-legal-checks",
    "analysis.survey-network",
    "analysis.survey-penalty",
@@ -7869,7 +7941,7 @@
    "required_options": [],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Study of 할 수 없다 in the statutes: extractor, stem classes, label packets, split by in-force status (HS1)",
+   "summary": "Every '<verb> 수 없다' form of the pinned corpus by the verb it attaches to, with labelling packets (HS1; the cannot modality of modal-study)",
    "summary_ko": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
    "target": "tool_analysis_cannot_study"
   },
@@ -8374,6 +8446,300 @@
    "summary": "Ordered chunks of about 20 live articles per code, cut at part/chapter/section boundaries, with a resumable state.json (F6.5)",
    "summary_ko": "여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)",
    "target": "tool_analysis_codes_chunks"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-all",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-all",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Coverage, lineage and check of a no-harness run in one run directory (FN3 + FN4 + FN5)",
+   "summary_ko": "하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (`FN3`, `FN4`, `FN5`)",
+   "target": "tool_analysis_codes_free_all"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-check",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-check",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Compile a no-harness run (file or Lake project), extract relations between readings, flag files without a satisfiable theorem (FN5)",
+   "summary_ko": "하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)",
+   "target": "tool_analysis_codes_free_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-coverage",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-coverage",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Which 조/항/호 units of a units listing a no-harness Lean file covers: `covered`, `likely`, `missing`, `with` the evidence (FN3)",
+   "summary_ko": "하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3)",
+   "target": "tool_analysis_codes_free_coverage"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-record",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-record",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Lineage block (model, prompt and file `hashes`, `toolchain`, `axioms` per theorem, counts) for a no-harness run manifest (FN4)",
+   "summary_ko": "하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)",
+   "target": "tool_analysis_codes_free_record"
   },
   {
    "env": [
@@ -10133,6 +10499,50 @@
    "summary": "Statute-specific structures and checks",
    "summary_ko": "법령 특유의 구조와 점검",
    "target": "03d_legal_checks"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.modal-study",
+   "inputs": [],
+   "kind": "tool",
+   "name": "modal-study",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Clause-final predicates of every modality of the harness (`prohibition`, `cannot`, `obligation`, `may`, `negation`, `deeming`, `presumption`, `declarative`) by verb, a seeded stratified sample, labelling packets and an open-coding sample per modality (HS3)",
+   "summary_ko": "하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)",
+   "target": "tool_analysis_modal_study"
   },
   {
    "env": [
@@ -15429,6 +15839,74 @@
    "summary": "Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)",
    "summary_ko": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
    "target": "tool_analysis_survey_delegation_scope"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-holders",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-holders",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Holder changes between neighbouring paragraphs (국민 vs 누구든지, 형사피고인 vs 형사피의자) as review candidates (FN7)",
+   "summary_ko": "인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7)",
+   "target": "tool_analysis_survey_holders"
   },
   {
    "env": [

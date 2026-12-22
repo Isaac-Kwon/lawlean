@@ -20,6 +20,10 @@
 | [`codes-build-coverage`](#analysis-codes-build-coverage) | 채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3) |
 | [`codes-build-init`](#analysis-codes-build-init) | 채택된 IR로 기본법의 빈 Lean 모듈(등록부, 검토표)을 씀 (F6.3) |
 | [`codes-chunks`](#analysis-codes-chunks) | 여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5) |
+| [`codes-free-all`](#analysis-codes-free-all) | 하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (`FN3`, `FN4`, `FN5`) |
+| [`codes-free-check`](#analysis-codes-free-check) | 하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5) |
+| [`codes-free-coverage`](#analysis-codes-free-coverage) | 하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3) |
+| [`codes-free-record`](#analysis-codes-free-record) | 하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4) |
 | [`codes-judge-packets`](#analysis-codes-judge-packets) | 기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6) |
 | [`codes-judge-read`](#analysis-codes-judge-read) | 판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6) |
 | [`codes-record-check`](#analysis-codes-record-check) | 기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2) |
@@ -40,6 +44,7 @@
 | [`interp-vs-questions`](#analysis-interp-vs-questions) | 검토 시트의 열린 질문마다 관련 있는 해석례 후보를 찾음 (E3) |
 | [`law-dates`](#analysis-law-dates) | 고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | 법령 특유의 구조와 점검 |
+| [`modal-study`](#analysis-modal-study) | 하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3) |
 | [`numeric-ranges`](#analysis-numeric-ranges) | 대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13) |
 | [`numeric-ranges-sample`](#analysis-numeric-ranges-sample) | 수치 범위 실행에서 분류별 30건을 시드로 뽑아 독립 판정자에게 넘길 표본을 만듦 (XK11+XK13) |
 | [`official-aliases`](#analysis-official-aliases) | 공식 법령 약칭 사전을 만들고 그래프의 인용과 대조 (C1) |
@@ -105,6 +110,7 @@
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | 상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6) |
 | [`survey-complexity`](#analysis-survey-complexity) | 법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2) |
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | 위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7) |
+| [`survey-holders`](#analysis-survey-holders) | 인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7) |
 | [`survey-legal-checks`](#analysis-survey-legal-checks) | 그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력) |
 | [`survey-network`](#analysis-survey-network) | 법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1) |
 | [`survey-penalty`](#analysis-survey-penalty) | 벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5) |
@@ -356,7 +362,6 @@ lawlean-cli analysis cannot-study
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 앞의 N개 법령 파일만 읽습니다(시험용). |
-| `--out-dir` | `path` |  |  | 자유 입력 (path) | 새 실행 대신 이 디렉터리에 파일을 씁니다(시험용, manifest 없음). |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 한 줄씩 상태를 출력합니다(기본값). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
@@ -607,6 +612,120 @@ lawlean-cli analysis codes-chunks
 | `--codes` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 나열할 법을 지정합니다(기본값은 여섯 법 전부). |
 | `--resume` | `boolean` | `false` |  | 켜고 끄는 스위치 | --out 안의 state.json을 이어 갑니다. 끝난 묶음은 두고 나머지를 다시 계산합니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-all` { #analysis-codes-free-all }
+
+하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (`FN3`, `FN4`, `FN5`)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-all">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-all --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--units` | `path` |  |  | `runs`에서 | 단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다. |
+| `--code` | `string` | `constitution` |  | 자유 입력 (text) | --units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
+| `--lake-dir` | `path` |  |  | 자유 입력 (path) | 파일을 하나씩 실행할 Lake 프로젝트를 지정합니다. 기본값은 작업 공간의 lean/입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-check` { #analysis-codes-free-check }
+
+하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-check">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-check --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--lake-dir` | `path` |  |  | 자유 입력 (path) | 파일을 하나씩 실행할 Lake 프로젝트를 지정합니다. 기본값은 작업 공간의 lean/입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-coverage` { #analysis-codes-free-coverage }
+
+하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-coverage">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-coverage --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--units` | `path` |  |  | `runs`에서 | 단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다. |
+| `--code` | `string` | `constitution` |  | 자유 입력 (text) | --units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-record` { #analysis-codes-free-record }
+
+하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-record">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-record --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--lake-dir` | `path` |  |  | 자유 입력 (path) | 파일을 하나씩 실행할 Lake 프로젝트를 지정합니다. 기본값은 작업 공간의 lean/입니다. |
+| `--manifest-out` | `path` |  |  | 자유 입력 (path) | 출처 블록을 넣은 매니페스트를 이 파일에 씁니다. |
+| `--in-place` | `boolean` | `false` |  | 켜고 끄는 스위치 | 실행 자체의 manifest.json을 고쳐 씁니다. |
+| `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | 출처 JSON만 출력합니다(나머지 둘이 없으면 기본값). |
+| `--check-json` | `path` |  |  | 자유 입력 (path) | 컴파일 결과를 가져올 이전 검사의 check.json을 지정합니다. |
+| `--no-axioms` | `boolean` | `false` |  | 켜고 끄는 스위치 | `#print axioms` 컴파일을 건너뜁니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -1250,6 +1369,37 @@ lawlean-cli analysis legal-checks --job
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis modal-study` { #analysis-modal-study }
+
+하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.modal-study">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis modal-study
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 앞의 N개 법령 파일만 읽습니다(시험용). |
+| `--target` | `integer` | `30000` |  | 자유 입력 (number) | 표본으로 뽑는 줄의 수(표본을 뽑는 모든 양태의 합계, 대략). |
+| `--seed` | `integer` | `20261222` |  | 자유 입력 (number) | 표본 추출의 시드. |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 읽기 프로세스 수(1이면 이 프로세스에서 처리). |
+| `--min-group` | `integer` | `10` |  | 자유 입력 (number) | 서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다. |
+| `--rare-cap` | `integer` | `500` |  | 자유 입력 (number) | 양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한. |
+| `--include-cannot` | `boolean` | `false` |  | 켜고 끄는 스위치 | 불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 한 줄씩 상태를 출력합니다(기본값). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -3289,6 +3439,33 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
 | `--rules` | `string` |  | 예 | `runs`에서 | 규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis survey-holders` { #analysis-survey-holders }
+
+인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.survey-holders">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-holders --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
