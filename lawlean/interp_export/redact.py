@@ -91,9 +91,12 @@ def _allowed_email(m: str) -> bool:
     return low in ALLOWED_EMAILS or low.endswith(ALLOWED_EMAIL_DOMAINS)
 
 
+_PHRASE_RX = [re.compile(re.escape(ph)) for ph in ALLOWED_PHRASES]      # compiled once (was re-escaped per line)
+
+
 def _phrase_spans(line: str) -> list[tuple[int, int]]:
     low = line.lower()
-    return [(m.start(), m.end()) for ph in ALLOWED_PHRASES for m in re.finditer(re.escape(ph), low)]
+    return [(m.start(), m.end()) for rx in _PHRASE_RX for m in rx.finditer(low)]
 
 
 def _segments(tail: str) -> list[str]:
@@ -168,7 +171,7 @@ class Redactor:
         s = PRIVATE_HOST.sub(lambda m: m.group(0)[: len(m.group(0)) - len(m.group(0).lstrip("/@"))] + "<host>", s)
         s = EMAIL.sub(lambda m: m.group(0) if _allowed_email(m.group(0)) else "<email>", s)
         s = IP.sub(lambda m: m.group(0) if m.group(0).startswith(ALLOWED_IP_PREFIXES) else "<ip>", s)
-        if self._tok:
+        if self._tok and self._tok.search(s):          # the phrase spans are only needed when a token matches
             spans = _phrase_spans(s)
             s = self._tok.sub(lambda m: m.group(0) if any(a <= m.start() and m.end() <= b for a, b in spans) else "<host>", s)
         return s
@@ -277,15 +280,30 @@ class Redactor:
                     self.stats["changed"] += 1
                     return FileResult("text", True)
                 return FileResult("text", False)
-        fn = self._jsonl_line if ext in JSONL_EXT else self._line
-        with src.open("rb") as fin, dst.open("wb") as fout:
-            for raw in fin:
-                new = fn(raw)
-                changed |= new != raw
-                fout.write(new)
+        changed = self.lines(src, dst, ext)
         if changed:
             self.stats["changed"] += 1
         return FileResult("text", changed)
+
+    def lines(self, src: Path, dst: Path, ext: str, start: int = 0, end: int | None = None) -> bool:
+        """Redact the lines of `src` that start in the byte range [start, end) (the whole file by default) into `dst`;
+        True when any line changed. A range begins at the first line start at or after `start`, so consecutive
+        ranges cut at the same offsets cover every line exactly once."""
+        fn = self._jsonl_line if ext in JSONL_EXT else self._line
+        changed = False
+        with src.open("rb") as fin, dst.open("wb") as fout:
+            pos = start
+            if start:
+                fin.seek(start - 1)
+                pos = start - 1 + len(fin.readline())        # the line crossing `start` belongs to the previous range
+            for raw in fin:
+                if end is not None and pos >= end:
+                    break
+                pos += len(raw)
+                new = fn(raw)
+                changed |= new != raw
+                fout.write(new)
+        return changed
 
     # ---- post-scan
     def check_line(self, line: str) -> list[str]:
@@ -308,34 +326,114 @@ class Redactor:
             kinds.append("private-host")
         if HOST_FIELD.search(line):
             kinds.append("host-field")
-        if self._tok:
+        if self._tok and self._tok.search(line):
             spans = _phrase_spans(line)
             if any(not any(a <= t.start() and t.end() <= b for a, b in spans) for t in self._tok.finditer(line)):
                 kinds.append("host-token")
         return kinds
 
 
-def scan_tree(root: Path, red: Redactor, limit: int = 200) -> dict:
-    """Post-scan of an output tree. Findings carry file (relative), line and kind only, never the text."""
-    findings, files, binary = [], 0, 0
+_S: dict = {}
+SCAN_BATCH_BYTES = 16 << 20
+SCAN_BATCH_FILES = 200
+SCAN_RANGE_BYTES = 4 << 20       # a text file of at least twice this is scanned in line ranges by several tasks
+
+
+def _init_scan(args: dict | None) -> None:
+    _S["red"] = Redactor(**args) if args is not None else None
+
+
+def _scan_lines(red: Redactor, lines, limit: int) -> tuple:
+    """-> (rows seen, hits kept (at most `limit`: line within the given lines, kind), hit count)."""
+    hits, total, n = [], 0, 0
+    for n, raw in enumerate(lines, 1):
+        for kind in red.check_line(raw.decode("utf-8", "surrogateescape")):
+            total += 1
+            if len(hits) < limit:
+                hits.append((n, kind))
+    return n, hits, total
+
+
+def _t_scan(task: tuple) -> list:
+    """("files", root, [rel...], limit) -> [(is text, hits, count) per file]; ("range", root, rel, start, end, limit)
+    -> [(rows, hits, count)] of the lines starting in the byte range."""
+    from . import par
+    red, cur = _S["red"], ""
+    try:
+        if task[0] == "range":
+            _, root, cur, start, end, limit = task
+            return [_scan_lines(red, par.range_lines(Path(root) / cur, start, end), limit)]
+        _, root, rels, limit = task
+        out = []
+        for cur in rels:
+            p = Path(root) / cur
+            if red.classify(p) != "text":
+                out.append((False, [], 0))
+                continue
+            with p.open("rb") as fh:
+                rows, hits, total = _scan_lines(red, fh, limit)
+            out.append((True, hits, total))
+        return out
+    except Exception as e:
+        raise PostScanWorkerError(f"post-scan of {cur}: {type(e).__name__}: {e}") from None
+
+
+class PostScanWorkerError(RuntimeError):
+    """A file of the tree could not be scanned."""
+
+
+def scan_tree(root: Path, red: Redactor, limit: int = 200, workers: int = 1) -> dict:
+    """Post-scan of an output tree. Findings carry file (relative), line and kind only, never the text. The files are
+    scanned by `workers` processes (small ones in batches, big text files in line ranges whose row counts give the
+    line numbers); the findings are merged in walk order, so the result does not depend on the worker count."""
+    from lawlean.platform import parallel
+    from . import par
+    files = []
     for dp, _, fns in os.walk(root):
         for fn in sorted(fns):
             p = Path(dp) / fn
-            files += 1
-            if red.classify(p) != "text":
+            files.append((p.relative_to(root).as_posix(), p.stat().st_size))
+    tasks: list[tuple] = []            # ("files", ...) | ("range", ...), in walk order
+    cur, nbytes = [], 0
+    for rel, size in files:
+        if size >= 2 * SCAN_RANGE_BYTES and red.classify(root / rel) == "text":
+            if cur:
+                tasks.append(("files", str(root), cur, limit))
+                cur, nbytes = [], 0
+            for a, b in par.cuts(size, SCAN_RANGE_BYTES):
+                tasks.append(("range", str(root), rel, a, b, limit))
+            continue
+        if cur and (nbytes + size > SCAN_BATCH_BYTES or len(cur) >= SCAN_BATCH_FILES):
+            tasks.append(("files", str(root), cur, limit))
+            cur, nbytes = [], 0
+        cur.append(rel)
+        nbytes += size
+    if cur:
+        tasks.append(("files", str(root), cur, limit))
+    args = dict(workspace=red.workspace, home=red.home, tokens=list(red.tokens), extra_roots=list(red.extra_roots),
+                own_user=red.own_user)
+    findings, binary, total = [], 0, 0
+    offset: dict[str, int] = {}                      # rows of the earlier ranges of the file being merged
+    for task, res in zip(tasks, parallel.pmap(_t_scan, tasks, workers, initializer=_init_scan, initargs=(args,),
+                                              chunksize=1, quiet=True)):
+        if task[0] == "range":
+            rel = task[2]
+            rows, hits, count = res[0]
+            total += count
+            for n, kind in hits:
+                if len(findings) < limit:
+                    findings.append({"file": rel, "line": offset.get(rel, 0) + n, "kind": kind})
+            offset[rel] = offset.get(rel, 0) + rows
+            continue
+        for rel, (text, hits, count) in zip(task[2], res):
+            if not text:
                 binary += 1
                 continue
-            rel = p.relative_to(root).as_posix()
-            with p.open("rb") as fh:
-                for n, raw in enumerate(fh, 1):
-                    for kind in red.check_line(raw.decode("utf-8", "surrogateescape")):
-                        if len(findings) < limit:
-                            findings.append({"file": rel, "line": n, "kind": kind})
-                        else:
-                            findings.append(None)
-    total = len(findings)
-    findings = [f for f in findings if f]
-    return {"files_scanned": files - binary, "binary_skipped": binary, "findings": findings, "finding_count": total}
+            total += count
+            for n, kind in hits:
+                if len(findings) < limit:
+                    findings.append({"file": rel, "line": n, "kind": kind})
+    return {"files_scanned": len(files) - binary, "binary_skipped": binary, "findings": findings, "finding_count": total}
 
 
 class PostScanError(RuntimeError):

@@ -1044,6 +1044,8 @@ KO: dict[str, str] = {
         "법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
     "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
         "법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
+    "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.":
+        "스캔, 가림 처리, 해시, 분할, 블롭 쓰기, 색인 만들기, 사후 검사에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 쓰이는 파일은 같습니다.",
     "Do not write the log file out/bench/bench_<stamp>.log.":
         "로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다.",
     "report files without the header; exit 1 if any":

@@ -61745,6 +61745,27 @@
      "accepts_file": false,
      "aliases": [],
      "choices": null,
+     "default": 0,
+     "flags": [
+      "--workers"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+     "help_ko": "스캔, 가림 처리, 해시, 분할, 블롭 쓰기, 색인 만들기, 사후 검사에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 쓰이는 파일은 같습니다.",
+     "multiple": false,
+     "name": "workers",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
      "default": null,
      "flags": [
       "--job"
@@ -62146,6 +62167,27 @@
      "accepts_file": false,
      "aliases": [],
      "choices": null,
+     "default": 0,
+     "flags": [
+      "--workers"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+     "help_ko": "스캔, 가림 처리, 해시, 분할, 블롭 쓰기, 색인 만들기, 사후 검사에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 쓰이는 파일은 같습니다.",
+     "multiple": false,
+     "name": "workers",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
      "default": false,
      "flags": [
       "--json"
@@ -62435,6 +62477,27 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 0,
+     "flags": [
+      "--workers"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+     "help_ko": "스캔, 가림 처리, 해시, 분할, 블롭 쓰기, 색인 만들기, 사후 검사에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 쓰이는 파일은 같습니다.",
+     "multiple": false,
+     "name": "workers",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
     },
     {
      "accepts_file": false,
@@ -62920,6 +62983,27 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 0,
+     "flags": [
+      "--workers"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+     "help_ko": "스캔, 가림 처리, 해시, 분할, 블롭 쓰기, 색인 만들기, 사후 검사에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 쓰이는 파일은 같습니다.",
+     "multiple": false,
+     "name": "workers",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
     },
     {
      "accepts_file": false,

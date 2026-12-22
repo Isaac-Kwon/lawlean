@@ -416,7 +416,7 @@ def test_failed_post_scan_leaves_no_valid_tree(tmp_path, monkeypatch):
     mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units"}, {"units_civil.jsonl": "a\n"})
     dest = tmp_path / "exp"
     real = redact.scan_tree
-    monkeypatch.setattr(redact, "scan_tree", lambda root, red, limit=200: {**real(root, red), "finding_count": 1,
+    monkeypatch.setattr(redact, "scan_tree", lambda root, red, limit=200, **kw: {**real(root, red, **kw), "finding_count": 1,
                                                                             "findings": [{"file": "x", "line": 1, "kind": "email"}]})
     with pytest.raises(redact.PostScanError):
         sc.main(["write", str(r), "--dest", str(dest), "--plain", "--no-aliases"])
