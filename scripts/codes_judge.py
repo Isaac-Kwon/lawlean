@@ -19,6 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from lawlean.codes.judge.articletext import EmptyStatuteText, load_texts  # noqa: E402
+from lawlean.codes.judge.packets import dedupe_records, unique_ids  # noqa: E402
 from lawlean.codes.judge import (make_mutants, make_packets, mutant_report, read_verdicts, sample_units,  # noqa: E402
                                  summarize, write_packets)
 from lawlean.codes.judge.verdicts import format_mutants, format_summary  # noqa: E402
@@ -29,10 +31,17 @@ def load_jsonl(p) -> list[dict]:
 
 
 def cmd_packets(a) -> int:
-    recs = load_jsonl(a.units)
-    texts = {r["unit_id"]: r["text"] for r in load_jsonl(a.texts)} if a.texts else None
+    recs, dup = dedupe_records(load_jsonl(a.units))
+    if dup:
+        print(f"warning: {dup} duplicate records (same unit_id) dropped, last kept")
+    texts = hashes = None
+    if a.texts:
+        texts, hashes, tinfo = load_texts(a.texts)
+        for u in tinfo["listing_subtree_hash_mismatch"]:
+            print(f"warning: {u}: listing subtree_sha256 differs from the hash recomputed from its units")
     sample, info = sample_units(recs, a.fraction, a.seed)
-    packets, keyinfo = make_packets(sample, a.seed, texts)
+    info["duplicate_records_dropped"] = dup
+    packets, keyinfo = make_packets(sample, a.seed, texts, hashes)
     key = keyinfo["key"]
     if a.mutants:
         mp, mk = make_mutants(sample, a.seed, texts, a.mutants)
@@ -40,6 +49,11 @@ def cmd_packets(a) -> int:
         key.update(mk)
         info["mutants"] = len(mp)
         random.Random(a.seed).shuffle(packets)      # mutants are not recognisable by position
+    unique_ids(packets, key)
+    if len({p["packet_id"] for p in packets}) != len(packets):
+        raise SystemExit("error: duplicate packet ids")
+    if dup:
+        keyinfo["warnings"].append(f"{dup} duplicate records (same unit_id) dropped, last kept")
     man = write_packets(Path(a.out), packets, keyinfo, info, str(a.units))
     print(f"{info['sampled']} of {info['total']} units sampled (seed {a.seed}); {len(packets)} packets "
           f"({info.get('mutants', 0)} mutants) -> {Path(a.out) / 'judge' / 'packets.jsonl'}")
@@ -88,7 +102,11 @@ def main(argv=None) -> int:
     r.add_argument("--verdicts", nargs="+", required=True, help="verdict files written by the judge")
     r.set_defaults(fn=cmd_read)
     a = ap.parse_args(argv)
-    return a.fn(a)
+    try:
+        return a.fn(a)
+    except EmptyStatuteText as e:
+        print("error:", e)
+        return 2
 
 
 if __name__ == "__main__":

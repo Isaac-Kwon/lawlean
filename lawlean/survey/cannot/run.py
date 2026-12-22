@@ -38,8 +38,12 @@ def _walk(node: dict, law_id: str, parts: list, labels: list[str], art_label: st
         yield from _walk(c, law_id, p, lab, art_label)
 
 
-def scan_doc(doc: dict, kind: str, pin_date: str) -> Iterator[dict]:
-    """Hit records of one parsed law file (parse_file result). `kind` is the file stem (법률, 시행령, 시행규칙 ...)."""
+def scan_doc(doc: dict, kind: str, pin_date: str, hits_fn=None, group_fn=None) -> Iterator[dict]:
+    """Hit records of one parsed law file (parse_file result). `kind` is the file stem (법률, 시행령, 시행규칙 ...).
+    `hits_fn(text)` yields the hits of a unit text and `group_fn(hit)` names its group; the defaults are the HS1 ones (the modal study
+    of HS3 passes its own, so the corpus walk, the unit uids and the in-force split are shared)."""
+    hits_fn = hits_fn or extract.hits_in_unit
+    group_fn = group_fn or (lambda h: groups.stem_class(h["attached"], h["noun"], h["double_negation"]))
     meta = doc["meta"]
     law_id = str(meta.get("법령ID", "")).strip()
     if not law_id:
@@ -51,8 +55,8 @@ def scan_doc(doc: dict, kind: str, pin_date: str) -> Iterator[dict]:
     base = {"law": title, "law_uid": luid, "kind": kind, "law_kind": str(meta.get("법령구분", "")), "effective": eff, "force": force}
 
     def emit(uid: str, article: str, unit_label: str, text: str, scope: str, extra: dict) -> Iterator[dict]:
-        for h in extract.hits_in_unit(text):
-            cls = groups.stem_class(h["attached"], h["noun"], h["double_negation"])
+        for h in hits_fn(text):
+            cls = group_fn(h)
             yield {"pid": extract.pid_of(uid, h["offset"]), "uid": uid, **base, "article": article, "unit_label": unit_label, "scope": scope,
                    **h, "group": cls, **extra}
 
@@ -71,7 +75,7 @@ def scan_doc(doc: dict, kind: str, pin_date: str) -> Iterator[dict]:
             yield from emit(uid, "부칙 " + a.get("label", ""), "부칙 " + a.get("label", ""), a.get("text", ""), "buchik", {})
 
 
-def scan_corpus(repo: Path, pin_date: str, limit: int | None = None, say=None) -> Iterator[dict]:
+def scan_corpus(repo: Path, pin_date: str, limit: int | None = None, say=None, hits_fn=None, group_fn=None) -> Iterator[dict]:
     files = sorted((repo / "kr").glob("*/*.md"))
     if limit:
         files = files[:limit]
@@ -83,7 +87,7 @@ def scan_corpus(repo: Path, pin_date: str, limit: int | None = None, say=None) -
         except Exception as e:  # noqa: BLE001 - recorded by the caller through the error row
             yield {"error": repr(e), "file": str(f)}
             continue
-        yield from scan_doc(doc, f.stem, pin_date)
+        yield from scan_doc(doc, f.stem, pin_date, hits_fn, group_fn)
 
 
 # ── grouping, packets ─────────────────────────────────────────────────────────────────────────────

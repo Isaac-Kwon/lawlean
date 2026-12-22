@@ -5193,6 +5193,757 @@
    }
   }
  },
+ "scripts/codes_free.py": {
+  "description": "Checks for no-harness runs (plain Lean-core files plus NOTES.md, no IR). Design: F6_APPLY_NOHARNESS FN3-FN5.",
+  "options": [],
+  "subcommands": {
+   "all": {
+    "description": "",
+    "help": "FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage; notes-check and review too when the run has NOTES files",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lake_dir",
+      "flags": [
+       "--lake-dir"
+      ],
+      "help": "Lake project to run single files from (default: lean/ of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lake_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "check": {
+    "description": "",
+    "help": "FN5: compile, relations.jsonl, satisfiable flag",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lake_dir",
+      "flags": [
+       "--lake-dir"
+      ],
+      "help": "Lake project to run single files from (default: lean/ of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lake_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "coverage": {
+    "description": "",
+    "help": "FN3: units of a listing that the Lean files do not cover",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "notes-check": {
+    "description": "",
+    "help": "FR2: validate NOTES files against the schema and the Lean sources",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "strict",
+      "flags": [
+       "--strict"
+      ],
+      "help": "exit 1 when there are errors",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "strict",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "record": {
+    "description": "",
+    "help": "FN4: lineage block of a no-harness run manifest",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lake_dir",
+      "flags": [
+       "--lake-dir"
+      ],
+      "help": "Lake project to run single files from (default: lean/ of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lake_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "manifest_out",
+      "flags": [
+       "--manifest-out"
+      ],
+      "help": "write the manifest with the lineage block to this file",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "manifest_out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "in_place",
+      "flags": [
+       "--in-place"
+      ],
+      "help": "update manifest.json of the run itself",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "in_place",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "dry_run",
+      "flags": [
+       "--dry-run"
+      ],
+      "help": "print the lineage JSON only (the default without the other two)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dry_run",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "check_json",
+      "flags": [
+       "--check-json"
+      ],
+      "help": "check.json of an earlier check, for the compile result",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "check_json",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_axioms",
+      "flags": [
+       "--no-axioms"
+      ],
+      "help": "skip the `#print axioms` compile",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_axioms",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "review": {
+    "description": "",
+    "help": "FR3: review.jsonl and review_sheet.md from NOTES, coverage and relations",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "relations",
+      "flags": [
+       "--relations"
+      ],
+      "help": "relations.jsonl of an earlier check (default: recomputed from the Lean files)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "relations",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "coverage",
+      "flags": [
+       "--coverage"
+      ],
+      "help": "coverage.jsonl of an earlier coverage run (default: recomputed)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "coverage",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/codes_judge.py": {
   "description": "F6.6 judge harness for the 육법 interpretation records. Calls no model.",
   "options": [],
@@ -6774,6 +7525,166 @@
     "subcommands": {}
    }
   }
+ },
+ "scripts/modal_study.py": {
+  "description": "HS3: the modal study. Classes every clause-final predicate of the pinned legalize-kr text by the harness's own modality",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "read only the first N law files (trial)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 30000,
+    "dest": "target",
+    "flags": [
+     "--target"
+    ],
+    "help": "about this many sample lines over all sampled modalities",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "target",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 20261222,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "sampling seed",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "scan processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 10,
+    "dest": "min_group",
+    "flags": [
+     "--min-group"
+    ],
+    "help": "verb groups with fewer distinct sentences are pooled as (rare)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "min_group",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 500,
+    "dest": "rare_cap",
+    "flags": [
+     "--rare-cap"
+    ],
+    "help": "sample cap of each modality's (rare) pool",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "rare_cap",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "include_cannot",
+    "flags": [
+     "--include-cannot"
+    ],
+    "help": "also sample and pack the cannot modality (done by HS1)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "include_cannot",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (trial, no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines (the default)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
  },
  "scripts/numeric_ranges.py": {
   "description": "Numeric variance and hierarchy ranges (XK11+XK13). Reads, never calls a model.",
@@ -9701,6 +10612,99 @@
       "metavar": null,
       "multiple": false,
       "name": "rules",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "holders": {
+    "description": "Rights/duties holder changes between neighbouring sentences, paragraphs and articles (국민 vs 누구든지, 피고인 vs 피의자)",
+    "help": "FN7: Rights/duties holder changes between neighbouring sentences, paragraphs and articles (국민 vs 누구든지, 피고인 vs 피의자)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
       "positional": false,
       "required": true,
       "type": "str"

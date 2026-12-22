@@ -12,7 +12,7 @@ import copy
 import random
 import re
 
-from .packets import make_packet, packet_id, statute_text
+from .packets import dedupe_records, make_packet, packet_id, require_text, statute_text, unique_ids
 
 MODALITY = [("하여서는 아니 된다", "하여야 한다"), ("하여야 한다", "하여서는 아니 된다"), ("할 수 있다", "하여야 한다"),
             ("해서는 안 된다", "해야 한다"), ("해야 한다", "해서는 안 된다"), ("may not", "shall"), ("must not", "must"),
@@ -84,7 +84,7 @@ def _apply(op: str, reading: list[str], rng: random.Random):
 def make_mutants(records: list[dict], seed: int, texts: dict | None = None, n: int | None = None) -> tuple[list[dict], dict]:
     """One mutant per record at most, operators tried in seeded random order. Returns (packets, key entries)."""
     rng = random.Random(seed ^ 0x5EED)
-    recs = list(records)
+    recs, _ = dedupe_records(records)
     rng.shuffle(recs)
     packets, key, skipped = [], {}, 0
     for r in recs:
@@ -94,6 +94,7 @@ def make_mutants(records: list[dict], seed: int, texts: dict | None = None, n: i
         if text is None:
             skipped += 1
             continue
+        require_text(r["unit_id"], text)
         ops = list(OPERATORS)
         rng.shuffle(ops)
         reading = [x if isinstance(x, str) else str(x.get("text", x)) for x in r.get("reading") or []]
@@ -110,6 +111,7 @@ def make_mutants(records: list[dict], seed: int, texts: dict | None = None, n: i
                 break
         else:
             skipped += 1
+    unique_ids(packets, key)
     return packets, key
 
 

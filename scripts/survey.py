@@ -11,6 +11,7 @@
   python scripts/survey.py bodies           --graph <graph run>                                        (PA9)
   python scripts/survey.py style            --graph <graph run>                                        (PA3)
   python scripts/survey.py penalty         --graph <graph run> --rules <extract_rules run>            (PA5)
+  python scripts/survey.py holders          --graph <graph run>                                        (FN7)
   python scripts/survey.py boilerplate      --graph <graph run>                                        (PA6)
 
 A run is an id under out/runs or a directory; files a run does not hold itself (laws, units, parsed/ of a graph
@@ -37,7 +38,7 @@ from lawlean.survey import common                                      # noqa: E
 
 SEED = 20261213
 MODULES = {"network": "network", "complexity": "complexity", "abbrev": "abbrev", "delegation-scope": "delegscope",
-           "legal-checks": "legalrun", "procedure-periods": "periods", "bodies": "bodies", "style": "style", "boilerplate": "boilerplate", "penalty": "penalty"}
+           "legal-checks": "legalrun", "procedure-periods": "periods", "bodies": "bodies", "style": "style", "boilerplate": "boilerplate", "penalty": "penalty", "holders": "holders"}
 OPTIONS = {"network": ("analyses",), "delegation-scope": ("rules",), "procedure-periods": ("legal",), "penalty": ("rules",)}
 HELP = {"analyses": "analyses run, for the hub_laws cross-check", "rules": "extract_rules run with the rule records",
         "legal": "legal-checks run with legal/periods.jsonl"}
@@ -50,6 +51,7 @@ SUBS = {
     "style": ("PA3", "survey_style", "Plain-language and style review candidates by a pinned rule table"),
     "boilerplate": ("PA6", "survey_boilerplate", "Boilerplate clusters (shingles + MinHash), deviants, 양벌규정 without the due-care proviso"),
     "penalty": ("PA5", "survey_penalty", "Penalty proportionality on sanction records (provisional, owner must confirm the ratio table)"),
+    "holders": ("FN7", "holders", "Rights/duties holder changes between neighbouring sentences, paragraphs and articles (국민 vs 누구든지, 피고인 vs 피의자)"),
     "bodies": ("PA9", "survey_bodies", "Registry of bodies created by statute, their references, near-duplicate names"),
     "procedure-periods": ("PA8", "survey_procedure_periods", "The same procedure with different periods, by procedure noun"),
 }

@@ -1156,6 +1156,9 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.survey-legal-checks": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
     "analysis.survey-penalty": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
     "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
+    "analysis.cannot-study": "말뭉치의 모든 '~할 수 없다' 꼴을 붙는 동사별로 묶고 라벨링용 묶음을 만듦 (HS1)",
+    "analysis.modal-study": "하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)",
+    "analysis.survey-holders": "인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7)",
     "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-similar": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
@@ -1218,6 +1221,12 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.codes-build-coverage": "채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3)",
     "analysis.codes-record-check": "기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)",
     "analysis.codes-judge-packets": "기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6)",
+    "analysis.codes-free-coverage": "하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3)",
+    "analysis.codes-free-record": "하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)",
+    "analysis.codes-free-check": "하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)",
+    "analysis.codes-free-notes-check": "하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)",
+    "analysis.codes-free-review": "하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3)",
+    "analysis.codes-free-all": "하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (FN3, FN4, FN5)",
     "analysis.codes-judge-read": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
     "analysis.cannot-study": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
     "analysis.codes-chunks": "여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)",
@@ -1522,4 +1531,30 @@ KO.update({
     "verdict files written by the judge": "판정자가 쓴 판정 파일을 지정합니다.",
     "print only the result line of each file, not each problem": "문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다.",
     "interpretation record files (units.jsonl) to validate": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
+})
+KO.update({
+    "about this many sample lines over all sampled modalities": "표본으로 뽑는 줄의 수(표본을 뽑는 모든 양태의 합계, 대략).",
+    "sampling seed": "표본 추출의 시드.",
+    "scan processes (1 = in this process)": "읽기 프로세스 수(1이면 이 프로세스에서 처리).",
+    "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
+    "verb groups with fewer distinct sentences are pooled as (rare)": "서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다.",
+    "sample cap of each modality's (rare) pool": "양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한.",
+})
+KO.update({
+    "no-harness run to examine (id under out/runs or directory)": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+    "write the outputs here instead of a new run": "새 실행 대신 이 디렉터리에 결과를 씁니다.",
+    "units listing (units_<code>.jsonl) or the codes_units run holding it": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+    "code name of the listing when --units is a run directory": "--units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다.",
+    "article range to check, e.g. 1-39 (default: all)": "점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다.",
+    "Lake project to run single files from (default: lean/ of the workspace)": "파일을 하나씩 실행할 Lake 프로젝트를 지정합니다. 기본값은 작업 공간의 lean/입니다.",
+    "write the manifest with the lineage block to this file": "출처 블록을 넣은 매니페스트를 이 파일에 씁니다.",
+    "update manifest.json of the run itself": "실행 자체의 manifest.json을 고쳐 씁니다.",
+    "print the lineage JSON only (the default without the other two)": "출처 JSON만 출력합니다(나머지 둘이 없으면 기본값).",
+    "check.json of an earlier check, for the compile result": "컴파일 결과를 가져올 이전 검사의 check.json을 지정합니다.",
+    "skip the `#print axioms` compile": "`#print axioms` 컴파일을 건너뜁니다.",
+})
+KO.update({
+    "exit 1 when there are errors": "오류가 있으면 종료 코드 1로 끝냅니다.",
+    "relations.jsonl of an earlier check (default: recomputed from the Lean files)": "이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다.",
+    "coverage.jsonl of an earlier coverage run (default: recomputed)": "이전 포함 검사의 coverage.jsonl을 지정합니다. 기본값은 다시 계산합니다.",
 })
