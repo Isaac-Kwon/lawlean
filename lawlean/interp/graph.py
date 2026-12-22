@@ -38,7 +38,8 @@ def level_of(uid: str) -> str:
 class Graph:
     """laws.jsonl and units.jsonl of a graph run, and the names a citation may use."""
 
-    def __init__(self, job: Job, old_names: dict[str, str] | None = None) -> None:
+    def __init__(self, job: Job, old_names: dict[str, str] | None = None, treaties=None) -> None:
+        self.treaties = treaties      # LG8d option, off by default: a treaty index (extract.units.load_treaties)
         self.laws = job.laws()
         self.units: set[str] = set()
         self.deleted: set[str] = set()
@@ -80,7 +81,8 @@ class Graph:
         """Citations of statutes that carry a law name (「」 or before the article, or "같은 법"): {law_id, law_uid, uid,
         surface, name, old_name}. `uid` names the unit cited, or the law when no article follows."""
         out = []
-        ctx = Ctx(law_id="", parent_law_id=None, root_law_id=None, article=(1, 0), lookup=self.lookup)
+        ctx = Ctx(law_id="", parent_law_id=None, root_law_id=None, article=(1, 0), lookup=self.lookup,
+                  treaties=self.treaties)
         for r in iter_refs(text, ctx, self.resolve):
             via = r.via.split("+")[0]
             if r.kind != "ref" or via not in ("ext", "same_law") or not r.law_id or not r.law_id[0].isdigit():

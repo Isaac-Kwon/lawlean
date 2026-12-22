@@ -2,10 +2,63 @@
 """Units of one parsed article, and the reference context of each unit."""
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 from lawlean.corpus.ids import make_uid, normalize_title
-from lawlean.graph.refs import Ctx, _strip_parens, declared_names, iter_refs
+from lawlean.graph.refs import Ctx, _strip_parens, declared_names, iter_refs, treaty_index
+from lawlean.graph.refs import RE_TREATY_NAME
+
+TREATIES_HELP = ("treaty records for resolving quoted treaty names in references (LG8d): a records file "
+                 "(.json {serial: record} or list, .jsonl) or a law.go.kr cache directory with trty/ and trtyList/; "
+                 "default: off, output unchanged / "
+                 "인용된 조약명을 해소할 조약 기록: 기록 파일(.json, .jsonl) 또는 trty/, trtyList/ 가 있는 law.go.kr 캐시 폴더. "
+                 "기본값은 끔이며, 끄면 출력이 달라지지 않는다")
+
+
+class _CacheJob:
+    """The part of officialcheck Job that treaty_records reads: the cached answers of one target of a cache directory."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    def cached(self, target: str, phase: str = ""):
+        for p in sorted((self.root / target).glob("*.json")) if (self.root / target).is_dir() else []:
+            yield json.loads(p.read_bytes())
+
+
+def _read_records(path: Path) -> dict[str, dict]:
+    if path.is_dir():
+        from lawlean.official_parse.treaty import treaty_records
+        return treaty_records(_CacheJob(path))
+    text = path.read_text(encoding="utf-8")
+    rows = [json.loads(x) for x in text.splitlines() if x.strip()] if path.suffix == ".jsonl" else json.loads(text)
+    if isinstance(rows, dict):
+        rows = [{"serial": k, **v} for k, v in rows.items()]
+    return {str(r["serial"]): {**r, "serial": str(r["serial"])} for r in rows}
+
+
+def treaty_input_hash(path: Path) -> str:
+    """sha256 of a records file, or of the files of trty/ and trtyList/ of a cache directory (relative path and bytes, in order)."""
+    path = Path(path)
+    h = hashlib.sha256()
+    if path.is_dir():
+        for p in sorted(x for t in ("trty", "trtyList") if (path / t).is_dir() for x in (path / t).glob("*.json")):
+            h.update(p.relative_to(path).as_posix().encode() + b"\0" + p.read_bytes())
+    else:
+        h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+def load_treaties(path: str | Path | None):
+    """(treaty index for Ctx.treaties, manifest input row) of a --treaties value; (None, None) when the option is off."""
+    if not path:
+        return None, None
+    path = Path(path)
+    records = _read_records(path)
+    return treaty_index(records), {"file": str(path), "sha256": treaty_input_hash(path), "type": "treaties", "records": len(records)}
 
 
 @dataclass
@@ -21,7 +74,8 @@ class Unit:
 class Laws:
     """laws.jsonl rows: names to law ids, and the parent statute of a subordinate one."""
 
-    def __init__(self, rows: list[dict]) -> None:
+    def __init__(self, rows: list[dict], treaties=None) -> None:
+        self.treaties = treaties          # LG8d option, off by default: a treaty index (load_treaties), read into Ctx.treaties
         self.by_uid = {r["uid"]: r for r in rows}
         self.names = {}
         for r in sorted(rows, key=lambda x: (x.get("status") == "시행", x.get("n_articles") or 0)):
@@ -30,6 +84,20 @@ class Laws:
     def resolve(self, name: str) -> str:
         """Law id of a cited name; an unknown name stays as "X「name」" so that it is not taken for this law."""
         return self.names.get(normalize_title(name)) or f"X「{name}」"
+
+
+    def resolver(self):
+        """The name resolver for iter_refs. With a treaty index, a quoted treaty name that the index knows is left unresolved (None), so that the
+        reference resolver tags it a treaty (LG8c); every other name resolves as `resolve` does."""
+        if self.treaties is None:
+            return self.resolve
+
+        def resolve(name: str) -> str | None:
+            if normalize_title(name) not in self.names and RE_TREATY_NAME.search(name.strip()) \
+                    and self.treaties.resolve(name.strip())[0] != "unresolved":
+                return None
+            return self.resolve(name)
+        return resolve
 
 
 class Article:
@@ -76,7 +144,8 @@ class Article:
         """(text without parentheticals, [(start, end, Ref)]) of the citations in `text`, read at unit `u`."""
         plain = _strip_parens(text)
         ctx = Ctx(aliases=self.aliases, articles=articles or [], law_id=self.law_id, parent_law_id=self.parent,
-                  root_law_id=self.root, article=self.num, paragraph=u.paragraph, item=u.item, is_rule=self.is_rule)
-        out = [(r.start, r.start + len(r.surface), r) for r in iter_refs(plain, ctx, self.laws.resolve)
+                  root_law_id=self.root, article=self.num, paragraph=u.paragraph, item=u.item, is_rule=self.is_rule,
+                  treaties=self.laws.treaties)
+        out = [(r.start, r.start + len(r.surface), r) for r in iter_refs(plain, ctx, self.laws.resolver())
                if r.kind == "ref" and (r.parts or r.via != "relative")]
         return plain, sorted(out, key=lambda x: x[0])
