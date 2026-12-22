@@ -5029,6 +5029,24 @@
    "summary_ko": "백엔드 풀이 일일 사용량을 기록하는 파일.",
    "type": "path"
   },
+  "LAWLEAN_PRIVACY_DENYLIST": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Comma- or newline-separated host or account names that the interpretation export replaces by a host placeholder.",
+   "summary_ko": "해석 내보내기가 호스트 자리표시자로 바꿀 호스트나 계정 이름(쉼표나 줄바꿈으로 구분).",
+   "type": "string"
+  },
+  "LAWLEAN_PRIVACY_DENYLIST_FILE": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "File with one host or account name per line (# comments) for the interpretation export.",
+   "summary_ko": "해석 내보내기에 쓸, 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석).",
+   "type": "path"
+  },
   "LAWLEAN_REPO": {
    "allowed": null,
    "default": null,
@@ -21318,6 +21336,8 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
@@ -21364,6 +21384,8 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
@@ -21410,6 +21432,8 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",

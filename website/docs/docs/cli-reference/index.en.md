@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 213 commands, 2620 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 213 commands, 2632 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -49,6 +49,8 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_OUT_RESERVE` | user | `integer` |  | Tokens kept free for the answer. | 8192 with thinking, 3072 without. | 17 |
 | `LAWLEAN_PIN_SLOTS` | user | `tuple | count | 0` | `tuple` | How the slots of an ir answer are fixed by the schema. | tuple is used. | `llm.batch`, `pipeline.llm` |
 | `LAWLEAN_POOL_USAGE` | user | `path` |  | File in which a backend pool keeps its daily usage counts. | ~/.cache/lawlean/pool_usage.json is used. | 17 |
+| `LAWLEAN_PRIVACY_DENYLIST` | user | `string` |  | Comma- or newline-separated host or account names that the interpretation export replaces by a host placeholder. | Only the names given by option, by file and this machine's own host and user name are replaced. | `export.interp-index`, `export.interp-measure`, `export.interp-write` |
+| `LAWLEAN_PRIVACY_DENYLIST_FILE` | user | `path` |  | File with one host or account name per line (# comments) for the interpretation export. | A privacy-denylist.local.txt in a directory above the workspace is used when there is one. | `export.interp-index`, `export.interp-measure`, `export.interp-write` |
 | `LAWLEAN_REPO` | user | `path` |  | Root of the lawlean checkout that jobs run from. | The directory of the installed package. | all |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | Path of the JSON file that holds API keys (a variable of the same name as a key wins). | ~/.lawlean/secrets.json is used. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | Seed of the model's sampling. | 42 is used. | 17 |

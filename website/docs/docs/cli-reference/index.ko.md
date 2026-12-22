@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 213개, 옵션 2620개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 213개, 옵션 2632개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -49,6 +49,8 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_OUT_RESERVE` | user | `integer` |  | 답변을 위해 비워 두는 토큰 수. | 사고(thinking)를 켜면 8192, 끄면 3072를 씁니다. | 17 |
 | `LAWLEAN_PIN_SLOTS` | user | `tuple | count | 0` | `tuple` | ir 답변의 슬롯을 스키마로 고정하는 방식. | tuple을 씁니다. | `llm.batch`, `pipeline.llm` |
 | `LAWLEAN_POOL_USAGE` | user | `path` |  | 백엔드 풀이 일일 사용량을 기록하는 파일. | ~/.cache/lawlean/pool_usage.json을 씁니다. | 17 |
+| `LAWLEAN_PRIVACY_DENYLIST` | user | `string` |  | 해석 내보내기가 호스트 자리표시자로 바꿀 호스트나 계정 이름(쉼표나 줄바꿈으로 구분). | 옵션과 파일로 준 이름, 이 컴퓨터의 호스트 이름과 사용자 이름만 바꿉니다. | `export.interp-index`, `export.interp-measure`, `export.interp-write` |
+| `LAWLEAN_PRIVACY_DENYLIST_FILE` | user | `path` |  | 해석 내보내기에 쓸, 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석). | 작업 공간 위쪽 디렉터리에 privacy-denylist.local.txt가 있으면 그것을 씁니다. | `export.interp-index`, `export.interp-measure`, `export.interp-write` |
 | `LAWLEAN_REPO` | user | `path` |  | 작업을 실행할 lawlean 체크아웃의 루트. | 설치된 패키지가 있는 디렉터리를 씁니다. | 전체 |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | API 키를 담은 JSON 파일 경로 (키와 같은 이름의 환경 변수가 있으면 그쪽이 우선합니다). | ~/.lawlean/secrets.json을 씁니다. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | 모델 표집의 시드. | 42를 씁니다. | 17 |

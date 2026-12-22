@@ -7811,6 +7811,74 @@
      {
       "choices": null,
       "count": false,
+      "default": null,
+      "dest": "sym_run_root",
+      "flags": [
+       "--sym-run-root"
+      ],
+      "help": "a directory of older sym_run/<tag> trees (no manifests) exported as a second source with a synthesised record per tag; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "sym_run_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "",
+      "dest": "redact_hosts",
+      "flags": [
+       "--redact-hosts"
+      ],
+      "help": "comma-separated host or account names to replace by a host placeholder (more come from the privacy denylist sources)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "redact_hosts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_hosts_file",
+      "flags": [
+       "--redact-hosts-file"
+      ],
+      "help": "file with one host or account name per line (# comments); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_hosts_file",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_root",
+      "flags": [
+       "--redact-root"
+      ],
+      "help": "extra workspace root whose absolute paths become <workspace>/...; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -7912,6 +7980,74 @@
       "metavar": null,
       "multiple": false,
       "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym_run_root",
+      "flags": [
+       "--sym-run-root"
+      ],
+      "help": "a directory of older sym_run/<tag> trees (no manifests) exported as a second source with a synthesised record per tag; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "sym_run_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "",
+      "dest": "redact_hosts",
+      "flags": [
+       "--redact-hosts"
+      ],
+      "help": "comma-separated host or account names to replace by a host placeholder (more come from the privacy denylist sources)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "redact_hosts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_hosts_file",
+      "flags": [
+       "--redact-hosts-file"
+      ],
+      "help": "file with one host or account name per line (# comments); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_hosts_file",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_root",
+      "flags": [
+       "--redact-root"
+      ],
+      "help": "extra workspace root whose absolute paths become <workspace>/...; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_root",
       "positional": false,
       "required": false,
       "type": "path"
@@ -8108,6 +8244,74 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym_run_root",
+      "flags": [
+       "--sym-run-root"
+      ],
+      "help": "a directory of older sym_run/<tag> trees (no manifests) exported as a second source with a synthesised record per tag; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "sym_run_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "",
+      "dest": "redact_hosts",
+      "flags": [
+       "--redact-hosts"
+      ],
+      "help": "comma-separated host or account names to replace by a host placeholder (more come from the privacy denylist sources)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "redact_hosts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_hosts_file",
+      "flags": [
+       "--redact-hosts-file"
+      ],
+      "help": "file with one host or account name per line (# comments); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_hosts_file",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_root",
+      "flags": [
+       "--redact-root"
+      ],
+      "help": "extra workspace root whose absolute paths become <workspace>/...; repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
      },
      {
       "choices": null,

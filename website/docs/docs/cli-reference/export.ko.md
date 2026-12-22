@@ -115,7 +115,7 @@ lawlean-cli export index --job
 
 <a href="../command-flow/#export.interp-index">명령 흐름</a>
 
-환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **예시**
 
@@ -129,6 +129,10 @@ lawlean-cli export interp-index
 | `--map` | `path` |  |  | 자유 입력 (path) | 실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일). |
 | `--producer-override` | `path` |  |  | 자유 입력 (path) | 단계 지도 위에 덮어 쓸 단계, 실행, 모델 규칙 배치를 담은 JSON 파일 (코드를 고치지 않고 어긋남을 바로잡음). |
 | `--complete-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | 매니페스트 상태가 완료가 아닌 실행(진행 중, 실패, 중단)을 건너뜀. |
+| `--sym-run-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 매니페스트가 없는 옛 `sym_run` 태그 디렉터리들이 있는 곳을 지정합니다. 태그마다 합성한 기록을 붙여 두 번째 원천으로 내보내며 여러 번 쓸 수 있습니다. |
+| `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
+| `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
@@ -145,7 +149,7 @@ lawlean-cli export interp-index
 
 <a href="../command-flow/#export.interp-measure">명령 흐름</a>
 
-환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **예시**
 
@@ -159,6 +163,10 @@ lawlean-cli export interp-measure
 | `--map` | `path` |  |  | 자유 입력 (path) | 실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일). |
 | `--producer-override` | `path` |  |  | 자유 입력 (path) | 단계 지도 위에 덮어 쓸 단계, 실행, 모델 규칙 배치를 담은 JSON 파일 (코드를 고치지 않고 어긋남을 바로잡음). |
 | `--complete-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | 매니페스트 상태가 완료가 아닌 실행(진행 중, 실패, 중단)을 건너뜀. |
+| `--sym-run-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 매니페스트가 없는 옛 `sym_run` 태그 디렉터리들이 있는 곳을 지정합니다. 태그마다 합성한 기록을 붙여 두 번째 원천으로 내보내며 여러 번 쓸 수 있습니다. |
+| `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
+| `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 보고서를 글 대신 JSON으로 출력. |
 | `--top` | `integer` | `15` |  | 자유 입력 (number) | 나열할 가장 큰 파일의 수. |
@@ -177,7 +185,7 @@ lawlean-cli export interp-measure
 
 <a href="../command-flow/#export.interp-write">명령 흐름</a>
 
-환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **예시**
 
@@ -195,6 +203,10 @@ lawlean-cli export interp-write
 | `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | 내보내기를 계획해 개수만 출력하고 아무것도 쓰지 않음. |
 | `--split-bytes` | `integer` |  |  | 자유 입력 (number) | 이 바이트 수를 넘는 파일을 법령별로 나눔 (기본값: 단계 지도의 50 MB). |
 | `--allow-data-repo` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경로에 lawlean-data가 든 대상 디렉터리를 허용함. |
+| `--sym-run-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 매니페스트가 없는 옛 `sym_run` 태그 디렉터리들이 있는 곳을 지정합니다. 태그마다 합성한 기록을 붙여 두 번째 원천으로 내보내며 여러 번 쓸 수 있습니다. |
+| `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
+| `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
