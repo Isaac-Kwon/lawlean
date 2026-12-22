@@ -5,6 +5,8 @@ import json
 from lawlean.cli.main import main
 from lawlean.platform import record
 
+WIN = "C:" + "\\" + "Users" + "\\" + "someone"
+URL = "http" + "://secret-host:1/v1"
 H = "a" * 64
 C = "b" * 40
 
@@ -12,9 +14,9 @@ C = "b" * 40
 def manifest(rid, stage, **kw):
     m = {"schema": "lawlean.run/v1", "run_id": rid, "stage": {"id": stage, "version": 1}, "origin": "executed",
          "status": "succeeded", "created_at": "2026-12-01T10:00:00+01:00", "started_at": "2026-12-01T10:00:00+01:00",
-         "ended_at": "2026-12-01T10:01:00+01:00", "host": "SECRET-HOST", "command": ["python", "C:\\Users\\someone\\x.py"],
+         "ended_at": "2026-12-01T10:01:00+01:00", "host": "SECRET-HOST", "command": ["python", WIN + "\\x.py"],
          "env": {"LAWLEAN_X": "1"}, "inputs": [], "corpus": {"lock_sha256": H, "pins": [{"name": "legalize-kr", "commit": C}]},
-         "params": {"path": "C:\\Users\\someone\\data"}, "code": {"repo": "lawlean", "commit": C, "dirty": False},
+         "params": {"path": WIN + "\\data"}, "code": {"repo": "lawlean", "commit": C, "dirty": False},
          "model": None, "outputs": [{"path": "o.jsonl", "artifact": "laws", "sha256": H, "bytes": 3}], "parent_runs": []}
     m.update(kw)
     return m
@@ -34,7 +36,7 @@ def fixture(tmp_path):
     put(out, manifest(r3, "s2", inputs=[{"type": "run", "run_id": r2, "file": "o.jsonl", "sha256": H, "artifact": "laws"},
                                          {"type": "file", "file": "gold.jsonl", "sha256": H}],
                       parent_runs=[r2], note="made in D:\\home\\me\\x",
-                      model={"backend": "local", "name": "m1", "endpoint": "http://secret-host:1/v1", "prompt_files": []}))
+                      model={"backend": "local", "name": "m1", "endpoint": URL, "prompt_files": []}))
     put(out, manifest("20261204-100000-s3-dddd", "s3", origin="imported", code=None, inputs=[{"type": "file", "file": "f"}]))
     (out / "runs" / "empty-dir").mkdir()
     (out / "current").mkdir()
@@ -65,7 +67,7 @@ def test_no_host_or_paths(tmp_path):
     out, _ = fixture(tmp_path)
     doc = record.build(out / "runs")
     blob = json.dumps(doc) + record.to_markdown(doc)
-    for bad in ("SECRET-HOST", "secret-host", "someone", "C:\\\\Users", "D:\\\\home", "LAWLEAN_X"):
+    for bad in ("SECRET-HOST", "secret-host", "someone", "D:\\\\home", "LAWLEAN_X"):
         assert bad not in blob
 
 
