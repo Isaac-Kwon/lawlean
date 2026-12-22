@@ -1,0 +1,63 @@
+{
+ "schema": "lawlean.codes-unit/v1",
+ "unit_id": "L001444.A1",
+ "code": "헌법",
+ "unit_text_hash": "0884d8f08a37fa7315651fa47841c52c5fa7dcffa2b7b240418d13ccc0770170",
+ "corpus_pin": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+ "future_tag": null,
+ "reading": [
+  {
+   "text": "The state form is a democratic republic.",
+   "part": "P1"
+  },
+  {
+   "text": "Sovereignty rests with the people and all state power derives from them.",
+   "part": "P2"
+  }
+ ],
+ "assumptions": [
+  {
+   "name": "SovereigntyLocus",
+   "claim": "Sovereignty is read as the source of legitimacy of state power, not as a rule for a single decision.",
+   "basis": "The second paragraph says power derives from the people.",
+   "alternative": "Sovereignty as an enforceable individual right."
+  }
+ ],
+ "questions": [
+  "Whether the first paragraph states a binding rule or a principle only."
+ ],
+ "xrefs": [
+  {
+   "kind": "특칙",
+   "target": "L001444.A10",
+   "note": "Rights are concretized later."
+  }
+ ],
+ "candidates": [
+  {
+   "kind": "gap",
+   "text": "No operative effect is stated for the first paragraph.",
+   "related": [
+    "L001222.A1.P1"
+   ]
+  }
+ ],
+ "precedent_hooks": [
+  {
+   "term": "민주공화국",
+   "settles": "What a court treats as the minimum content of the republican form."
+  }
+ ],
+ "lean_name": "Constitution.Article1",
+ "lean_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "lineage": {
+  "model": {
+   "name": "fable",
+   "version": "hand fixture"
+  },
+  "run_id": "20261222-120000-f6-fixture",
+  "chunk_id": "constitution-001",
+  "repairs": [],
+  "superseded_by": null
+ }
+}
