@@ -78,6 +78,7 @@
     <a href="#/map" aria-current={router.route.view === "map" ? "page" : undefined}>{t("Map")}</a>
     <a href="#/structure/matrix" aria-current={router.route.view === "structure" ? "page" : undefined}>{t("Structure overview")}</a>
     <a href="#/charts" aria-current={router.route.view === "charts" ? "page" : undefined}>{t("Charts")}</a>
+    <a href="#/tax" aria-current={router.route.view === "tax" ? "page" : undefined}>{t("Tax chain")}</a>
     <a href="#/precedents" aria-current={router.route.view === "precedents" ? "page" : undefined}>{t("Decisions")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
@@ -138,6 +139,8 @@
     {#await import("./views/StructureView.svelte") then m}<m.default {source} tab={router.route.tab} />{/await}
   {:else if router.route.view === "read"}
     {#await import("./views/ReadView.svelte") then m}<m.default {source} uid={router.route.uid} />{/await}
+  {:else if router.route.view === "tax"}
+    {#await import("./views/TaxView.svelte") then m}<m.default {source} arg={router.route.arg} />{/await}
   {:else if router.route.view === "duties"}
     {#await import("./views/DutiesView.svelte") then m}<m.default {source} law={router.route.law} />{/await}
   {:else if router.route.view === "ego"}
