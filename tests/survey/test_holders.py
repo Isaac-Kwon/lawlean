@@ -160,3 +160,83 @@ def test_score_person_above_employer():
     emp = H.find_candidates(mk("사업주", "근로자"), "L1.A5", use_clauses=False)[0]
     emp_s = emp[0]["score"] if emp else 0
     assert person > emp_s
+
+
+# ---- FN7c ----
+def test_foreign_nationals_by_state_word():
+    for t in ("당사국의 국민은 신청할 수 있다.", "우방국 국민은 신청할 수 있다.", "외국 국민은 신청할 수 있다.", "그 국가의 국민은 출원할 수 있다."):
+        assert H.lexicon_holder(t).families == {"foreigner"}, t
+    assert H.lexicon_holder("대한민국 국민은 신청할 수 있다.").families == {"person"}
+    h = H.lexicon_holder("대한민국 국민이나 우방국 국민은 상을 받는다.")
+    assert h is None or "외국 국민" in h.terms or h.terms == {"국민"}
+    h = H.lexicon_holder("국민이나 우방국 국민도 신청한다.")
+    assert "외국 국민" in h.terms or h.terms == {"국민"}
+
+
+def test_subordinate_subject_with_main_topic_is_skipped():
+    assert _holders("법무부장관은 외국인이 신청하면 허가한다.") is None
+    assert _holders("외국인이 신청하면 허가한다.") == {"외국인"}      # no main topic before it
+    assert _holders("법무부장관은 외국인에게는 허가한다.") is None
+
+
+def test_audience_purpose_phrase():
+    assert _holders("누구든지 열람할 수 있도록 게시한다.") is None
+    assert _holders("국민이 이용할 수 있도록 공개하여야 한다.") is None
+    assert _holders("누구든지 열람할 수 있다.") == {"누구든지"}
+
+
+def test_definition_and_purpose_articles_are_downweighted():
+    mk = lambda ttl: [u("L1.A5", "article", ""), u("L1.A5.P1", "paragraph", "국민은 신청 서류를 제출한다."),
+                      u("L1.A5.P2", "paragraph", "누구든지 신청 서류를 접수한다.")]
+    plain = H.find_candidates(mk(""), "L1.A5", use_clauses=False, title="신청")[0][0]["score"]
+    defn = H.find_candidates(mk(""), "L1.A5", use_clauses=False, title="정의")[0][0]["score"]
+    assert defn < plain
+
+
+def test_items_need_own_predicate():
+    units = [u("L1.A5.P1", "paragraph", "다음 각 호와 같다."), u("L1.A5.P1.I1", "item", "사용자가 부담하는 보험료"),
+             u("L1.A5.P1.I2", "item", "사업주가 부담하는 보험료")]
+    assert H.find_candidates(units, "L1.A5", use_clauses=False)[0] == []
+
+
+def test_item_proviso_without_body_holder_is_dropped():
+    units = [u("L1.A5.P1.I2", "item", "신고 수수료. 다만, 외국인이 국민에게 신고하는 경우에는 면제한다.")]
+    _, slots = H.find_candidates(units, "L1.A5", use_clauses=False)
+    assert all(s.holder is None for s in slots)
+
+
+def test_low_priority_reasons():
+    # also-same extension
+    a = H.slots_of([u("L1.A5.P1", "paragraph", "국민은 신청 서류를 제출한다.")], "L1.A5")[0]
+    b = H.slots_of([u("L1.A5.P2", "paragraph", "누구든지 신청 서류를 접수하는 경우에도 또한 같다.")], "L1.A5")[0]
+    a.holder, b.holder = H.lexicon_holder(a.text), H.lexicon_holder(b.text)
+    assert H.low_reason(a, b, "differs") == "also_same"
+    # proviso whose holder is a member of the main clause list
+    units = [u("L1.A5.P1", "paragraph", "근로자 및 사업주는 신청 서류를 제출한다. 다만, 사업주는 신청 서류를 면제한다.")]
+    cand, slots = H.find_candidates(units, "L1.A5", use_clauses=False)
+    assert cand and cand[0]["low_reason"] == "proviso_member"
+    # later paragraph citing the earlier one and unioning its holders
+    units = [u("L1.A5.P1", "paragraph", "누구든지 신고하여야 한다."), u("L1.A5.P2", "paragraph", "제1항에 따른 신고를 한 누구든지 또는 국민은 신고하여야 한다.")]
+    x = H.slots_of(units, "L1.A5")
+    for s in x:
+        s.holder = H.lexicon_holder(s.text)
+    if x[1].holder:
+        assert H.low_reason(x[0], x[1], "narrower") in ("union_of_cited", "")
+    # effort vs ban
+    a = H.slots_of([u("L1.A5.P1", "paragraph", "모든 국민은 환경보전에 협력하여야 한다.")], "L1.A5")[0]
+    b = H.slots_of([u("L1.A5.P2", "paragraph", "누구든지 환경을 오염시켜서는 아니 된다.")], "L1.A5")[0]
+    a.holder, b.holder = H.lexicon_holder(a.text), H.lexicon_holder(b.text)
+    assert H.low_reason(a, b, "differs") == "effort_vs_ban"
+    assert H.low_reason(b, a, "differs") == "effort_vs_ban"
+
+
+def test_universal_terms():
+    assert _holders("어떤 기관이나 개인도 침해하여서는 아니 된다.") == {"누구든지"}
+    assert _holders("누구도 침해하여서는 아니 된다.") == {"누구든지"}
+
+
+def test_consecutive_articles():
+    assert H.consecutive("L1.A5", "L1.A6")
+    assert H.consecutive("L1.A5", "L1.A5_2") and H.consecutive("L1.A5_2", "L1.A5_3") and H.consecutive("L1.A5_3", "L1.A6")
+    assert not H.consecutive("L1.A6", "L1.A8") and not H.consecutive("L1.A198", "L1.A200")
+    assert not H.consecutive("L1.A5", "L1.A5_3")

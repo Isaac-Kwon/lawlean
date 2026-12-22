@@ -29,11 +29,14 @@ EXTRA_INPUTS: tuple = ()
 THRESHOLD = 0.30           # candidates below this score are not written
 ADJ_MIN_SHARED = 3        # adjacent articles: shared key terms needed (2 when both holders are rights holders: person, accused, foreigner, victim)
 ADJ_MIN_JACCARD = 0.10
+LOW_TITLES = {"목적", "기본이념", "기본원칙", "정의", "용어의 정의", "목적 등", "기본 이념"}   # down-weighted articles
 LOW_FAMILIES = {"public", "official"}   # public ~ public pairs go to low_priority.tsv
 MAX_DIST = 4               # slots apart within one group
 # ---- lexicon: surface -> (canonical, family) ----
 LEX: dict[str, tuple[str, str]] = {
     "모든 국민": ("국민", "person"), "국민": ("국민", "person"), "재외국민": ("재외국민", "person"),
+    "어떤 기관이나 개인": ("누구든지", "person"), "어떠한 기관이나 개인": ("누구든지", "person"), "어느 누구": ("누구든지", "person"),
+    "누구": ("누구든지", "person"),
     "누구든지": ("누구든지", "person"), "누구나": ("누구든지", "person"), "모든 사람": ("모든 사람", "person"),
     "모든 주민": ("주민", "person"), "주민": ("주민", "person"), "개인": ("개인", "person"),
     "형사피의자": ("형사피의자", "accused"), "형사피고인": ("형사피고인", "accused"),
@@ -81,7 +84,35 @@ RE_NEG = re.compile(r"\s*(?:아닌|아니한|아니하는|외의)")
 RE_COND_AFTER = re.compile(r"[^.]*?(?:경우|때|면)(?:[에는도]|\s)")
 RE_HOMONYM_INSPECT = re.compile(r"검사(?:를|에|의|ㆍ|결과|기관|기준|방법|항목|대상|수수료|신청|비용|원)|(?:정기|수시|안전|자체|품질|성능|확인|사용전)\s*검사")
 RE_HOMONYM_USER = re.compile(r"(?:시설|설비|제품|가스|장비|기계|기구|건축물|시스템|서비스|프로그램|컴퓨터|물품|선박|차량)\w*\s*(?:의\s*)?사용자")
-RE_FOREIGN_NAT = re.compile(r"(?<!대한민)(?<!민)국(?:가)?의\s*(?:모든\s*)?$|(?<![가-힣])그\s*국가의\s*$")
+RE_LAST_WORD = re.compile(r"([가-힣]+)\s*(?:모든\s*)?$")
+RE_PURPOSE_AUDIENCE = re.compile(r"[^.]*?(?:이용|열람|확인|접근|조회|알|볼)[가-힣]*\s*수\s*있도록")
+RE_ALSO_SAME = re.compile(r"또한\s*같다|도\s*같다")
+RE_CITES_PARA = re.compile(r"제\d+항")
+RE_EFFORT = re.compile(r"(?:노력|협력)하여야")
+RE_BAN = re.compile(r"아니\s*된다|아니한다|못한다|할\s*수\s*없다")
+RE_DEF_END = re.compile(r"(?:을|를)\s*말한다")
+
+
+def foreign_before(pre: str) -> bool:
+    """True when the word before a 국민 is a state: 외국, 당사국의, 우방국, 국가의, 그 국가의 (not 대한민국)."""
+    m = RE_LAST_WORD.search(pre)
+    if not m:
+        return False
+    tok = m.group(1)
+    if len(tok) > 1 and tok.endswith("의"):
+        tok = tok[:-1]
+    if tok.endswith("민국") or tok in ("전국", "우리나라"):
+        return False
+    return tok.endswith("국") or tok == "국가" or tok.endswith("국가")
+
+
+def has_topic(pre: str) -> bool:
+    """A topic-marked subject (…은/는, not …에는) in `pre`: the main clause already has its subject."""
+    if not re.search(r"[은는]\s", pre):
+        return False
+    from lawlean.nlp.clauses import kiwi
+    toks = kiwi().tokenize(pre)
+    return any(t.tag == "JX" and t.form in ("은", "는") and not (i and toks[i - 1].tag == "JKB") for i, t in enumerate(toks))
 RE_AUDIENCE = re.compile(r"(?:일반|불특정)\s*$")
 
 
@@ -97,6 +128,10 @@ def _reject(s: str, m, rx_is_subj: bool) -> bool:
         rest = s[m.end():]
         if RE_NEG.match(rest):
             return True
+        if RE_PURPOSE_AUDIENCE.match(rest) and not p.startswith("께서"):
+            return True                        # "누구든지 열람할 수 있도록": the audience of a notice
+        if p in ("이", "가") and has_topic(pre):
+            return True                        # subordinate subject: the main clause has its own topic
         if p in ("이", "가") and RE_COND_AFTER.match(rest) and not {LEX[k][1] for k in RE_ITEM.findall(h)} <= RIGHTS_FAMILIES:
             return True                        # a rights holder in a proviso ("다만, 형사피고인이 … 때에는") stays a holder
     if "검사" in h and RE_HOMONYM_INSPECT.search(s):
@@ -124,13 +159,18 @@ def lexicon_holder(sent: str) -> Holder | None:
             break
     if not best:
         return None
-    _, h, via, pre = best
-    keys = RE_ITEM.findall(h)
-    can = frozenset(LEX[k][0] for k in keys)
-    fam = frozenset(LEX[k][1] for k in keys)
-    if can == {"국민"} and RE_FOREIGN_NAT.search(pre):
-        return Holder(frozenset(["외국 국민"]), frozenset(["foreigner"]), _norm(h), via + "/foreign_national")
-    return Holder(can, fam, _norm(h), via)
+    start, h, via, _ = best
+    can, fam, foreign = set(), set(), False
+    for it in RE_ITEM.finditer(h):
+        k = it.group(1)
+        if k in ("국민", "모든 국민") and foreign_before(s[:start + it.start()]):
+            can.add("외국 국민")
+            fam.add("foreigner")
+            foreign = True
+        else:
+            can.add(LEX[k][0])
+            fam.add(LEX[k][1])
+    return Holder(frozenset(can), frozenset(fam), _norm(h), via + ("/foreign_national" if foreign else ""))
 
 
 def clause_holder(sent: str) -> Holder | None:
@@ -195,6 +235,8 @@ class Slot:
     holder: Holder | None = None
     keys: set | None = field(default=None, repr=False)
     article: str = ""
+    title: str = ""
+    item: bool = False
 
 
 def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set, set]) -> tuple[float, dict] | None:
@@ -220,10 +262,38 @@ def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set
         sc *= 0.8
     if not fams <= RIGHTS_FAMILIES:             # person families rank above employer/business/public pairs
         sc *= 0.8 if fams & RIGHTS_FAMILIES else 0.55
+    first = lambda x: x.uid.split(".")[1:2] == ["A1"]
+    if a.title in LOW_TITLES or b.title in LOW_TITLES or first(a) or first(b):
+        sc *= 0.6                              # purpose, basic principle, definition articles
+    if RE_DEF_END.search(a.text) or RE_DEF_END.search(b.text):
+        sc *= 0.7                              # chapeau / item of a definition ("… 사람을 말한다")
     return round(sc, 4), {"closeness": close, "shared": sorted(shared)[:8], "n_shared": len(shared), "jaccard": round(jac, 3)}
 
 
-def slots_of(units: list[dict], article: str) -> list[Slot]:
+def is_proviso(text: str) -> bool:
+    return bool(re.match(r"\s*(?:다만|단)\s*[,，]", text))
+
+
+def low_reason(a: Slot, b: Slot, rel: str) -> str:
+    """Why a pair goes to the low-priority table ('' = main list)."""
+    fams = a.holder.families | b.holder.families
+    if fams <= LOW_FAMILIES:
+        return "public"
+    if RE_ALSO_SAME.search(a.text) or RE_ALSO_SAME.search(b.text):
+        return "also_same"
+    if a.uid == b.uid:
+        pa, pb = is_proviso(a.text), is_proviso(b.text)
+        if pb and not pa and b.holder.terms <= a.holder.terms or pa and not pb and a.holder.terms <= b.holder.terms:
+            return "proviso_member"
+    if rel == "narrower" and RE_CITES_PARA.search(b.text) or rel == "wider" and RE_CITES_PARA.search(a.text):
+        return "union_of_cited"
+    for x, y in ((a, b), (b, a)):
+        if x.holder.terms <= {"국민"} and RE_EFFORT.search(x.text) and "누구든지" in y.holder.terms and RE_BAN.search(y.text):
+            return "effort_vs_ban"
+    return ""
+
+
+def slots_of(units: list[dict], article: str, title: str = "") -> list[Slot]:
     """Sentence slots of one article in reading order. Slots of the article and its 항 form one group; the 호 of
     one 항 (or of one 호) form a group of their own."""
     out = []
@@ -235,15 +305,20 @@ def slots_of(units: list[dict], article: str) -> list[Slot]:
         else:
             grp = ".".join(parts[:-1])
         for si, s in enumerate(sentences(u.get("text") or "")):
-            out.append(Slot(u["uid"], si, s, grp, article=article))
+            out.append(Slot(u["uid"], si, s, grp, article=article, title=title, item=kind not in ("article", "paragraph")))
     return out
 
 
-def find_candidates(units: list[dict], article: str, use_clauses: bool = True) -> tuple[list[dict], list[Slot]]:
+def find_candidates(units: list[dict], article: str, use_clauses: bool = True, title: str = "") -> tuple[list[dict], list[Slot]]:
     """Candidate pairs within one article (units in reading order; deleted units already dropped)."""
-    slots = slots_of(units, article)
+    slots = slots_of(units, article, title)
     for s in slots:
         s.holder = lexicon_holder(s.text)
+    for s in slots:                            # items: only a sentence with its own predicate has a holder
+        if s.item and s.holder and not re.search(r"다\s*[.)]?\s*$", s.text.strip()):
+            s.holder = None
+        elif s.item and s.holder and is_proviso(s.text) and not any(o.holder and o.uid == s.uid and not is_proviso(o.text) for o in slots):
+            s.holder = None                    # a proviso of an item whose body names no holder
     if use_clauses and any(s.holder for s in slots):
         for s in slots:
             if s.holder is None and s.group == article:
@@ -300,7 +375,20 @@ def _row(a: Slot, b: Slot, r: tuple[float, dict], cross: bool) -> dict:
             "holder_b": b.holder.surface, "relation": relation(a.holder, b.holder), "via": f"{a.holder.via}/{b.holder.via}",
             "families": "/".join(sorted(a.holder.families)) + " ~ " + "/".join(sorted(b.holder.families)),
             "shared_terms": " ".join(d["shared"]), "n_shared": d["n_shared"], "closeness": d["closeness"],
-            "low": bool((a.holder.families | b.holder.families) <= LOW_FAMILIES), "text_a": a.text[:160], "text_b": b.text[:160]}
+            "low": bool(lr := low_reason(a, b, relation(a.holder, b.holder))), "low_reason": lr, "text_a": a.text[:160], "text_b": b.text[:160]}
+
+
+def _num(uid: str) -> tuple[int, int] | None:
+    m = re.search(r"\.A(\d+)(?:_(\d+))?$", uid)
+    return (int(m.group(1)), int(m.group(2) or 0)) if m else None
+
+
+def consecutive(prev: str, cur: str) -> bool:
+    """Article `cur` directly follows `prev` in the numbering (제5조 -> 제5조의2 -> 제5조의3 -> 제6조): no article skipped."""
+    p, c = _num(prev), _num(cur)
+    if not p or not c:
+        return False
+    return c == (p[0], max(p[1] + 1, 2)) or c == (p[0] + 1, 0)
 
 
 def articles(units_path, laws: dict):
@@ -334,16 +422,16 @@ def run(ctx: Ctx, life) -> dict:
         n += 1
         if n % 2000 == 0:
             ctx.progress("articles", n, 208312, item=art)
-        cand, slots = find_candidates(units, art)
+        cand, slots = find_candidates(units, art, title=title)
         st = lstat[law]
         st["articles"] += 1
         st["slots_with_holder"] += sum(1 for s in slots if s.holder)
         for s in slots:
             if s.holder:
                 hcount[laws[law]["force"]][(s.holder.via, "/".join(sorted(s.holder.families)))] += 1
-        if prev and prev[0] == law:
+        if prev and prev[0] == law and consecutive(prev[2], art):
             cand += cross_pairs(prev[1], slots)
-        prev = (law, slots)
+        prev = (law, slots, art)
         for r in cand:
             r.update(law=law, article=art, title=title)
         low_rows += [r for r in cand if r["low"]]
@@ -363,7 +451,7 @@ def run(ctx: Ctx, life) -> dict:
     for i, r in enumerate(low_rows, 1):
         r["rank"] = i
     cols = ["rank", "score", "law", "law_title", "force", "scope", "uid_a", "sent_a", "holder_a", "uid_b", "sent_b", "holder_b",
-            "relation", "families", "closeness", "n_shared", "shared_terms", "via", "title", "text_a", "text_b"]
+            "relation", "low_reason", "families", "closeness", "n_shared", "shared_terms", "via", "title", "text_a", "text_b"]
     common.write_tsv(life.out("candidates.tsv"), cols, rows)
     common.write_tsv(life.out("low_priority.tsv"), cols, low_rows)
     lrows = []
@@ -388,13 +476,18 @@ def run(ctx: Ctx, life) -> dict:
     common.write_tsv(life.out("force_split.tsv"), list(tab[0]), tab)
     hrows = [{"force": f, "via": v, "families": fam, "slots": k} for f, c in sorted(hcount.items()) for (v, fam), k in sorted(c.items())]
     common.write_tsv(life.out("holder_counts.tsv"), ["force", "via", "families", "slots"], hrows)
-    fam_pairs = Counter((r["force"], "low_priority" if r["low"] else "candidates", r["families"], r["relation"]) for r in rows + low_rows)
+    fam_pairs = Counter((r["force"], ("low:" + r["low_reason"]) if r["low"] else "candidates", r["families"], r["relation"]) for r in rows + low_rows)
     common.write_tsv(life.out("by_family_pair.tsv"), ["force", "table", "families", "relation", "n"],
                      ({"force": f, "table": t, "families": fa, "relation": rl, "n": k} for (f, t, fa, rl), k in sorted(fam_pairs.items())))
     samples = []
+    best: dict = {}
+    for r in rows:                             # rows are sorted by score: one representative per (article pair, family pair)
+        best.setdefault((article_of(r["uid_a"]), article_of(r["uid_b"]), r["families"]), r)
+    reps = list(best.values())
     for sc in ("same_unit", "same_article", "adjacent_article"):
         srows = [{"key": f"{r['uid_a']}|{r['uid_b']}", "uid": r["uid_a"], "uid_b": r["uid_b"], "law": r["law_title"], "force": r["force"],
-                  "snippet": f"{r['holder_a']} ~ {r['holder_b']} ({r['score']})", "text_a": r["text_a"], "text_b": r["text_b"]} for r in rows if r["scope"] == sc]
+                  "snippet": f"{r['holder_a']} ~ {r['holder_b']} ({r['score']})", "text_a": r["text_a"], "text_b": r["text_b"]}
+                 for r in reps if r["scope"] == sc]
         samples += common.merge_judgements(common.sample_rows(srows, "key", ctx.seed), ctx.judged, sc)
     common.write_tsv(life.out("samples.tsv"), ["group", "key", "law", "uid", "uid_b", "force", "snippet", "text_a", "text_b", "verdict", "reason"], samples)
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "threshold": THRESHOLD, "adj_min_shared": ADJ_MIN_SHARED, "adj_min_jaccard": ADJ_MIN_JACCARD, "max_dist": MAX_DIST, "laws": len(laws),
@@ -402,6 +495,6 @@ def run(ctx: Ctx, life) -> dict:
              "lexicon_terms": len(LEX), "judged": common.judged_counts(samples),
              "note": "review candidates: a changed holder may be deliberate; holder = lexicon match, else first subject candidate of nlp.clauses"}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"candidates": len(rows), "low_priority": len(low_rows), "laws_with_candidates": sum(1 for r in lrows if r["candidates"]),
+    life.counts = {"candidates": len(rows), "low_priority": len(low_rows), "sample_representatives": len(reps), "laws_with_candidates": sum(1 for r in lrows if r["candidates"]),
                    "candidates_in_force": tab[0]["candidates"], "candidates_not_yet": tab[1]["candidates"]}
     return stats
