@@ -59,20 +59,54 @@ def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+OVERLAY_DIR = "collection/inforce-20261209"       # in-force overlay of the F7 collection, under the data directory
+
+
+def overlay_file(root: Path, law: str, kind: str, overlay: Path | None = None) -> Path:
+    """Where the in-force text of a file would sit in the overlay (`kr/<law>/<kind>.md`, as 02e_inforce converts it)."""
+    return (overlay if overlay is not None else Path(root) / OVERLAY_DIR) / "kr" / law / f"{kind}.md"
+
+
 class Corpus:
-    def __init__(self, root: Path, status: str = "all"):
+    """The statute files of the chain at one reference date.
+
+    status "in_force" (default): only text in force on `today`. A file whose pinned text takes effect later is
+    replaced by its in-force text from the overlay when one exists (basis `inforce_overlay`); otherwise its units are
+    held back (status/basis `future_only`, no guess) and the later version is listed apart in `future`, counted and
+    never mixed into the chain. status "all": every pinned file as it is, units carrying their own status.
+    """
+
+    def __init__(self, root: Path, status: str = "in_force", today: str = units.PIN_DATE, overlay: Path | None = None):
         self.files: dict[tuple[str, str], units.LawFile] = {}
         self.sha: dict[tuple[str, str], str] = {}
+        self.future: list[dict] = []
+        self.today = today
         for law, kind in FILES:
-            lf = units.load(root, law, kind)
+            lf = units.load(root, law, kind, today)
             if lf is None:
                 continue
-            if status != "all":
+            sha = sha256_file(lf.path)
+            if status == "in_force" and lf.status != "in_force":
+                fut = {"law": law, "kind": kind, "effective": lf.effective, "mst": lf.mst, "units": len(lf.units),
+                       "sha256": sha, "overlay": None}
+                ov = overlay_file(root, law, kind, overlay)
+                alt = units.load(root, law, kind, today, path=ov) if ov.exists() else None
+                if alt is not None and alt.status == "in_force" and alt.units:
+                    fut["overlay"] = {"effective": alt.effective, "mst": alt.mst, "units": len(alt.units), "sha256": sha256_file(ov)}
+                    alt.basis = "inforce_overlay"
+                    alt.future = fut
+                    lf, sha = alt, sha256_file(ov)
+                else:
+                    fut["rate_table_units"] = sum(1 for u in lf.units if "┌" in u.raw or "<img" in u.raw)
+                    lf.basis, lf.future, lf.status = "future_only", fut, "future_only"
+                    lf.units = []
+                self.future.append(fut)
+            elif status not in ("all", "in_force"):
                 lf.units = [u for u in lf.units if u.status == status]
                 if not lf.units:
                     continue
             self.files[(law, kind)] = lf
-            self.sha[(law, kind)] = sha256_file(lf.path)
+            self.sha[(law, kind)] = sha
         self.by_uid = {u.uid: u for lf in self.files.values() for u in lf.units}
         self.law_ids = {law: self.files[(law, "법률")].law_id for law, k in self.files if k == "법률"}
         self.names = {normalize_title(n): i for n, i in self.law_ids.items()}
@@ -152,10 +186,10 @@ def result_of(sentence: str, ms: list[dict], defined_here: set[str]) -> str | No
 
 def build(cfg: dict, path_of, params: dict, progress) -> dict:
     root: Path = cfg["data"]
-    status = cfg.get("status", "all")
+    status = cfg.get("status", "in_force")
     forms = ops.load(cfg.get("table", ops.TABLE))
     thash = ops.table_hash(cfg.get("table", ops.TABLE))
-    c = Corpus(root, status)
+    c = Corpus(root, status, cfg.get("today", units.PIN_DATE), cfg.get("overlay"))
     c.pin = cfg.get("pin", "")
     progress({"phase": "reading", "done": len(c.files), "total": len(FILES)})
     seeds = read_seeds(cfg.get("quantities", QUANTITIES))
@@ -331,7 +365,7 @@ def build(cfg: dict, path_of, params: dict, progress) -> dict:
                 if p["status"] == "not_a_rate_table":
                     continue
                 tables.append({"id": f"table:{u.uid}", "unit": u.uid, "file": f"{u.law}/{u.kind}", "label": u.label, "heading": u.heading,
-                               "status": u.status, "parse": p["status"], "reason": p["reason"], "rows": p["rows"],
+                               "status": u.status, "basis": lf.basis, "effective": lf.effective, "parse": p["status"], "reason": p["reason"], "rows": p["rows"],
                                "quantity": rate_table_node(u, nodes),
                                "lineage": lineage(RULE + "/rate_table", c, [u.uid], thash, {"steps": ["box_drawing_parse", "exact_rationals"]})})
     for n in nodes.values():

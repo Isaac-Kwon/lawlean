@@ -105,7 +105,7 @@ def test_every_rule_example_uid_still_matches():
 
 @needs_corpus
 def test_pilot_chain_has_the_statute_text_tables_and_lineage():
-    r = chain.build({"data": DATA, "pin": "legalize-kr@test"}, None, {}, lambda s: None)
+    r = chain.build({"data": DATA, "pin": "legalize-kr@test", "status": "all"}, None, {}, lambda s: None)
     t55 = next(t for t in r["tables"] if t["unit"] == "L001565.A55.P1")
     assert t55["parse"] == "parsed" and len(t55["rows"]) == 8
     assert t55["rows"][1]["base"] == 840_000 and t55["rows"][1]["threshold"] == 14_000_000
@@ -223,3 +223,13 @@ def test_amount_itself_row_is_rate_one_and_wrapped_rate_cell_joins():
 def test_formula_box_stays_unparsed():
     p = ratetable.parse(FORMULA_BOX)
     assert p["status"] == "unparsed" and p["rows"] == []
+
+
+@needs_corpus
+def test_default_reads_no_text_after_the_reference_date():
+    r = chain.build({"data": DATA}, None, {}, lambda s: None)
+    c = r["c"]
+    assert all(lf.status != "not_yet_effective" for lf in c.files.values())
+    assert all(t["basis"] in ("pinned", "inforce_overlay") and t["status"] == "in_force" for t in r["tables"])
+    for f in c.future:
+        assert f["effective"] > "2026-12-09"
