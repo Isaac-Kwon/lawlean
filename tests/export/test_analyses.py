@@ -290,3 +290,11 @@ def test_export_re_status_from_runs(tmp_path):
     # no cc_status run: nothing written
     assert analyses.export_re_status(tmp_path / "d2", tmp_path / "empty_out", {}, lambda *_: None) == ([], [], {}) \
         if (tmp_path / "empty_out" / "runs").mkdir(parents=True) is None else False
+
+
+def test_flag_basis_read_from_units():
+    from lawlean.export import status
+    fl = status.flags_of_units([{"uid": "L1.A1.P1", "in_force": False, "effective": "2027-01-01", "flag_basis": "clause"},
+                                {"uid": "L1.A2", "in_force": False, "effective": "2027-01-01"}])
+    assert json.loads(status.flag_line("L1.A1.P1", fl["L1.A1.P1"])[1])["basis"] == "clause"
+    assert json.loads(status.flag_line("L1.A2", fl["L1.A2"])[1])["basis"] == "article"
