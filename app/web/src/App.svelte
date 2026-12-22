@@ -3,6 +3,7 @@
   import { DataSourceError } from "@lawlean/data/contract";
   import { createSource } from "@lawlean/data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
+  import "./lib/interpKo";
   import DataVersion from "./lib/DataVersion.svelte";
   import LineageDialog from "./lib/LineageDialog.svelte";
   import { router, searchHref } from "./lib/router.svelte";
@@ -145,6 +146,8 @@
     {#await import("./views/DutiesView.svelte") then m}<m.default {source} law={router.route.law} />{/await}
   {:else if router.route.view === "ego"}
     {#await import("./views/EgoView.svelte") then m}<m.default {source} uid={router.route.uid} />{/await}
+  {:else if router.route.view === "interp"}
+    {#await import("./views/InterpView.svelte") then m}<m.default {source} kind={router.route.kind} id={router.route.id} />{/await}
   {:else if router.route.view === "analysis"}
     <AnalysisView {source} arg={router.route.arg} />
   {:else}

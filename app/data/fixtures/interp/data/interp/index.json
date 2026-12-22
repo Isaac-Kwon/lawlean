@@ -1,0 +1,33 @@
+{
+ "aliases": {
+  "civil": "L011357",
+  "civil_procedure": "L900004",
+  "commercial": "L900002",
+  "constitution": "L900000",
+  "criminal": "L900003",
+  "criminal_procedure": "L900005"
+ },
+ "blobs": 14,
+ "laws": {
+  "L000001/haiku": 1,
+  "civil/free": 1
+ },
+ "lean_split": {
+  "blobs": 2,
+  "rule": "blobs named by a .lean file path are stored in the Lean tree at the same path",
+  "url": "../lean/"
+ },
+ "map_sha256": "28ee5896ba2d58e4c7f4befe0cd9908a0a31cdd4f25d61585f55bc6f3d7c2482",
+ "override_sha256": null,
+ "schema": "lawlean.interp-export-index/v1",
+ "split_files": 1,
+ "studies": [
+  "modal_label"
+ ],
+ "tracks": [
+  "harness",
+  "batch",
+  "haiku",
+  "free"
+ ]
+}

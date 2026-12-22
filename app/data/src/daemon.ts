@@ -3,7 +3,7 @@
 import {
   DataSourceError,
   type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type JobStatus, type RunStatus, type RunView, type Plan, type CliFlow, type CliScript, type FlowPlan, type CliChoices,
-  type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
+  type InterpBlob, type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
 import { ExportReader, type Fetch, type Source } from "./static";
 
@@ -113,6 +113,19 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
 
   stats(q: StatsQuery): Promise<StatsResult> {
     return this.call("POST", "/query", q);
+  }
+
+  // The interpretation outputs (interp-export.md) are published data, not part of the daemon's dataset: empty here.
+  override interpIndex(): Promise<null> {
+    return Promise.resolve(null);
+  }
+
+  override interpProvenance(): Promise<null> {
+    return Promise.resolve(null);
+  }
+
+  override interpBlob(): Promise<InterpBlob> {
+    return Promise.resolve({ kind: "missing", message: "The interpretation outputs are not available in the desktop data set." });
   }
 
   private async items<T>(path: string): Promise<T[]> {

@@ -18,7 +18,8 @@ export type Route =
   | { view: "ego"; uid: string }
   | { view: "read"; uid: string }
   | { view: "duties"; law: string }
-  | { view: "tax"; arg: string };
+  | { view: "tax"; arg: string }
+  | { view: "interp"; kind: "" | "study" | "law"; id: string };
 
 export function parseRoute(hash: string): Route {
   const [head, ...rest] = hash.replace(/^#\/?/, "").split("/");
@@ -45,6 +46,10 @@ export function parseRoute(hash: string): Route {
   if (head === "read" && arg) return { view: "read", uid: arg };
   if (head === "duties" && arg) return { view: "duties", law: arg };
   if (head === "tax") return { view: "tax", arg };
+  if (head === "interp") {
+    const [kind, ...id] = arg.split("/");
+    return kind === "study" || kind === "law" ? { view: "interp", kind, id: id.join("/") } : { view: "interp", kind: "", id: "" };
+  }
   return { view: "home" };
 }
 
@@ -56,6 +61,7 @@ export const egoHref = (uid: string) => `#/ego/${encodeURIComponent(uid)}`;
 export const readHref = (uid: string) => `#/read/${encodeURIComponent(uid)}`;
 export const dutiesHref = (law: string) => `#/duties/${encodeURIComponent(law)}`;
 export const taxHref = (arg = "") => (arg ? `#/tax/${arg.split("/").map(encodeURIComponent).join("/")}` : "#/tax");
+export const interpHref = (kind: "" | "study" | "law" = "", id = "") => (kind ? `#/interp/${kind}/${encodeURIComponent(id)}` : "#/interp");
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
 
 export const searchHref = (q: string) => `#/search/${encodeURIComponent(q)}`;

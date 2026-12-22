@@ -464,3 +464,10 @@ node of the map as well as the ids named by the bundles.
 self-judged and the independent result in one line each (counts, date, round, the judged file) and both joined in `text`
 (the family `note` when there is neither). When the independent sample was judged on a held output (the penalty outliers),
 the text says that it does not describe the published tables. The structured numbers stay in `precision`.
+
+## 10. Interpretation tree (`interp/`)
+
+Optional. Per-law and per-study stage indexes with content-addressed blobs of the interpretation outputs (four producer tracks,
+`studies/`). Layout and redaction: `docs/interp-export.md`; the viewer reads it through `InterpReader` (`datasource.ts`). `.lean`
+blobs are in the Lean tree at the same path; raw message batches are not on the Pages site. A packed tree stores each file as
+`<name>.gz`. A data set without it gives empty results.

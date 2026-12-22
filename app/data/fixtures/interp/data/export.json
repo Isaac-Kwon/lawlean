@@ -1,0 +1,6 @@
+{
+ "schema": "lawlean.export/v2",
+ "lean": {
+  "url": "../lean/"
+ }
+}

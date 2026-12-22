@@ -66,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--redact-hosts", default="", help="comma-separated host or account names to replace by a host placeholder (more come from the privacy denylist sources)")
         p.add_argument("--redact-hosts-file", type=Path, action="append", default=[], help="file with one host or account name per line (# comments); repeatable")
         p.add_argument("--redact-root", type=Path, action="append", default=[], help="extra workspace root whose absolute paths become <workspace>/...; repeatable")
+        p.add_argument("--corpus-repo", type=Path, default=None, help="legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)")
         p.add_argument("--plain", "--no-tui", action="store_true", help="plain status lines instead of the live table")
         if name == "measure":
             p.add_argument("--json", action="store_true", help="print the report as JSON instead of text")
@@ -148,7 +149,8 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
                      "category": "assets" if r.placement.stage == "assets" else "out_of_scope"}
                     for r in recs if r.placement.scope == "out"]
             top = {"schema": "lawlean.interp-export-index/v1", "map_sha256": rep["map_sha256"], "tracks": smap.tracks,
-                   "laws": {f"{law}/{track}": len(d["entries"]) for (law, track), d in docs.items()}}
+                   "laws": {f"{law}/{track}": len(d["entries"]) for (law, track), d in docs.items()},
+                   "aliases": _aliases(a, ws)}
             atomicio.write_text(add("index.json", "interp_export_stages"), _jdump(top))
             atomicio.write_text(add("out_of_scope.json", "interp_export_refs"), _jdump(refs))
             atomicio.write_text(add("unplaced.json", "interp_export_refs"), _jdump(rep["unplaced"]))
@@ -197,13 +199,20 @@ def _tree(d: Path) -> tuple[int, int]:
     return len(files), sum(p.stat().st_size for p in files)
 
 
+def _aliases(a, ws: Path) -> dict[str, str]:
+    """{code slug: law uid} read from the pinned corpus (--corpus-repo, default data/legalize-kr of the workspace)."""
+    from lawlean.interp_export.aliases import code_aliases
+    repo = a.corpus_repo or (ws / "data" / "legalize-kr")
+    return code_aliases(repo if repo.is_dir() else None)
+
+
 def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, stage: str, red) -> int:
     from lawlean.interp_export import writer
     prog = lambda name, i, n: status.set(name, i, n)        # noqa: E731
     status.rows.append("blobs")
     status.state["blobs"] = (0, 0, "")
     if a.dry_run:
-        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog)
+        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
         print(json.dumps(res.asdict(), ensure_ascii=False, indent=1))
         return 0
     if a.dest:
@@ -217,7 +226,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         tmp = a.dest.parent / f".{a.dest.name}.tmp-{os.getpid()}"
         tmp.mkdir()
         try:
-            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog)
+            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
             post = _post_scan(tmp, red, mark=False)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)        # a failed scan leaves no tree behind (only this temp directory is removed)
@@ -234,7 +243,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         with stage_run(ws, stage, params, inputs, {}) as sr:
             dest = sr.dir / "export"
             dest.mkdir()
-            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog)
+            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
             post = _post_scan(dest, red)
             atomicio.write_text(sr.output("postscan.json", "interp_export_postscan"), _jdump(post))
             atomicio.write_text(sr.output("measure.json", "interp_export_measure"), _jdump(rep))

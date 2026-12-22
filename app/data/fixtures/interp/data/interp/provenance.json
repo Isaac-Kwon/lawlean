@@ -1,0 +1,17 @@
+{
+ "exporter": {
+  "note": "interp_export.py write (fixture)",
+  "repo": "lawlean"
+ },
+ "run_ids": {
+  "free": [
+   "20261201-100000-f6_noharness-aa01"
+  ],
+  "haiku": [
+   "sym_run-haiku_demo"
+  ],
+  "studies": [
+   "20261201-120000-modal_label-cc03"
+  ]
+ }
+}
