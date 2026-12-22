@@ -113,13 +113,15 @@ def main(argv: list[str] | None = None) -> int:
 
 def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
     status = tui.Status(f"interp_export {a.cmd}", ["runs"], plain=a.plain)
-    recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red, stage_dir)
+    uid_slug = {uid: slug for slug, uid in _aliases(a, ws).items()}
+    recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red, stage_dir,
+                     uid_slug=uid_slug)
     for sr_root in a.sym_run_root:
         if not sr_root.is_dir():
             print(f"sym_run root not found: {sr_root}", file=sys.stderr)
             return 2
         recs += scan.scan(sr_root.resolve(), smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red,
-                          stage_dir, layout="sym_run")
+                          stage_dir, layout="sym_run", uid_slug=uid_slug)
     recs.sort(key=lambda r: (r.created, r.run_id))
     stage = {"measure": "data_measure", "index": "data_index", "write": "data_export"}[a.cmd]
     rep = ms.measure(recs, smap, getattr(a, "top", ms.TOP))
