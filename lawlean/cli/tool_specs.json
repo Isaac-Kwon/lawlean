@@ -5528,6 +5528,40 @@
    {
     "choices": null,
     "count": false,
+    "default": 10,
+    "dest": "min_group",
+    "flags": [
+     "--min-group"
+    ],
+    "help": "verb groups with fewer distinct sentences are pooled as (rare)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "min_group",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 500,
+    "dest": "rare_cap",
+    "flags": [
+     "--rare-cap"
+    ],
+    "help": "sample cap of each modality's (rare) pool",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "rare_cap",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
     "default": false,
     "dest": "include_cannot",
     "flags": [

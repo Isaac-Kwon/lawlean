@@ -1467,4 +1467,6 @@ KO.update({
     "sampling seed": "표본 추출의 시드.",
     "scan processes (1 = in this process)": "읽기 프로세스 수(1이면 이 프로세스에서 처리).",
     "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
+    "verb groups with fewer distinct sentences are pooled as (rare)": "서로 다른 문장이 이보다 적은 동사 묶음은 양태별 (rare) 묶음으로 합칩니다.",
+    "sample cap of each modality's (rare) pool": "양태별 (rare) 묶음에서 뽑는 표본 줄 수의 상한.",
 })
