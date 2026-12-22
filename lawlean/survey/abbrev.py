@@ -60,6 +60,27 @@ RE_DEF_END = re.compile(r"라\s*한다\)")
 HANGUL = lambda c: "가" <= c <= "힣"
 
 
+# scope-limited declarations the graph pattern does not read: "(이하 이 조 및 제5조에서 "X"라 한다)", "(이하 이 항에서만 ...)", "(이하 이 조에 한정하여 ...)"
+RE_SCOPE_WIDE = re.compile(r"^\(이하\s*(?P<s>이\s*(?:조|항|호|목)(?:\s*(?:및|와|과|,|ㆍ)\s*(?:이\s*)?제\d+[조항호](?:의\d+)?(?:제\d+[항호])?)*)\s*(?:에서(?:는|만)?|에\s*한정하여|내에서)")
+# the name-protection clause: "X라는 명칭을 사용하지 못한다", "X 또는 이와 유사한 명칭": the word is quoted as a protected name, not used as the defined term
+RE_NAME_PROT = re.compile(r"^(?:이?라는|이?라고\s*하는)?\s*(?:명칭|상호|문자)|^\s*(?:또는|이나|나|과|와|및)\s*(?:이와|그와)\s*(?:유사|비슷)한\s*(?:명칭|상호|문자)")
+
+
+def scope_of(t: str, start: int, hint: str | None) -> str | None:
+    """Scope of an abbreviation declared at t[start:]: the graph's hint, or one of the wider wordings (이 조 및 제5조에서, 이 조에 한정하여)."""
+    if hint:
+        return hint
+    m = RE_SCOPE_WIDE.match(t[start:start + 80])
+    if not m:
+        return None
+    return {"조": "article", "항": "paragraph", "호": "item", "목": "subitem"}[re.sub(r"\s", "", m.group("s"))[1]]
+
+
+def name_protection_at(text: str, x: str, i: int) -> bool:
+    """The occurrence of x at i sits in a name-protection clause ("x라는 명칭을 사용하지 못한다", "x 또는 이와 유사한 명칭")."""
+    return bool(RE_NAME_PROT.match(text[i + len(x):i + len(x) + 24]))
+
+
 def standalone_at(text: str, x: str, i: int) -> bool:
     if i > 0 and (HANGUL(text[i - 1]) or text[i - 1] in "\"“”'"):
         return False
@@ -192,11 +213,12 @@ def analyse_law(law: dict, units: list[dict], stop: dict[str, str] | None = None
                 lead = pre[:fm.start()].rstrip() if fm else ""
                 if full and (x.replace(" ", "") not in full.replace(" ", "") or full in x or lead.endswith((",", "ㆍ", "및", "또는", "과", "와", "·"))):
                     full = ""              # X extends F ("특허출원" in "외국어특허출원"), or F is one item of a list
-                limited = d["scope_hint"] in ("article", "paragraph", "item", "subitem")
+                hint = scope_of(t, d["start"], d["scope_hint"])
+                limited = hint in ("article", "paragraph", "item", "subitem")
                 lo, hi = lt.article_span(idx) if limited else (0, len(lt.text))
                 art = article_of(u["uid"])
                 rec = {"law_uid": law["uid"], "uid": u["uid"], "article": art, "term": x, "full_form": full,
-                       "scope": d["scope_hint"] or "law"}
+                       "scope": hint or "law"}
                 # an occurrence that ends at the "(이하" is the phrase being abbreviated, not a use
                 before = [p for p in find_standalone(lt.text, x, lo, start, names=True) if start - p > DEFINIENS]
                 if len(x.replace(" ", "")) <= SHORT and not full:
@@ -204,7 +226,7 @@ def analyse_law(law: dict, units: list[dict], stop: dict[str, str] | None = None
                 elif x in stop:
                     before = []                      # an ordinary noun (STOPLIST): the earlier use is not the defined term
                 else:
-                    before = [p for p in before if not _other_law_term(lt.text, p)]    # a term of another law named just before it
+                    before = [p for p in before if not _other_law_term(lt.text, p) and not name_protection_at(lt.text, x, p)]    # a term of another law named just before it; a protected name is no use of the term
                 if before:
                     j = lt.unit_at(before[0])
                     # normal drafting: the purpose article (제1조) or any earlier article naming a term that a

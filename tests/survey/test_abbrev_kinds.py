@@ -99,3 +99,23 @@ def test_two_character_short_form_without_full_form_is_ordinary_noun():
     t = "이 법에서 사용하는 용어의 뜻은 다음과 같다. 1. 갑이 한 일(이하 \"사건\"이라 한다)"
     early = u("L000001.A2.P1", "사건은 접수한다.")
     assert not [k for k in kinds([early, u("L000001.A3.P1", t)]) if k in ("used_before_defined", "before_definition_article")]
+
+
+def test_scope_limited_declaration_reads_only_its_article():
+    # "(이하 이 조 및 제5조에서 ...)" and "(이하 이 조에 한정하여 ...)" limit the abbreviation like "이 조에서"
+    assert abbrev.scope_of('가(이하 이 조 및 제5조에서 "공사"라 한다)', 1, None) == "article"
+    assert abbrev.scope_of('가(이하 이 항에서만 "공사"라 한다)', 1, None) == "paragraph"
+    assert abbrev.scope_of('가(이하 "공사"라 한다)', 1, None) is None
+    decl = u("L000001.A2.P1", '한국농어촌공사(이하 이 조에서 "공사"라 한다)는 사업을 시행한다.')
+    later = u("L000001.A5.P1", "국가는 공사를 지원한다.")
+    assert "used_before_defined" not in kinds([later, decl])
+    assert "abbr_never_used" in kinds([decl, later])
+
+
+def test_name_protection_clause_is_not_a_use_before_definition():
+    early = u("L000001.A4.P1", "누구든지 해외건설투자회사라는 명칭을 사용하지 못한다.")
+    assert "used_before_defined" not in kinds([early, MID, DECL])
+    early2 = u("L000001.A4.P1", "누구든지 해외건설투자회사 또는 이와 유사한 명칭을 사용하지 못한다.")
+    assert "used_before_defined" not in kinds([early2, MID, DECL])
+    assert abbrev.name_protection_at("해외건설투자회사라는 명칭", "해외건설투자회사", 0)
+    assert not abbrev.name_protection_at("해외건설투자회사는 보고한다", "해외건설투자회사", 0)

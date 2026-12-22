@@ -122,3 +122,12 @@ def test_titles_of_office_and_organ_lists_are_one_slot():
     many = bp.normalize("기획재정부장관, 법무부장관 및 행정안전부장관은 보고하여야 한다")
     assert one == many
     assert bp.normalize("위원장과 부위원장은 보고한다") == bp.normalize("위원장은 보고한다")
+
+
+def test_change_kind_separates_organ_and_target_group_changes():
+    assert bp.change_kind(["조합 -> 협회"]) == "organ_only"
+    assert bp.change_kind(["<기관>의 -> 은행"]) == "organ_only"
+    assert bp.change_kind(["근로자는 -> 사용자는"]) == "target_group_only"
+    assert bp.change_kind(["근로자는 -> 사용자는", "조합 -> 협회"]) == "real"
+    assert bp.change_kind(["신고하여야 -> 허가를 받아야"]) == "real"
+    assert bp.change_kind([]) == "real"

@@ -97,6 +97,34 @@ def real_diff(major: list[str], form: list[str], slots: set[tuple[int, int]]) ->
     return out
 
 
+# nouns that name whom a rule addresses: swapping one for another is a change of the target group, not of the rule
+TARGET_GROUP = ("근로자", "사용자", "사업주", "사업자", "국민", "주민", "학생", "환자", "소비자", "수급자", "신청인", "청구인", "피해자", "대상자",
+                "이용자", "종사자", "공무원", "직원", "임직원", "조합원", "회원", "입주자", "납세자", "납세의무자", "의무자", "외국인", "영업자", "보험자",
+                "피보험자", "가입자", "당사자", "관계인", "선원", "어업인", "농업인", "농어업인", "군인", "교원", "아동", "청소년", "노인", "장애인")
+_TG = "|".join(sorted(TARGET_GROUP, key=len, reverse=True))
+RE_TG = re.compile(rf"(?:{_TG})")
+ORGAN_TOK = re.compile(r"^(?:<기관>|[가-힣ㆍ]*(?:위원회|협의회|심의회|공단|공사|센터|연구원|진흥원|평가원|위원장|장관|청장|처장|원장|이사장|회장|총장|조합|협회|은행|재단|학교|법원|경찰서|사무소|관리소))$")
+
+
+def change_kind(diff: list[str]) -> str:
+    """Classify the differences of a deviant: "organ_only" when every changed span swaps one organ or office name for another,
+    "target_group_only" when every changed span swaps one target-group noun for another (조사 ignored), else "real".
+    A review candidate either way: the classes only set the likely benign changes apart from the others."""
+    if not diff:
+        return "real"
+    kinds = set()
+    for d in diff:
+        a, _, b = d.partition(" -> ")
+        ta, tb = [bare(x) for x in a.split()], [bare(x) for x in b.split()]
+        if ta and tb and all(ORGAN_TOK.match(x) for x in ta + tb):
+            kinds.add("organ_only")
+        elif ta and tb and all(RE_TG.fullmatch(RE_TRAIL.sub("", x)) or RE_TG.fullmatch(x) for x in ta + tb):
+            kinds.add("target_group_only")
+        else:
+            return "real"
+    return kinds.pop() if len(kinds) == 1 else "real"
+
+
 def exemption_form(text: str) -> str:
     m = RE_EXEMPT.search(text)
     if not m:
@@ -262,12 +290,12 @@ def run(ctx: Ctx, life) -> dict:
                 lw = laws[law_of(uid)]
                 devs.append({"key": uid, "cluster": cl, "uid": uid, "law": lw["uid"], "title": lw["title"], "ministry": lw["ministry"],
                              "force": lw["force"], "similarity": round(similarity(sigs[f], sigs[major]), 3),
-                             "form_laws": len(by_law[f]), "numeric_change": numeric, "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300],
+                             "form_laws": len(by_law[f]), "numeric_change": numeric, "change_kind": change_kind(diff), "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300],
                              "raw_text": raw[f], "raw_majority": raw[major]})
         clusters[-1]["slots"] = len(slots)
         clusters[-1]["fill_in_only_units"] = fill_only
     common.write_tsv(life.out("clusters.tsv"), ["cluster", "n_forms", "n_units", "n_laws", "majority_laws", "majority_share", "majority_form", "slots", "fill_in_only_units"], clusters)
-    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "numeric_change", "diff", "text", "majority_form", "raw_text", "raw_majority"]
+    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "numeric_change", "change_kind", "diff", "text", "majority_form", "raw_text", "raw_majority"]
     common.write_tsv(life.out("deviants.tsv"), dcols, devs)
 
     yb = []
@@ -294,14 +322,15 @@ def run(ctx: Ctx, life) -> dict:
     common.write_tsv(life.out("law_metrics.boilerplate.tsv"), ["uid", "title", "kind", "ministry", "force", "deviant_units", "yangbeol_articles",
                                                                "yangbeol_without_exemption"], lrows)
     samples = []
-    for g, pool in (("deviant", devs), ("yangbeol_deviant", ybd)):
+    real_devs = [r for r in devs if r["change_kind"] == "real"]       # organ-only and target-group-only changes are listed apart, not sampled
+    for g, pool in (("deviant", real_devs), ("yangbeol_deviant", ybd)):
         samples += common.merge_judgements(common.sample_rows(pool, "key", ctx.seed), ctx.judged, g)
     common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "numeric_change", "diff", "text", "majority_form", "raw_text", "raw_majority", "verdict", "reason"],
                      samples)
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "params": {"min_chars": MIN_CHARS, "shingle": SHINGLE, "perms": PERMS, "bands": BANDS,
              "rows": ROWS, "join": JOIN, "min_laws": MIN_LAWS, "bucket_cap": BUCKET_CAP},
              "leaf_units": sum(len(m) for m in members), "forms": len(forms), "pairs_joined": joined, "capped_buckets": capped,
-             "clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "numeric_change_units": sum(r["numeric_change"] for r in devs),
+             "clusters": len(clusters), "deviant_units": len(devs), "deviants_by_change_kind": dict(Counter(r["change_kind"] for r in devs)), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "numeric_change_units": sum(r["numeric_change"] for r in devs),
              "deviants_by_force": {f: sum(1 for r in devs if r["force"] == f) for f in (IN_FORCE, LATER)},
              "cluster_laws": common.describe([c["n_laws"] for c in clusters]),
              "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd),
