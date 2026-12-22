@@ -736,3 +736,71 @@ def literal(text: str) -> dict:
             raise ValueError(f"'경과' needs a period: {text!r}")
         v = {"t": "bound", "cmp": "ge", "v": v}
     return v
+
+
+# ── typed predicates: where the statute's quantity and the translation's atom agree (XK6 step 2) ─────────────────
+SHARE_BASES = {"재적": "enrolled", "출석": "present"}
+_BEFORE_STEMS = {"□전", "□전까지", "□전에", "□전의"}
+_BASE_STEM = re.compile(r"^(재적|출석)[가-힣]{0,6}□$")
+
+
+@dataclass
+class AtomFacts:
+    """What a symbol name says about its number: the value as written (comparison word out), the comparison word,
+    the relation to an event (`before`) and the base of a share (`재적` / `출석`), each None when the name is silent."""
+    value: dict
+    cmp: str | None = None
+    rel: str | None = None
+    base: str | None = None
+
+
+def atom_facts(stem: str, v: dict) -> AtomFacts:
+    base = strip_bound(v)
+    m = _BASE_STEM.match(stem)
+    return AtomFacts({k: x for k, x in base.items() if k not in ("base", "anchor", "rel")},
+                     v["cmp"] if v["t"] == "bound" else None,
+                     "before" if stem in _BEFORE_STEMS else None, m[1] if m else None)
+
+
+def text_quantities(text: str) -> list[dict]:
+    """The typed values (with their comparison word and `base` / `anchor` / `rel` metadata) of a statute text."""
+    text = re.sub(r"\([⺀-鿿豈-﫿·ㆍ, ]+\)", "", text)
+    return [m.value for m in parse_text(text) if m.kind == "value"]
+
+
+def agree(facts: AtomFacts, text_values: list[dict]) -> tuple[dict | None, str]:
+    """(the text value the atom agrees with, reason). An atom agrees with a text quantity when the value is equal as
+    written (never converted: 1년 is not 12개월), the comparison word is the same, the relation to an event is the
+    same and the base is the same; an `anchor` only the text names is the first argument of the predicate and is
+    not a disagreement. A reason other than "agree" means the atom is kept as it was."""
+    same = [v for v in text_values if canon(strip_bound(v)) == canon(facts.value)]
+    if not same:
+        return None, "no_text_value"
+    why = "comparator"
+    for tv in same:
+        b = strip_bound(tv)
+        cmp = tv["cmp"] if tv["t"] == "bound" else None
+        if facts.rel == "before" or b.get("rel") == "before":
+            ok = facts.rel == b.get("rel") and facts.cmp is None and cmp == "ge"
+            why = "relation" if facts.rel != b.get("rel") else "comparator"
+        else:
+            ok = facts.cmp == cmp and facts.cmp is not None
+        if not ok:
+            continue
+        if (SHARE_BASES.get(facts.base) if facts.base else None) != (SHARE_BASES.get(b.get("base", "")) or None):
+            why = "base"
+            continue
+        return tv, "agree"
+    return None, why
+
+
+def typed_predicate(facts: AtomFacts, tv: dict, nargs: int, argv: str) -> tuple[str, str] | None:
+    """(Lean term, kind) for an agreed atom, or None when the wording has no typed predicate (the atom is kept).
+    `before` periods → `Quantity.lead` (args: the reference event, the timed event); shares of a base →
+    `Quantity.shareIs` (args: the body, the persons)."""
+    v = facts.value
+    if facts.rel == "before" and v["t"] == "period" and nargs == 2:
+        return f"(Quantity.lead ({lean_period(v)}) w {argv})", "lead"
+    if v["t"] == "ratio" and facts.cmp and facts.base in SHARE_BASES and nargs == 2:
+        return (f"(Quantity.shareIs .{facts.cmp} .{SHARE_BASES[facts.base]} {v['num']} {v['den']} w {argv})", "share")
+    return None

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+"""XK6 step 2: typed quantity predicates only where the statute text and the translation's atom agree."""
+import pytest
+
+from lawlean.lean import quantity as Q
+from lawlean.leangen.typed import TypedEmitter
+
+
+def doc(vocab_name, act, arity=2):
+    return {"law": "L1", "vocab": [{"name": vocab_name, "arity": arity, "kind": "prim"},
+                                   {"name": "통지", "arity": 1, "kind": "prim"},
+                                   {"name": "회의", "arity": 1, "kind": "prim"}],
+            "norms": [{"id": "N1", "src": "L1.A1.P1", "kind": "obligation", "vars": ["a", "e"],
+                       "subject": "회의(a)", "cond": "회의(a)", "act": act}]}
+
+
+def emit(d, text):
+    em = TypedEmitter(d, False, True, texts={"L1.A1.P1": text}, laws=lambda name: None)
+    return em.emit(), em
+
+
+def test_agree_lead():
+    text, em = emit(doc("7일전까지", "∃ e. 통지(e) ∧ 7일전까지(a, e)"), "회의 개최 7일 전까지 통지하여야 한다.")
+    assert "(Quantity.lead ({ days := 7 }) w a e)" in text
+    assert em.qcount["agree_lead"] == 1 and em.quses[-1]["agree"] == "lead"
+
+
+def test_agree_share_with_base():
+    text, em = emit(doc("재적위원3분의2이상", "회의(a) ∧ 재적위원3분의2이상(a, e)"), "재적위원 3분의 2 이상의 찬성으로 의결한다.")
+    assert "(Quantity.shareIs .ge .enrolled 2 3 w a e)" in text
+    assert "«재적위원□»" not in text
+
+
+@pytest.mark.parametrize("name,sentence,why", [
+    ("재적위원3분의2이상", "출석위원 3분의 2 이상의 찬성으로 의결한다.", "base"),          # 출석 in the text, 재적 in the name
+    ("재적위원3분의2이상", "재적위원 3분의 2 초과의 찬성으로 의결한다.", "comparator"),
+    ("재적위원3분의2이상", "재적위원 4분의 3 이상의 찬성으로 의결한다.", "no_text_value"),
+    ("재적위원3분의2이상", "위원 3분의 2 이상의 찬성으로 의결한다.", "base"),               # the text names no base
+])
+def test_keep_when_disagree(name, sentence, why):
+    text, em = emit(doc(name, f"회의(a) ∧ {name}(a, e)"), sentence)
+    assert "Quantity.shareIs" not in text
+    assert em.qcount["agree_" + why] == 1
+    assert "(«재적위원□» (.bound .ge (.ratio" in text          # the atom is what the plain emitter makes
+
+
+def test_before_needs_the_relation():
+    # "7일 전" in the name but the text counts 7 days after: kept
+    text, em = emit(doc("7일전까지", "∃ e. 통지(e) ∧ 7일전까지(a, e)"), "회의 후 7일 이내에 통지하여야 한다.")
+    assert "Quantity.lead" not in text and em.qcount["agree_relation"] == 1
+
+
+def test_group_emit_and_korean():
+    from lawlean.leangen import emit as E
+    d = doc("재적위원3분의2이상", "회의(a) ∧ 재적위원3분의2이상(a, e)")
+    d["norms"].append({"id": "N2", "src": "L1.A1.P1", "kind": "obligation", "vars": ["a", "e"], "subject": "회의(a)",
+                       "cond": "회의(a)", "act": "∃ e. 통지(e) ∧ 7일전까지(a, e)"})
+    d["vocab"].append({"name": "7일전까지", "arity": 2, "kind": "prim"})
+    res = E.emit_group(d, units={"L1.A1.P1": {"text": "재적위원 3분의 2 이상의 찬성. 회의 7일 전까지 통지한다.", "label_ko": "제1조제1항"}}, autofix=True,
+                       quantity_args={"laws": lambda n: None})
+    assert "Quantity.shareIs .ge .enrolled 2 3" in res["pure"] and "Quantity.lead" in res["pure"]
+    assert res["quantities"]["counts"]["typed_share"] == 1 and res["quantities"]["counts"]["typed_lead"] == 1
+
+
+def test_units_are_never_converted():
+    # 1년 in the text, 12개월 in the name: a different value, kept
+    text, em = emit(doc("12개월전까지", "∃ e. 통지(e) ∧ 12개월전까지(a, e)"), "회의 1년 전까지 통지하여야 한다.")
+    assert "Quantity.lead" not in text and em.qcount["agree_no_text_value"] == 1
+
+
+def test_no_text_no_change():
+    em = TypedEmitter(doc("7일전까지", "∃ e. 통지(e) ∧ 7일전까지(a, e)"), False, True, laws=lambda name: None)
+    assert "Quantity.lead" not in em.emit()
+
+
+def test_facts_and_agree_pure():
+    f = Q.atom_facts("재적□", {"t": "ratio", "num": 1, "den": 2})
+    assert f.base == "재적" and f.cmp is None
+    tv, why = Q.agree(f, Q.text_quantities("재적위원 2분의 1"))
+    assert tv is None and why == "comparator"          # an exact share has no typed predicate yet
+
+
+def test_korean_reading_of_typed_atoms():
+    from lawlean.leangen import backtranslate as B
+    d = doc("재적위원3분의2이상", "회의(a) ∧ 재적위원3분의2이상(a, e)")
+    d["vocab"].append({"name": "7일전까지", "arity": 2, "kind": "prim"})
+    d["norms"][0]["cond"] = "회의(a) ∧ 7일전까지(a, e)"
+    from lawlean.leangen import emit as E
+    res = E.emit_group(d, units={"L1.A1.P1": {"text": "재적위원 3분의 2 이상의 찬성. 회의 7일 전까지 통지한다.",
+                                              "label_ko": "제1조"}}, autofix=True, quantity_args={"laws": lambda n: None})
+    n = B.parse_lean(res["pure"])[0]
+    assert B.Q.value_ko  # module wired
+    assert n["fields"]["cond"][1][1][0] == "qlead" and n["fields"]["act"][1][1][0] == "qshare"
