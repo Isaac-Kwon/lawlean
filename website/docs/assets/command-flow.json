@@ -1151,9 +1151,12 @@
     "analysis.codes-free-all",
     "analysis.codes-free-check",
     "analysis.codes-free-coverage",
+    "analysis.codes-free-join",
     "analysis.codes-free-notes-check",
+    "analysis.codes-free-postpass",
     "analysis.codes-free-record",
     "analysis.codes-free-review",
+    "analysis.codes-free-vocab",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
     "analysis.codes-record-check",
@@ -1212,6 +1215,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -1896,7 +1900,29 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.codes-free-join"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.codes-free-notes-check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-free-postpass"
   },
   {
    "artifacts": [
@@ -5245,7 +5271,19 @@
     ]
    },
    {
+    "command": "analysis.codes-free-join",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "analysis.codes-free-notes-check",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-postpass",
     "options": [
      "--run"
     ]
@@ -5258,6 +5296,12 @@
    },
    {
     "command": "analysis.codes-free-review",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-vocab",
     "options": [
      "--run"
     ]
@@ -5318,6 +5362,12 @@
    },
    {
     "command": "analysis.terms-status",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.terms-treaty-lean",
     "options": [
      "--run"
     ]
@@ -5401,6 +5451,7 @@
    "analysis.codes-chunks",
    "analysis.codes-free-check",
    "analysis.codes-free-record",
+   "analysis.codes-free-vocab",
    "analysis.codes-judge-read",
    "analysis.codes-record-check",
    "analysis.codes-units",
@@ -5418,6 +5469,7 @@
    "analysis.terms-apply",
    "analysis.terms-lean",
    "analysis.terms-status",
+   "analysis.terms-treaty-lean",
    "analysis.verbs",
    "llm.batch-fetch-all",
    "llm.batch-list",
@@ -5470,9 +5522,12 @@
    "analysis.codes-free-all",
    "analysis.codes-free-check",
    "analysis.codes-free-coverage",
+   "analysis.codes-free-join",
    "analysis.codes-free-notes-check",
+   "analysis.codes-free-postpass",
    "analysis.codes-free-record",
    "analysis.codes-free-review",
+   "analysis.codes-free-vocab",
    "analysis.codes-judge-packets",
    "analysis.codes-judge-read",
    "analysis.codes-record-check",
@@ -5515,6 +5570,7 @@
    "analysis.terms-check",
    "analysis.terms-lean",
    "analysis.terms-status",
+   "analysis.terms-treaty-lean",
    "analysis.translation-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
@@ -8824,6 +8880,87 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.codes-free-join",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-join",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Join no-harness findings (relations, NOTES candidates) with harness findings (IR candidates, judge verdicts) per unit: agree, free-only, harness-only, conflict; findings.jsonl for the findings flow (FN6)",
+   "summary_ko": "하네스 없는 쪽의 후보(관계, 노트의 검토 후보)와 하네스 쪽의 후보(IR 후보, 심사 판정)를 단위마다 합쳐 일치, 한쪽만, 충돌로 나눔. 후보 흐름용 findings.jsonl도 냄 (FN6)",
+   "target": "tool_analysis_codes_free_join"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.codes-free-notes-check",
    "inputs": [
     {
@@ -8882,6 +9019,87 @@
    "summary": "Validate a no-harness run's NOTES files against the NOTES schema and the Lean sources (FR2)",
    "summary_ko": "하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)",
    "target": "tool_analysis_codes_free_notes_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-postpass",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-postpass",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Post-pass checklist of a no-harness run per module and article: unproved readings, sorry/axiom, count and name claims of the notes that the Lean file contradicts, stale cross-references, coverage gaps (FN2)",
+   "summary_ko": "하네스 없는 실행의 결과를 모듈과 조마다 점검함: 증명되지 않은 해석, sorry와 공리, 노트가 말하는 개수·이름이 Lean 파일과 어긋나는 곳, 오래된 상호 참조, 덮지 못한 단위 (FN2)",
+   "target": "tool_analysis_codes_free_postpass"
   },
   {
    "env": [
@@ -9029,6 +9247,72 @@
    "summary": "Review record of a no-harness run: review.jsonl per article and review_sheet.md (FR3)",
    "summary_ko": "하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3)",
    "target": "tool_analysis_codes_free_review"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-vocab",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-vocab",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Shared vocabulary candidates across the modules of a no-harness run (`types`, `constructors`, `Reading` `names`, `holders`, `quoted` terms) linked to the terms layer (FN8)",
+   "summary_ko": "하네스 없는 실행의 모듈들이 함께 쓰는 어휘 후보(타입, 생성자, Reading 이름, 주체, 따옴표 용어)를 용어층에 연결해 냄 (FN8)",
+   "target": "tool_analysis_codes_free_vocab"
   },
   {
    "env": [
@@ -17388,6 +17672,72 @@
    "summary": "Term relations: counts by type and status, open relations and the head of the worklist of a terms run",
    "summary_ko": "용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분",
    "target": "tool_analysis_terms_status"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-treaty-lean",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-treaty-lean",
+   "options": {
+    "run": {
+     "help": "Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from.",
+     "help_ko": "",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "lean",
+   "secrets": [],
+   "summary": "Treaty extension: generate the Lean modules Lawlean.Treaty from a treaty_ext run (treaty provisions as units, holdsByTreaty per record with its verdict, domestic effect as an open hypothesis) and optionally build them",
+   "summary_ko": "조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행",
+   "target": "tool_analysis_terms_treaty_lean"
   },
   {
    "env": [

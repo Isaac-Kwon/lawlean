@@ -23,9 +23,12 @@
 | [`codes-free-all`](#analysis-codes-free-all) | 하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (`FN3`, `FN4`, `FN5`) |
 | [`codes-free-check`](#analysis-codes-free-check) | 하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5) |
 | [`codes-free-coverage`](#analysis-codes-free-coverage) | 하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3) |
+| [`codes-free-join`](#analysis-codes-free-join) | 하네스 없는 쪽의 후보(관계, 노트의 검토 후보)와 하네스 쪽의 후보(IR 후보, 심사 판정)를 단위마다 합쳐 일치, 한쪽만, 충돌로 나눔. 후보 흐름용 findings.jsonl도 냄 (FN6) |
 | [`codes-free-notes-check`](#analysis-codes-free-notes-check) | 하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2) |
+| [`codes-free-postpass`](#analysis-codes-free-postpass) | 하네스 없는 실행의 결과를 모듈과 조마다 점검함: 증명되지 않은 해석, sorry와 공리, 노트가 말하는 개수·이름이 Lean 파일과 어긋나는 곳, 오래된 상호 참조, 덮지 못한 단위 (FN2) |
 | [`codes-free-record`](#analysis-codes-free-record) | 하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4) |
 | [`codes-free-review`](#analysis-codes-free-review) | 하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3) |
+| [`codes-free-vocab`](#analysis-codes-free-vocab) | 하네스 없는 실행의 모듈들이 함께 쓰는 어휘 후보(타입, 생성자, Reading 이름, 주체, 따옴표 용어)를 용어층에 연결해 냄 (FN8) |
 | [`codes-judge-packets`](#analysis-codes-judge-packets) | 기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6) |
 | [`codes-judge-read`](#analysis-codes-judge-read) | 판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6) |
 | [`codes-record-check`](#analysis-codes-record-check) | 기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2) |
@@ -130,6 +133,7 @@
 | [`terms-check`](#analysis-terms-check) | 용어 관계: 용어 실행의 일관성 점검 C0-C8(엄격한 부분집합 순환, 서로소와 부분집합 충돌, 범위, 출처, 해석). 충돌이 있으면 종료 코드 1 |
 | [`terms-lean`](#analysis-terms-lean) | 용어 관계: Lean 모듈 Lawlean.Terms 생성(관계는 상태별 가정 묶음, 이견이 있는 해석은 별도 명제). 원하면 빌드까지 실행 |
 | [`terms-status`](#analysis-terms-status) | 용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분 |
+| [`terms-treaty-lean`](#analysis-terms-treaty-lean) | 조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행 |
 | [`translation-status`](#analysis-translation-status) | 단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | 조약을 이행하는 법령의 연결표 (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | 법령에 인용된 조약명과 조문을 law.go.kr 조약 기록에 대조 (G1) |
@@ -709,6 +713,40 @@ lawlean-cli analysis codes-free-coverage --run <RUN>
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis codes-free-join` { #analysis-codes-free-join }
+
+하네스 없는 쪽의 후보(관계, 노트의 검토 후보)와 하네스 쪽의 후보(IR 후보, 심사 판정)를 단위마다 합쳐 일치, 한쪽만, 충돌로 나눔. 후보 흐름용 findings.jsonl도 냄 (FN6)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-join">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-join --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--units` | `path` |  |  | `runs`에서 | 단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다. |
+| `--code` | `string` | `constitution` |  | 자유 입력 (text) | --units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
+| `--harness-run` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | f6-interpret 실행(ir/*.codes, issues.json)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--judge-run` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | codes_judge 실행(key/key.json, verdicts/*.jsonl)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--compare-run` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | f6_compare 실행(하네스 쪽 pass2 문제 목록)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--relations` | `path` |  |  | 자유 입력 (path) | 이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다. |
+| `--review` | `path` |  |  | 자유 입력 (path) | 이전 검토의 review.jsonl을 지정합니다. 기본값은 노트가 있으면 다시 계산합니다. |
+| `--prefix` | `string` |  |  | 자유 입력 (text) | 법령 uid 접두어입니다. 기본값은 단위 목록에서 읽고, 없으면 L001444입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis codes-free-notes-check` { #analysis-codes-free-notes-check }
 
 하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)
@@ -731,6 +769,35 @@ lawlean-cli analysis codes-free-notes-check --run <RUN>
 | `--code` | `string` | `constitution` |  | 자유 입력 (text) | --units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다. |
 | `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
 | `--strict` | `boolean` | `false` |  | 켜고 끄는 스위치 | 오류가 있으면 종료 코드 1로 끝냅니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-postpass` { #analysis-codes-free-postpass }
+
+하네스 없는 실행의 결과를 모듈과 조마다 점검함: 증명되지 않은 해석, sorry와 공리, 노트가 말하는 개수·이름이 Lean 파일과 어긋나는 곳, 오래된 상호 참조, 덮지 못한 단위 (FN2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-postpass">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-postpass --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--units` | `path` |  |  | `runs`에서 | 단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다. |
+| `--code` | `string` | `constitution` |  | 자유 입력 (text) | --units가 실행 디렉터리일 때 목록의 기본법 이름을 지정합니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
+| `--strict` | `boolean` | `false` |  | 켜고 끄는 스위치 | 검토할 행이 있으면 종료 코드 1로 끝냅니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -792,6 +859,33 @@ lawlean-cli analysis codes-free-review --run <RUN>
 | `--articles` | `string` |  |  | 자유 입력 (text) | 점검할 조문 범위입니다(예: 1-39). 기본값은 전체입니다. |
 | `--relations` | `path` |  |  | 자유 입력 (path) | 이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다. |
 | `--coverage` | `path` |  |  | 자유 입력 (path) | 이전 포함 검사의 coverage.jsonl을 지정합니다. 기본값은 다시 계산합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-free-vocab` { #analysis-codes-free-vocab }
+
+하네스 없는 실행의 모듈들이 함께 쓰는 어휘 후보(타입, 생성자, Reading 이름, 주체, 따옴표 용어)를 용어층에 연결해 냄 (FN8)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-vocab">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-free-vocab --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--terms` | `path` |  |  | 자유 입력 (path) | 용어층 terms.tsv를 지정합니다. 기본값은 vocab/terms/terms.tsv입니다. |
+| `--against` | `path` |  |  | 자유 입력 (path) | 이전 vocab_candidates.jsonl을 지정하면 새로 생긴 이름을 따로 냅니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -4017,6 +4111,34 @@ lawlean-cli analysis terms-status
 | `--run` | `string` |  |  | `runs`에서 | 요약할 용어 실행(기본값: vocab/terms의 데이터 파일). |
 | `--data` | `path` |  |  | `data_dirs`에서 | 실행을 주지 않을 때 요약할 데이터 디렉터리. |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 기계가 읽을 수 있는 JSON으로 출력합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-treaty-lean` { #analysis-terms-treaty-lean }
+
+조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#analysis.terms-treaty-lean">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-treaty-lean --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from. |
+| `--install` | `boolean` | `false` |  | 켜고 끄는 스위치 | Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen). |
+| `--lean-dir` | `path` |  |  | `lean_dirs`에서 | Lean 프로젝트 디렉터리(기본값: 이 저장소의 lean/). |
+| `--build` | `boolean` | `false` |  | 켜고 끄는 스위치 | Run `lake build Lawlean.Treaty` in the Lean project and record the result. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""lawlean-cli terms: the term-relations layer as five commands, each a run with a manifest.
+"""lawlean-cli terms: the term-relations layer as six commands, each a run with a manifest.
 
   python -m lawlean.terms.cli build  --graph <graph run> [--data vocab/terms]     data files -> terms run: normalised copies, closure.jsonl, check.json
   python -m lawlean.terms.cli check  --run <terms run> [--graph <graph run>]       consistency checks C0-C8, exit code 1 on a conflict
   python -m lawlean.terms.cli apply  --run <terms run> --holders <holders run>     candidates with rel_* columns, worklist.tsv, effect_counts.json
   python -m lawlean.terms.cli lean   --run <terms run> [--install] [--build]       generated Lean modules (Lawlean.Terms), optionally installed and built
+  python -m lawlean.terms.cli treaty-lean --run <treaty_ext run> [--install] [--build]   generated Lean modules (Lawlean.Treaty): treaty units, holdsByTreaty
   python -m lawlean.terms.cli status [--run <terms run>]                           counts by type and status, open relations, worklist head
 
 A run is an id under out/runs or a directory (the files of a tool run are read from its tool/ directory). Every command prints
@@ -33,7 +34,7 @@ from lawlean.quality import runio
 
 from . import apply as apply_mod
 from . import check as check_mod
-from . import leangen, load, review
+from . import leangen, load, review, treatylean
 from .closure import Closure
 from .model import KNOWN, OPEN
 
@@ -301,6 +302,36 @@ def cmd_lean(a, say) -> int:
     return result.get("returncode", 0)
 
 
+# ---------------------------------------------------------------- treaty-lean
+def cmd_treaty_lean(a, say) -> int:
+    ws = runio.workspace()
+    trun = run_dir(a.run, ws)
+    inputs = [trun / n for n in treatylean.INPUTS if (trun / n).exists()]
+    with life("terms_treaty_lean", {"treaty_ext_run": runfiles.run_id_of(trun) or trun.name, "install": bool(a.install), "build": bool(a.build)}, inputs, a.out) as lf:
+        say("reading extension.jsonl, treaties.tsv, rights.tsv")
+        data = treatylean.load(trun)
+        say("generating the Lean modules")
+        files = treatylean.generate(data)
+        written = treatylean.write(files, lf.dir / "lean" / "Lawlean" / "Treaty")
+        for p in written:
+            if lf.sr:
+                lf.sr.artifacts.append((p.relative_to(lf.dir).as_posix(), "lean"))
+        lf.counts = treatylean.counts(data, files)
+        lf.notes = data.notes
+        dest = Path(a.lean_dir) if a.lean_dir else ROOT / "lean"
+        if a.install:
+            say(f"installing into {_rel(dest)}")
+            treatylean.write(files, dest / "Lawlean" / "Treaty")
+        result = {"installed": bool(a.install), "lean_dir": _rel(dest)}
+        if a.build:
+            say("lake build Lawlean.Treaty")
+            r = subprocess.run(["lake", "build", "Lawlean.Treaty"], cwd=dest, capture_output=True, text=True, encoding="utf-8")
+            result.update(returncode=r.returncode, tail=(r.stdout + r.stderr).strip().splitlines()[-15:])
+        write_json(lf.out("lean_result.json"), result)
+    _print_result(lf, a)
+    return result.get("returncode", 0)
+
+
 # ---------------------------------------------------------------- status
 def cmd_status(a, say) -> int:
     ws = runio.workspace()
@@ -373,6 +404,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--build", action="store_true", help="run `lake build Lawlean.Terms` in the lean project and record the result")
     common(p)
     p.set_defaults(fn=cmd_lean)
+    p = sub.add_parser("treaty-lean", help="generate the Lean modules Lawlean.Treaty (holdsByTreaty) from a treaty_ext run", description="Write the generated Lean files into the run; with --install also into the lean project, with --build run lake build. The domestic effect of a treaty is an open hypothesis, never assumed.")
+    p.add_argument("--run", required=True, help="treaty_ext run (id under out/runs or directory) with extension.jsonl, treaties.tsv, rights.tsv")
+    p.add_argument("--install", action="store_true", help="also write the files into the lean project (lean/Lawlean/Treaty/Gen)")
+    p.add_argument("--lean-dir", type=Path, help="the lean project directory (default: lean/ of this repository)")
+    p.add_argument("--build", action="store_true", help="run `lake build Lawlean.Treaty` in the lean project and record the result")
+    common(p)
+    p.set_defaults(fn=cmd_treaty_lean)
     p = sub.add_parser("status", help="counts by type and status, open relations, worklist head", description="Summary of the data files, or of a terms run.")
     p.add_argument("--run", help="terms run (default: the data files of vocab/terms)")
     p.add_argument("--data", type=Path, help="data directory when no run is given")
