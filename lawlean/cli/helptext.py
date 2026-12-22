@@ -1615,3 +1615,7 @@ KO.update({
     "relations.jsonl of an earlier check (default: recomputed from the Lean files)": "이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다.",
     "coverage.jsonl of an earlier coverage run (default: recomputed)": "이전 포함 검사의 coverage.jsonl을 지정합니다. 기본값은 다시 계산합니다.",
 })
+
+KO.update({
+    "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)": "index.json의 `aliases`에 쓸 법전 슬러그별 법령 uid를 읽어 올 legalize-kr 체크아웃입니다. 기본값은 작업공간의 data/legalize-kr이고, 없으면 빈 표를 씁니다.",
+})

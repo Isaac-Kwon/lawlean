@@ -134,7 +134,7 @@ lawlean-cli export interp-index
 | `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
 | `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
-| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | index.json의 `aliases`에 쓸 법전 슬러그별 법령 uid를 읽어 올 legalize-kr 체크아웃입니다. 기본값은 작업공간의 data/legalize-kr이고, 없으면 빈 표를 씁니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
@@ -169,7 +169,7 @@ lawlean-cli export interp-measure
 | `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
 | `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
-| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | index.json의 `aliases`에 쓸 법전 슬러그별 법령 uid를 읽어 올 legalize-kr 체크아웃입니다. 기본값은 작업공간의 data/legalize-kr이고, 없으면 빈 표를 씁니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 보고서를 글 대신 JSON으로 출력. |
 | `--top` | `integer` | `15` |  | 자유 입력 (number) | 나열할 가장 큰 파일의 수. |
@@ -239,7 +239,7 @@ lawlean-cli export interp-write
 | `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
 | `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
 | `--redact-root` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다. |
-| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | 자유 입력 (path) | index.json의 `aliases`에 쓸 법전 슬러그별 법령 uid를 읽어 올 legalize-kr 체크아웃입니다. 기본값은 작업공간의 data/legalize-kr이고, 없으면 빈 표를 씁니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
