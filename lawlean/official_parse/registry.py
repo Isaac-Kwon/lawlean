@@ -42,6 +42,9 @@ ITEMS: tuple[Item, ...] = (
     Item("official_treaty_implementation", "analysis", "treaty-implementation", "treaty-implementation", "treaty_check.py", "treaty",
          "treaty_implementation", "Statutes that implement treaties (G2)", "조약을 이행하는 법령의 연결표 (G2)",
          ("trty",), ("trtyList", "lsDelegated"), LAWS_UNITS),
+    Item("official_cc_status", "analysis", "cc-status", "cc-status", "official_parse_check.py", "ccstatus", "cc_status",
+         "Constitutional Court notes on articles (XK3)", "조문참고자료의 헌법재판소 결정 표시를 조문별 표로 (XK3)",
+         ("law",), (), (("laws", L01, True),)),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}

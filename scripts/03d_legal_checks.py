@@ -12,7 +12,7 @@ Usage: python scripts/03d_legal_checks.py --out out --repo data/legalize-kr   (I
   deeming.jsonl          간주(본다, 반증 불가) / 추정(추정한다, 반증 가능) → Lean Deeming / Presumption
   transitional.jsonl     부칙 경과규정 ("종전의 규정에 따른다") → Lean Transitional
   periods.jsonl          기간 표현 (N일 이내, 지체 없이 …) → Lean Period / OT.timely, lawlean.graph.legal.deadline() 으로 말일 계산
-  cc_decisions.jsonl     조문에 붙은 위헌·헌법불합치 표시 (+ OUT/ccourt.jsonl 외부 결정례가 있으면 병합) → Lean CCDecision
+  cc_decisions.jsonl     조문에 붙은 위헌·헌법불합치 표시 (+ OUT/ccourt.jsonl 외부 결정례가 있으면 병합, --cc-status 표도 병합) → Lean CCDecision
   term_scope_conflicts.csv  같은 용어·다른 정의가 서로 인용하는 법령(법-시행령 등) 사이에 있을 때만 (실제 충돌 후보)
   ultra_vires.csv        시행령·시행규칙이 "법 제N조에 따라 …령으로 정하는"이라 하는데 그 조문에 위임 문구가 없음
   summary.md
@@ -45,6 +45,8 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--min-cite", type=int, default=10,
                     help="용어 충돌을 볼 '서로 인용하는 법령' 기준: 법령 간 참조 수 이상 (기본 10)")
+    ap.add_argument("--cc-status", type=Path,
+                    help="cc_status.jsonl (analysis cc-status, XK3): court notes of the law.go.kr cache, merged into cc_decisions.jsonl")
     ap.add_argument("--repo", type=Path, help="legalize-kr 원본 (위헌 표시는 원문 대괄호 주석에만 있어서 필요)")
     log.add_args(ap)
     args = ap.parse_args()
@@ -99,6 +101,14 @@ def main() -> None:
         for line in ext.open(encoding="utf-8"):
             cc_f.write(line if line.endswith("\n") else line + "\n")
             stats["cc_external"] += 1
+    if args.cc_status:  # XK3: 조문참고자료의 헌재 표시 (law.go.kr 캐시에서 `analysis cc-status` 로 만든 표)
+        from lawlean.official_parse import ccstatus
+        rows = ccstatus.read_rows(args.cc_status)
+        with (od / "cc_status.jsonl").open("w", encoding="utf-8") as fh:  # kept whole: defect X3 and the Lean header read it
+            fh.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+        for r in rows:
+            cc_f.write(json.dumps(ccstatus.to_decision(r), ensure_ascii=False) + "\n")
+            stats["cc_status"] += 1
     cc_f.close()
 
     # 2) 참조 그래프: 준용 대상, 위임 문구 위치

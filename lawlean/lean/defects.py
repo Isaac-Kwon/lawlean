@@ -641,7 +641,18 @@ def cc_annotation_kinds(path: Path, deleted: dict | None = None) -> dict[str, li
     return out
 
 
-def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set | None = None) -> list[dict]:
+def read_cc_status(path: Path | None) -> list[dict]:
+    """Rows of a cc_status.jsonl (XK3, lawlean/official_parse/ccstatus.py); [] when absent."""
+    if not path or not Path(path).is_file():
+        return []
+    with Path(path).open(encoding="utf-8") as fh:
+        return [json.loads(ln) for ln in fh if ln.strip()]
+
+
+def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set | None = None,
+                  cc_status: Path | None = None) -> list[dict]:
+    """`cc_status`: a cc_status.jsonl whose notes join cc_decisions.jsonl for X3; default legal/cc_status.jsonl of the
+    graph's aux (or out) directory when it exists. A note with a legislative action wins over a plain decision."""
     fd = []
 
     def add(code, law, at, info="", **extra):
@@ -664,11 +675,16 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
                             (not laws_filter or law_of(src) in laws_filter):
                         add("X2", law_of(src), src, r.get("target") or r.get("dst") or "")
         cp = (graph.aux or graph.out) / "legal" / "cc_decisions.jsonl"
-        if cp.exists():
+        sp = Path(cc_status) if cc_status else (graph.aux or graph.out) / "legal" / "cc_status.jsonl"
+        status = read_cc_status(sp)
+        if cp.exists() or status:
             void = {}
-            for ln in cp.open(encoding="utf-8"):
+            for ln in cp.open(encoding="utf-8") if cp.exists() else []:
                 c = json.loads(ln)
                 if c.get("kind") in STRUCK and c.get("target"):
+                    void[c["target"]] = c
+            for c in status:
+                if c.get("kind") in STRUCK and c.get("target") and (c["target"] not in void or c.get("legislative_action")):
                     void[c["target"]] = c
             for law, es in graph.edges_by_law.items():
                 if laws_filter and law not in laws_filter:

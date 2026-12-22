@@ -172,6 +172,9 @@ ENV: list[Env] = [
       "Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl.", "The nearest out/ of the checkout or workspace is searched.",
       "체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다.", type="path",
       select=("lean.*", "export.*", "analysis.quantities")),
+    E("LAWLEAN_CC_STATUS", "cc_status.jsonl whose Constitutional Court notes add `-- court:` lines to the Lean header.",
+      "Lean 머리말에 `-- court:` 줄로 넣을 헌법재판소 결정 표시가 든 cc_status.jsonl.", "No court lines are written.",
+      "court 줄을 쓰지 않습니다.", type="path", select=("lean.*", "export.*")),
     E("LAWLEAN_UNITS", "units.jsonl for the back-translation of Lean.", "Lean 역번역에 쓰는 units.jsonl.",
       "The command stops with a message.", "명령이 안내 문구와 함께 멈춥니다.", type="path", select=("lean.backtranslate", "lean.to-korean")),
     # ---- screen
