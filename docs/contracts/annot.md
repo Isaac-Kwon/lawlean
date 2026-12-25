@@ -163,3 +163,24 @@ never given to a labeller), `guides.json` (codebook values, guide files of the f
   in `disagreements.jsonl` and has no new tier. Same-model agreement leaves the line `silver`.
 - **Drift**: per model, accuracy on the controls; below `--control-min` (0.9) the alarm is raised and the script exits 2.
 - A merge run's `records.jsonl` is a store (`--store`). `store.latest_run` finds only import runs, so name it.
+
+## 13. Rules (`annot_rules`)
+
+A decision list per codebook, learned from the independent, located, uncontested lines (copies are not examples).
+
+- **Features** (never a label field): the last four characters of the span, the detector's ending rule
+  (`lawlean.nlp.modality`), attached verb, clause role, frame, first word after and last word before the span, object
+  noun and its head, actor class of the subject (`vocab/actors.tsv`) and its noun, and with `--sanction FILE` whether
+  the unit is cited by a penalty provision. `FILE` is JSONL with one `uid` (unit or article) per line.
+- **Split**: by sentence text with digits and spacing normalised, so identical sentences are on one side, across all
+  codebooks; seeded hash; train 50%, accept 25%, test 25%. `split.tsv` records it.
+- **Acceptance**: candidates are conjunctions of at most `--max-terms` (2) features with purity >= `--purity` (0.95) and
+  at least `--min-n` (30) train lines; a candidate is accepted with the same two thresholds on the accept lines. A rule
+  that takes no new line is dropped. The order is the Wilson lower bound on accept.
+- **Reported precision** is from the test lines only, with a Wilson interval, per rule, per label and for the list;
+  `test_low_bonferroni` widens the per-rule interval for all kept rules of a codebook at once. The numbers of candidates
+  seen, tried on accept, passed and kept are stated.
+- **Holds for the selection**: the lines were chosen by an older extraction and, in the sense codebooks, capped per verb.
+  Coverage and purity are of that set (`weighted` figures use its sampling frame), not of the corpus.
+- Files: `rules.json` (rules as data, with the store and its hash, label and extraction runs, parameters), `rules.md`,
+  `residual.jsonl` (lines no rule takes), `split.tsv`.

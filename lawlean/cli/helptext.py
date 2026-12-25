@@ -1690,3 +1690,13 @@ SUMMARY_KO.update({
     "analysis.annot-packets": "주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다.",
     "analysis.annot-merge": "주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다.",
 })
+KO.update({
+    'JSONL of uids that a penalty provision cites (adds the sanction-link feature)': '벌칙 조항이 인용한 uid의 JSONL(제재 연결 특징을 더함).',
+    'purity a rule needs on the accept lines': '규칙이 채택 줄에서 갖춰야 하는 순도.',
+    'accept lines a rule needs': '규칙에 필요한 채택 줄 수.',
+    'features combined in one rule': '규칙 하나에서 결합하는 특징 수.',
+    'seed of the split': '분할의 시드.',
+})
+SUMMARY_KO.update({
+    "analysis.annot-rules": "주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다.",
+})

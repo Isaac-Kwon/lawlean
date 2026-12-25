@@ -137,6 +137,8 @@ TOOLS: list[Tool] = [
       out_flag="out_dir", corpora=("legalize-kr",)),
     T("analysis", "annot-merge", "scripts/annot_merge.py", "Merge labels written for annotation packets: same-model and cross-model kappa, tiers, control drift alarm, minimal pairs; calls no model",
       out_flag="out_dir", corpora=("legalize-kr",)),
+    T("analysis", "annot-rules", "scripts/annot_rules.py", "Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller",
+      out_flag="out_dir", corpora=("legalize-kr",)),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
     T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
       sub="impact", out_flag="dest"),

@@ -144,6 +144,10 @@
       "scope": "out",
       "reason": "merged labelling records; not published"
     },
+    "annot_rules": {
+      "scope": "out",
+      "reason": "rules learned from the labels; not published"
+    },
     "modality_diff": {
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"
