@@ -28,7 +28,7 @@ RE_NUMBERED_TITLE = re.compile(r"\s*(?:\d{1,2}|[가-하])\.")
 RE_UNIT_ONLY = re.compile(r"\(\s*단위\s*[:：][^)]*\)")
 MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, not a column name
 # how items of a list are numbered in Korean drafting, outermost first: 1. > 가. > 1) > 가) > (1) > (가)
-_LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허]"
+_LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후]"
 ITEM_LEVELS = tuple(re.compile(p) for p in (r"\d{1,2}\.(?!\s?\d)", _LETTER + r"\.", r"\d{1,2}\)", _LETTER + r"\)",
                                             r"\(\d{1,2}\)", r"\(" + _LETTER + r"\)"))
 RE_REMARK = re.compile(r"^(?:비\s?고|참\s?고)$")
@@ -275,7 +275,8 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
             return None
         ends = {i: j for i, j in zip(at, at[1:] + [len(lines)])}
         return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
-    wrapped = all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
+    letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
+    wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     return lines if len(lines) == n and not wrapped else None
 
 
@@ -546,6 +547,10 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
         n_key = group[0]
     while value_col is None and n_key < width - 1 and _nested_items(tbl, body, n_key):
         n_key += 1
+    firsts = [rows[i][0] for i in body if rows[i][0]]
+    if n_key == 1 and width > 1 and firsts and all((v := values.parse_expression(c)) and v["type"] in ("product", "linear")
+                                                   for c in firsts):
+        n_key = 0                                   # "매각금액 x 2.6% | 30만원": nothing names the row
     value_cols = {j for j in range(n_key, width) if not ordinal[j]
                   and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
     # does a value column show the caption's unit, or the table declare another one? If not, the caption speaks for the
@@ -596,6 +601,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                             v = dict(got, unit_from={"source": source, "text": unit[1]})
                     elif v["type"] == "range" and v["unit"] is None:
                         v = dict(values.apply_to_range(v, unit[0]), unit_from={"source": source, "text": unit[1]})
+                if v is None and role == "value":
+                    v = values.parse_expression(literal)
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -726,6 +733,8 @@ def type_annex(blocks: list[dict]) -> dict:
 
         for i, spanning in _rows(block):
             if spanning is None:
+                if run and _header_again(block, run, header, i):
+                    flush()
                 run.append(i)
                 continue
             if _spacer_in_header(spanning, block, run):
@@ -746,6 +755,20 @@ def type_annex(blocks: list[dict]) -> dict:
         unit = None
         carried = header
     return {"tables": parts, "general_rules": general, "notes": notes}
+
+
+def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
+    """A second header inside a run: it starts with the label the header above starts with ("계급 | 중령 | 대령"), holds
+    short names only, and values follow it."""
+    rows, anchor = block["rows"], block["anchor"]
+    head = header[0] if header else rows[run[0]]
+    first = "".join(rows[i][0].split())
+    if not first or first != "".join(head[0].split()) or not anchor[i][0] or i + 1 >= len(rows) \
+            or not any(_typed(c) for k in run for c in rows[k][1:]):
+        return False
+    names = _distinct(rows[i])[1:]
+    return len(names) >= 2 and not any(_typed(c) or len(c) > MAX_HEAD_CELL for c in names) \
+        and rows[i] != head and any(_typed(c) for c in rows[i + 1][1:])
 
 
 def _continues(block: dict, header: list[list[str]]) -> bool:
