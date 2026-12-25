@@ -105,7 +105,9 @@ def test_summary_and_law_tables(fixture):
     assert law["units"] == len(units) and law["rerun_candidates"] == 3
 
 
-def test_script_writes_tables_and_manifest(fixture, tmp_path):
+def test_script_writes_tables_and_manifest(fixture, tmp_path, monkeypatch):
+    from lawlean.quality import runio
+    monkeypatch.setattr(runio, "pins", lambda *a, **k: {"legalize-kr": {"pin": "a" * 40}})     # the corpus is not checked out in CI
     g, s = fixture
     spec = Path(__file__).resolve().parents[2] / "scripts" / "structure_baseline.py"
     mod = runpy.run_path(str(spec))
