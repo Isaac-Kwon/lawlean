@@ -14,7 +14,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from lawlean.annot import corpus, irscore, readings, record, store
+from lawlean.annot import corpus, irscore, readings, readings_review, record, store
 from lawlean.quality import coverage
 
 VERSION = "sym-labels/v1"
@@ -61,9 +61,11 @@ class Hints:
         if not drafts and all(r["status"] == "draft" for r in rows):
             raise readings.DraftError(f"every row of {table.name} is a draft: hints would be empty; pass --label-drafts "
                                       "to use draft readings")
+        review = readings_review.LIST
+        listed = readings_review.read(review)
         info = {"version": VERSION, "store": records.parent.name, "records_sha256": _sha(records),
-                "table_sha256": _sha(table), "drafts": drafts}
-        return cls(store.read_records(records), readings.Table(rows), drafts, info)
+                "table_sha256": _sha(table), "review_sha256": _sha(review) if review.is_file() else None, "drafts": drafts}
+        return cls(store.read_records(records), readings.Table(rows, drafts, listed), drafts, info)
 
     def rows(self, lid: str, art: dict) -> list[dict]:
         """The table rows of one article: one per labelled clause whose text is the article's, in text order."""

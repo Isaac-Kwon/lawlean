@@ -4,10 +4,11 @@ a sym run with the annotation records and list the units to run again, with a re
 
 The join and the comparison are those of `lawlean.annot.irscore`; this module only decides what goes on the list. Off by
 default: nothing in the sym run, its validation or 17_check reads the labels, and this command writes its own files and
-changes no answer. A mismatch is a review candidate, not an error: the labels come from a single model and the reading
-table is a draft (`--drafts` is required while any row is one).
+changes no answer. A mismatch is a review candidate, not an error: the labels come from a single model and part of the
+reading table is a draft. Only decided rows are compared unless `--drafts`; a clause on the review list and not decided is
+never compared.
 
-  python -m lawlean.lean.symgate check --sym <sym run> --drafts [--store <annot_import run | records.jsonl>]
+  python -m lawlean.lean.symgate check --sym <sym run> [--drafts] [--store <annot_import run | records.jsonl>]
          [--codes K1,P1,U1,F1,B1,N1,N2] [--dest DIR]
 
 `check` writes gate_rerun.tsv (unit, article, codes, reason), gate_clauses.jsonl and gate_summary.json.
@@ -30,7 +31,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean.annot import irscore, irscore_view, readings, store
+from lawlean.annot import irscore, irscore_view, readings, readings_review, store
 from lawlean.lean import symaccount
 from lawlean.platform import atomicio
 from lawlean.quality import runio
@@ -62,7 +63,7 @@ def corpus_repo() -> Path:
 def label_inputs(records: Path, table: Path | None = None) -> list[dict]:
     """Manifest entries of the label files a command read."""
     from lawlean.llmops import runs
-    files = [_records_file(records), Path(table or readings.TABLE)]
+    files = [_records_file(records), Path(table or readings.TABLE), *review_files()]
     return [{"path": str(p), "sha256": runs.sha256(p)} for p in files]
 
 
@@ -77,6 +78,11 @@ def split_inputs(ws: Path, files: list[Path]) -> tuple[list[Path], list[dict]]:
         else:
             outside.append({"name": p.name, "sha256": runs.sha256(p)})
     return inside, outside
+
+
+def review_files() -> list[Path]:
+    """The review list of the reading table, when there is one: it decides which clauses are held out."""
+    return [readings_review.LIST] if readings_review.LIST.is_file() else []
 
 
 def score(sym: Path, records: Path, table: readings.Table, repo: Path | None = None, actors: Path = ACTORS,
@@ -100,16 +106,14 @@ def norm_readings(sym: Path, records: Path, *, drafts: bool = False, table_path:
     problems = readings.row_problems(rows)
     if problems:
         raise readings.TableError("; ".join(problems[:10]))
-    table = readings.Table(rows)
+    table = readings.Table(rows, drafts)
     say("join labels to norms")
     res, _ = score(sym, records, table, repo)
     got: dict[str, set] = defaultdict(set)
     for r in res["clauses"]:
         if r["status"] != "scored":
             continue
-        used = [table.get(*label.split("/", 1)) for label in r["labels"].split()]
-        if drafts or all(x and x["status"] == "decided" for x in used):
-            got[f"{r['article']}.{r['slot']}"].add(r["reading"])
+        got[f"{r['article']}.{r['slot']}"].add(r["reading"])
     return {k: next(iter(v)) for k, v in got.items() if len(v) == 1}
 
 
@@ -138,7 +142,10 @@ def write_tsv(path: Path, cols: list[str], rows: list[dict]) -> None:
 def write_gate(out: Path, res: dict, codes: tuple[str, ...]) -> dict:
     cl = res["clauses"]
     rerun = rerun_list(cl, codes)
-    summary = {"note": NOTE, "codes": {k: irscore.CODES[k] for k in codes}, "table_status": "draft",
+    used = {r["table"] for r in cl if r["status"] == "scored"}
+    summary = {"note": NOTE, "codes": {k: irscore.CODES[k] for k in codes},
+               "table_status": " and ".join(sorted(used)) or "none used",          # of the rows the comparison rested on
+               "rows_not_compared": {k: sum(r["status"] == k for r in cl) for k in ("draft_row", "needs_owner")},
                "clauses": len(cl), "compared": sum(r["status"] == "scored" for r in cl), "units_to_rerun": len(rerun),
                "by_code": dict(sorted(Counter(c for r in rerun for c in r["codes"].split()).items()))}
     write_tsv(out / "gate_rerun.tsv", ["uid", "article", "codes", "tier", "depends_on", "reason"], rerun)
@@ -178,7 +185,7 @@ def cmd_check(a) -> int:
         else:
             params = {"command": "lawlean.lean.symgate check", "sym": sym.name, "store": records.parent.name,
                       "drafts": a.drafts, "codes": list(codes)}
-            inputs, outside = split_inputs(ws, [records, sym / "answers.jsonl", a.table, a.actors])
+            inputs, outside = split_inputs(ws, [records, sym / "answers.jsonl", a.table, a.actors, *review_files()])
             if outside:
                 params["outside_inputs"] = outside
             with stage_run(ws, STAGE, params, inputs, runio.pins(ws / "data", ("legalize-kr",))) as sr:
@@ -245,7 +252,7 @@ def parser() -> argparse.ArgumentParser:
     _common(c)
     c.add_argument("--store", help="annotation store: an annot_import run directory or records.jsonl (newest run by default)")
     c.add_argument("--table", type=Path, default=readings.TABLE, help="reading table (default vocab/readings.tsv)")
-    c.add_argument("--drafts", action="store_true", help="use draft rows of the reading table (required while any row is a draft)")
+    c.add_argument("--drafts", action="store_true", help="also use the draft rows of the reading table (decided rows need no flag)")
     c.add_argument("--actors", type=Path, default=ACTORS, help="actor table for the bearer comparison")
     c.add_argument("--codes", default=",".join(irscore.CODES),
                    help="conflict codes that put a unit on the rerun list (default: all)")

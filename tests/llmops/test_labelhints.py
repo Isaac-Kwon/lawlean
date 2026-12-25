@@ -50,18 +50,33 @@ def test_default_prompt_is_byte_identical():
     assert with_labels.replace((PROMPTS / labelhints.FRAGMENT).read_text(encoding="utf-8"), "") == raw.decode("utf-8")
 
 
-def test_draft_rows_need_the_opt_in(records):
-    with pytest.raises(readings.DraftError):
-        labelhints.Hints.load(records)
-    text, ids = labelhints.Hints.load(records, drafts=True).block("L000001", ART)
+def all_draft_table(path):
+    """The reading table with every row turned back into a draft (no decided row, no date)."""
+    out = []
+    for ln in readings.TABLE.read_text(encoding="utf-8").splitlines():
+        cells = ln.split("\t")
+        if len(cells) == len(readings.COLUMNS) and cells[9] == "decided":
+            cells[9], cells[-1] = "draft", ""
+        out.append("\t".join(cells))
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return path
+
+
+def test_draft_rows_need_the_opt_in(records, tmp_path):
+    assert labelhints.Hints.load(records).block("L000001", ART) == ("", [])          # a draft row is not shown
+    with pytest.raises(readings.DraftError):                                        # nothing to show at all
+        labelhints.Hints.load(records, all_draft_table(tmp_path / "drafts.tsv"))
+    hints = labelhints.Hints.load(records, drafts=True)
+    assert len(hints.info["review_sha256"]) == 64
+    text, ids = hints.block("L000001", ART)
     assert ids == ["x:1"] and '- N1 "보존하여야 한다"' in text and "읽기: duty" in text and "kind obligation" in text
     assert "원문의 행위 부정: 없음" in text and "private_person_or_business" in text
 
 
 def test_a_decided_row_needs_no_opt_in_and_draft_rows_stay_out(records, tmp_path):
     lines = readings.TABLE.read_text(encoding="utf-8").splitlines()
-    decided = [ln.replace("\tdraft\t", "\tdecided\t") if ln.startswith("hs5-obligation\tregulated_party_duty\t") else ln
-               for ln in lines]
+    decided = [ln.replace("\tdraft\t", "\tdecided\t") + "2026-01-01"
+               if ln.startswith("hs5-obligation\tregulated_party_duty\t") else ln for ln in lines]
     table = tmp_path / "readings.tsv"
     table.write_text("\n".join(decided) + "\n", encoding="utf-8")
     assert labelhints.Hints.load(records, table).block("L000001", ART)[1] == ["x:1"]
@@ -111,7 +126,8 @@ def test_sym_run_refuses_draft_hints_without_opt_in(records, tmp_path):
     out = tmp_path / "out"
     pipeline_out(out)
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "13_sym_run.py"), "--out", str(out), "--run-dir",
-                        str(tmp_path / "rd"), "--label-hints", str(records), "--dump-requests", str(tmp_path / "r.jsonl")],
+                        str(tmp_path / "rd"), "--label-hints", str(records), "--label-table",
+                        str(all_draft_table(tmp_path / "drafts.tsv")), "--dump-requests", str(tmp_path / "r.jsonl")],
                        capture_output=True, text=True, encoding="utf-8", timeout=300)
     assert r.returncode != 0 and "--label-drafts" in r.stderr
 

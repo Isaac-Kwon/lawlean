@@ -74,15 +74,20 @@ def test_rerun_list_has_a_reason_per_unit(ws, tmp_path):
 
 
 def test_readings_need_the_draft_opt_in(ws):
-    assert symgate.norm_readings(ws["sym"], ws["records"], repo=ws["repo"]) == {}
+    """Without the opt-in only the decided row (hs2-cannot/no_power) gives a reading."""
+    assert symgate.norm_readings(ws["sym"], ws["records"], repo=ws["repo"]) == {"L000001.A1.N3": "no_power"}
     got = symgate.norm_readings(ws["sym"], ws["records"], drafts=True, repo=ws["repo"])
     assert got == {"L000001.A1.N1": "duty", "L000001.A1.N2": "prohibition", "L000001.A1.N3": "no_power"}
 
 
-def test_check_refuses_a_draft_table_without_opt_in(ws, capsys, tmp_path):
+def test_check_without_opt_in_compares_decided_rows_only(ws, tmp_path, monkeypatch):
+    monkeypatch.setenv("LAWLEAN_WORKSPACE", str(ws["root"]))
     a = symgate.parser().parse_args(["check", "--sym", str(ws["sym"]), "--store", str(ws["records"]),
-                                     "--dest", str(tmp_path / "gate"), "--plain"])
-    assert a.fn(a) == 1 and "draft" in capsys.readouterr().err and not (tmp_path / "gate").exists()
+                                     "--dest", str(tmp_path / "gate"), "--plain", "--workers", "1"])
+    assert a.fn(a) == 0
+    s = json.loads((tmp_path / "gate" / "gate_summary.json").read_text(encoding="utf-8"))
+    assert s["table_status"] == "decided" and s["compared"] == 1
+    assert s["rows_not_compared"] == {"draft_row": 2, "needs_owner": 0}
 
 
 def test_off_by_default(ws):
@@ -106,7 +111,7 @@ def test_store_path_is_a_run_or_a_file(ws):
 
 
 @pytest.mark.parametrize("cmd", ["check", "account"])
-def test_a_run_with_a_manifest(ws, cmd, monkeypatch, capsys):
+def test_a_run_with_a_manifest(ws, cmd, monkeypatch):
     """Without --dest a run is made. The workspace here does not hold the checkout, so its tables go to the params."""
     monkeypatch.setenv("LAWLEAN_WORKSPACE", str(ws["root"]))
     monkeypatch.setattr(symgate.runio, "pins", lambda *a, **k: {"legalize-kr": {"pin": "0" * 40, "head_matches_pin": True}})
@@ -119,4 +124,4 @@ def test_a_run_with_a_manifest(ws, cmd, monkeypatch, capsys):
     assert all((run / o["path"]).is_file() for o in man["outputs"])
     assert "sym/answers.jsonl" in [i["file"] for i in man["inputs"]]
     if cmd == "check":
-        assert {x["name"] for x in man["params"]["outside_inputs"]} == {"readings.tsv", "actors.tsv"}
+        assert {x["name"] for x in man["params"]["outside_inputs"]} == {"readings.tsv", "readings_review.tsv", "actors.tsv"}
