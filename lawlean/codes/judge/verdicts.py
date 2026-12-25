@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 ITEMS = ("conditions", "exception", "modality", "actors", "numbers", "references", "over_claim")
 ERROR_TYPES = ("polarity", "binding", "sense", "scope", "missing", "over-claim")
+SCHEMA_V2 = "lawlean.judge-verdict/v2"       # v1 rows have no `schema` key (and an `overall` score, ignored)
+FIELDS = ("reading", "assumptions", "questions", "xrefs", "lean", None)
+
+
+class UnsupportedVerdicts(ValueError):
+    """A verdict file of a format this reader does not know."""
 
 
 def read_verdicts(paths: list[Path]) -> tuple[list[dict], list[str]]:
@@ -26,6 +33,9 @@ def read_verdicts(paths: list[Path]) -> tuple[list[dict], list[str]]:
             if not isinstance(v, dict) or "packet_id" not in v:
                 problems.append(f"{where}: no packet_id")
                 continue
+            if v.get("schema") not in (None, SCHEMA_V2):
+                raise UnsupportedVerdicts(f"{where}: verdict format {v['schema']!r} is not supported (this reader reads "
+                                          f"{SCHEMA_V2!r} and the older format without a schema key)")
             sc = v.get("scores")
             if not isinstance(sc, dict) or set(sc) - set(ITEMS):
                 problems.append(f"{where}: scores missing or has unknown items")
@@ -39,7 +49,10 @@ def read_verdicts(paths: list[Path]) -> tuple[list[dict], list[str]]:
             if unknown:
                 problems.append(f"{where}: unknown error types {unknown}")
                 continue
-            v.setdefault("judge", Path(path).stem)
+            if v.get("schema") and any(e.get("field") not in FIELDS for e in errs):
+                problems.append(f"{where}: an error names an unknown field")
+                continue
+            v.setdefault("judge", re.sub(r"[_-]\d+$", "", Path(path).stem))     # one judge, one file per packet file
             rows.append(v)
     return rows, problems
 
@@ -105,12 +118,13 @@ def summarize(rows: list[dict], key: dict, skip_variants: tuple = ("mut",)) -> d
                     "review_candidate_agree": round(sum(x == y for x, y in zip(fa, fb)) / len(pids), 3) if pids else None,
                     "item_score_kappa": kappa([x for x, _ in same], [y for _, y in same]),
                     "disagreements": [p for p, x, y in zip(pids, fa, fb) if x != y]}
-    return {"judgements": len(use), "packets": len(by_packet), "judges": judges, "per_code": codes,
+    return {"v1_rows": sum(not r.get("schema") for r in rows), "judgements": len(use), "packets": len(by_packet), "judges": judges, "per_code": codes,
             "error_types": by_type, "agreement": agreement}
 
 
 def format_summary(s: dict) -> str:
-    L = [f"judgements {s['judgements']} on {s['packets']} packets, judges: {', '.join(s['judges']) or '-'}",
+    L = ["unaltered records",
+         f"judgements {s['judgements']} on {s['packets']} packets, judges: {', '.join(s['judges']) or '-'}",
          "", "per code (review candidates are for a human reader, not verdicts on the law)"]
     for c, d in s["per_code"].items():
         L.append(f"  {c}: {d['judgements']} judged, {d['review_candidates']} review candidates "
@@ -127,9 +141,30 @@ def format_summary(s: dict) -> str:
     return "\n".join(L)
 
 
+def _pct(x) -> str:
+    return "-" if x is None else f"{x:.0%}"
+
+
+def _ci(w) -> str:
+    return "-" if not w else f"{w[0]:.0%}-{w[1]:.0%}"
+
+
+def _format_report(m: dict) -> list[str]:
+    u, a = m["unaltered"], m["altered"]
+    L = [f"  false alarms on unaltered records: {u['flagged']}/{u['n']} = {_pct(u['rate'])} "
+         f"(95% {_ci(u['wilson95'])}); some may be real review candidates",
+         f"  detection on altered records ({a['found']}/{a['mutants_judged']} flagged), per operator:"]
+    for op, d in a["per_operator"].items():
+        loc = f"{d['located']}/{d['locatable']}" if d["locatable"] else "-"
+        L.append(f"    {op}: flagged {d['found']}/{d['n']} = {_pct(d['rate'])} (95% {_ci(d['wilson95'])}), "
+                 f"altered item named {loc}, expected type named {d['type_match']}"
+                 + (f", not judged {d['not_judged']}" if d["not_judged"] else ""))
+    return L
+
+
 def format_mutants(m: dict) -> str:
-    L = ["seeded mutants", f"  found {m['found']} of {m['mutants_judged']} (rate {m['found_rate']})"]
-    for op, d in sorted(m["per_operator"].items()):
-        L.append(f"  {op}: found {d['found']}/{d['n']}, expected error type named {d['type_match']}")
-    L.append(f"  unaltered packets flagged: {m['controls_flagged']}/{m['controls_judged']} (rate {m['control_flag_rate']})")
+    L = ["detection of altered records and false alarms on unaltered records"] + _format_report(m)
+    for j, r in (m.get("per_judge") or {}).items():
+        L += [f"judge {j}"] + _format_report(r)
+    L.append("  mutants of the same record are not independent, so the intervals are narrower than the truth")
     return "\n".join(L)

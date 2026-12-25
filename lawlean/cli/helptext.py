@@ -1596,7 +1596,7 @@ KO.update({
     "units records jsonl (PLAN_F6 section 5)": "단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절).",
     "jsonl of {unit_id, text}; else each record's `text` field": "단위 id와 본문을 담은 jsonl 파일입니다. 없으면 각 기록의 본문 필드를 씁니다.",
     "share of the units to sample, per stratum (default 0.10)": "층마다 뽑을 단위의 비율을 지정합니다(기본 0.10).",
-    "add N seeded altered copies as extra packets": "시드로 만든 변형본 N개를 묶음에 더합니다.",
+    "add up to N seeded altered copies per mutation operator (30 or more for calibration)": "변형 연산마다 시드로 만든 변형본을 최대 N개 더합니다(보정에는 30개 이상).",
     "verdict files written by the judge": "판정자가 쓴 판정 파일을 지정합니다.",
     "print only the result line of each file, not each problem": "문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다.",
     "interpretation record files (units.jsonl) to validate": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",

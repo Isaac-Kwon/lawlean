@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 from pathlib import Path
 
@@ -109,22 +110,66 @@ def make_packets(records: list[dict], seed: int, texts: dict[str, str] | None = 
     return packets, {"key": key, "warnings": warns}
 
 
-def write_packets(out_dir: Path, packets: list[dict], keyinfo: dict, sample_info: dict, source: str) -> dict:
-    """judge/packets.jsonl (to the judge), key/ (not to the judge), judge/rubric.md (copy), manifest.json."""
+def split_files(packets: list[dict], key: dict, seed: int) -> list[list[dict]]:
+    """Packet files in which no unit appears twice (a record and its altered copy are never side by side).
+
+    As many files as the most-altered unit needs. Unaltered records are dealt evenly over the files first, so no file
+    consists of altered copies only; then the copies, the most-altered units first, into the least filled files."""
+    rng = random.Random(f"{seed}|files")
+    units: dict[str, list] = {}
+    for p in packets:
+        units.setdefault(key[p["packet_id"]]["unit_id"], []).append(p)
+    n = max((len(v) for v in units.values()), default=1)
+    files: list[list[dict]] = [[] for _ in range(n)]
+    order = sorted(units)
+    rng.shuffle(order)
+    used: dict[str, set] = {u: set() for u in order}
+    originals = [(u, p) for u in order for p in units[u] if key[p["packet_id"]]["variant"] == "orig"]
+    slots = list(range(n))
+    rng.shuffle(slots)
+    for j, (u, p) in enumerate(originals):
+        files[slots[j % n]].append(p)
+        used[u].add(slots[j % n])
+    for u in sorted(order, key=lambda u: -len(units[u])):
+        copies = [p for p in units[u] if key[p["packet_id"]]["variant"] != "orig"]
+        free = sorted((i for i in range(n) if i not in used[u]), key=lambda i: (len(files[i]), rng.random()))
+        for p, i in zip(copies, free):
+            files[i].append(p)
+    for f in files:
+        rng.shuffle(f)
+    return files
+
+
+def _sha(path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_packets(out_dir: Path, packets: list[dict], keyinfo: dict, sample_info: dict, source: str,
+                  seed: int = 0, extra: dict | None = None) -> dict:
+    """judge/packets_NN.jsonl and judge/rubric.md (to the judge), key/ (not to the judge), manifest.json."""
     out_dir = Path(out_dir)
     (out_dir / "judge").mkdir(parents=True, exist_ok=True)
     (out_dir / "key").mkdir(exist_ok=True)
-    with (out_dir / "judge" / "packets.jsonl").open("w", encoding="utf-8", newline="\n") as f:
-        for p in packets:
-            f.write(json.dumps(p, ensure_ascii=False) + "\n")
+    if any((out_dir / "judge").glob("packets*.jsonl")):
+        raise SystemExit(f"error: {out_dir} already holds packets; write a new run directory")
+    outputs = []
+    for n, part in enumerate(split_files(packets, keyinfo["key"], seed), 1):
+        path = out_dir / "judge" / f"packets_{n:02d}.jsonl"
+        with path.open("w", encoding="utf-8", newline="\n") as f:
+            for p in part:
+                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+        outputs.append({"path": f"judge/{path.name}", "rows": len(part), "sha256": _sha(path)})
     rubric_hash = None
     if RUBRIC_PATH.exists():
         data = RUBRIC_PATH.read_bytes()
         (out_dir / "judge" / "rubric.md").write_bytes(data)
         rubric_hash = hashlib.sha256(data).hexdigest()
-    (out_dir / "key" / "key.json").write_text(json.dumps(keyinfo["key"], ensure_ascii=False, indent=1), encoding="utf-8")
-    man = {"step": "F6.6 judge packets", "source_records": source, "packets": len(packets), "sample": sample_info,
-           "rubric_sha256": rubric_hash, "warnings": keyinfo["warnings"],
-           "note": "give only judge/ to the judge; key/ stays with the orchestrator"}
+    keyfile = out_dir / "key" / "key.json"
+    keyfile.write_text(json.dumps(keyinfo["key"], ensure_ascii=False, indent=1), encoding="utf-8")
+    outputs.append({"path": "key/key.json", "rows": len(keyinfo["key"]), "sha256": _sha(keyfile)})
+    man = {"step": "F6.6 judge packets", "source_records": source, "seed": seed, "packets": len(packets),
+           "packet_files": len(outputs) - 1, "sample": sample_info, "rubric_sha256": rubric_hash,
+           "warnings": keyinfo["warnings"], "outputs": outputs, **(extra or {}),
+           "note": "give only judge/ to the judge, one packet file per fresh context; key/ stays with the orchestrator"}
     (out_dir / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     return man
