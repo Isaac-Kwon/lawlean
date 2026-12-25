@@ -27,9 +27,8 @@ from lawlean.quality import runio                                # noqa: E402
 STAGE = "annot_rules"
 
 
-def sanction_uids(path: Path) -> set[str]:
-    """The `uid` of each line of a JSONL file: units or articles that a penalty provision cites as violated."""
-    return {json.loads(x)["uid"] for x in path.read_text(encoding="utf-8").splitlines() if x.strip()}
+def read_sanctions(path: Path) -> rules.Sanctions:
+    return rules.Sanctions([json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     d = rules.Params()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_common(ap)
-    ap.add_argument("--sanction", type=Path, help="JSONL of uids that a penalty provision cites (adds the sanction-link feature)")
+    ap.add_argument("--sanction", type=Path, help="evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature)")
     ap.add_argument("--purity", type=float, default=d.purity, help="purity a rule needs on the accept lines")
     ap.add_argument("--min-n", type=int, default=d.min_n, help="accept lines a rule needs")
     ap.add_argument("--max-terms", type=int, default=d.max_terms, help="features combined in one rule")
@@ -54,9 +53,9 @@ def main(argv: list[str] | None = None) -> int:
         sentences, files = marks.Sentences.read(ws / "data" / "legalize-kr", [x.rec for x in lines if x.rec], a.workers,
                                                 progress=lambda i, n: view.step("parse corpus", i, n))
         actors = ROOT / "vocab" / "actors.tsv"
-        sanctioned = sanction_uids(a.sanction) if a.sanction else None
+        sanctions = read_sanctions(a.sanction) if a.sanction else None
         view.say("features and split")
-        rows, left = rules.examples(st, lines, sentences, rules.actors(actors), params, sanctioned)
+        rows, left = rules.examples(st, lines, sentences, rules.actors(actors), params, sanctions)
         result = rules.learn_all(rows, params, progress=lambda i, n, b: view.step("learn", i, n))
         records = path / store.RECORDS if path.is_dir() else path
         learned_from = {"store": path.name, "records_sha256": runio.sha256(records), "actors_sha256": runio.sha256(actors),

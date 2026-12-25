@@ -1691,7 +1691,7 @@ SUMMARY_KO.update({
     "analysis.annot-merge": "주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다.",
 })
 KO.update({
-    'JSONL of uids that a penalty provision cites (adds the sanction-link feature)': '벌칙 조항이 인용한 uid의 JSONL(제재 연결 특징을 더함).',
+    'evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature)': 'annot_evidence의 evidence.jsonl 또는 인용된 uid의 JSONL(제재 연결 특징을 더함).',
     'purity a rule needs on the accept lines': '규칙이 채택 줄에서 갖춰야 하는 순도.',
     'accept lines a rule needs': '규칙에 필요한 채택 줄 수.',
     'features combined in one rule': '규칙 하나에서 결합하는 특징 수.',

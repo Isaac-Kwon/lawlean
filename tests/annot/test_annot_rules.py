@@ -78,3 +78,12 @@ def test_script_writes_rules_with_their_origin(tmp_path, monkeypatch):
     assert {r["terms"]["verb"] for r in c["rules"] if list(r["terms"]) == ["verb"]} == {"A하다", "B하다"}
     assert data["learned_from"]["records_sha256"] and data["params"]["seed"] == rules.Params().seed
     assert len((tmp_path / "o" / "split.tsv").read_text(encoding="utf-8").splitlines()) == 401
+
+
+def test_sanction_input_takes_evidence_rows_or_uids():
+    rec = fake.rec("hs5:obligation_01:p1", "p1", "x", uid="L000001.A5.P2")
+    key = {k: rec[k] for k in ("uid", "start", "end", "text_sha256")}
+    assert rules.Sanctions([{"uid": "L000001.A5"}]).of(rec) == "yes"
+    assert rules.Sanctions([{**key, "sanction": [{"category": "과태료"}]}]).of(rec) == "yes"
+    assert rules.Sanctions([{**key, "sanction": []}]).of(rec) == "no"
+    assert rules.Sanctions([{**key, "start": 1, "sanction": []}]).of(rec) is None

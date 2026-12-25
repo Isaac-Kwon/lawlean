@@ -171,7 +171,8 @@ A decision list per codebook, learned from the independent, located, uncontested
 - **Features** (never a label field): the last four characters of the span, the detector's ending rule
   (`lawlean.nlp.modality`), attached verb, clause role, frame, first word after and last word before the span, object
   noun and its head, actor class of the subject (`vocab/actors.tsv`) and its noun, and with `--sanction FILE` whether
-  the unit is cited by a penalty provision. `FILE` is JSONL with one `uid` (unit or article) per line.
+  the unit is cited by a penalty provision. `FILE` is the `evidence.jsonl` of `annot_evidence` (matched by span key;
+  yes = a link of a penal category) or JSONL with one `uid` (unit or article) per line.
 - **Split**: by sentence text with digits and spacing normalised, so identical sentences are on one side, across all
   codebooks; seeded hash; train 50%, accept 25%, test 25%. `split.tsv` records it.
 - **Acceptance**: candidates are conjunctions of at most `--max-terms` (2) features with purity >= `--purity` (0.95) and

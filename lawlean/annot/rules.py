@@ -64,7 +64,31 @@ def bearer(before: str, subject: str, table: tuple[dict, list]) -> tuple[str, st
     return cls, noun
 
 
-def features(line: study.Line, parts: tuple[str, str, str], table: tuple[dict, list], sanctioned: set | None = None) -> dict:
+PENAL = ("형벌", "과태료")
+
+
+class Sanctions:
+    """The sanction-link input: JSONL rows that are either the evidence rows of `annot_evidence` (one per span, with a
+    `sanction` list of links) or plain {uid} rows naming units that a penalty provision cites as breached."""
+
+    def __init__(self, rows: list[dict]) -> None:
+        self.spans, self.units = {}, set()
+        for r in rows:
+            if "sanction" in r:
+                self.spans[record.key_of(r)] = any(x.get("category") in PENAL for x in r["sanction"])
+            else:
+                self.units.add(r["uid"])
+
+    def of(self, rec: dict) -> str | None:
+        """"yes", "no", or None when the file says nothing about this span."""
+        if self.spans:
+            got = self.spans.get(record.key_of(rec))
+            return None if got is None else "yes" if got else "no"
+        parts = rec["uid"].split(".")
+        return "yes" if any(".".join(parts[:n]) in self.units for n in range(2, len(parts) + 1)) else "no"
+
+
+def features(line: study.Line, parts: tuple[str, str, str], table: tuple[dict, list], sanctions: Sanctions | None = None) -> dict:
     before, span, after = parts
     f = line.fields
     hit = modality.find(span)
@@ -84,9 +108,8 @@ def features(line: study.Line, parts: tuple[str, str, str], table: tuple[dict, l
         "bearer": cls,
         "bearer_noun": noun,
     }
-    if sanctioned is not None:
-        parts_uid = line.uid.split(".")
-        out["sanction"] = "yes" if any(".".join(parts_uid[:n]) in sanctioned for n in range(2, len(parts_uid) + 1)) else "no"
+    if sanctions is not None:
+        out["sanction"] = sanctions.of(line.rec)
     return {k: v for k, v in out.items() if v}
 
 
@@ -112,7 +135,7 @@ class Example:
 
 
 def examples(st: study.Study, lines: list[study.Line], marked, table, params: Params = Params(),
-             sanctioned: set | None = None) -> tuple[list[Example], dict]:
+             sanctions: Sanctions | None = None) -> tuple[list[Example], dict]:
     """Examples of the independent, located, uncontested lines, and the number of lines left out per codebook."""
     weights = {b: st.frame(b, lines).weights for b in {x.codebook for x in lines}}
     out, left = [], Counter()
@@ -123,7 +146,7 @@ def examples(st: study.Study, lines: list[study.Line], marked, table, params: Pa
         if not parts:
             left[x.codebook] += 1
             continue
-        out.append(Example(x.rec["id"], x.uid, x.codebook, x.sense, features(x, parts, table, sanctioned),
+        out.append(Example(x.rec["id"], x.uid, x.codebook, x.sense, features(x, parts, table, sanctions),
                            split_of(sentence_key(parts), params), weights[x.codebook].get(x.key, 1.0)))
     return out, dict(left)
 
