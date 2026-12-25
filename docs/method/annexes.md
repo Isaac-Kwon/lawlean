@@ -117,6 +117,7 @@ A record whose `unparsed` is not empty is partial, although its own sentence was
 (다만, 이 경우) was not read, or its list of grounds is incomplete. Each condition says where it comes from: `inline`,
 `listed`, `deleted` (an item the text marks 삭제) or `unread` (a listed item that says more than the name of a case).
 A skipped number in a list also makes the rule partial.
+So does a proviso (다만), or a limit (이 경우), on a sentence of the same item that was not read.
 
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations

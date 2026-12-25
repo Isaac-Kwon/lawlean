@@ -192,3 +192,11 @@ def test_highest_amount_and_next_step_without_aggravation():
     status, got, _ = one("라목에 따라 부과처분을 하는 경우 부과처분의 적용 차수는 그 위반행위 전 부과처분 차수(라목에 따른 기간 내에 "
                          "과태료 부과처분이 둘 이상 있었던 경우에는 높은 차수를 말한다)의 다음 차수로 한다.")
     assert status == "full" and got[0][2]["next"] == "highest_prior_in_window_plus_1"
+
+
+@pytest.mark.parametrize("second", ["다만, 각 처분기준을 합산한 기간을 초과할 수 없다.",
+                                    "이 경우 각 처분기준을 합산한 기간을 초과할 수 없다."])
+def test_a_limit_on_an_unread_sentence_is_partial(second):
+    got = rules.parse(["가. 처분권자는 사정에 맞추어 알맞게 정한다. " + second])
+    assert [s["status"] for s in got["segments"]] == ["none", "partial"]
+    assert got["rules"] and all(r["unparsed"] for r in got["rules"])

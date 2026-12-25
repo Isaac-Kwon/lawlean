@@ -639,6 +639,12 @@ def parse(lines: list[str]) -> dict:
                     status, rest = "partial", "the listed grounds were not found"
                     for r in got:
                         r["unparsed"] = rest
+            # a proviso, or a limit, on a sentence of the same item that was not read has nothing to apply to
+            if got and len(segments) > first and segments[-1]["status"] == "none" and (
+                    s.startswith("다만") or (s.startswith("이 경우") and any(r["kind"] in ("cap", "exclusion") for r in got))):
+                status, rest = "partial", "the sentence it qualifies was not read"
+                for r in got:
+                    r["unparsed"] = rest
             rules.extend(got)
             last = got
             if status != "full" and re.match(r"(?:다만|이 경우)", s):     # it qualifies the rule just read
