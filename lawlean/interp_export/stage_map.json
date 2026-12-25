@@ -128,6 +128,14 @@
       "scope": "out",
       "reason": "model score and hit dumps"
     },
+    "annot_import": {
+      "scope": "out",
+      "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
+    },
+    "modality_diff": {
+      "scope": "out",
+      "reason": "deterministic detector snapshots and scores"
+    },
     "cannot_agree": {
       "scope": "study",
       "producer": "fable-agent",
