@@ -9750,6 +9750,23 @@
       "choices": null,
       "count": false,
       "default": null,
+      "dest": "replaces",
+      "flags": [
+       "--replaces"
+      ],
+      "help": "run id of an earlier diff this run supersedes (recorded in the manifest params)",
+      "many": false,
+      "metavar": "RUN_ID",
+      "multiple": false,
+      "name": "replaces",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
       "dest": "out_dir",
       "flags": [
        "--out-dir"
@@ -9821,6 +9838,23 @@
       "positional": false,
       "required": false,
       "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "replaces",
+      "flags": [
+       "--replaces"
+      ],
+      "help": "run id of an earlier score this run supersedes (recorded in the manifest params)",
+      "many": false,
+      "metavar": "RUN_ID",
+      "multiple": false,
+      "name": "replaces",
+      "positional": false,
+      "required": false,
+      "type": "str"
      },
      {
       "choices": null,

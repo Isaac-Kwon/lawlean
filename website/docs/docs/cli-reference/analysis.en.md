@@ -1621,6 +1621,7 @@ lawlean-cli analysis modality-diff --before <BEFORE> --after <AFTER>
 | `--after` | `path` |  | yes | free path | snapshot run directory after the change |
 | `--seed` | `integer` | `20261225` |  | free number | sampling seed |
 | `--per-change` | `integer` | `40` |  | free number | distinct clauses sampled per changed class pair |
+| `--replaces` | `string` |  |  | free text | run id of an earlier diff this run supersedes (recorded in the manifest params) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -1647,6 +1648,7 @@ lawlean-cli analysis modality-score --store <STORE>
 |---|---|---|---|---|---|
 | `--store` | `path` |  | yes | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
 | `--workers` | `integer` | `8` |  | free number | scan processes |
+| `--replaces` | `string` |  |  | free text | run id of an earlier score this run supersedes (recorded in the manifest params) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

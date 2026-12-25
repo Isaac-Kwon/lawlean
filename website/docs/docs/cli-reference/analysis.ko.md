@@ -1621,6 +1621,7 @@ lawlean-cli analysis modality-diff --before <BEFORE> --after <AFTER>
 | `--after` | `path` |  | 예 | 자유 입력 (path) | 변경 후 기록의 실행 디렉터리를 지정합니다. |
 | `--seed` | `integer` | `20261225` |  | 자유 입력 (number) | 표본 추출의 시드. |
 | `--per-change` | `integer` | `40` |  | 자유 입력 (number) | 바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다. |
+| `--replaces` | `string` |  |  | 자유 입력 (text) | 이 실행이 대체하는 이전 비교 실행의 id입니다. manifest의 params에 기록합니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
@@ -1647,6 +1648,7 @@ lawlean-cli analysis modality-score --store <STORE>
 |---|---|---|---|---|---|
 | `--store` | `path` |  | 예 | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 읽기 프로세스 수를 지정합니다. |
+| `--replaces` | `string` |  |  | 자유 입력 (text) | 이 실행이 대체하는 이전 채점 실행의 id입니다. manifest의 params에 기록합니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

@@ -21843,6 +21843,27 @@
     },
     {
      "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--replaces"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "run id of an earlier diff this run supersedes (recorded in the manifest params)",
+     "help_ko": "이 실행이 대체하는 이전 비교 실행의 id입니다. manifest의 params에 기록합니다.",
+     "multiple": false,
+     "name": "replaces",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
      "aliases": [
       "--plain"
      ],
@@ -22069,6 +22090,27 @@
      "provider_where": "Typed by the user: a number.",
      "required": false,
      "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--replaces"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "run id of an earlier score this run supersedes (recorded in the manifest params)",
+     "help_ko": "이 실행이 대체하는 이전 채점 실행의 id입니다. manifest의 params에 기록합니다.",
+     "multiple": false,
+     "name": "replaces",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
     },
     {
      "accepts_file": false,
