@@ -7598,6 +7598,978 @@
      }
     }
    ]
+  },
+  {
+   "id": "hs5-obligation",
+   "title": {
+    "en": "Obligations (…하여야 한다)",
+    "ko": "의무(…하여야 한다)"
+   },
+   "intro": {
+    "en": "The label says who must do what: what a document must contain, what a thing must be like, what a private actor or a public body must do.",
+    "ko": "\"…하여야 한다\"가 누구에게 무엇을 요구하는지를 적는다. 서류에 담을 내용, 갖춰야 할 요건, 개인·사업자나 행정기관이 해야 할 일을 나눈다."
+   },
+   "labels": [
+    {
+     "id": "hs5-obligation/required_contents",
+     "name": {
+      "en": "Required contents",
+      "ko": "필수 기재사항"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A plan, notice or document must contain the items named.",
+      "ko": "계획, 통지, 서류에 정한 항목이 들어가야 한다."
+     },
+     "test": {
+      "en": "Is it about what must be written in something?",
+      "ko": "서류에 무엇을 적어야 하는지의 문제인가?"
+     },
+     "applies": [
+      {
+       "uid": "L007093.A30",
+       "start": 0,
+       "end": 41,
+       "law": "도선법 시행규칙",
+       "article": "제30조",
+       "quote": "법 제36조제1항에 따른 도선약관은 다음 각 호의 사항을 포함하여야 한다.",
+       "mark": "포함하여야 한다",
+       "why": {
+        "en": "The pilotage terms must include the listed items.",
+        "ko": "도선약관에는 다음 사항이 포함되어야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009881.A7.P3",
+       "start": 73,
+       "end": 124,
+       "law": "언론중재 및 피해구제 등에 관한 법률",
+       "article": "제7조제3항",
+       "quote": "이 경우 제1호부터 제3호까지의 위원은 각각 중재위원 정수의 5분의 1 이상이 되어야 한다.",
+       "mark": "되어야 한다",
+       "why": {
+        "en": "A share of members is required, not the contents of a document.",
+        "ko": "서류 내용이 아니라 위원 구성 비율이다."
+       },
+       "instead": "hs5-obligation/status_or_standard_requirement"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty: whoever draws up the document violates it by leaving an item out.",
+       "ko": "의무이며 서류를 만드는 쪽이 빠뜨리면 위반이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A thing or person must have a property.",
+         "ko": "물건이나 사람이 정해진 성질을 갖춰야 한다."
+        },
+        "label": "hs5-obligation/status_or_standard_requirement"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/status_or_standard_requirement"
+     ]
+    },
+    {
+     "id": "hs5-obligation/status_or_standard_requirement",
+     "name": {
+      "en": "Qualification or standard",
+      "ko": "자격·기준 요건"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A thing or person must have a property.",
+      "ko": "물건이나 사람이 정해진 성질을 갖춰야 한다."
+     },
+     "test": {
+      "en": "Is it about how something must be, not what someone must do?",
+      "ko": "무엇을 하라는 것이 아니라 어떤 상태여야 한다는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L010655.A137",
+       "start": 0,
+       "end": 44,
+       "law": "건설기계 안전기준에 관한 규칙",
+       "article": "제137조",
+       "quote": "완충장치는 절단 또는 이완된 곳이 없어야 하고, 좌우가 균형을 유지하여야 한다.",
+       "mark": "없어야 하고",
+       "why": {
+        "en": "The buffer must have no cuts and must stay balanced.",
+        "ko": "완충장치는 끊어진 곳이 없어야 하고 균형을 유지해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001507.A29.P1",
+       "start": 0,
+       "end": 34,
+       "law": "축산물 위생관리법",
+       "article": "제29조제1항",
+       "quote": "총리령으로 정하는 영업자 및 종업원은 건강진단을 받아야 한다.",
+       "mark": "받아야 한다",
+       "why": {
+        "en": "A person is told to do something.",
+        "ko": "사람에게 건강진단을 받으라고 한다."
+       },
+       "instead": "hs5-obligation/regulated_party_duty"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation",
+       "constitutive"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty, or a constitutive rule when it only decides validity (a representative must be a member).",
+       "ko": "의무이며, 유효 요건만 정하면 효력·지위 규정으로 적을 수 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       },
+       {
+        "when": {
+         "en": "Fixes the form, time or way of an act required or allowed elsewhere.",
+         "ko": "다른 곳에서 정한 행위의 방식, 시기, 방법을 정한다."
+        },
+        "label": "hs5-obligation/form_or_manner_of_act"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/regulated_party_duty",
+      "hs5-obligation/form_or_manner_of_act"
+     ]
+    },
+    {
+     "id": "hs5-obligation/form_or_manner_of_act",
+     "name": {
+      "en": "Form, time or method",
+      "ko": "방식·시기·방법"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Fixes the form, time or way of an act required or allowed elsewhere.",
+      "ko": "다른 곳에서 정한 행위의 방식, 시기, 방법을 정한다."
+     },
+     "test": {
+      "en": "Is the act already given, and only \"how\" or \"when\" added?",
+      "ko": "행위는 이미 정해져 있고 \"어떻게\", \"언제\"만 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L015071.A9.P2",
+       "start": 0,
+       "end": 82,
+       "law": "지역의사의 양성 및 지원 등에 관한 법률 시행규칙",
+       "article": "제9조제2항",
+       "quote": "보건복지부장관 또는 시ㆍ도지사는 법 제16조에 따라 시정명령을 할 때에는 법령 위반 사항, 법령 근거 및 이행기간 등을 명시한 서면으로 해야 한다.",
+       "mark": "해야 한다",
+       "why": {
+        "en": "A corrective order has to be written, stating the violation and period.",
+        "ko": "시정명령은 위반 사항 등을 적은 문서로 해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009137.A13_15.P6",
+       "start": 86,
+       "end": 124,
+       "law": "보건의료기본법 시행령",
+       "article": "제13조의15제6항",
+       "quote": "이 경우 전담기관은 전담기관 지정서를 질병관리청장에게 반납해야 한다.",
+       "mark": "반납해야 한다",
+       "why": {
+        "en": "This clause itself creates the duty to return a certificate.",
+        "ko": "지정서를 반납하라는 의무 자체를 정한다."
+       },
+       "instead": "hs5-obligation/report_or_filing_to_authority"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty about how: violated by doing the act in the wrong way.",
+       "ko": "방법에 관한 의무이며 다른 방식으로 하면 위반이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private party must report, register or file with an authority.",
+         "ko": "민간이 관청에 신고, 보고, 등록, 제출을 해야 한다."
+        },
+        "label": "hs5-obligation/report_or_filing_to_authority"
+       },
+       {
+        "when": {
+         "en": "A body or official must handle a matter without fixing its outcome: notify, record, hear, publish.",
+         "ko": "통지, 기록, 청취, 공고처럼 결론을 정하지 않는 처리를 해야 한다."
+        },
+        "label": "hs5-obligation/authority_procedure_step"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/report_or_filing_to_authority",
+      "hs5-obligation/authority_procedure_step"
+     ]
+    },
+    {
+     "id": "hs5-obligation/prerequisite_or_clearance",
+     "name": {
+      "en": "Step needed first",
+      "ko": "사전 절차·허가"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Someone who wants something must first apply, obtain approval, or pay.",
+      "ko": "무엇을 하거나 받으려는 사람은 먼저 신청, 승인, 납부를 해야 한다."
+     },
+     "test": {
+      "en": "Does it start with \"a person who wants to …\"?",
+      "ko": "\"…하려는 자는\"으로 시작하는 요건인가?"
+     },
+     "applies": [
+      {
+       "uid": "L010508.A30_6.P2",
+       "start": 0,
+       "end": 77,
+       "law": "국제항해선박 및 항만시설의 보안에 관한 법률",
+       "article": "제30조의6제2항",
+       "quote": "제1항에 따라 시험기관 지정을 받으려는 법인이나 단체는 해양수산부령으로 정하는 지정기준을 갖추어 해양수산부장관에게 지정신청을 하여야 한다.",
+       "mark": "하여야 한다",
+       "why": {
+        "en": "A body wanting to be designated as a tester must apply to the minister.",
+        "ko": "시험기관 지정을 받으려면 장관에게 신청해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L013840.A12.P2.I1.S3",
+       "start": 0,
+       "end": 35,
+       "law": "어선안전조업 및 어선원의 안전ㆍ보건 증진 등에 관한 법률 시행령",
+       "article": "제12조제2항제1호다목",
+       "quote": "특정해역 또는 조업자제해역에서 이탈할 때 위치통지를 해야 한다.",
+       "mark": "해야 한다",
+       "why": {
+        "en": "A notice given after an event.",
+        "ko": "일이 생긴 뒤에 알리는 신고다."
+       },
+       "instead": "hs5-obligation/report_or_filing_to_authority"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty. Without the step the thing is not granted; acting without it breaks the rule.",
+       "ko": "의무로 읽는다. 절차 없이는 원하는 것을 얻지 못하고, 없이 행동하면 위반이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private party must report, register or file with an authority.",
+         "ko": "민간이 관청에 신고, 보고, 등록, 제출을 해야 한다."
+        },
+        "label": "hs5-obligation/report_or_filing_to_authority"
+       },
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/report_or_filing_to_authority",
+      "hs5-obligation/regulated_party_duty"
+     ]
+    },
+    {
+     "id": "hs5-obligation/report_or_filing_to_authority",
+     "name": {
+      "en": "Report or filing",
+      "ko": "신고·보고·제출"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A private party must report, register or file with an authority.",
+      "ko": "민간이 관청에 신고, 보고, 등록, 제출을 해야 한다."
+     },
+     "test": {
+      "en": "Does a private party hand information to an authority?",
+      "ko": "민간이 관청에 알리거나 내는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001706.A52",
+       "start": 0,
+       "end": 45,
+       "law": "민법",
+       "article": "제52조",
+       "quote": "제49조제2항의 사항 중에 변경이 있는 때에는 3주간내에 변경등기를 하여야 한다.",
+       "mark": "하여야 한다",
+       "why": {
+        "en": "A change must be registered within three weeks.",
+        "ko": "변경이 있으면 3주 안에 변경등기를 해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011926.A6.P2",
+       "start": 0,
+       "end": 61,
+       "law": "해양수산부 소관 비상대비에 관한 법률 시행규칙",
+       "article": "제6조제2항",
+       "quote": "중점관리대상자원의 지정권자는 제1항에 따라 작성한 중점관리대상자원 지정대장의 사본을 관계 기관에 보내야 한다.",
+       "mark": "보내야 한다",
+       "why": {
+        "en": "The one sending is also a public body.",
+        "ko": "보내는 쪽도 행정기관이다."
+       },
+       "instead": "hs5-obligation/inter_agency_duty"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty: violated by not filing.",
+       "ko": "의무이며 하지 않으면 위반이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A public body must report to, consult, or get approval from another public body or the Assembly.",
+         "ko": "행정기관이 다른 기관이나 국회에 보고하거나 협의하거나 승인을 받아야 한다."
+        },
+        "label": "hs5-obligation/inter_agency_duty"
+       },
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/inter_agency_duty",
+      "hs5-obligation/regulated_party_duty"
+     ]
+    },
+    {
+     "id": "hs5-obligation/regulated_party_duty",
+     "name": {
+      "en": "Duty of a private party",
+      "ko": "개인·사업자의 의무"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A private person or business must do, or keep doing, something.",
+      "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+     },
+     "test": {
+      "en": "Is a private party told to act in substance?",
+      "ko": "민간 주체에게 실질적인 행위를 요구하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001706.A202",
+       "start": 0,
+       "end": 97,
+       "law": "민법",
+       "article": "제202조",
+       "quote": "점유물이 점유자의 책임있는 사유로 인하여 멸실 또는 훼손한 때에는 악의의 점유자는 그 손해의 전부를 배상하여야 하며 선의의 점유자는 이익이 현존하는 한도에서 배상하여야 한다.",
+       "mark": "배상하여야 하며",
+       "why": {
+        "en": "A possessor in bad faith must compensate the whole loss.",
+        "ko": "악의의 점유자는 손해를 전부 배상해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011473.A6_2.P1",
+       "start": 0,
+       "end": 88,
+       "law": "공익신고자 보호법 시행령",
+       "article": "제6조의2제1항",
+       "quote": "법 제8조의3제1항에 따라 조력 비용을 지급받으려는 변호사는 같은 항 각 호의 조력을 한 사실을 증명하는 자료를 첨부하여 위원회에 비용 지급신청을 해야 한다.",
+       "mark": "해야 한다",
+       "why": {
+        "en": "An applicant files in order to get a payment.",
+        "ko": "비용을 받으려는 변호사의 신청 절차다."
+       },
+       "instead": "hs5-obligation/prerequisite_or_clearance"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty: violated by the private party named.",
+       "ko": "의무이며 지목된 민간 주체가 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Someone who wants something must first apply, obtain approval, or pay.",
+         "ko": "무엇을 하거나 받으려는 사람은 먼저 신청, 승인, 납부를 해야 한다."
+        },
+        "label": "hs5-obligation/prerequisite_or_clearance"
+       },
+       {
+        "when": {
+         "en": "Fixes the form, time or way of an act required or allowed elsewhere.",
+         "ko": "다른 곳에서 정한 행위의 방식, 시기, 방법을 정한다."
+        },
+        "label": "hs5-obligation/form_or_manner_of_act"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/prerequisite_or_clearance",
+      "hs5-obligation/form_or_manner_of_act"
+     ]
+    },
+    {
+     "id": "hs5-obligation/inter_agency_duty",
+     "name": {
+      "en": "Duty between public bodies",
+      "ko": "기관 사이의 의무"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A public body must report to, consult, or get approval from another public body or the Assembly.",
+      "ko": "행정기관이 다른 기관이나 국회에 보고하거나 협의하거나 승인을 받아야 한다."
+     },
+     "test": {
+      "en": "Are both sides public?",
+      "ko": "양쪽이 모두 공공기관인가?"
+     },
+     "applies": [
+      {
+       "uid": "L014455.A6.P6",
+       "start": 0,
+       "end": 37,
+       "law": "지방자치분권 및 균형성장에 관한 특별법",
+       "article": "제6조제6항",
+       "quote": "지방시대위원회는 수립된 지방시대 종합계획을 국회에 보고하여야 한다.",
+       "mark": "보고하여야 한다",
+       "why": {
+        "en": "The committee must report its plan to the National Assembly.",
+        "ko": "위원회는 종합계획을 국회에 보고해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011390.A27.P3",
+       "start": 0,
+       "end": 43,
+       "law": "지식재산 기본법",
+       "article": "제27조제3항",
+       "quote": "정부는 지식재산의 가치 평가를 활성화하기 위하여 관련 인력을 양성하여야 한다.",
+       "mark": "양성하여야 한다",
+       "why": {
+        "en": "A task to train people, not a step towards another body.",
+        "ko": "다른 기관에 대한 절차가 아니라 시책 과제다."
+       },
+       "instead": "hs5-obligation/policy_or_plan_mandate"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty of a public body.",
+       "ko": "행정기관의 의무다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The State or a minister must make or run a plan or policy.",
+         "ko": "국가, 지방자치단체, 장관이 계획과 시책을 세워 추진해야 한다."
+        },
+        "label": "hs5-obligation/policy_or_plan_mandate"
+       },
+       {
+        "when": {
+         "en": "A body or official must handle a matter without fixing its outcome: notify, record, hear, publish.",
+         "ko": "통지, 기록, 청취, 공고처럼 결론을 정하지 않는 처리를 해야 한다."
+        },
+        "label": "hs5-obligation/authority_procedure_step"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/policy_or_plan_mandate",
+      "hs5-obligation/authority_procedure_step"
+     ]
+    },
+    {
+     "id": "hs5-obligation/policy_or_plan_mandate",
+     "name": {
+      "en": "Duty to plan or promote",
+      "ko": "시책·계획 책무"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The State or a minister must make or run a plan or policy.",
+      "ko": "국가, 지방자치단체, 장관이 계획과 시책을 세워 추진해야 한다."
+     },
+     "test": {
+      "en": "Is it a standing task with a goal and no particular case?",
+      "ko": "특정 사건 없이 목표를 향해 계속하는 과제인가?"
+     },
+     "applies": [
+      {
+       "uid": "L009845.A14_2.P1",
+       "start": 0,
+       "end": 52,
+       "law": "녹색제품 구매촉진에 관한 법률",
+       "article": "제14조의2제1항",
+       "quote": "정부는 녹색제품의 품질ㆍ안정성ㆍ환경친화성 및 생산ㆍ유통에 관한 정보관리체계를 확립하여야 한다.",
+       "mark": "확립하여야 한다",
+       "why": {
+        "en": "The Government must build an information management system.",
+        "ko": "정부는 정보관리체계를 확립해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000935.A5.P1",
+       "start": 89,
+       "end": 131,
+       "law": "군복 및 군용장구의 단속에 관한 법률",
+       "article": "제5조제1항",
+       "quote": "다만 제1호ㆍ제2호 또는 제5호에 해당하는 경우에는 허가를 취소하여야 한다.",
+       "mark": "취소하여야 한다",
+       "why": {
+        "en": "A permit is revoked in a particular case.",
+        "ko": "개별 사안에서 허가를 취소한다."
+       },
+       "instead": "hs5-obligation/authority_bound_act"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty of a public body; a breach can be stated but is hard to judge in practice.",
+       "ko": "공공 주체의 의무다. 위반을 말할 수는 있지만 실제로 판단하기는 어렵다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An authority must take a decision that changes someone's position once the conditions hold.",
+         "ko": "요건이 되면 기관이 반드시 처분, 발급, 취소 같은 결정을 해야 한다."
+        },
+        "label": "hs5-obligation/authority_bound_act"
+       },
+       {
+        "when": {
+         "en": "A body or official must handle a matter without fixing its outcome: notify, record, hear, publish.",
+         "ko": "통지, 기록, 청취, 공고처럼 결론을 정하지 않는 처리를 해야 한다."
+        },
+        "label": "hs5-obligation/authority_procedure_step"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/authority_bound_act",
+      "hs5-obligation/authority_procedure_step"
+     ]
+    },
+    {
+     "id": "hs5-obligation/authority_bound_act",
+     "name": {
+      "en": "Decision that must be taken",
+      "ko": "반드시 해야 하는 처분"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An authority must take a decision that changes someone's position once the conditions hold.",
+      "ko": "요건이 되면 기관이 반드시 처분, 발급, 취소 같은 결정을 해야 한다."
+     },
+     "test": {
+      "en": "Is the outcome fixed, and does it change someone's position?",
+      "ko": "결과가 정해져 있고 누군가의 지위를 바꾸는가?"
+     },
+     "applies": [
+      {
+       "uid": "L012863.A8.P3",
+       "start": 0,
+       "end": 44,
+       "law": "위생용품 관리법",
+       "article": "제8조제3항",
+       "quote": "식품의약품안전처장은 제2항에 따른 검사 결과가 적합하면 신고를 수리하여야 한다.",
+       "mark": "수리하여야 한다",
+       "why": {
+        "en": "A report that passes inspection must be accepted.",
+        "ko": "검사 결과가 적합하면 신고를 수리해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001872.A29.P1",
+       "start": 0,
+       "end": 64,
+       "law": "근로기준법",
+       "article": "제29조제1항",
+       "quote": "노동위원회는 제28조에 따른 구제신청을 받으면 지체 없이 필요한 조사를 하여야 하며 관계 당사자를 심문하여야 한다.",
+       "mark": "심문하여야 한다",
+       "why": {
+        "en": "Investigating does not fix the outcome.",
+        "ko": "조사는 결론을 정하지 않는 절차다."
+       },
+       "instead": "hs5-obligation/authority_procedure_step"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty of the authority.",
+       "ko": "기관의 의무다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or official must handle a matter without fixing its outcome: notify, record, hear, publish.",
+         "ko": "통지, 기록, 청취, 공고처럼 결론을 정하지 않는 처리를 해야 한다."
+        },
+        "label": "hs5-obligation/authority_procedure_step"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/authority_procedure_step"
+     ]
+    },
+    {
+     "id": "hs5-obligation/authority_procedure_step",
+     "name": {
+      "en": "Procedural step",
+      "ko": "절차상의 조치"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body or official must handle a matter without fixing its outcome: notify, record, hear, publish.",
+      "ko": "통지, 기록, 청취, 공고처럼 결론을 정하지 않는 처리를 해야 한다."
+     },
+     "test": {
+      "en": "Does it move the matter along without deciding it?",
+      "ko": "결정 없이 일을 진행시키는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L006207.A13.P2",
+       "start": 0,
+       "end": 65,
+       "law": "재산형등에 관한 공소청집행사무규칙",
+       "article": "제13조제2항",
+       "quote": "검사가 제1항의 조회를 하거나 그 회답을 받았을 때에는 재산형등 집행 사무 담당직원은 그 내용을 전산입력하여야 한다.",
+       "mark": "전산입력하여야 한다",
+       "why": {
+        "en": "The clerk must enter the result into the computer system.",
+        "ko": "담당직원은 그 내용을 전산입력해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001183.A15.P2",
+       "start": 0,
+       "end": 46,
+       "law": "수복지역내소유자미복구토지의복구등록과보존등기등에관한특별조치법",
+       "article": "제15조제2항",
+       "quote": "등기관은 제1항의 규정에 위반한 소유권보존등기신청에 대하여는 이를 각하하여야 한다.",
+       "mark": "각하하여야 한다",
+       "why": {
+        "en": "Rejecting an application fixes the outcome.",
+        "ko": "등기신청의 각하는 결과를 정한다."
+       },
+       "instead": "hs5-obligation/authority_bound_act"
+      }
+     ],
+     "result": {
+      "reading": "duty",
+      "ir_kinds": [
+       "obligation"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Duty of the official or body.",
+       "ko": "담당 공무원이나 기관의 의무다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An authority must take a decision that changes someone's position once the conditions hold.",
+         "ko": "요건이 되면 기관이 반드시 처분, 발급, 취소 같은 결정을 해야 한다."
+        },
+        "label": "hs5-obligation/authority_bound_act"
+       },
+       {
+        "when": {
+         "en": "Fixes the form, time or way of an act required or allowed elsewhere.",
+         "ko": "다른 곳에서 정한 행위의 방식, 시기, 방법을 정한다."
+        },
+        "label": "hs5-obligation/form_or_manner_of_act"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/authority_bound_act",
+      "hs5-obligation/form_or_manner_of_act"
+     ]
+    },
+    {
+     "id": "hs5-obligation/other",
+     "name": {
+      "en": "Other obligation",
+      "ko": "그 밖"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An obligation that fits none of the others, such as obeying a superior.",
+      "ko": "상관의 명령에 따라야 한다처럼 어느 항목에도 맞지 않는 의무다."
+     },
+     "test": {
+      "en": "Does no other obligation label fit?",
+      "ko": "다른 의무 항목이 모두 맞지 않는가?"
+     },
+     "applies": [
+      {
+       "uid": "L012438.A25",
+       "start": 0,
+       "end": 35,
+       "law": "군인의 지위 및 복무에 관한 기본법",
+       "article": "제25조",
+       "quote": "군인은 직무를 수행할 때 상관의 직무상 명령에 복종하여야 한다.",
+       "mark": "복종하여야 한다",
+       "why": {
+        "en": "A soldier must obey a superior's official orders.",
+        "ko": "군인은 상관의 직무상 명령에 복종해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000096.A27.P1",
+       "start": 0,
+       "end": 35,
+       "law": "궤도운송법",
+       "article": "제27조제1항",
+       "quote": "궤도운송종사자는 운송의 안전과 이용객의 편익을 도모하여야 한다.",
+       "mark": "도모하여야 한다",
+       "why": {
+        "en": "A private actor's duty to promote safety.",
+        "ko": "민간 종사자의 안전 의무다."
+       },
+       "instead": "hs5-obligation/regulated_party_duty"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/regulated_party_duty"
+     ]
+    },
+    {
+     "id": "hs5-obligation/not_this_modality",
+     "name": {
+      "en": "Not an obligation",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The line is not really an obligation.",
+      "ko": "실제로는 의무를 정하는 문장이 아니다."
+     },
+     "test": {
+      "en": "Is the ending really something else?",
+      "ko": "실제 끝말이 다른 형태인가?"
+     },
+     "applies": [],
+     "not_applies": [
+      {
+       "uid": "L000096.A27.P1",
+       "start": 0,
+       "end": 35,
+       "law": "궤도운송법",
+       "article": "제27조제1항",
+       "quote": "궤도운송종사자는 운송의 안전과 이용객의 편익을 도모하여야 한다.",
+       "mark": "도모하여야 한다",
+       "why": {
+        "en": "A real duty.",
+        "ko": "실제 의무다."
+       },
+       "instead": "hs5-obligation/regulated_party_duty"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/regulated_party_duty"
+     ],
+     "applies_none": {
+      "en": "No line in the labelled set was given this label.",
+      "ko": "라벨을 붙인 문장 가운데 이 라벨을 받은 것이 없다."
+     }
+    },
+    {
+     "id": "hs5-obligation/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A cut line that cannot be read.",
+      "ko": "잘려서 읽을 수 없는 줄이다."
+     },
+     "test": {
+      "en": "Is part of the sentence missing?",
+      "ko": "문장의 일부가 빠져 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009396.B6804",
+       "start": 569,
+       "end": 807,
+       "law": "공적자금상환기금법",
+       "article": "부칙(공포번호 6804)",
+       "quote": "이 경우 기금운용계획등이 심의ㆍ확정된 것으로 본다.\n③제2항의 규정에 의한 기금운용계획등은 국회에서 심의ㆍ의결한 2003년도 예산에 계상된\n범위내에서 작성되어야 한다.\n제4조 (채무면제) 제2조제2호의 규정에 의한 융자금(2002년 12월 31일 현재의 융자금 잔액에 한한다)의 상환의무는 이를 면제한다.\n제5조 (다른 법률의 개정) ①기금관리기본법중 다음과 같이 개정한다.\n별표에 제134호를 다음과 같이 신설한다.\n134.",
+       "mark": "작성되어야 한다",
+       "why": {
+        "en": "Only the end of a sentence is left.",
+        "ko": "문장의 끝부분만 남은 조각이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001706.A202",
+       "start": 0,
+       "end": 97,
+       "law": "민법",
+       "article": "제202조",
+       "quote": "점유물이 점유자의 책임있는 사유로 인하여 멸실 또는 훼손한 때에는 악의의 점유자는 그 손해의 전부를 배상하여야 하며 선의의 점유자는 이익이 현존하는 한도에서 배상하여야 한다.",
+       "mark": "배상하여야 하며",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-obligation/regulated_party_duty"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or business must do, or keep doing, something.",
+         "ko": "개인, 사업자, 사업주가 어떤 일을 해야 하거나 지켜야 한다."
+        },
+        "label": "hs5-obligation/regulated_party_duty"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-obligation/regulated_party_duty"
+     ]
+    }
+   ]
   }
  ],
  "paths": [
