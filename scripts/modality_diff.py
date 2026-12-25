@@ -3,6 +3,7 @@
 """NM3: what the modality detector says on every clause of the pinned corpus, and the difference between two such runs.
 
   python scripts/modality_diff.py snapshot [--limit N] [--workers N] [--out-dir DIR]
+  python scripts/modality_diff.py score --store PATH [--workers N] [--out-dir DIR]
   python scripts/modality_diff.py diff --before RUN_DIR --after RUN_DIR [--seed S] [--per-change N] [--out-dir DIR]
 
 `snapshot` walks the pinned legalize-kr text once with the two clause splitters of the harness and records the class every
@@ -10,7 +11,8 @@ clause gets on each path: `decompose.jsonl.gz` (the clauses of `nlp.decompose`: 
 gives, action and verb, and the class of the modal study) and `kiwi.jsonl.gz` (the clauses of `nlp.clauses.analyze`, and per
 unit the ending class the structure baseline reads). `diff` compares two snapshots field by field: `transitions.tsv`
 (count of changed clauses per path and old/new class, with example unit ids), `changes.jsonl.gz` and `sample.tsv`
-(a seeded sample of distinct changed clauses per transition, to be read). No model is called.
+(a seeded sample of distinct changed clauses per transition, to be read). `score` gives precision and recall per tier
+of the detector against a span-keyed label store (lawlean/nlp/modality_score.py). No model is called.
 """
 from __future__ import annotations
 
@@ -229,6 +231,52 @@ def diff(a, ws: Path) -> int:
     return _run(a, ws, params, inputs, work, [("changes.jsonl.gz", "survey"), ("transitions.tsv", "survey"), ("sample.tsv", "survey")])
 
 
+# ---------- score ----------
+
+def _texts_of(args: tuple[str, str]) -> list[tuple[str, str]]:
+    path, pin_date = args
+    f = Path(path)
+    got: list[str] = []
+
+    def hits(text: str):
+        got.append(text)
+        yield {"offset": len(got) - 1}
+
+    try:
+        return [(h["uid"], got[h["offset"]]) for h in hs1.scan_doc(parse_file(f), f.stem, pin_date, hits, lambda h: "")]
+    except Exception:  # noqa: BLE001 - the snapshot reports unreadable files
+        return []
+
+
+def score(a, ws: Path) -> int:
+    from lawlean.nlp import modality_score
+    recs = list(modality_score.records(a.store))
+    wanted = {r["uid"] for r in recs}
+    pin_date = common.pinned_at()
+    files = sorted((ws / "data" / "legalize-kr" / "kr").glob("*/*.md"))
+    stored = sorted(a.store.rglob("*.jsonl")) if a.store.is_dir() else [a.store]
+    params = {"command": f"scripts/modality_diff.py score --store {a.store.name}", "store": a.store.name, "records": len(recs),
+              "pin_date": pin_date}
+
+    def work(out: Path) -> dict:
+        texts: dict[str, list[str]] = defaultdict(list)
+        jobs = [(str(f), pin_date) for f in files]
+        with ProcessPoolExecutor(max_workers=a.workers) as ex, Board("score", len(jobs), a.plain) as board:
+            for i, rows in enumerate(ex.map(_texts_of, jobs, chunksize=4), 1):
+                for uid, text in rows:
+                    if uid in wanted:
+                        texts[uid].append(text)
+                board.step(i)
+        res = modality_score.score(recs, texts)
+        common.write_tsv(out / "score.tsv", ["tier", "measure", "name", "agree", "n", "value"], res["rows"])
+        common.write_json(out / "summary.json", {"records": len(recs), "scored": res["scored"], "skipped": res["skipped"]})
+        for r in res["rows"]:
+            print(f"{r['tier']:10} {r['measure']:9} {r['name']:13} {r['agree']}/{r['n']} {r['value']}", file=sys.stderr)
+        return {"unit": "row", "total": res["scored"]}
+
+    return _run(a, ws, params, stored + files, work, [("score.tsv", "survey"), ("summary.json", "summary")])
+
+
 def _run(a, ws: Path, params: dict, inputs: list[Path], work, outputs: list[tuple[str, str]]) -> int:
     if a.out_dir:
         a.out_dir.mkdir(parents=True, exist_ok=True)
@@ -254,7 +302,10 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--after", type=Path, required=True, help="snapshot run directory after the change")
     d.add_argument("--seed", type=int, default=SEED, help="sampling seed")
     d.add_argument("--per-change", type=int, default=40, help="distinct clauses sampled per changed class pair")
-    for p in (s, d):
+    c = sub.add_parser("score", help="precision and recall of the detector against span-keyed labels, per tier")
+    c.add_argument("--store", type=Path, required=True, help="label store: a .jsonl file or a directory of them, inside the workspace")
+    c.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="scan processes")
+    for p in (s, d, c):
         p.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (trial, no manifest)")
         p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the progress screen")
     return ap
@@ -266,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
             s.reconfigure(encoding="utf-8", errors="replace")
     a = build_parser().parse_args(argv)
     ws = runio.workspace()
-    return {"snapshot": snapshot, "diff": diff}[a.cmd](a, ws)
+    return {"snapshot": snapshot, "diff": diff, "score": score}[a.cmd](a, ws)
 
 
 if __name__ == "__main__":

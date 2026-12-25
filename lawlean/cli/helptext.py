@@ -1271,6 +1271,9 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.quantities": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
     "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
     "analysis.structure-baseline": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
+    "analysis.modality-snapshot": "고정한 legalize-kr 본문의 모든 절에 양태 판정기가 붙이는 분류를 기록함 (NM3)",
+    "analysis.modality-diff": "두 기록 사이에서 달라진 양태 분류를 건수, 예시, 시드 표본과 함께 냄 (NM3)",
+    "analysis.modality-score": "글자 범위로 식별한 라벨 저장소에 대해 분류별 양태 판정기의 정밀도와 재현율을 라벨 등급별로 냄 (NM3)",
     "analysis.numeric-ranges": "대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13)",
     "analysis.codes-units": "여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1)",
     "analysis.codes-build-brief": "기본법 한 묶음의 실행 디렉터리와 모델에 줄 지시문(시스템·과제 프롬프트, 어휘, 계보)을 만듦 (F6.4)",
@@ -1643,4 +1646,11 @@ KO.update({
     "Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from.": "Lean 모듈을 만들 원본인 treaty_ext 실행입니다. extension.jsonl, treaties.tsv, rights.tsv를 읽습니다.",
     "Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen).": "생성한 파일을 Lean 프로젝트(lean/Lawlean/Treaty/Gen)에도 씁니다.",
     "Run `lake build Lawlean.Treaty` in the Lean project and record the result.": "Lean 프로젝트에서 `lake build Lawlean.Treaty`를 실행하고 결과를 기록합니다.",
+})
+KO.update({
+    "scan processes": "읽기 프로세스 수를 지정합니다.",
+    "snapshot run directory before the change": "변경 전 기록의 실행 디렉터리를 지정합니다.",
+    "snapshot run directory after the change": "변경 후 기록의 실행 디렉터리를 지정합니다.",
+    "distinct clauses sampled per changed class pair": "바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다.",
+    "label store: a .jsonl file or a directory of them, inside the workspace": "라벨 저장소(.jsonl 파일 또는 그 디렉터리, 작업 공간 안)를 지정합니다.",
 })
