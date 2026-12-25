@@ -25,6 +25,8 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
     running — the same command with --resume collects it. --sync = direct requests, e.g. a gold smoke test.)
       --per-law: one batch per law (definition articles first, law glossary in the system block);
       --candidates: subject/tgt/obj chosen among clause candidates and defined terms (llmops/assembly.py);
+      --label-hints STORE [--label-drafts]: add the annotation labels of each article as a clause table the model may
+      disagree with (llmops/labelhints.py; another prompt version, one per run directory). Off by default;
       --dump-requests FILE: write the first round's requests and exit (no network).
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
   The same command resumes: finished articles are skipped.
@@ -813,6 +815,10 @@ def main() -> None:
                     help="--per-law 에서 작은 법령을 묶기: 요청이 이만큼 모이기 전에는 법령이 바뀌어도 업로드하지 않음")
     ap.add_argument("--candidates", action="store_true",
                     help="후보 제한 조립: 절·조사 후보를 packet 에 넣고 subject/tgt/obj 는 후보 id 에서만")
+    ap.add_argument("--label-hints", type=Path, help="주석 저장소(annot_import 실행 또는 records.jsonl): 조문의 절 라벨 표를 "
+                    "프롬프트에 더함 (모델은 이유를 적고 달리 답할 수 있음; 기본 꺼짐)")
+    ap.add_argument("--label-table", type=Path, help="--label-hints 의 읽기 표 (기본 vocab/readings.tsv)")
+    ap.add_argument("--label-drafts", action="store_true", help="--label-hints 에서 초안(draft) 읽기 행도 사용")
     ap.add_argument("--plan-file", type=Path, help="계획을 만들지 않고 이 plan.tsv 를 씀 (article, law, group)")
     ap.add_argument("--dump-requests", type=Path,
                     help="첫 회차 요청을 이 JSONL 에 쓰고 끝냄. 네트워크·API 키 없음 (드라이런)")
@@ -828,6 +834,19 @@ def main() -> None:
     a.name = od.name
     print(f"출력 → {od}", file=sys.stderr, flush=True)
     od.mkdir(parents=True, exist_ok=True)
+    from lawlean.llmops import labelhints
+    label_hints = None
+    if a.label_hints:
+        try:
+            label_hints = labelhints.Hints.load(a.label_hints, a.label_table, a.label_drafts)
+        except (OSError, ValueError) as e:
+            sys.exit(f"--label-hints: {e}")
+    elif a.label_drafts or a.label_table:
+        sys.exit("--label-drafts and --label-table are for --label-hints")
+    if not a.plan_only:
+        why = labelhints.check_resume(od, label_hints.info if label_hints else None)
+        if why:
+            sys.exit(why)
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     if not a.plan_only:
         log.tee_to(od / f"run_{stamp}.log")
@@ -879,7 +898,8 @@ def main() -> None:
     rl = None if a.dump_requests else runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
     if rl is not None:                  # which prompt wording produced these answers (rerun manifests read it)
         rl.record_prompts([ROOT / "prompts" / n for n in ("system_base.md", "task_sym.md")]
-                          + ([ROOT / "prompts" / "task_sym_candidates.md"] if a.candidates else []), ROOT)
+                          + ([ROOT / "prompts" / "task_sym_candidates.md"] if a.candidates else [])
+                          + ([ROOT / "prompts" / labelhints.FRAGMENT] if label_hints else []), ROOT)
     gold = {}
     gp = ROOT / "gold" / "ir.jsonl"
     if gp.exists():
@@ -950,10 +970,7 @@ def main() -> None:
         started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
         todo = [t for t in todo if t[0] in started]
     system = (trial.batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
-    tmpl = (trial.batch.PROMPTS / "task_sym.md").read_text(encoding="utf-8")
-    if a.candidates:
-        at = tmpl.index("### 어휘 목록")
-        tmpl = tmpl[:at] + (trial.batch.PROMPTS / "task_sym_candidates.md").read_text(encoding="utf-8") + tmpl[at:]
+    tmpl = labelhints.build_template(trial.batch.PROMPTS, a.candidates, label_hints is not None)
     deadline = time.time() + a.hours * 3600 if a.hours else float("inf")
     stop = threading.Event()
     wlock = threading.Lock()
@@ -986,6 +1003,7 @@ def main() -> None:
     phases = watchdog.Phases()
 
     contexts: dict = {}
+    shown: dict = {}             # --label-hints: record ids shown per article (lineage of the answer row)
     terms_cache: list = []
 
     def context(key, law, art):
@@ -1008,6 +1026,10 @@ def main() -> None:
         ctx_ = context(key, law, art)
         if ctx_:
             packet += "\n" + ctx_.block()
+        if label_hints:
+            block, shown[key] = label_hints.block(store.base(law), art)
+            if block:
+                packet += "\n" + block
         return art, sl, packet
 
     claude_cache = getattr(client, "backend", "") == "anthropic"
@@ -1082,6 +1104,8 @@ def main() -> None:
         row = {"key": key, "law": law, "group": g, "try": attempt + 1, "ok": ok, "errors": errs, "answer": ans,
                "part": part, "sec": round(time.time() - t0, 1), "out_tok": meta.get("output_tokens"),
                "endpoint": meta.get("endpoint"), "model": meta.get("model"), "final": ok or last_try}
+        if label_hints:
+            row["label_hints"] = {**label_hints.info, "records": shown.get(key, [])}
         write(row)
         if ok:
             with wlock:
