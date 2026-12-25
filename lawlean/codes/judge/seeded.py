@@ -1,118 +1,148 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Seeded mutants of interpretation records (calibration of the judge).
+"""Seeded mutants of interpretation records (calibration of the judge) and the detection report.
 
-Same idea as lawlean.leangen.mutants (swap modality, drop a proviso, swap the actor, drop an operand), applied to the
-record's reading text instead of a sym document: the altered copy keeps the unit id, the judge sees it as one more
-packet, and the report says what share of the altered copies the judge flagged. Operators are rule based; each one
-names the error type a good judge should give.
+Every mutant is one edit (lawlean.codes.judge.operators) of one unaltered record view, so a judge's flag on it can be
+counted against a known change. The altered copy keeps the unit and is one more packet. `check_mutant` verifies that a
+mutant differs from its source in the edited field and only there; `make_mutants` runs it on every packet it makes.
 """
 from __future__ import annotations
 
-import copy
+import json
+import math
 import random
 import re
 
-from .packets import dedupe_records, make_packet, packet_id, require_text, statute_text, unique_ids
-
-MODALITY = [("하여서는 아니 된다", "하여야 한다"), ("하여야 한다", "하여서는 아니 된다"), ("할 수 있다", "하여야 한다"),
-            ("해서는 안 된다", "해야 한다"), ("해야 한다", "해서는 안 된다"), ("may not", "shall"), ("must not", "must"),
-            ("shall not", "shall"), ("shall", "may"), ("may", "shall")]
-ACTORS = [("대통령", "국무총리"), ("국무총리", "대통령"), ("국가", "지방자치단체"), ("지방자치단체", "국가"),
-          ("법원", "검사"), ("검사", "법원"), ("채권자", "채무자"), ("채무자", "채권자"), ("매도인", "매수인"),
-          ("매수인", "매도인"), ("임대인", "임차인"), ("임차인", "임대인")]
-SCOPE = [("모든", "일부"), ("각 호", "어느 하나"), ("및", "또는"), ("all", "some"), ("every", "any")]
-EXTRA = ["이를 위반한 자는 형사처벌을 받는다.", "다만 천재지변의 경우에는 그러하지 아니하다.", "This duty also binds foreign bodies."]
-OPERATORS = ("polarity", "exception", "numbers", "references", "actors", "scope", "over-claim", "missing")
-EXPECTED = {"polarity": "polarity", "exception": "missing", "numbers": "sense", "references": "binding",
-            "actors": "binding", "scope": "scope", "over-claim": "over-claim", "missing": "missing"}
+from .notes import strip_notes
+from .operators import EXPECTED, OPERATORS, REF, SITES, XREF_TARGET, apply_site
+from .packets import dedupe_records, make_packet, require_text, statute_text, unique_ids
 
 
-def _sub_first(s: str, pairs, rng) -> tuple[str, str] | None:
-    hits = [(a, b) for a, b in pairs if a in s]
-    if not hits:
-        return None
-    a, b = rng.choice(hits)
-    return s.replace(a, b, 1), f"{a} → {b}"
+class BadMutant(ValueError):
+    """A mutant differs from its source somewhere else than the intended edit, or is not well formed."""
 
 
-def _apply(op: str, reading: list[str], rng: random.Random):
-    """(new reading list, description) or None when the operator does not apply."""
-    if not reading:
-        return None
-    order = list(range(len(reading)))
-    rng.shuffle(order)
-    if op == "over-claim":
-        extra = rng.choice(EXTRA)
-        return reading + [extra], f"add: {extra}"
-    if op == "missing":
-        if len(reading) < 2:
-            return None
-        j = rng.choice(order)
-        return reading[:j] + reading[j + 1:], f"drop reading item {j}: {reading[j][:40]}"
-    for j in order:
-        s = reading[j]
-        new = None
-        if op == "polarity":
-            r = _sub_first(s, MODALITY, rng)
-            new = r
-        elif op == "actors":
-            new = _sub_first(s, ACTORS, rng)
-        elif op == "scope":
-            new = _sub_first(s, SCOPE, rng)
-        elif op == "numbers":
-            ms = list(re.finditer(r"\d+", s))
-            if ms:
-                m = rng.choice(ms)
-                v = int(m.group())
-                nv = v * 2 if v > 1 else v + 1
-                new = (s[:m.start()] + str(nv) + s[m.end():], f"{v} → {nv}")
-        elif op == "references":
-            ms = list(re.finditer(r"제(\d+)조", s))
-            if ms:
-                m = rng.choice(ms)
-                v = int(m.group(1))
-                new = (s[:m.start()] + f"제{v + 1}조" + s[m.end():], f"제{v}조 → 제{v + 1}조")
-        elif op == "exception":
-            m = re.search(r"(다만|단서|except|unless|provided that)[^.。]*[.。]?", s, re.I)
-            if m:
-                new = (s[:m.start()] + s[m.end():], f"drop proviso: {m.group()[:40]}")
-        if new:
-            return reading[:j] + [new[0].strip()] + reading[j + 1:], f"item {j}: {new[1]}"
-    return None
+def blind_record(rec: dict) -> dict:
+    """The record as every packet shows it: reading items as strings without the writer's notes."""
+    reading = [x if isinstance(x, str) else str(x.get("text", x)) for x in rec.get("reading") or []]
+    return dict(rec, reading=[strip_notes(x) for x in reading])
 
 
-def make_mutants(records: list[dict], seed: int, texts: dict | None = None, n: int | None = None) -> tuple[list[dict], dict]:
-    """One mutant per record at most, operators tried in seeded random order. Returns (packets, key entries)."""
-    rng = random.Random(seed ^ 0x5EED)
+def _view(rec: dict, text: str) -> dict:
+    return {"reading": rec.get("reading") or [], "xrefs": rec.get("xrefs") or [], "statute_text": text}
+
+
+def _well_formed(s: str) -> bool:
+    return bool(s.strip()) and "  " not in s and " ." not in s and " ," not in s and s.count("(") == s.count(")") \
+        and s.count('"') % 2 == 0
+
+
+def check_mutant(source: dict, mutant: dict, edit: dict, operator: str) -> None:
+    """`source` and `mutant` are packets. Raise BadMutant unless they differ exactly by `edit` in `edit['field']`."""
+    f, i, k = edit["field"], edit["index"], edit["key"]
+    changed = {n for n in set(source) | set(mutant) if n != "packet_id" and source.get(n) != mutant.get(n)}
+    if changed != {f}:
+        raise BadMutant(f"{operator}: fields changed {sorted(changed)}, intended {f}")
+    a, b = list(source[f]), list(mutant[f])
+    if edit["action"] == "drop_item":
+        if a[:i] + a[i + 1:] != b:
+            raise BadMutant(f"{operator}: more than item {i} of {f} differs")
+        return
+    if len(a) != len(b) or [n for n in range(len(a)) if a[n] != b[n]] != [i]:
+        raise BadMutant(f"{operator}: items of {f} other than {i} differ")
+    old, new = a[i], b[i]
+    if k:                                   # an xref is shown as a JSON string
+        old, new = json.loads(old), json.loads(new)
+        if {n for n in set(old) | set(new) if old.get(n) != new.get(n)} != {k}:
+            raise BadMutant(f"{operator}: more than xref {k} differs")
+        old, new = old[k], new[k]
+    at, before, after = edit["start"], edit["before"], edit["after"]
+    if before == after or old[at:at + len(before)] != before or new != old[:at] + after + old[at + len(before):]:
+        raise BadMutant(f"{operator}: the text differs elsewhere than at the edit")
+    if operator == "references" and not all(REF.fullmatch(x) or XREF_TARGET.match(x) for x in (before, after)):
+        raise BadMutant("references: the edit is not a reference")
+    if operator == "numbers" and not all(re.fullmatch(r"[a-z]+|\d+", x) for x in (before, after)):
+        raise BadMutant("numbers: the edit is not a number")
+    if operator == "over-claim" and (before or at != len(old)):
+        raise BadMutant("over-claim: the addition is not at the end")
+    if k != "target" and _well_formed(old) and not _well_formed(new):
+        raise BadMutant(f"{operator}: the altered text is not well formed: {new[:80]}")
+
+
+def _leftovers(packet: dict, edit: dict, operator: str) -> list[str]:
+    """Fields of the altered packet that still show what was replaced (numbers and references only)."""
+    if operator not in ("numbers", "references"):
+        return []
+    pat = re.compile(rf"(?<![\w]){re.escape(edit['before'])}(?![\d_])")
+    return [f for f in ("reading", "assumptions", "questions", "xrefs")
+            if any(pat.search(x) for x in packet.get(f) or [])]
+
+
+def _checkable(edit: dict, unit_id: str, text: str) -> bool:
+    """Can the old reference be verified from the statute text of the packet (it names it, or is the unit itself)."""
+    m = re.search(r"(\d+)", edit["before"].rsplit("A", 1)[-1])
+    own = re.search(r"\.A(\d+)", unit_id)
+    return edit["before"] in text or bool(m and own and m.group(1) == own.group(1))
+
+
+def make_mutants(records: list[dict], seed: int, texts: dict | None = None, per_op: int = 30) -> tuple[list[dict], dict, dict]:
+    """Up to `per_op` mutants of each operator, polarity first. Returns (packets, key entries, counts per operator).
+
+    Sites are taken round robin over the units (seeded order), so one record is used a second time only when every
+    record with a site for the operator has been used once. No two mutants of an operator edit the same place."""
     recs, _ = dedupe_records(records)
-    rng.shuffle(recs)
-    packets, key, skipped = [], {}, 0
+    sources = []
     for r in recs:
-        if n is not None and len(packets) >= n:
-            break
         text = statute_text(r, texts)
         if text is None:
-            skipped += 1
             continue
         require_text(r["unit_id"], text)
-        ops = list(OPERATORS)
-        rng.shuffle(ops)
-        reading = [x if isinstance(x, str) else str(x.get("text", x)) for x in r.get("reading") or []]
-        for op in ops:
-            res = _apply(op, reading, rng)
-            if res:
-                m = copy.deepcopy(r)
-                m["reading"] = res[0]
-                variant = f"mut:{op}"
-                p = make_packet(m, text, seed, variant)
-                packets.append(p)
-                key[p["packet_id"]] = {"unit_id": r["unit_id"], "variant": variant, "operator": op,
-                                       "expected_error": EXPECTED[op], "description": res[1]}
-                break
-        else:
-            skipped += 1
+        r = blind_record(r)
+        sources.append((r, text, make_packet(r, text, seed)))
+    packets, key, counts = [], {}, {}
+    for op in OPERATORS:
+        rng = random.Random(f"{seed}|{op}")
+        per_unit: list[list] = []
+        for src in sources:
+            found = {}                                   # keyed by what comes out: two rules may make one mutation
+            view = _view(src[0], src[1])
+            for s in SITES[op](view):
+                found.setdefault(json.dumps(apply_site(view, s), ensure_ascii=False), s)
+            sites = list(found.values())
+            rng.shuffle(sites)
+            if sites:
+                per_unit.append([(src, s) for s in sites])
+        rng.shuffle(per_unit)
+        order = [u[n] for n in range(max(map(len, per_unit), default=0)) for u in per_unit if n < len(u)]
+        chosen = order[:per_op]
+        counts[op] = {"requested": per_op, "sites": len(order), "made": len(chosen),
+                      "units": len({c[0][0]["unit_id"] for c in chosen})}
+        for (r, text, base), site in chosen:
+            view = apply_site(_view(r, text), site)
+            variant = f"mut:{op}:{site['field']}.{site['index']}.{site['key'] or ''}.{site['start']}.{len(site['before'])}.{site['after']}"
+            p = make_packet(dict(r, reading=view["reading"], xrefs=view["xrefs"]), text, seed, variant)
+            check_mutant(base, p, site, op)
+            packets.append(p)
+            k = {"unit_id": r["unit_id"], "variant": f"mut:{op}", "operator": op, "expected_error": EXPECTED[op],
+                 "description": f"{site['field']}[{site['index']}]: " + (
+                     f"drop item: {site['before'][:60]}" if site["action"] == "drop_item"
+                     else f"{site['before'] or '(end)'} → {site['after'] or '(removed)'}"),
+                 "edit": site, "leftover": _leftovers(p, site, op)}
+            if op == "references":
+                k["checkable_in_unit"] = _checkable(site, r["unit_id"], text)
+            key[p["packet_id"]] = k
     unique_ids(packets, key)
-    return packets, key
+    return packets, key, counts
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
+    """95% Wilson score interval of k of n; None without observations."""
+    if not n:
+        return None
+    p = k / n
+    d = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / d
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(0.0, mid - half), 3), round(min(1.0, mid + half), 3)]
 
 
 def flagged(v: dict) -> bool:
@@ -120,28 +150,56 @@ def flagged(v: dict) -> bool:
     return bool(v.get("review_candidate") or v.get("errors") or any(s == 0 for s in (v.get("scores") or {}).values()))
 
 
-def mutant_report(verdicts: list[dict], key: dict) -> dict:
-    """Found rate of mutants (per operator, and error-type match), and the flag rate on unaltered packets."""
-    by = {}
-    for v in verdicts:
-        by.setdefault(v["packet_id"], []).append(v)
+def located(v: dict, edit: dict) -> bool:
+    """A v2 verdict names the altered field and item. A dropped item has no index to name."""
+    return any(e.get("field") == edit["field"] and e.get("index") == edit["index"] for e in v.get("errors") or [])
+
+
+def _rate(found: int, n: int) -> dict:
+    return {"n": n, "flagged": found, "rate": round(found / n, 3) if n else None, "wilson95": wilson(found, n)}
+
+
+def _report(by: dict, key: dict) -> dict:
     ops: dict[str, dict] = {}
     ctrl_n = ctrl_f = 0
     for pid, k in key.items():
         vs = by.get(pid)
-        if not vs:
-            continue
         if k["variant"] == "orig":
-            ctrl_n += 1
-            ctrl_f += any(flagged(v) for v in vs)
+            if vs:
+                ctrl_n += 1
+                ctrl_f += any(flagged(v) for v in vs)
             continue
-        d = ops.setdefault(k["operator"], {"n": 0, "found": 0, "type_match": 0})
+        d = ops.setdefault(k["operator"], {"n": 0, "found": 0, "type_match": 0, "located": 0, "locatable": 0,
+                                           "not_judged": 0})
+        if not vs:
+            d["not_judged"] += 1
+            continue
         d["n"] += 1
-        hit = any(flagged(v) for v in vs)
-        d["found"] += hit
+        d["found"] += any(flagged(v) for v in vs)
         d["type_match"] += any(e.get("type") == k["expected_error"] for v in vs for e in v.get("errors") or [])
+        edit = k.get("edit")
+        if edit and edit["action"] == "replace" and any(v.get("schema") for v in vs):
+            d["locatable"] += 1
+            d["located"] += any(located(v, edit) for v in vs)
+    for d in ops.values():
+        d.update(rate=_rate(d["found"], d["n"])["rate"], wilson95=wilson(d["found"], d["n"]),
+                 located_wilson95=wilson(d["located"], d["locatable"]))
+    ordered = {o: ops[o] for o in OPERATORS if o in ops}
     n = sum(d["n"] for d in ops.values())
     f = sum(d["found"] for d in ops.values())
-    return {"mutants_judged": n, "found": f, "found_rate": round(f / n, 3) if n else None,
-            "per_operator": ops, "controls_judged": ctrl_n, "controls_flagged": ctrl_f,
-            "control_flag_rate": round(ctrl_f / ctrl_n, 3) if ctrl_n else None}
+    return {"altered": {"mutants_judged": n, "found": f, "per_operator": ordered},
+            "unaltered": _rate(ctrl_f, ctrl_n)}
+
+
+def mutant_report(verdicts: list[dict], key: dict) -> dict:
+    """Detection rate per operator on altered packets and, apart, the false-alarm rate on unaltered packets.
+    With several judges the top level counts a packet as flagged when any judge flags it; `per_judge` has each alone."""
+    by: dict[str, list] = {}
+    for v in verdicts:
+        by.setdefault(v["packet_id"], []).append(v)
+    rep = _report(by, key)
+    judges = sorted({v.get("judge", "") for v in verdicts})
+    if len(judges) > 1:
+        rep["per_judge"] = {j: _report({p: [v for v in vs if v.get("judge", "") == j] for p, vs in by.items()
+                                        if any(v.get("judge", "") == j for v in vs)}, key) for j in judges}
+    return rep
