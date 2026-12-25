@@ -8,12 +8,15 @@
 The first form writes a seeded random agreement sample per codebook with known-answer controls (from consensus and owner
 labels, when the store has any), a variant of part of the sample without the script hints and minimal pairs. The second
 writes packets that show two differing labels with their reasons (FILE or RUN with disagreements.jsonl; without a value
-the two labellings already in the store). Output: packets/*.jsonl for the labellers, key.jsonl (never given to them),
-guides.json and summary.json. Without --out-dir a run is made under out/runs with a manifest.
+the two labellings already in the store). Output: packets/<name>.jsonl with its guide packets/<name>.guide.md (definitions
+and answer format: first to third label with probabilities) for the labellers, key.jsonl (never given to them),
+guides.json and summary.json. Answers go to <name>.labels.jsonl and <name>.meta.json in a directory of their own, by
+default answers/ in the run. Without --out-dir a run is made under out/runs with a manifest.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -22,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.annot import cli, marks, packets, study              # noqa: E402
+from lawlean.annot import cli, marks, packets, packets_guide, study  # noqa: E402
 from lawlean.annot.view import View                              # noqa: E402
 from lawlean.platform import atomicio                            # noqa: E402
 from lawlean.quality import runio                                # noqa: E402
@@ -79,19 +82,33 @@ def main(argv: list[str] | None = None) -> int:
             out_packets, keys, summary = packets.build_adjudication(lines, rows, sentences, plan)
         else:
             out_packets, keys, summary = packets.build(lines, sentences, plan)
+        books = packets.guides(lines)
+        sources = {}
+        for book in sorted({k["codebook"] for k in keys}):
+            sources[book] = packets_guide.read_sources(books[book]["guides"], [ROOT, ws])
+            extra += [p for p, _ in sources[book]]
+        book_of = {k["file"]: k["codebook"] for k in keys}
+        compose = packets_guide.adjudication_guide if a.adjudicate else packets_guide.guide
         params = {"command": cli.command("annot_packets.py", argv), "store": path.name, "seed": a.seed,
                   "adjudicate": a.adjudicate or "", "per_class": a.per_class, "ablate": a.ablate, "mutants": a.mutants,
                   "control_share": a.control_share, "packet_size": a.packet_size, "replaces": a.replaces or ""}
         with cli.output(ws, STAGE, a.out_dir, params, set(st.files) | set(files) | set(extra)) as out:
+            files_of = {}
             for n, (name, rows) in enumerate(sorted(out_packets.items()), 1):
                 atomicio.write_jsonl(out.path(f"packets/{name}.jsonl"), rows)
+                guide = out.path(f"packets/{name}.guide.md")
+                atomicio.write_text(guide, compose(name, book_of[name], sources[book_of[name]]))
+                files_of[name] = {"codebook": book_of[name], "items": len(rows),
+                                  "guide_sha256": hashlib.sha256(guide.read_bytes()).hexdigest()}
                 view.step("write packets", n, len(out_packets))
             atomicio.write_jsonl(out.path("key.jsonl"), keys)
             atomicio.write_text(out.path("guides.json"), json.dumps(
-                {"answer": packets.ANSWER_FORMAT, "codebooks": packets.guides(lines)}, ensure_ascii=False, indent=1) + "\n")
+                {"answer": packets.ANSWER_FORMAT, "codebooks": books}, ensure_ascii=False, indent=1) + "\n")
             atomicio.write_text(out.path("summary.json"), json.dumps(
                 {"schema": "lawlean.annot-packets/v1", "seed": a.seed, "items": len(keys), "packets": len(out_packets),
-                 "codebooks": summary}, ensure_ascii=False, indent=1) + "\n")
+                 "codebooks": summary,
+                 "answers": {"labels": "answers/<packet>.labels.jsonl", "meta": "answers/<packet>.meta.json",
+                             "format": packets.ANSWER_FORMAT}, "files": files_of}, ensure_ascii=False, indent=1) + "\n")
             out.counts = len(keys)
     print(out.dir)
     print(json.dumps({"items": len(keys), "packets": len(out_packets), "codebooks": summary}))

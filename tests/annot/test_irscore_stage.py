@@ -109,12 +109,12 @@ def test_expected_table(ws):
     assert by["A1.P1"]["join"] == "one" and by["A1.P1"]["codes"] == "N1 N2"          # 30일 in the text, 14일 in the IR
     assert by["A1.P1"]["bearer"] == "agree" and by["A1.P1"]["polarity"] == "agree"
     assert set(by["A1.P2"]["codes"].split()) == {"P1", "B1"} and by["A1.P2"]["td6"] == "confirmed"
-    assert by["A1.P3"]["codes"] == "K1" and by["A1.P3"]["group"] == "copied" and by["A1.P3"]["depends_on"]
+    assert by["A1.P3"]["codes"] == "K1" and by["A1.P3"]["group"] == "copied" and by["A1.P3"]["table"] == "decided"
     assert by["A1.P4"]["codes"] == "U1" and by["A1.P4"]["join_reason"] == "skip:delegation"
     assert by["A2.P1"]["join_reason"] == "article_not_answered"
     s = irscore.summarise(res)
     assert s["independent"]["join"] == {"none": 2, "one": 2, "several": 0} and s["copied"]["join"]["one"] == 1
-    assert s["td6"]["precision"] == 1.0 and s["table_status"] == "draft"
+    assert s["td6"]["precision"] == 1.0 and s["table_status"] == "decided and draft"
     assert {(r["reading"], r["ir"], r["independent"], r["copied"]) for r in irscore.confusion(res["clauses"])} == {
         ("duty", "obligation", 1, 0), ("prohibition", "prohibition", 1, 0), ("no_power", "prohibition", 0, 1),
         ("power", "skip:delegation", 1, 0)}
@@ -184,7 +184,7 @@ def test_wording_negation():
     assert not irscore.text_negated("하여서는 아니 된다") and not irscore.text_negated("할 수 없다")
 
 
-def test_command_needs_drafts_and_writes_the_files(ws, tmp_path, monkeypatch, capsys):
+def test_command_asks_for_drafts_and_writes_the_files(ws, tmp_path, monkeypatch, capsys):
     spec = importlib.util.spec_from_file_location("annot_irscore", ROOT / "scripts" / "annot_irscore.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -196,8 +196,10 @@ def test_command_needs_drafts_and_writes_the_files(ws, tmp_path, monkeypatch, ca
     store = tmp_path / "records.jsonl"
     store.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records(texts(ws))), encoding="utf-8")
     argv = ["--sym", str(sym), "--store", str(store), "--out-dir", str(tmp_path / "out1"), "--plain", "--workers", "1"]
-    assert mod.main(argv) == 1
+    assert mod.main(argv) == 0                                           # decided rows only
     assert "--drafts" in capsys.readouterr().err
+    part = json.loads((tmp_path / "out1" / "summary.json").read_text(encoding="utf-8"))
+    assert part["rows_not_compared"]["draft_row"] == 3 and part["table_status"] == "decided"
     assert mod.main(argv + ["--drafts"]) == 0
     for name in mod.OUTPUTS:
         assert (tmp_path / "out1" / name).is_file()

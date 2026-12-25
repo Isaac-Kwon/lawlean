@@ -48,13 +48,27 @@ The span is the written predicate occurrence, without the final punctuation:
 | `tier` | `silver` \| `consensus` \| `contested` \| `owner` (§6) |
 | `facets` | §5; a facet that is not set is `null` |
 | `unset` | facet name → reason, for exactly the `null` facets |
-| `labels` | the labeller's line, verbatim values (`pid`, `label`/`kind`/`sense`, `reason`, …) |
+| `labels` | the labeller's line, verbatim values (`pid`, `label`/`kind`/`sense`, `reason`, …). For a ranked answer: the label of the first choice, the other fields, `cue` |
+| `candidates` | optional: the ranked choices of the labeller (§4.1). Absent in single-label records, which have **no** probabilities (not probability 1) |
 | `lineage` | `source`, `source_run`, `extraction_run`, `file` (workspace-relative), `line`, `packet`, `pid`, `copied_from`, `labellers: [{model, role}]`, `prompts: [{file, sha256 \| sha256_prefix}]` |
 | `match` | `{method}`: `extraction_offset` (the extraction's offset, checked against the text), `sentence_ending` (sentence, then the ending of the clause), `sentence_ending+pid` (the extraction pid chose between identical sentences) |
 
 `lineage.copied_from`: the `수 없다` studies labelled one representative per identical (sentence, verb). The label is copied
 to the other units with that sentence; `copied_from` is the representative's pid, `labels.pid` stays the representative.
 Agreement and sampling statistics must use the records with `copied_from = null`, or state how copies are weighted.
+
+### 4.1 Ranked choices
+
+`candidates`: `[{"label", "p"}, ...]`, first, second and third choice (`record.check_candidates`):
+
+- 1 to 3 entries with exactly `label` and `p`; labels of the record's codebook, all different;
+- `p` in [0, 1], never rising along the list (ties allowed), the first above 0, sum at most 1. The remainder means "some
+  other label";
+- `p` means: of 100 items like this one, in how many would this label be right. The second and third are left out when the
+  labeller gives them no weight; an entry with `p` = 0 counts as left out;
+- the first entry is the record's label. Facets and tiers come from it.
+
+A malformed answer is rejected and reported; nothing is sorted, rescaled or filled in.
 
 ## 5. Facets
 
@@ -138,9 +152,15 @@ runs its records name; it writes no label.
 
 ## 12. Labelling packets and merge (`annot_packets`, `annot_merge`)
 
-Neither calls a model. A packet run holds `packets/<name>.jsonl` (what a labeller reads), `key.jsonl` (what each item is;
-never given to a labeller), `guides.json` (codebook values, guide files of the first labelling, answer format) and
-`summary.json`.
+Neither calls a model. A packet run holds `packets/<name>.jsonl` (the items) with `packets/<name>.guide.md` (everything a
+labeller needs), `key.jsonl` (what each item is; outside `packets/`, never given to a labeller), `guides.json` (codebook
+values, guide files of the first labelling, answer format) and `summary.json` (counts, codebooks, items and guide hash per
+packet, answer file pattern `answers/<packet>.labels.jsonl`).
+
+- **Guide**: the definitions are the guide files of the first labelling, checked against the hashes in the records, with
+  the sections about its input, output and files cut and line ids removed; the answer format replaces them. An
+  instruction to pick `mixed` or `other` when unsure is dropped (doubt goes into the probabilities), so these two
+  labels may be used less than in the first labelling.
 
 - **Item**: opaque id from seed, kind and record id. A packet line holds only `item`, the fields the first labeller read
   (law, kind, article, modality, sentence, clause, attached, object, subject, condition, proviso, group, role, negated,
@@ -154,13 +174,24 @@ never given to a labeller), `guides.json` (codebook values, guide files of the f
   the label, or the actor, must change. They sit among the sample lines.
 - **Adjudication** (`--adjudicate`, `adj_*`): lines whose two labels differ, both readings with their reasons in a seeded
   order, no labeller named; the answer names the label (or `split`) and the cue.
-- **Answers**: `<packet>.labels.jsonl` (`{item, <label field>, other codebook fields, reason}`; adjudication
-  `{item, <label field>, cue}`) and `<packet>.meta.json` (`{model, prompt_sha256}`).
+- **Answers**: `<packet>.labels.jsonl` and `<packet>.meta.json` (`{model, prompt_sha256}` of the guide). A line is
+  `{item, candidates, other codebook fields, cue}` with exactly these keys, `candidates` as in §4.1, `cue` not empty; the
+  other fields (actor, ...) belong to the first choice. Adjudication: `{item, <label field>, cue}`. A key row with
+  `answer: ranked` asks for this form; packet runs without it take `{item, <label field>, fields, reason}`.
+- **Join and copies**: an answer joins its record through the key (`record`). Sampled lines are independent ones. Where a
+  sentence's first label was copied to identical sentences, the new label and tier go to the representative record only;
+  the copies keep the first label (`lineage.copied_from` leads to the representative). Both runs count these lines
+  (`sample_with_copies` in the packet summary, `copies` in `merge.json`).
 - **Merge**: Cohen kappa per codebook, `same_model` and `cross_model` apart, hinted and ablated apart. Originals are
   never changed. New records: `relabel:<model>:<item>` (role `second`, silver) and, for different models only,
   `consensus:<first record id>`: tier `consensus` when all other-model labels agree with the first, or the adjudicator
   picks one of the two; `contested` when the adjudicator answers otherwise. A difference without adjudication is listed
   in `disagreements.jsonl` and has no new tier. Same-model agreement leaves the line `silver`.
+- **Ranked answers** (`merge.json` `ranked`, sample lines with hints, per model): margin p1 - p2 per codebook and per
+  first choice (deciles; share under 0.1, 0.2, 0.3); the label pairs of the close cases; whether the other labelling's
+  label is the first, second, third or none of the choices; agreement with it by p1 bin. Stated probabilities of a
+  language model are not calibrated in themselves, and agreement is not accuracy. Close cases are reported, not
+  resolved: how to treat them is an open decision. Tiers come from the first choices only.
 - **Drift**: per model, accuracy on the controls; below `--control-min` (0.9) the alarm is raised and the script exits 2.
 - A merge run's `records.jsonl` is a store (`--store`). `store.latest_run` finds only import runs, so name it.
 

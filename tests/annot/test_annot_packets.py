@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build packets, answer them by hand, merge: the expected tiers and kappas."""
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -75,14 +76,22 @@ def test_minimal_pairs():
     assert m["fields"]["clause"] == "신고할 수 있다." and m["fields"]["sentence"].endswith("신고할 수 있다.")
 
 
+def ranks(first, p=(0.6, 0.35), second="required_contents"):
+    return [{"label": first, "p": p[0]}, {"label": second, "p": p[1]}]
+
+
 def answer(labels_dir, keys, out, model, sense_of):
     for name, rows in out.items():
         got = []
         for r in rows:
             k = keys[r["item"]]
             actor = "court" if k["kind"] == "mutant" else "state_or_public_body"
-            got.append({"item": r["item"], "sense": sense_of(k), "actor": actor, "clause_function": "rule",
-                        "script_error": ["none"], "reason": "because"})
+            row = {"item": r["item"], "actor": actor, "clause_function": "rule", "script_error": ["none"]}
+            if k.get("answer") == "ranked":
+                row.update(candidates=ranks(sense_of(k)), cue="because")
+            else:
+                row.update(sense=sense_of(k), reason="because")
+            got.append(row)
         fake.jsonl(labels_dir / f"{name}.labels.jsonl", got)
         (labels_dir / f"{name}.meta.json").write_text(json.dumps({"model": model}), encoding="utf-8")
 
@@ -167,6 +176,11 @@ def test_scripts_round_trip(tmp_path, monkeypatch):
     monkeypatch.setattr(marks.Sentences, "read", classmethod(lambda cls, *a, **k: (marked, [])))
     recs = lines_of()
     study_of(tmp_path, recs)
+    guide = tmp_path / "guide.md"
+    guide.write_text("# First study\n\nYou label packets.\n\n## Senses\n- `authority_bound_act`: x. Say it in `note`.\n\n"
+                     "## Output\nwrite pid lines\n", encoding="utf-8")
+    for r in recs:
+        r["lineage"]["prompts"] = [{"file": "guide.md", "sha256": hashlib.sha256(guide.read_bytes()).hexdigest()}]
     run = tmp_path / "out" / "runs" / "r"
     run.mkdir(parents=True)
     store.write_records(run / "records.jsonl", recs)
@@ -174,8 +188,19 @@ def test_scripts_round_trip(tmp_path, monkeypatch):
     assert load("annot_packets").main(["--store", str(run), "--out-dir", str(pk), "--per-class", "6", "--plain"]) == 0
     keys = {k["item"]: k for k in merge.read_jsonl(pk / "key.jsonl")}
     out = {p.stem: merge.read_jsonl(p) for p in (pk / "packets").glob("*.jsonl")}
+    assert not (pk / "packets" / "key.jsonl").exists()
+    for name in out:                                        # a guide per packet: definitions and format, no study files
+        text = (pk / "packets" / f"{name}.guide.md").read_text(encoding="utf-8")
+        assert "`authority_bound_act`" in text and '"candidates"' in text and "Say it in `cue`" in text
+        assert "pid" not in text and "You label" not in text
+    summary = json.loads((pk / "summary.json").read_text(encoding="utf-8"))
+    assert set(summary["files"]) == set(out) and sum(f["items"] for f in summary["files"].values()) == len(keys)
     answer(tmp_path / "lab", keys, out, "model-b", lambda k: FIRST)
     res = tmp_path / "merged"
     assert load("annot_merge").main(["--store", str(run), "--packets", str(pk), "--labels", str(tmp_path / "lab"),
                                      "--out-dir", str(res), "--plain"]) == 0
-    assert json.loads((res / "merge.json").read_text(encoding="utf-8"))["tiers"] == {"consensus": 6}
+    merged = json.loads((res / "merge.json").read_text(encoding="utf-8"))
+    assert merged["tiers"] == {"consensus": 6} and merged["ranked"]["items"] == 6
+    assert "Margin between first and second choice" in (res / "merge.md").read_text(encoding="utf-8")
+    new = [r for r in merge.read_jsonl(res / "records.jsonl") if r["id"].startswith("relabel:")]
+    assert new and all(r["candidates"][0]["label"] == r["labels"]["sense"] for r in new)

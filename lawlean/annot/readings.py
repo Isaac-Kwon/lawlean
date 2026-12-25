@@ -1,25 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
 """The reading table `vocab/readings.tsv`: label of a label study -> reading, expected IR form (docs/contracts/readings.md).
 
-A row is a draft until its status says `decided`. `load` refuses a table with draft rows unless the caller passes
-`drafts=True`: nothing may treat a draft value as decided without saying so.
+A row is a draft until its status says `decided` (with the date). Nothing may treat a draft value as decided without
+saying so: a caller that did not pass `drafts=True` uses decided rows only (`Table.usable`), and `load` refuses a table
+that has no decided row at all. Clauses on the review list (`readings_review`) are held out of their row's default.
 """
 from __future__ import annotations
 
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
-from lawlean.annot import record
+from lawlean.annot import readings_review, record
 
 TABLE = Path(__file__).resolve().parents[2] / "vocab" / "readings.tsv"
 COLUMNS = ("codebook", "label", "reading", "ir_kinds", "act_polarity", "lean_form", "violated_by", "cue", "source", "status",
-           "depends_on", "today", "proposed", "reason")
+           "depends_on", "today", "proposed", "reason", "decided")
 READINGS = ("duty", "prohibition", "permission", "claim", "power", "no_power", "no_right", "constitutive", "bound", "factual")
 NONE = "none"
 STATUSES = ("draft", "decided")
-# owner decisions a draft row can hang on
-DECISIONS = ("cannot_reading", "new_forms")
+# open decisions a draft row can hang on; none is open now
+DECISIONS: tuple[str, ...] = ()
 KINDS = ("obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive", "declaration")
 SKIPS = ("delegation", "sanction", "deeming", "definition", "mutatis")
 ATOM = "atom"                     # no norm of its own: an atom in another norm's condition
@@ -68,6 +70,10 @@ def row_problems(rows: list[dict]) -> list[str]:
         deps = [d for d in r["depends_on"].split("|") if d]
         if any(d not in DECISIONS for d in deps):
             bad(f"depends_on {r['depends_on']!r}")
+        if r["status"] == "decided" and (deps or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["decided"])):
+            bad("a decided row has a date and hangs on nothing")
+        if r["status"] == "draft" and r["decided"]:
+            bad("a draft row has no decision date")
         if bool(deps) != bool(r["today"] and r["proposed"]):
             bad("today and proposed must both be given exactly when depends_on is set")
         if r["reading"] == NONE:
@@ -90,12 +96,21 @@ def row_problems(rows: list[dict]) -> list[str]:
 
 
 class Table:
-    def __init__(self, rows: list[dict]) -> None:
+    """The rows. `drafts_allowed`: whether the caller asked for draft rows. `review`: the review list."""
+
+    def __init__(self, rows: list[dict], drafts_allowed: bool = True, review: list[dict] | None = None) -> None:
         self.rows = rows
+        self.drafts_allowed = drafts_allowed
         self._by = {(r["codebook"], r["label"]): r for r in rows}
+        listed = readings_review.read() if review is None else review
+        self.review = {readings_review.key_of(x): x for x in listed}
 
     def get(self, codebook: str, label: str) -> dict | None:
         return self._by.get((codebook, label))
+
+    def usable(self, rows: list[dict]) -> bool:
+        """Whether this caller may use these rows."""
+        return self.drafts_allowed or all(r["status"] == "decided" for r in rows)
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -105,16 +120,20 @@ class Table:
         return sum(r["status"] == "draft" for r in self.rows)
 
 
-def load(path: Path = TABLE, *, drafts: bool = False) -> Table:
-    """The checked table. DraftError when any row is a draft and `drafts` is false."""
+def load(path: Path = TABLE, *, drafts: bool = False, review: Path | None = None) -> Table:
+    """The checked table. Without `drafts`, only decided rows are usable; DraftError when there is none."""
     rows = read_rows(path)
     problems = row_problems(rows)
     dup = [f"{c}/{v}" for (c, v), n in Counter((r["codebook"], r["label"]) for r in rows).items() if n > 1]
     problems += [f"{k}: more than one row" for k in dup]
     if problems:
         raise TableError("; ".join(problems[:10]))
-    table = Table(rows)
-    if table.drafts and not drafts:
+    try:
+        listed = readings_review.read(review or readings_review.LIST)
+    except ValueError as e:
+        raise TableError(str(e)) from e
+    table = Table(rows, drafts, listed)
+    if not drafts and table.drafts == len(table):
         raise DraftError(f"{table.drafts} of {len(table)} rows of {Path(path).name} are drafts (not decided); "
                          "pass drafts=True (--drafts) to use them")
     return table

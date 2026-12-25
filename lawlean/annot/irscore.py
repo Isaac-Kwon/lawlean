@@ -4,8 +4,8 @@
 Unit = a labelled clause: one span key (uid, start, end, text_sha256). The IR carries no text positions, so the norm slots
 of each answered article are recomputed from the pinned text (`lawlean.corpus.slots`, the code that made the slots) and
 located in the unit text. A label joins the slot whose clause overlaps its span in the same unit with the same text hash.
-pids are never used. The labels are single-model silver and the reading table is a draft: a disagreement is a review
-candidate and neither side counts as the truth. Pure functions over objects already read.
+pids are never used. The labels are single-model silver and part of the reading table is a draft: a disagreement is a
+review candidate and neither side counts as the truth. Pure functions over objects already read.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from lawlean.annot import corpus, readings, record
+from lawlean.annot import corpus, readings, readings_review, record
 from lawlean.corpus import slots as slots_mod
 from lawlean.corpus.ids import law_uid, make_uid
 from lawlean.corpus.parse import parse_file
@@ -28,8 +28,8 @@ STRONG = ("K1", "P1", "U1", "F1")           # these put the unit on the rerun li
 FIELDS = ("subject", "cond", "act", "exempt", "alt")
 JOIN_RULE = ("same uid and text_sha256, and the label span overlaps the clause of a norm slot (slots recomputed by "
              "lawlean.corpus.slots from the pinned text); pids are not used; two or more overlapping slots = ambiguous, not scored")
-NOTE = ("Disagreements are review candidates, not errors. The labels are single-model (silver) and the reading table is a "
-        "draft, so neither the label side nor the IR side counts as the truth.")
+NOTE = ("Disagreements are review candidates, not errors. The labels are single-model (silver) and rows of the reading "
+        "table that are not decided are drafts, so neither the label side nor the IR side counts as the truth.")
 PRIVATE_TYPES = {"private_person_or_business", "regulated_status_holder"}
 PUBLIC_TYPES = {"state_or_public_body", "official_or_office_holder", "court"}
 _MODAL_END = re.compile(r"(?:(?:아니|안)\s*(?:된다|되며|되고|됨)|못\s*(?:한다|하며|하고)|수\s*없\S*)\s*$")
@@ -232,7 +232,19 @@ def group_labels(records, table: readings.Table) -> dict[tuple, dict]:
         got = sorted({x["reading"] for x in rows})
         reading = got[0] if len(got) == 1 else "conflict"
         other = {table.get(*readings.label_of(r))["reading"] for r in second if table.get(*readings.label_of(r))}
+        held = table.review.get(key)
+        if held and reading in readings_review.HELD_READINGS:
+            if held["status"] == "needs_owner":                     # no expectation until decided
+                reading = readings.NONE
+            elif held["ir_kind"] == "prohibition":
+                held = None
+                rows = [dict(x, ir_kinds="prohibition", violated_by="yes", status="decided") for x in rows]
+            else:
+                held = None
+        else:
+            held = None
         out[key] = {
+            "needs_owner": held is not None,
             "key": key, "span_text": first[0]["span_text"], "reading": reading, "rows": rows,
             "sentence_start": (first[0].get("sentence_span") or [0])[0],
             "labels": " ".join(sorted({"/".join(readings.label_of(r)) for r in first})),
@@ -310,7 +322,7 @@ def score(records, table: readings.Table, answers: dict[str, dict], articles: di
                "labels": c["labels"], "tier": " ".join(c["tiers"]), "group": "copied" if c["copied"] else "independent",
                "second_differs": int(c["second_differs"]), "depends_on": " ".join(c["depends"]), "join": "none",
                "join_reason": "", "slot": "", "status": "not_joined", "ir": "", "polarity": "", "bearer": "", "number": "",
-               "td6": "", "codes": "", "detail": ""}
+               "td6": "", "codes": "", "detail": "", "table": ""}
         out.append(row)
         if progress and (i % 2000 == 0 or i == len(clauses)):
             progress(i, len(clauses))
@@ -348,11 +360,16 @@ def score(records, table: readings.Table, answers: dict[str, dict], articles: di
         head = c["function"] in (None, "rule") and not text[min(end, e["end"]):e["end"]].strip(" .,·")
         if not head:
             row["status"] = "inner"           # the label is not the predicate that makes the slot's norm
+        elif c["needs_owner"]:
+            row["status"] = "needs_owner"     # on the review list and not decided
         elif c["reading"] == readings.NONE:
             row["status"] = "no_reading"
         elif c["reading"] == "conflict":
             row["status"] = "label_conflict"
+        elif not table.usable(c["rows"]):
+            row["status"] = "draft_row"       # the caller did not ask for draft rows
         else:
+            row["table"] = "decided" if all(x["status"] == "decided" for x in c["rows"]) else "draft"
             res = compare(c, e, text, actors)
             row.update({k: res[k] for k in ("ir", "polarity", "bearer", "number", "td6")},
                        status="scored", codes=" ".join(res["codes"]), detail="; ".join(res["detail"]))
@@ -367,10 +384,14 @@ GROUPS = ("independent", "copied")
 def confusion(clauses: list[dict]) -> list[dict]:
     """reading x IR outcome over the scored clauses, independent and copied labels apart."""
     n: dict[tuple, Counter] = defaultdict(Counter)
+    drafted: set[tuple] = set()
     for r in clauses:
         if r["status"] == "scored":
             n[r["reading"], r["ir"]][r["group"]] += 1
-    return [{"reading": k[0], "ir": k[1], "independent": v["independent"], "copied": v["copied"], "table": "draft"}
+            if r["table"] != "decided":
+                drafted.add((r["reading"], r["ir"]))
+    return [{"reading": k[0], "ir": k[1], "independent": v["independent"], "copied": v["copied"],
+             "table": "draft" if k in drafted else "decided"}
             for k, v in sorted(n.items())]
 
 
@@ -389,7 +410,10 @@ def rerun(clauses: list[dict]) -> list[dict]:
 
 def summarise(res: dict) -> dict:
     cl = res["clauses"]
-    out = {"note": NOTE, "join_rule": JOIN_RULE, "table_status": "draft", "clauses": len(cl),
+    used = {r["table"] for r in cl if r["status"] == "scored"}
+    out = {"note": NOTE, "join_rule": JOIN_RULE, "table_status": " and ".join(sorted(used)) or "none used",
+           "rows_not_compared": {k: sum(r["status"] == k for r in cl) for k in ("draft_row", "needs_owner")},
+           "clauses": len(cl),
            "tiers": dict(Counter(r["tier"] for r in cl)), "second_labelling_differs": sum(r["second_differs"] for r in cl)}
     for g in GROUPS:
         rs = [r for r in cl if r["group"] == g]
@@ -413,7 +437,9 @@ def summarise(res: dict) -> dict:
 
 
 def summary_md(s: dict) -> str:
-    out = ["# IR scored against labels", "", s["note"], "", f"Reading table: {s['table_status']}. Join: {s['join_rule']}.", "",
+    out = ["# IR scored against labels", "", s["note"], "", f"Reading table rows used: {s['table_status']}. Join: {s['join_rule']}.", "",
+           f"Not compared: {s['rows_not_compared']['draft_row']} clauses on draft rows (ask with --drafts), "
+           f"{s['rows_not_compared']['needs_owner']} on the review list and not decided.", "",
            f"Labelled clauses: {s['clauses']} (tiers {s['tiers']}); second labelling gives another reading on {s['second_labelling_differs']}.", ""]
     for g in GROUPS:
         v = s[g]

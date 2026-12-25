@@ -1707,12 +1707,14 @@ KO.update({
     "print the whole result as JSON": "전체 결과를 JSON으로 출력합니다.",
 })
 SUMMARY_KO.update({
-    "analysis.annot-readings": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+    "analysis.annot-readings": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
 })
 
 KO.update({
     "sym run directory with answers.jsonl": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
-    "use draft rows of the reading table (required while any row is a draft)": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+    "also use the draft rows of the reading table (decided rows need no flag)": "읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다).",
+    "write the review list of clauses kept out of the constitutive default": "구성 규범 기본값에서 제외해 둔 절의 검토 목록을 씁니다.",
+    "with --review: write the list here instead of a new run (no manifest)": "--review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음).",
     "actor table for the bearer comparison": "수범자 비교에 쓰는 행위자 표를 지정합니다.",
 })
 SUMMARY_KO.update({
