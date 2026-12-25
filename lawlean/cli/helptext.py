@@ -1551,8 +1551,21 @@ from lawlean.annex import registry as _annex  # noqa: E402
 SUMMARY_KO.update({
     "analysis.annex-sanction-tables": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
     "analysis.annex-ordinance-fines": "조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)",
+    "analysis.annex-fetch": "고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기",
+    "analysis.annex-text": "고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기",
+    "analysis.annex-tables": "별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고",
+    "analysis.annex-check": "타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조",
 })
 KO.update({
+    "Reader processes (default: up to 8).": "파일을 읽는 프로세스 수입니다(기본값: 최대 8).",
+    "Annexes to sample (default 60).": "표본으로 뽑을 별표 수입니다(기본값 60).",
+    "Typed value cells per sampled annex (default 5).": "표본 별표마다 뽑을 타입 붙은 값 칸 수입니다(기본값 5).",
+    "Count the missing files only; no request.": "없는 파일 수만 세고 요청하지 않습니다.",
+    "Also fetch annexes the pinned title says are deleted.": "고정 제목이 삭제라고 하는 별표의 파일도 받습니다.",
+    "Download workers, 1 or 2.": "내려받기 작업자 수(1 또는 2)입니다.",
+    "Pause of each worker between downloads, 0.5 s or more.": "작업자마다 내려받기 사이에 쉬는 시간(0.5초 이상)입니다.",
+    "Stop after this many requests (0: all).": "요청이 이 수에 이르면 멈춥니다(0: 전부).",
+    "Ask again for items that failed for a permanent cause.": "영구 원인으로 실패한 항목을 다시 요청합니다.",
     "Directory of the collected annex files; default: <law.go.kr cache>/files.":
         "수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다.",
     "Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check.":

@@ -45,7 +45,7 @@ def read_file(path: Path) -> tuple[bytes | None, str, int]:
     return data, hashlib.sha256(data).hexdigest(), size
 
 
-def open_doc(path: Path) -> tuple[readers.Doc, dict]:
+def open_doc(path: Path, marks: bool = False) -> tuple[readers.Doc, dict]:
     """The document of a file and its record {path, size, sha256, format, status, why}."""
     data, sha, size = read_file(path)
     rec = {"file": f"{path.parent.name}/{path.name}", "size": size, "sha256": sha}
@@ -53,7 +53,7 @@ def open_doc(path: Path) -> tuple[readers.Doc, dict]:
         doc = readers.Doc("other", "error", why="file larger than the limit")
     else:
         try:
-            doc = readers.read_bytes(data, path.suffix.lstrip("."))
+            doc = readers.read_bytes(data, path.suffix.lstrip("."), marks)
         except Exception as e:      # noqa: BLE001  (a reader must never stop the run on one bad file)
             doc = readers.Doc("other", "error", why=f"{type(e).__name__}: {e}"[:200])
     rec.update(format=doc.format, status=doc.status, why=doc.why, tables=len(doc.tables))

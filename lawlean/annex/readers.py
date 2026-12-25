@@ -29,6 +29,7 @@ class Doc:
     status: str                                   # ok | unsupported | encrypted | error
     blocks: list[dict] = field(default_factory=list)
     why: str = ""
+    objects: dict = field(default_factory=dict)   # equation / picture / ole objects whose content is not text
 
     @property
     def tables(self) -> list[dict]:
@@ -70,12 +71,28 @@ def decode_text(data: bytes) -> str | None:
     return None
 
 
+MARK = {"equation": "⟦equation: %s⟧", "picture": "⟦picture⟧", "ole": "⟦ole⟧"}
+
+
+class _Marks:
+    """Counts the objects of a document; with `on`, the text of the paragraph or cell that holds one says so."""
+
+    def __init__(self, on: bool) -> None:
+        self.on, self.count = on, {}
+
+    def __call__(self, kind: str, script: str = "") -> str:
+        self.count[kind] = self.count.get(kind, 0) + 1
+        if not self.on:
+            return ""
+        return MARK[kind] % " ".join(script.split()) if kind == "equation" else MARK[kind]
+
+
 # ---- hwpx -----------------------------------------------------------------------------------------------------
 def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
-def _para_text(p: ET.Element) -> str:
+def _para_text(p: ET.Element, marks: _Marks | None = None) -> str:
     """Text of a paragraph element without the text of the tables inside it."""
     out: list[str] = []
 
@@ -88,6 +105,10 @@ def _para_text(p: ET.Element) -> str:
                     gn = _local(g.tag)
                     out.append("\t" if gn == "tab" else "\n" if gn == "lineBreak" else " " if gn == "fwSpace" else "")
                     out.append(g.tail or "")
+            elif n == "equation" and marks:
+                out.append(marks("equation", next((g.text or "" for g in c if _local(g.tag) == "script"), "")))
+            elif n in ("pic", "ole") and marks:
+                out.append(marks("picture" if n == "pic" else "ole"))
             elif n in ("tbl", "pic", "equation", "ole", "container", "rect", "ellipse", "line", "polygon", "curve"):
                 continue
             elif n == "tab":
@@ -101,7 +122,7 @@ def _para_text(p: ET.Element) -> str:
     return "".join(out)
 
 
-def _cell_text(tc: ET.Element) -> str:
+def _cell_text(tc: ET.Element, marks: _Marks | None = None) -> str:
     """The text of a cell; tables nested in it are read as tables of their own, not as text."""
     parts: list[str] = []
 
@@ -109,7 +130,7 @@ def _cell_text(tc: ET.Element) -> str:
         for c in e:
             n = _local(c.tag)
             if n == "p":
-                t = _para_text(c).strip()
+                t = _para_text(c, marks).strip()
                 if t:
                     parts.append(t)
             elif n != "tbl":
@@ -146,7 +167,7 @@ def _own_cells(e: ET.Element):
             yield from _own_cells(c)
 
 
-def _hwpx_table(tbl: ET.Element, nested: list) -> tuple[list[list[str]], list[list[bool]]]:
+def _hwpx_table(tbl: ET.Element, nested: list, marks: _Marks | None = None) -> tuple[list[list[str]], list[list[bool]]]:
     cells = []
     for tc in _own_cells(tbl):
         nested.extend(_top_tables(tc))
@@ -158,7 +179,7 @@ def _hwpx_table(tbl: ET.Element, nested: list) -> tuple[list[list[str]], list[li
                 c, r = int(ch.get("colAddr", 0)), int(ch.get("rowAddr", 0))
             elif n == "cellSpan":
                 cs, rs = int(ch.get("colSpan", 1)), int(ch.get("rowSpan", 1))
-        cells.append((r, c, rs, cs, _cell_text(tc)))
+        cells.append((r, c, rs, cs, _cell_text(tc, marks)))
     return _grid(cells)
 
 
@@ -171,18 +192,18 @@ def _top_tables(e: ET.Element):
             yield from _top_tables(c)
 
 
-def _hwpx_blocks(root: ET.Element) -> list[dict]:
+def _hwpx_blocks(root: ET.Element, marks: _Marks | None = None) -> list[dict]:
     blocks: list[dict] = []
 
     def visit(p: ET.Element) -> None:
-        text = _para_text(p).strip()
+        text = _para_text(p, marks).strip()
         if text:
             blocks.append({"t": "p", "text": text})
         todo = [(e, False) for e in _top_tables(p)]
         while todo:
             e, inner = todo.pop(0)
             nested: list = []
-            rows, anchor = _hwpx_table(e, nested)
+            rows, anchor = _hwpx_table(e, nested, marks)
             if rows:
                 blocks.append({"t": "tbl", "rows": rows, "anchor": anchor, **({"nested": True} if inner else {})})
             todo[:0] = [(n, True) for n in nested]
@@ -193,7 +214,7 @@ def _hwpx_blocks(root: ET.Element) -> list[dict]:
     return blocks
 
 
-def read_hwpx(data: bytes) -> Doc:
+def read_hwpx(data: bytes, marks: bool = False) -> Doc:
     try:
         z = zipfile.ZipFile(__import__("io").BytesIO(data))
         names = sorted((n for n in z.namelist() if re.fullmatch(r"Contents/section\d+\.xml", n)),
@@ -201,14 +222,15 @@ def read_hwpx(data: bytes) -> Doc:
         if not names:
             return Doc("hwpx", "unsupported", why="no Contents/section*.xml (not a hwpx document)")
         blocks: list[dict] = []
+        found = _Marks(marks)
         for n in names[:MAX_SECTIONS]:
             if z.getinfo(n).file_size > MAX_XML:
                 return Doc("hwpx", "error", why="section too large")
             raw = z.read(n)
             if b"<!ENTITY" in raw[:4096] or b"<!DOCTYPE" in raw[:512]:
                 return Doc("hwpx", "error", why="DTD in section xml")
-            blocks += _hwpx_blocks(ET.fromstring(raw))
-        return Doc("hwpx", "ok", blocks)
+            blocks += _hwpx_blocks(ET.fromstring(raw), found)
+        return Doc("hwpx", "ok", blocks, objects=found.count)
     except (zipfile.BadZipFile, ET.ParseError, KeyError, ValueError, RuntimeError, NotImplementedError) as e:
         return Doc("hwpx", "error", why=f"{type(e).__name__}: {e}"[:200])
 
@@ -276,11 +298,40 @@ def _tree(stream: bytes) -> list[_Node]:
     return root
 
 
-def _text_of(p: _Node) -> str:
-    return "".join(para_text(k.payload) for k in p.kids if k.tag == TAG_PARA_TEXT)
+TAG_OLE, TAG_PICTURE, TAG_EQEDIT = 0x54, 0x55, 0x58
 
 
-def _hwp_table(ctrl: _Node, nested: list) -> tuple[list[list[str]], list[list[bool]]]:
+def _descendants(node: _Node):
+    for k in node.kids:
+        yield k
+        yield from _descendants(k)
+
+
+def _objects(p: _Node, marks: _Marks) -> str:
+    """Marks of the equation and drawing objects of a paragraph, and the text of its text boxes (marks on only)."""
+    out = []
+    for k in p.kids:
+        if k.tag != TAG_CTRL_HEADER or k.payload[:4] not in (b"deqe", b" osg"):
+            continue
+        for d in [k, *_descendants(k)]:
+            if d.tag == TAG_EQEDIT and len(d.payload) >= 6:
+                n, = struct.unpack_from("<H", d.payload, 4)
+                out.append(marks("equation", d.payload[6:6 + 2 * n].decode("utf-16-le", "replace")))
+            elif d.tag == TAG_PICTURE:
+                out.append(marks("picture"))
+            elif d.tag == TAG_OLE:
+                out.append(marks("ole"))
+            elif d.tag == TAG_PARA_HEADER and marks.on:
+                out.append(" " + "".join(para_text(x.payload) for x in d.kids if x.tag == TAG_PARA_TEXT).strip())
+    return "".join(out)
+
+
+def _text_of(p: _Node, marks: _Marks | None = None) -> str:
+    text = "".join(para_text(k.payload) for k in p.kids if k.tag == TAG_PARA_TEXT)
+    return text + _objects(p, marks) if marks else text
+
+
+def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None) -> tuple[list[list[str]], list[list[bool]]]:
     cells, cur = [], None
     for k in ctrl.kids:
         if k.tag == TAG_LIST_HEADER and len(k.payload) >= 16:
@@ -288,17 +339,17 @@ def _hwp_table(ctrl: _Node, nested: list) -> tuple[list[list[str]], list[list[bo
             cur = [row, col, rs, cs, []]
             cells.append(cur)
         elif k.tag == TAG_PARA_HEADER and cur is not None:
-            cur[4].append(_text_of(k))
+            cur[4].append(_text_of(k, marks))
             nested.extend(c for c in k.kids if c.tag == TAG_CTRL_HEADER and c.payload[:4] == b" lbt")
     return _grid([(r, c, rs, cs, " ".join(x.strip() for x in parts if x.strip())) for r, c, rs, cs, parts in cells])
 
 
-def _hwp_blocks(nodes: list[_Node]) -> list[dict]:
+def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
     blocks: list[dict] = []
     for p in nodes:
         if p.tag != TAG_PARA_HEADER:
             continue
-        text = _text_of(p).strip()
+        text = _text_of(p, marks).strip()
         if text:
             blocks.append({"t": "p", "text": text})
         for k in p.kids:
@@ -307,14 +358,14 @@ def _hwp_blocks(nodes: list[_Node]) -> list[dict]:
                 while todo:
                     e, inner = todo.pop(0)
                     nested: list = []
-                    rows, anchor = _hwp_table(e, nested)
+                    rows, anchor = _hwp_table(e, nested, marks)
                     if rows:
                         blocks.append({"t": "tbl", "rows": rows, "anchor": anchor, **({"nested": True} if inner else {})})
                     todo[:0] = [(n, True) for n in nested]
     return blocks
 
 
-def read_hwp5(data: bytes) -> Doc:
+def read_hwp5(data: bytes, marks: bool = False) -> Doc:
     try:
         cf = Cfb(data)
         head = cf.stream("FileHeader")
@@ -328,13 +379,14 @@ def read_hwp5(data: bytes) -> Doc:
         if not sections:
             return Doc("hwp5", "unsupported", why="no BodyText streams")
         blocks: list[dict] = []
+        found = _Marks(marks)
         for name in sections[:MAX_SECTIONS]:
             raw = cf.stream("BodyText/" + name)
             if flags & 1:
                 d = zlib.decompressobj(-15)
                 raw = d.decompress(raw, MAX_SECTION)
-            blocks += _hwp_blocks(_tree(raw))
-        return Doc("hwp5", "ok", blocks)
+            blocks += _hwp_blocks(_tree(raw), found)
+        return Doc("hwp5", "ok", blocks, objects=found.count)
     except (CfbError, zlib.error, struct.error, IndexError, ValueError, RecursionError) as e:
         return Doc("hwp5", "error", why=f"{type(e).__name__}: {e}"[:200])
 
@@ -375,13 +427,14 @@ def read_html(data: bytes) -> Doc:
     return Doc("html", "ok", blocks)
 
 
-def read_bytes(data: bytes, hint: str = "") -> Doc:
-    """Read a file's content; the format comes from the leading bytes, `hint` (the extension) only breaks ties."""
+def read_bytes(data: bytes, hint: str = "", marks: bool = False) -> Doc:
+    """Read a file's content; the format comes from the leading bytes, `hint` (the extension) only breaks ties.
+    With `marks`, equations, pictures and OLE objects are marked in the text and text boxes are read."""
     kind = sniff(data)
     if kind == "hwp5":
-        return read_hwp5(data)
+        return read_hwp5(data, marks)
     if kind == "hwpx":
-        return read_hwpx(data)
+        return read_hwpx(data, marks)
     if kind == "text":
         return read_text(data)
     if kind == "html":

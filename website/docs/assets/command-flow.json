@@ -26,6 +26,32 @@
     "analysis.unit-cycles"
    ]
   },
+  "annex_check": {
+   "desc": "A seeded sample of typed annex cells to check against the files.",
+   "desc_ko": "원본과 대조할 타입 붙인 별표 칸의 시드 표본.",
+   "paths": [
+    "cells.jsonl",
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-check"
+   ]
+  },
+  "annex_fetch": {
+   "desc": "Missing files of the pinned annexes, fetched from the pinned links.",
+   "desc_ko": "고정 말뭉치 별표 가운데 수집본에 없는 파일을 고정 링크에서 받은 결과.",
+   "paths": [
+    "annex_fetch.json"
+   ],
+   "producers": [
+    "analysis.annex-fetch"
+   ]
+  },
   "annex_ordinance_fines": {
    "desc": "Ordinance fine clauses and annex amounts above the 1,000만원 ceiling of 지방자치법 제34조, Hangul numerals included.",
    "desc_ko": "지방자치법 제34조의 1,000만원 상한을 넘는 조례 본문·별표의 과태료 금액(한글 숫자 포함).",
@@ -54,6 +80,38 @@
    ],
    "producers": [
     "analysis.annex-sanction-tables"
+   ]
+  },
+  "annex_tables": {
+   "desc": "Annex tables with header rows, row keys, exact values, units, ranges and rules.",
+   "desc_ko": "별표의 표: 머리행, 행 키, 정확한 값, 단위, 범위, 일반기준·비고.",
+   "paths": [
+    "annex_tables.jsonl",
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-tables"
+   ]
+  },
+  "annex_text": {
+   "desc": "Every pinned annex with its article, source file, paragraphs and tables.",
+   "desc_ko": "고정 말뭉치의 모든 별표: 소속 조문, 원본 파일, 문단과 표.",
+   "paths": [
+    "annexes.jsonl",
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-text"
    ]
   },
   "article_order": {
@@ -1334,8 +1392,11 @@
     "view.json"
    ],
    "producers": [
+    "analysis.annex-check",
     "analysis.annex-ordinance-fines",
     "analysis.annex-sanction-tables",
+    "analysis.annex-tables",
+    "analysis.annex-text",
     "analysis.official-amend-stats",
     "analysis.official-amendment-content",
     "analysis.official-annex-sanctions",
@@ -1476,6 +1537,28 @@
    ],
    "from": "analysis.annex-refs",
    "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_tables",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-tables",
+   "to": "analysis.annex-check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_text",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-text",
+   "to": "analysis.annex-tables"
   },
   {
    "artifacts": [
@@ -1854,6 +1937,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.annex-sanction-tables"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.annex-text"
   },
   {
    "artifacts": [
@@ -3615,6 +3714,17 @@
    ],
    "from": "graph.build",
    "to": "analysis.analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.annex-text"
   },
   {
    "artifacts": [
@@ -7738,6 +7848,122 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.annex-check",
+   "inputs": [
+    {
+     "artifact": "annex_tables",
+     "from": [
+      "analysis.annex-tables"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-check",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_check",
+     "optional": false,
+     "paths": [
+      "cells.jsonl",
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Sampled annex cells for checking",
+   "summary_ko": "타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조",
+   "target": "annex_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-fetch",
+   "inputs": [],
+   "kind": "stage",
+   "name": "annex-fetch",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "annex_fetch",
+     "optional": false,
+     "paths": [
+      "annex_fetch.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "io",
+   "secrets": [],
+   "summary": "Fetch the pinned annex files the collection does not hold",
+   "summary_ko": "고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기",
+   "target": "annex_fetch"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.annex-ordinance-fines",
    "inputs": [
     {
@@ -8007,6 +8233,170 @@
    "summary": "Sanction-standard annex tables: amounts against the statute's ceiling, cited articles",
    "summary_ko": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
    "target": "annex_sanction_tables"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-tables",
+   "inputs": [
+    {
+     "artifact": "annex_text",
+     "from": [
+      "analysis.annex-text"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-tables",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_tables",
+     "optional": false,
+     "paths": [
+      "annex_tables.jsonl",
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Typed tables of the annexes",
+   "summary_ko": "별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고",
+   "target": "annex_tables"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-text",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-text",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_text",
+     "optional": false,
+     "paths": [
+      "annexes.jsonl",
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Text and tables of every pinned annex",
+   "summary_ko": "고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기",
+   "target": "annex_text"
   },
   {
    "env": [

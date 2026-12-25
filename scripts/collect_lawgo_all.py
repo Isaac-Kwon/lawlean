@@ -89,7 +89,7 @@ def find_workspace() -> Path:
 
 
 def http_get(url: str, timeout: float = 90) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lawlean"}), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": lawgo.USER_AGENT}), timeout=timeout) as r:
         return r.read()
 
 
@@ -680,11 +680,30 @@ class Collector:
                     self.cond.notify_all()
         self.wset(i, "stopped", target="", item="")
 
+    # a subclass that must never replace a file overrides these two
+    def held(self, job: Job) -> bool:
+        """Asked right before each request: True skips it."""
+        return False
+
+    def save(self, job: Job, data: bytes, ext: str) -> bool:
+        """Write an answer; False when it was not written because the file is there."""
+        write_bytes(self.store.path(job.spec, job.stem, ext), data)
+        return True
+
+    def skip_held(self, job: Job, last: float, asked: bool = False) -> float:
+        with self.cond:
+            self.stats[job.spec.name]["skipped"] += 1
+            self.asked -= not asked                     # no request was sent
+            self.store.stems(job.spec.folder).add(job.stem)
+        return last
+
     def do(self, job: Job, last: float, i: int | None = None) -> float:
         stats = self.stats[job.spec.name]
         for attempt in range(self.retries + 1):
             if not self.wait_turn(last, i):
                 return last
+            if self.held(job):
+                return self.skip_held(job, last)
             self.wset(i, "request", fresh=True, attempt=attempt + 1)
             sent = time.monotonic()
             try:
@@ -703,7 +722,8 @@ class Collector:
                     continue
                 self.failure(job, e, last - sent, attempt + 1, i)
                 return last
-        write_bytes(self.store.path(job.spec, job.stem, ext), data)
+        if not self.save(job, data, ext):
+            return self.skip_held(job, last, asked=True)
         nomatch = False
         if ext == ".json" and len(data) < 600:                      # a "no match" answer is a few dozen bytes
             try:
