@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import os
 import sys
+import threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,12 +34,49 @@ MAX_WORKERS, MIN_GAP = 2, 0.5
 SPEC = Spec("annex_files", "files", 11, dir="files")
 
 
+def write_new(path: Path, data: bytes) -> bool:
+    """Create `path` with `data`; False, and nothing changed, when it exists."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.part")
+    try:
+        tmp.write_bytes(data)
+        try:
+            os.link(tmp, path)                          # atomic, and fails when the name is taken
+        except FileExistsError:
+            return False
+        except OSError:                                 # a file system without hard links
+            try:
+                with path.open("xb") as fh:
+                    fh.write(data)
+            except FileExistsError:
+                return False
+        return True
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def keep_earlier(path: Path) -> Path:
+    """`path`, after an earlier report there was renamed to the next free name (a continued run writes it again)."""
+    if path.exists():
+        n = 1
+        while path.with_name(f"{path.stem}.{n}{path.suffix}").exists():
+            n += 1
+        path.rename(path.with_name(f"{path.stem}.{n}{path.suffix}"))
+    return path
+
+
 class AnnexCollector(collector.Collector):
     """The collector with the jobs given instead of read from cached list answers."""
 
     def __init__(self, jobs, *args, **kw):
         super().__init__(*args, **kw)
         self.jobs = jobs
+
+    def held(self, job) -> bool:                       # under any extension the store knows
+        return any(self.store.path(job.spec, job.stem, ext).exists() for ext in collector.EXTS)
+
+    def save(self, job, data: bytes, ext: str) -> bool:
+        return not self.held(job) and write_new(self.store.path(job.spec, job.stem, ext), data)
 
     def build_stage(self, stage: int) -> None:
         self.stage = stage
@@ -88,7 +127,7 @@ def main(argv: list[str] | None = None, *, get=None) -> int:
     if a.dry_run:
         print(f"would fetch {len(jobs):,} files from the pinned links")
         if a.dest:
-            atomicio.write_text(a.dest / "annex_fetch.json", json.dumps({"dry_run": True, "counts": counts}) + "\n")
+            atomicio.write_text(keep_earlier(a.dest / "annex_fetch.json"), json.dumps({"dry_run": True, "counts": counts}) + "\n")
         return 0
     store = collector.Store(cache, cfg.data.parent)
     workers, gap = max(1, min(MAX_WORKERS, a.workers)), max(MIN_GAP, a.gap)
@@ -103,7 +142,7 @@ def main(argv: list[str] | None = None, *, get=None) -> int:
     dest.mkdir(parents=True, exist_ok=True)
     result = fetch.outcome(wanted, cache / "files")
     status = collections.Counter(r["status"] for r in result)
-    atomicio.write_text(dest / "annex_fetch.json", json.dumps(
+    atomicio.write_text(keep_earlier(dest / "annex_fetch.json"), json.dumps(
         {"source": "https://www.law.go.kr (flDownload links of the pinned corpus)", "counts": {**counts, **status},
          "requests": c.asked, "saved": c.ok, "failed": c.failed, "stopped": c.reason, "files": result},
         ensure_ascii=False, indent=1) + "\n")

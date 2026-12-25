@@ -37,7 +37,8 @@ def wanted(corpus: Path, cache: Path, include_deleted: bool = False) -> tuple[di
             counts["no_link"] += 1
             continue
         counts["not_listed" if not rows else "listed_title_differs"] += 1
-        out[got[0]] = {"id": a.id, "law": a.law, "title": a.title, "link": a.link}
+        stem = f"ELIS-{got[0]}" if got[1] else got[0]       # the name store.locate looks for
+        out[stem] = {"id": a.id, "law": a.law, "title": a.title, "link": a.link}
     counts["wanted"] = len(out)
     return out, dict(counts)
 
