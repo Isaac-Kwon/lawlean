@@ -113,6 +113,11 @@ per_unit_addition, unit_conversion, rounding, proportional_formula, exclusion, r
 fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
 exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
 
+A record whose `unparsed` is not empty is partial, although its own sentence was read: an exception after it
+(다만, 이 경우) was not read, or its list of grounds is incomplete. Each condition says where it comes from: `inline`,
+`listed`, `deleted` (an item the text marks 삭제) or `unread` (a listed item that says more than the name of a case).
+A skipped number in a list also makes the rule partial.
+
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the

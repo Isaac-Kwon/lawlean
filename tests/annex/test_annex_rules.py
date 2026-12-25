@@ -138,3 +138,57 @@ def test_the_stage_writes_the_records(tmp_path):
     (rec,) = rows_of(tmp_path / "out/annex_rules.jsonl")
     assert rec["status"] == "full" and [r["kind"] for r in rec["rules"]] == ["heaviest"]
     assert (tmp_path / "out/summary.json").is_file()
+
+
+LESS = "부과권자는 다음의 어느 하나에 해당하는 경우에는 제2호에 따른 과태료의 2분의 1 범위에서 그 금액을 줄일 수 있다."
+
+
+def grounds(*items):
+    got = rules.parse([f"가. {LESS}", *items])
+    return got["segments"][0]["status"], got["rules"][0]
+
+
+@pytest.mark.parametrize("second", [
+    "2) 위반상태를 시정한 경우. 다만, 최근 1년 이내에 2회 이상 위반한 자는 제외한다.",
+    "2) 최근 1년간 2회 이상 위반한 경우. 이 경우 처분한 날을 기준으로 한다.",
+])
+def test_an_item_that_says_more_than_a_case_makes_the_rule_partial(second):
+    status, rule = grounds("1) 사소한 부주의로 인한 경우", second)
+    assert status == "partial" and rule["unparsed"]
+    assert [c["of"] for c in rule["conditions"]] == ["listed", "unread"]
+
+
+@pytest.mark.parametrize("marks", [("1)", "3)"), ("가)", "다)"), ("①", "③")])
+def test_a_gap_in_the_numbering_makes_the_rule_partial(marks):
+    status, rule = grounds(*[f"{m} 위반상태를 시정한 경우" for m in marks])
+    assert status == "partial" and "2" in rule["unparsed"]
+
+
+def test_a_deleted_item_is_recorded_and_fills_its_number():
+    status, rule = grounds("1) 삭제 <2020. 6. 2.>", "2) 위반상태를 시정한 경우")
+    assert status == "full" and not rule["unparsed"]
+    assert [c["of"] for c in rule["conditions"]] == ["deleted", "listed"]
+
+
+def test_an_unread_proviso_makes_the_rule_partial():
+    got = rules.parse([f"가. {LESS[:LESS.index('다음의')]}제2호에 따른 과태료의 2분의 1 범위에서 그 금액을 줄일 수 있다. "
+                       "다만, 분할 납부를 명한 때는 달리 정한다."])
+    assert got["rules"][0]["unparsed"]
+
+
+def test_a_reference_takes_no_earlier_clause():
+    status, got, rest = one("갑 분야 기술인의 등급은 「갑법 시행령」 별표 1 제2호에 따르고, 을 분야 기술인의 등급은 「을법 시행령」 별표 5에 따른다.")
+    assert status == "full" and [g[2]["ref"] for g in got] == ["「갑법 시행령」 별표 1 제2호", "「을법 시행령」 별표 5"]
+
+
+def test_the_differing_standards_are_a_condition():
+    got = rules.parse_sentence(CASES[5][3])[1][0]
+    assert "처분기준이 다른 경우" in got["conditions"][0]["text"]
+
+
+def test_highest_amount_and_next_step_without_aggravation():
+    assert one("위반행위가 둘 이상인 경우에는 제2호에 따른 과태료 금액이 가장 높은 위반행위를 기준으로 부과한다.")[1][0][2]["by"] \
+        == "largest amount"
+    status, got, _ = one("라목에 따라 부과처분을 하는 경우 부과처분의 적용 차수는 그 위반행위 전 부과처분 차수(라목에 따른 기간 내에 "
+                         "과태료 부과처분이 둘 이상 있었던 경우에는 높은 차수를 말한다)의 다음 차수로 한다.")
+    assert status == "full" and got[0][2]["next"] == "highest_prior_in_window_plus_1"
