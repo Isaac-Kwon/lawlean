@@ -98,7 +98,9 @@ only transport and the only authentication (`lawlean-cli --host ALIAS`, `host co
 - The balancer limits concurrency per `resource_class` and per LLM endpoint. Anthropic batch uploads run one
   at a time.
 - Submitting an LLM job can cost money: clients show the stage, scope and model before sending. An
-  `Idempotency-Key` makes a retried submit return the same job.
+  `Idempotency-Key` makes a retried submit return the same job. Every client (web, TUI, CLI) sends one with a job or plan and keeps
+  it until the daemon answers; without an answer it reports the outcome as unknown, and repeating the submit is safe. The TUI
+  and CLI keep the unanswered keys in `out/submit_keys.json` for up to 7 days.
 - `base_run` in a job request asks for a partial rerun that completes an earlier run ([run.md](run.md) §3.4).
 - Cancelling a job stops the whole process tree of the stage (on Windows the daemon starts each stage in its
   own job object and terminates that; elsewhere a process group). Child processes get the UTF-8 environment of

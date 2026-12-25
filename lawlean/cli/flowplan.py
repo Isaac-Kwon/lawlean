@@ -22,6 +22,7 @@ import json
 import re
 
 from lawlean.cli import flow as cflow
+from lawlean.daemon import submitkeys
 from lawlean.platform import executor, pins, runs, stages
 
 PLACEHOLDER = re.compile(r"^<([^<>]+)>$")
@@ -241,12 +242,15 @@ def check_ready(plan: dict) -> None:
                                   + " (give them with --set NAME=VALUE)")
 
 
-def submit(client, plan: dict, key: str | None = None) -> dict:
+def submit(client, plan: dict, keys: submitkeys.SubmitKeys, host: str) -> dict:
     """POST the plan to the daemon in one request; -> {"plan_id", "steps": [{"id", "job"}]}."""
     check_ready(plan)
     if not plan["jobs"]:
         raise executor.StageError("nothing to submit: the plan has no steps")
-    return client.post("/v1/plans", {"steps": plan["jobs"]}, {"Idempotency-Key": key} if key else None)
+    ((_, done, error),) = submitkeys.send(client, keys, host, "/v1/plans", [{"steps": plan["jobs"]}])
+    if error:
+        raise error
+    return done
 
 
 # ---------- text ----------
