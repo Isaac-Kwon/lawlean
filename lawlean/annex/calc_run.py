@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The annex_calc stage: the typed annex tables as lookups, and a file of queries answered from them.
 
-With `--queries` every query gets a value, a range or a refusal with its reason (calc_answers.jsonl). Without, the
+With `--queries` every query gets a value, a range, one answer per outcome of its open conditions, or a
+refusal with its reason (calc_answers.jsonl). Without, the
 stage reports for every annex how many of its typed cells the converter can state."""
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from .rules_run import RULES_FILE
 
 ANSWERS_FILE = "calc_answers.jsonl"
 CLASSES = {"value": ("answered with one value", "값 하나로 답함"), "range": ("answered with a range", "범위로 답함"),
+           "conditional": ("answered for each outcome of an open condition", "열린 조건의 경우별로 답함"),
            "refused": ("refused, with the reason", "거절(이유 기록)"),
            "all_cells": ("every typed cell can be stated", "타입 붙은 칸을 모두 진술 가능"),
            "some_cells": ("some typed cells can be stated", "일부 칸만 진술 가능"),
@@ -51,7 +53,16 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
     except Exception as e:      # noqa: BLE001
         return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
-                "applied": [], "open_caps": [], "unread_rules": 0, "doubts": []}
+                "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
+                "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None}
+
+
+def _shown(got: dict) -> str | None:
+    """The answer in one cell of the table: a conditional one lists its outcomes."""
+    if got["status"] != "conditional":
+        return got["value"]
+    return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
+                      + f": {c['value']} {c['unit'] or ''}" for c in got["cases"])
 
 
 def coverage(record: dict) -> Counter:
@@ -121,7 +132,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
             got["law"], got["title"] = (r or {}).get("law"), (r or {}).get("title")
             answers.append(got)
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
-                         "title": got["title"], "answer": got["value"], "unit": got["unit"], "reason": got["reason"],
+                         "title": got["title"], "answer": _shown(got), "unit": got["unit"], "reason": got["reason"],
                          "review_candidate": got["review_candidate"]})
             stats["queries"] += 1
             stats["queries.review_candidate"] += got["review_candidate"]
