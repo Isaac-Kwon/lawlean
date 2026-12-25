@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """HS3: modal study on invented sentences of every modality, sampling determinism and caps, packet sizes."""
+import gzip
+import json
 import re
 
+import pytest
+
 from lawlean.nlp import modality as detector
+from lawlean.survey.cannot import extract as cx
 from lawlean.survey.modal import extract, run, sample
 
 
@@ -270,3 +275,40 @@ def test_not_forms_with_ahn():
     h = only("단원은 심의 과정에 참여하지 않는다.", "negation")
     assert h["attached"] in ("참여하다", "참여")
     assert only("배서인이 그 처소를 적지 아니한 때에는 효력이 없고 이를 적지 아니한다.", "negation")["attached"] == "적다"
+
+
+def test_pids_are_unique_and_stable_when_a_uid_repeats():
+    def assign():
+        reg = run.PidRegistry()
+        return [reg.assign(u, o) for u, o in (("L1.B1.A2", 0), ("L1.B1.A2", 100), ("L1.B1.A2", 0), ("L1.B1.A2", 0))], reg
+
+    a, reg = assign()
+    assert len(set(a)) == 4 and reg.repeats == 2
+    assert a == assign()[0]
+    assert a[0] == cx.pid_of("L1.B1.A2", 0)                    # the first hit keeps the pid of earlier runs
+
+
+def test_pid_hash_collision_is_widened_then_fails():
+    reg = run.PidRegistry()
+    short = cx.pid_of("L1.A1", 0)
+    reg.used.add(short)
+    wide = reg.assign("L1.A1", 0)
+    assert wide.startswith(short) and len(wide) == 21 and reg.widened == 1
+    reg.seen.clear()
+    with pytest.raises(RuntimeError, match="collision"):
+        reg.assign("L1.A1", 0)
+
+
+def test_run_gives_distinct_pids_to_addenda_that_share_a_uid(tmp_path):
+    law = tmp_path / "repo" / "kr" / "가짜법"
+    law.mkdir(parents=True)
+    (law / "시행규칙.md").write_text(
+        "---\n제목: 가짜법 시행규칙\n법령ID: '000001'\n법령구분: 총리령\n시행일자: 2020-01-01\n---\n\n"
+        "# 가짜법 시행규칙\n\n## 부칙\n\n부칙 <제1호,2008.3.4>\n\n제2조 (경과조치) 사업자는 신고하여야 한다.\n\n"
+        "부칙 <제1호,2013.3.23>\n\n제2조 (경과조치) 사업자는 통지하여야 한다.\n", encoding="utf-8")
+    out = tmp_path / "out"
+    out.mkdir()
+    summary = run.run(tmp_path / "repo", out, "2026-12-09", workers=1, say=lambda m: None)
+    rows = [json.loads(x) for f in (out / "hits").glob("*.gz") for x in gzip.open(f, "rt", encoding="utf-8")]
+    assert len(rows) >= 2 and len({r["pid"] for r in rows}) == len(rows)
+    assert summary["pid_repeated_keys"] >= 1 and len({r["uid"] for r in rows}) < len(rows)

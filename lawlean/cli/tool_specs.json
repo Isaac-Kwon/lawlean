@@ -4779,6 +4779,77 @@
     "positional": false,
     "required": false,
     "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "guide",
+    "flags": [
+     "--guide"
+    ],
+    "help": "write docs/labels.md and docs/labels.ko.md from the label guide",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "guide",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "check",
+    "flags": [
+     "--check"
+    ],
+    "help": "with --guide: write nothing, fail when a document is stale",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "check",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "label",
+    "flags": [
+     "--label"
+    ],
+    "help": "print one entry of the label guide (a reading, a label or codebook/label)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "label",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "en",
+     "ko"
+    ],
+    "count": false,
+    "default": "en",
+    "dest": "lang",
+    "flags": [
+     "--lang"
+    ],
+    "help": "language of --label",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "lang",
+    "positional": false,
+    "required": false,
+    "type": "str"
    }
   ],
   "subcommands": {}

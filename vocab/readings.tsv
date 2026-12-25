@@ -95,7 +95,7 @@ hs5-obligation	authority_procedure_step	duty	obligation	text	NormB obligation: v
 hs5-obligation	other	none						codebook label definition	draft				no sense of the codebook fits	
 hs5-obligation	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
 hs5-obligation	unclear	none						codebook label definition	draft				the labeller could not decide	
-hs5-presumption	estimate_quantity	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: estimate quantity	sym task prompt, kind rules	draft					
+hs5-presumption	estimate_quantity	none						codebook label definition	draft				an estimate used in a calculation, no legal presumption; the norm of the sentence comes from its own ending	
 hs5-presumption	damages_amount	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: damages amount	sym task prompt, kind rules	draft					
 hs5-presumption	fiscal_and_forfeiture_attribution	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: fiscal and forfeiture attribution	sym task prompt, kind rules	draft					
 hs5-presumption	exculpation_safe_harbor	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: exculpation safe harbor	sym task prompt, kind rules	draft					

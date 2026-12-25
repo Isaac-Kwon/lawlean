@@ -485,6 +485,10 @@ lawlean-cli analysis annot-readings
 | `--out-dir` | `path` |  |  | 자유 입력 (path) | --review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음). |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
 | `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--guide` | `boolean` | `false` |  | 켜고 끄는 스위치 | 라벨 해설 데이터에서 docs/labels.md와 docs/labels.ko.md를 만듭니다. |
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | --guide와 함께 씁니다. 아무것도 쓰지 않고, 문서가 최신이 아니면 실패합니다. |
+| `--label` | `string` |  |  | 자유 입력 (text) | 라벨 해설에서 항목 하나를 출력합니다(읽기, 라벨 또는 코드북/라벨). |
+| `--lang` | `string` | `en` |  | 다음 중 하나 `en`, `ko` | --label의 출력 언어를 고릅니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

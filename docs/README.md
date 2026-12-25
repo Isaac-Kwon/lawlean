@@ -4,6 +4,7 @@
 |---|---|
 | [QUICKSTART](../QUICKSTART.md) | install and run |
 | [Purpose](purpose.md) ([한국어](purpose.ko.md)) | goals and what the findings mean |
+| [Label guide](labels.md) ([한국어](labels.ko.md)) | what every label and reading means, with examples |
 | [Evaluation](evaluation.md) | how results are checked and what cannot be checked |
 | [Pipeline manual](pipeline-manual.md) | every script: order, inputs, outputs, status |
 | [Repository layout](layout.md) | what is where |

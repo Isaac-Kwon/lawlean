@@ -1306,34 +1306,39 @@ def main() -> None:
         return r
     tr = watchdog.arm(od, 300)        # stacks → stall_traces.txt after 5 min without progress; kill -USR1 <pid> = now
     log.say(1, f"멈춤 진단: 5분간 진행이 없으면 스택을 {tr} 에 남김. 즉시: kill -USR1 {__import__('os').getpid()}")
-    ex = ThreadPoolExecutor(a.workers)
-    recent: deque = deque(maxlen=6)
-    futs = {ex.submit(run_one, *t): t for t in todo}
-    watchdog.start(od, client, phases, pending=lambda: len(todo) - i)
-    i = 0
-    for f in interrupt.completed(futs, intr):
-        i += 1
-        try:
-            r = f.result()
-        except Exception as e:  # noqa: BLE001
-            r = "error"
-            log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
-        counts[r] += 1
-        watchdog.kick()
-        dash.update(i, ok=counts["ok"], fail=counts["fail"], note=f"{futs[f][0]} {r}")
-        recent.append([futs[f][0], futs[f][1], r])
-        job_progress.panel("sym-run", {f"{k}": v for k, v in counts.items() if v} | {"lexicon lock waiting": phases.snapshot().get("lex", 0)},
-                           [f"now: {futs[f][0]}  last result: {r}"], ["article", "law", "result"], list(recent))   # the stage region
-        if i % 20 == 0 or i == len(todo):
-            el = (time.time() - t_start) / 60
-            n = counts["ok"] + counts["fail"]
-            rate = n / max(el, 1e-6)
-            log.say(1, f"  [조문 {i}/{len(todo)} (남은 계획)] 수락 {counts['ok']} 실패 {counts['fail']} · "
-                       f"{rate:.2f}조문/분 · {el:.0f}분 경과 · 남은 예상 {(len(todo) - i) / max(rate, 1e-6) / 60:.0f}시간")
-        if i % 50 == 0 and not intr.stop.is_set():
-            write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
-    interrupt.shutdown(ex, intr)
-    watchdog.disarm()
+    wd = None
+    try:
+        ex = ThreadPoolExecutor(a.workers)
+        recent: deque = deque(maxlen=6)
+        futs = {ex.submit(run_one, *t): t for t in todo}
+        i = 0
+        wd = watchdog.start(od, client, phases, pending=lambda: len(todo) - i)
+        for f in interrupt.completed(futs, intr):
+            i += 1
+            try:
+                r = f.result()
+            except Exception as e:  # noqa: BLE001
+                r = "error"
+                log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
+            counts[r] += 1
+            watchdog.kick()
+            dash.update(i, ok=counts["ok"], fail=counts["fail"], note=f"{futs[f][0]} {r}")
+            recent.append([futs[f][0], futs[f][1], r])
+            job_progress.panel("sym-run", {f"{k}": v for k, v in counts.items() if v} | {"lexicon lock waiting": phases.snapshot().get("lex", 0)},
+                               [f"now: {futs[f][0]}  last result: {r}"], ["article", "law", "result"], list(recent))   # the stage region
+            if i % 20 == 0 or i == len(todo):
+                el = (time.time() - t_start) / 60
+                n = counts["ok"] + counts["fail"]
+                rate = n / max(el, 1e-6)
+                log.say(1, f"  [조문 {i}/{len(todo)} (남은 계획)] 수락 {counts['ok']} 실패 {counts['fail']} · "
+                           f"{rate:.2f}조문/분 · {el:.0f}분 경과 · 남은 예상 {(len(todo) - i) / max(rate, 1e-6) / 60:.0f}시간")
+            if i % 50 == 0 and not intr.stop.is_set():
+                write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
+        interrupt.shutdown(ex, intr)
+    finally:                                # also when the loop raised
+        if wd is not None:
+            wd.stop()
+        watchdog.disarm()
     dash.stop()
     write_report(lean=True)
     rl.finish()

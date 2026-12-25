@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import time
+import uuid
 from urllib.parse import urlencode
 
 from textual import on
@@ -217,13 +218,14 @@ class JobView(Screen):
 
     def show(self) -> None:
         job = self.app.jobs.get(self.job_id)
-        if not job or not self.is_mounted:
+        body = self.query("#jv-screen")       # empty before compose and after the pop (is_mounted stays True then)
+        if not job or not body:
             return
         size = self.size
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
                           glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock(), samples=self.samples,
                           interval=self.interval, lang=ui_lang())
-        self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
+        body.first(Static).update(Text.from_ansi("\n".join(lines)))
 
 
 class PlanView(Screen):
@@ -248,16 +250,17 @@ class PlanView(Screen):
     def refresh_plan(self) -> None:
         if self.plan_id:
             self.app.io(lambda c: c.get(f"/v1/plans/{self.plan_id}"), self.got_view, tag="plan")
-        if self.is_mounted:
-            self.show()
+        self.show()
 
     def got_view(self, view) -> None:
         if view:
             self.rows = planscreen.live_rows(view)
-        if self.is_mounted:
-            self.show()
+        self.show()
 
     def show(self) -> None:
+        body = self.query("#pv-screen")       # an answer can arrive before compose or after the pop
+        if not body:
+            return
         size = self.size
         goal = self.plan["goal"] if self.plan else None
         title = f"plan for {goal['id']}" if goal else "plan"
@@ -265,7 +268,7 @@ class PlanView(Screen):
         if self.plan and not self.plan_id:
             extra = [f"needs {p['step']}.{p['key']} {p['value']}: give it with `flow plan --set`" for p in self.plan["placeholders"]]
             extra += [f"reuse {r['step']}: run {r['run_id']}" for r in self.plan["reused"]]
-        self.query_one("#pv-screen", Static).update(Text.from_ansi("\n".join(planscreen.plan_lines(
+        body.first(Static).update(Text.from_ansi("\n".join(planscreen.plan_lines(
             title, self.rows, (max(40, size.width), max(10, size.height)), self.at, self.app.glyphs, extra=extra,
             plan_id=self.plan_id))))
 
@@ -297,8 +300,17 @@ class PlanView(Screen):
 
     def send(self) -> None:
         from lawlean.cli import flowplan
-        if not self.plan_id:
-            self.app.io(lambda c: flowplan.submit(c, self.plan), self.submitted, tag="submit")
+        if self.plan_id:
+            return
+        app, s, body = self.app, self.app.session, self.plan["jobs"]
+        key = app.submit_key(s, body)
+
+        def done(plan) -> None:
+            app.answered(s, body)
+            self.submitted(plan)
+
+        app.io(lambda c: flowplan.submit(c, self.plan, key), done,
+               fail=lambda e: app.submit_failed(s, body, e, "unknown_plan"), tag="submit")
 
     def submitted(self, done) -> None:
         if done:
@@ -360,8 +372,11 @@ class RunView(Screen):
         return viewscreen.result_lines(self.doc, size, self.top, glyphs=self.app.glyphs)
 
     def show(self) -> None:
+        body = self.query("#rv-screen")
+        if not body:
+            return
         size = self.size
-        self.query_one("#rv-screen", Static).update(Text.from_ansi("\n".join(self.lines((max(40, size.width), max(10, size.height))))))
+        body.first(Static).update(Text.from_ansi("\n".join(self.lines((max(40, size.width), max(10, size.height))))))
 
 
 class Lawlean(App):
@@ -417,6 +432,7 @@ class Lawlean(App):
         self.session = self.sessions.setdefault(first, hostui.Session(first))
         self.closing = False
         self.lang = ui_lang()
+        self.unanswered: dict[str, str] = {}      # (host, request) -> Idempotency-Key of a submit not yet answered
         self.commands = {c.id: c for c in schema.commands()}
         self.by_target = {c.target: c for c in schema.commands() if c.kind != "native"}
 
@@ -824,6 +840,8 @@ class Lawlean(App):
             self.notify(f"no job {job_id}: see the Jobs tab", severity="error", markup=False)
 
     def highlighted_job(self) -> dict | None:
+        if not self.screen_stack:              # a late event while the app is closing
+            return None
         return self.jobs.get(self.selected(self.screen_stack[0].query_one("#jobs", DataTable)) or "")
 
     def show_detail(self) -> None:
@@ -964,6 +982,24 @@ class Lawlean(App):
                                  "Submit?"),
                          lambda yes: self.guard(lambda: self.submit(cmd, {**values, "yes": True})) if yes else None)
 
+    # A submit carries an Idempotency-Key that stays with its request until the daemon answers it (as the web client
+    # does), so repeating a submit whose answer was lost gives the job or plan already queued, not a second one.
+
+    def submit_key(self, s, body) -> str:
+        return self.unanswered.setdefault(json.dumps([s.alias, body], sort_keys=True), uuid.uuid4().hex)
+
+    def answered(self, s, body) -> None:
+        self.unanswered.pop(json.dumps([s.alias, body], sort_keys=True), None)
+
+    def submit_failed(self, s, body, error, unknown: str, **words) -> bool:
+        """Say what a failed submit means; -> True when its outcome is unknown (no answer: the key is kept)."""
+        if isinstance(error, daemon_client.Unreachable):
+            self.notify(hostui.t(unknown, self.lang, why=error, **words), severity="warning", markup=False, timeout=20)
+            return True
+        self.answered(s, body)
+        self.notify(str(error), severity="error", markup=False)
+        return False
+
     def submit(self, cmd: schema.Command, values: dict) -> None:
         from lawlean.platform import executor
         s = self.session
@@ -972,8 +1008,10 @@ class Lawlean(App):
             steps = pipeline.steps_of(cmd.name)
             if values.get("from_stage"):
                 steps = steps[schema.PIPELINES[cmd.name][1].index(values["from_stage"]):]
-            s.chain = {"name": cmd.id, "steps": steps, "i": 0, "job": None, "yes": bool(values.get("yes")),
-                       "skip": cmd.name in schema.SKIP_MISSING}
+            c = s.chain
+            if not (c and c.get("unanswered") and (c["name"], c["steps"]) == (cmd.id, steps)):   # else: go on with it
+                s.chain = {"name": cmd.id, "steps": steps, "i": 0, "job": None, "yes": bool(values.get("yes")),
+                           "skip": cmd.name in schema.SKIP_MISSING}
             return self.chain_next(s)
 
         def work(c):
@@ -988,18 +1026,26 @@ class Lawlean(App):
                                       lookup=None if s.local else lookup_of(c))
             except (executor.StageError, ValueError, KeyError) as e:
                 return [], [str(e)]
-            queued, errors = [], []
+            sent = []
             for body in bodies:
+                key = {"Idempotency-Key": self.submit_key(s, body)}
                 try:
-                    queued.append(c.post("/v1/jobs", body)["job_id"])
+                    sent.append((body, c.post("/v1/jobs", body, key)["job_id"], None))
                 except daemon_client.DaemonError as e:
-                    errors.append(str(e))
-            return queued, errors
+                    sent.append((body, None, e))
+            return sent, []
 
         def got(result) -> None:
-            queued, errors = result
-            for error in errors:
+            sent, errors = result
+            for error in errors:                                     # nothing was sent
                 self.notify(error, severity="error", markup=False)
+            queued = []
+            for body, job_id, error in sent:
+                if error is None:
+                    self.answered(s, body)
+                    queued.append(job_id)
+                else:
+                    self.submit_failed(s, body, error, "unknown_job")
             if queued:
                 self.notify(f"queued {', '.join(queued)}", markup=False)
                 self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
@@ -1024,24 +1070,29 @@ class Lawlean(App):
             self.notify(f"{c['name']}: {stage} skipped: {why}", markup=False)
             c["i"] += 1
             return self.chain_next(s)
-        c["job"] = None
+        c["job"], c["unanswered"] = None, False
+        body = {"stage": stage, "params": params}
+        key = {"Idempotency-Key": self.submit_key(s, body)}
 
         def queued(job: dict) -> None:
+            self.answered(s, body)
             c["job"], c["i"] = job["job_id"], c["i"] + 1
             self.notify(f"{where}{c['name']}: step {c['i']}/{len(c['steps'])} {stage} queued", markup=False)
             if s is self.session:
                 self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
 
         def refused(e) -> None:
-            if c["skip"] and e.code == "missing_input":      # `pipeline official`: a step without its data is skipped
+            if c["skip"] and e.code == "missing_input":
+                self.answered(s, body)      # `pipeline official`: a step without its data is skipped
                 self.notify(f"{where}{c['name']}: {stage} skipped: {e}", markup=False)
                 c["i"] += 1
                 return self.chain_next(s)
-            self.notify(str(e), severity="error", markup=False)
-            s.chain = None
+            if self.submit_failed(s, body, e, "unknown_chain", step=stage, name=c["name"]):
+                c["unanswered"] = True                           # kept: starting the pipeline again goes on here
+            else:
+                s.chain = None
 
-        self.io(lambda client: client.post("/v1/jobs", {"stage": stage, "params": params}), queued, session=s,
-                fail=refused, always=True)
+        self.io(lambda client: client.post("/v1/jobs", body, key), queued, session=s, fail=refused, always=True)
 
     def advance_chain(self, s) -> None:
         c = s.chain

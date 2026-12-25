@@ -9,6 +9,7 @@ decompose(sentence) → list of Clause dicts:
   pred       action key via lawlean.nlp.actions.lemma (신고, 승인받다, 정하다 …)
   mod        modality (obligation/may/prohibition/cannot/negation/deeming/declarative …); a clause without its
              own modality ending takes the one of the last clause it is coordinated with, unless that one is negated
+             or the clause stands inside a condition or a modifier (_in_condition)
   conj       how it joins the NEXT clause: and | or | seq (한 후/하여) | last
   shared     which slots were inherited from the sentence or a neighbour (actor, cond, obj, mod)
   frame      rule-based slots (see slot_frame): actor, target, recipient, means, cond, exc, deadline, threshold,
@@ -117,6 +118,9 @@ def split_actor(actor: str) -> tuple[list[str], str]:
     return [core], "one"
 
 
+_REPORT_NEXT = re.compile(r"\s+(?:의무|및|또는|의\s|대상|절차|방법|체계|사항|기한)")
+
+
 def _split_points(s: str) -> list[tuple[int, int, str]]:
     """(start, end, conj) of depth-0 split points inside s (end = where the next clause starts)."""
     dep = _depths(s)
@@ -146,6 +150,9 @@ def _split_points(s: str) -> list[tuple[int, int, str]]:
             conj, end = "seq", b + _SEQ_NEXT.match(s[b:]).end()
         if conj == "and" and wc.endswith("고") and not re.search(r"(하|되|받|있|없|않|니|두|리|추|르|치|보|내|정하)고$", wc):
             continue  # nouns ending in 고 (보고, 신고, 공고, 경고 …)
+        # "보고" is the verb only after what something is seen as ("…로 보고", "…다고 보고"); else it is the report
+        if wc == "보고" and not (i and re.search(r"(로|고|게|로서)[,)」]?$", ws[i - 1][2]) and not _REPORT_NEXT.match(s[b:])):
+            continue
         if conj == "seq" and wc.endswith(("하여", "받아", "두어", "알려", "갖추어")):
             if s[b:].lstrip().startswith(("야", "서는")):
                 continue
@@ -269,6 +276,140 @@ def residual(text: str) -> bool:
     return n > 0
 
 
+# ---------- which earlier clauses must not take the last predicate's modality ----------
+# A condition (…한 경우, …할 때, …하면, …더라도) or a relative subject (…한 자는, …한 사람은) that opens in the sentence
+_BOUNDARY = re.compile(r"[한은는인된될할을던]\s(?:(?:경우|때)(?:에는|에도|에|는|로서)?|시(?:에는|에|는)|자(?:는|가)|사람(?:은|이))(?=[\s,.])"
+                       r"|(?:하|되|으|라|니|리|려|르|치|키|우|주|두|나|내|[가-힣]이)면(?=[\s,])"
+                       r"|(?:더라도|하여도|되어도|않아도|없어도|있어도|아니어도)(?=[\s,])")
+_OWN_CONDITION = re.compile(r"^(?:(?:특히\s)?(?:필요한|부득이한)\s(?:경우|때)|필요하면)")     # opens a condition of its own after the clause
+_AUX_ADNOMINAL = re.compile(r"^있(?:는지|는|던|었던|다는|다고|음을)(?=[\s,.])")      # "보유하고 있는 …": the auxiliary of a modifier
+_PAST_OR_STATE = re.compile(r"(?:[였았었했됐렸쳤겼켰왔]으?다|[가-힣](?:이|가)\s아니다)\.?$")      # a fact or a state, not an act
+
+
+# the first of two main-clause choices: "…경우에는 X는 A를 명하거나, <a condition of its own> … 할 수 있다"
+_HEAD = re.compile(r"[한은는인된될할을던진른]\s(?:경우|때)(?:에는|에도|에)[,\s]")          # a condition that is complete
+_HEAD_VERB = re.compile(r"([^\s]+(?:하는|되는))\s(?:경우|때)")
+_SUBJECT = re.compile(r"(?<![평국증인단])[가-힣](?:이|가)\s")
+_RELATIVE_SUBJECT = re.compile(r"[^\s]+(?:이|가)\s(?:[^\s]+\s)?[^\s]*[된한]\s(?:자|사람)")       # "승인이 취소된 자"
+_ACT = re.compile(r"(?:[을를]\s(?:[^\s,]+\s){0,2}?[^\s,]*(?:한다|된다)|게 한다)\.?$")            # an act on an object
+_NEW_CONDITION = re.compile(r"(?:^|\s)원하(?:는\s|면)|[가-힣](?:이|가)\s[^,]{0,20}?지\s(?:아니할|않을)\s(?:경우|때)"
+                            r"|필요한\s경우|있는\s경우에는\s그\s전부")
+_PAREN = re.compile(r"\([^()]*\)")
+
+
+# a predicate of the main clause inside a split piece that goes on after it: "징수하여야 하며, …초과하여"
+_JOINED_MODAL = re.compile(r"(?:[아어여해]야\s(?:하며|하고|하거나|하되|되며|되고)|수\s(?:있으며|있고|있거나|있되|없으며|없고)"
+                           r"|(?:아니|안)\s(?:되며|되고))(?=[\s,])")
+# "… 제적된 사람에 대해서는", "종사하는 농업인[…]": the piece so far modifies a person
+_PERSON = re.compile(r"[한된은는할던]\s(?:(?:사람|자)(?:에|은|는|이|가|,|\s)|[가-힣]*업인)")
+
+
+_SUCH_CASE = re.compile(r"등의\s(?:경우|때)")            # "…하거나 …이 없는 등의 경우에는"
+
+
+def _joined_class(found: str) -> str:
+    return "may" if "있" in found else "cannot" if "없" in found else "prohibition" if found.startswith(("아니", "안")) else "obligation"
+
+
+def _no_paren(text: str) -> str:
+    return _PAREN.sub("", _PAREN.sub("", text))
+
+
+def _main_choice(parts: list[tuple[str, str]], cond: str, i: int) -> bool:
+    """True when clause i is an act of the main clause and the condition after its -거나 is the other choice's own: a
+    complete condition stands before the act, no subject between them, and what follows states a new condition (a wish, a
+    failure to do something, "필요한 경우", or the verb of the first condition again) or has it only in parentheses."""
+    if not _ACT.search(parts[i][0]):
+        return False
+    before = _no_paren(" ".join([cond] + [t for t, _ in parts[:i + 1]]) + " ")
+    heads = list(_HEAD.finditer(before))
+    if not heads or _SUBJECT.search(_RELATIVE_SUBJECT.sub("", before[heads[-1].end():])):
+        return False
+    rest = _no_paren(" ".join(t for t, _ in parts[i + 1:]))
+    opened = _BOUNDARY.search(rest)
+    if not opened:
+        return not re.search(r"[한된은는할]\s날(?:부터|까지|로)", rest)        # "…하거나 …이 면제된 날부터" modifies 날
+    if _NEW_CONDITION.search(rest[:opened.end() + 12]):
+        return True
+    verb = _HEAD_VERB.findall(before[:heads[-1].end()])
+    return bool(verb) and bool(re.search(r"(?:^|\s)" + re.escape(verb[-1]) + r"\s(?:경우|때)", rest[:opened.end() + 1]))
+
+
+def _joined_modality(parts: list[tuple[str, str]], chunk: list[int], i: int) -> str | None:
+    """The class of the coordinated predicate that a split piece after clause i holds in its middle ("A하거나 징수하여야
+    하며, …초과하여"), when no condition and no person the clause would modify stands before it; else None."""
+    for j in range(i + 1, len(parts)):
+        if chunk[j] == chunk[i]:
+            continue
+        later = parts[j][0]
+        opened, joined = _BOUNDARY.search(later) or _SUCH_CASE.search(later), _JOINED_MODAL.search(later)
+        if joined and (not opened or joined.start() < opened.start()) and not _PERSON.search(later[:joined.start()]):
+            return _joined_class(joined.group(0))
+        r = lemma(later)
+        if opened or (r and r[2] != "declarative"):
+            break
+    return None
+
+
+# the next piece is a short purpose: "A하고 B하기 위하여"; for -거나 also "B하기 위한" and "A하거나 B하도록",
+# but not "A하거나 B하도록 하여야", where 도록 is a causative and A is a choice of its own
+_PURPOSE_WORD = r"(?:(?!이를|이에|이의|그\s|필요|이\s)[^\s,]+\s)"
+_PURPOSE_OR = re.compile(r"^" + _PURPOSE_WORD + r"{0,4}?[^\s,]*기\s(?:위하여|위해|위한)(?=[\s,])"
+                         r"|^(?:(?![^\s]*[을를]\s)[^\s,]+\s)?[^\s,]*도록(?=[\s,])(?!,?\s*[하한할함해])")
+_PURPOSE_AND = re.compile(r"^" + _PURPOSE_WORD + r"{0,2}?[^\s,]*기\s(?:위하여|위해)(?=[\s,])")
+
+
+def _in_purpose(text: str, later: str, rx: re.Pattern) -> bool:
+    m = rx.match(later)
+    if not m or _SUBJECT.search(m.group(0)):
+        return False
+    # "우대하거나 우대하도록 요청": the same verb done oneself or through another is a choice
+    again = re.search(r"([^\s]+)하도록$", m.group(0))
+    return not (again and text.rstrip(". ").endswith(again.group(1) + "한다"))
+
+
+# a rule of its own before a later modal: it applies or borrows provisions, fixes a term or a period,
+# or says who holds an office ("-고 / -며" pieces, seen here in their finalised "-ㄴ다" form)
+_OWN_PROVISION = re.compile(
+    r"준용한다\.?$"
+    r"|제\d+(?:조|항|호)[^,]*?(?<!하여\s)적용(?:한다|하지\s?아니한다)\.?$"
+    r"|(?:임기|기간|기한|위원장|부위원장|간사|의장)(?:은|는)\s[^,]*?로\s?한다\.?$"
+    r"|(?:위원장|부위원장|간사|의장)(?:은|는)\s[^,]*?[이가]\s?된다\.?$")
+
+
+def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int, cond: str = "",
+                  commas: frozenset[int] = frozenset()) -> bool:
+    """True when clause i belongs to a condition or a modifier and not to the last predicate's scope. Only three signs count:
+    it is joined by -거나 and a condition or a relative subject opens before the next predicate that has a modality of its
+    own; it is coordinated inside a purpose (…하기 위하여); it is the "-고" of "-고 있는"; or it reports a past fact or "…이 아니다" (the "-고 / -며" of a ground)."""
+    while i + 1 < len(parts) and chunk[i + 1] == chunk[i]:     # the nouns of one "A 또는 B하고" join as the last one does
+        i += 1
+    text, conj = parts[i]
+    if conj == "and":
+        if _PAST_OR_STATE.search(text):
+            return True
+        if i + 1 >= len(parts):
+            return False
+        later = parts[i + 1][0]
+        return bool(_AUX_ADNOMINAL.match(later)) or chunk[i] not in commas and _in_purpose(parts[i][0], later, _PURPOSE_AND)
+    if conj != "or" or _main_choice(parts, cond, i):
+        return False
+    if i + 1 < len(parts) and _in_purpose(parts[i][0], parts[i + 1][0], _PURPOSE_OR):
+        return True
+    first = True
+    for j in range(i + 1, len(parts)):
+        later = parts[j][0]
+        if first and _OWN_CONDITION.match(later):
+            return False                # "해임하거나, 필요한 경우에는 …": the alternative is stated before the condition
+        first = False
+        if _BOUNDARY.search(later):
+            return True
+        r = lemma(later)
+        if r and r[2] != "declarative":
+            return False
+    return False
+
+
 def decompose(sentence: str) -> list[dict[str, Any]]:
     s = sentence.strip()
     if s.startswith("다만"):
@@ -284,6 +425,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         actor, body = m.group("actor"), body[m.end():]
     pts = [] if _RX["definition"].search(s) else _split_points(body)   # "X란 … 말한다": the body is one noun phrase
     raw, cur = [], 0
+    commas = frozenset(n for n, (_, end, _) in enumerate(pts) if body[:end].rstrip().endswith(","))
     for a, end, conj in pts:
         raw.append((body[cur:end].strip(" ,"), conj))
         cur = end
@@ -292,12 +434,14 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
     raw.append((body[cur:].strip(" ,"), "last"))
     parts: list[tuple[str, str]] = []
     rewritten: list[bool] = []      # per part: its ending was written by _finalize, the sentence has a connective there
-    for txt, conj in raw:
+    chunk: list[int] = []           # per part: the split piece it comes from
+    for n_raw, (txt, conj) in enumerate(raw):
         fin = _finalize(txt) if conj != "last" else txt
         ex = _expand_nouns(fin)
         for k, (t, cj) in enumerate(ex):
             parts.append((t, cj if cj != "last" else conj))
             rewritten.append(conj != "last")
+            chunk.append(n_raw)
     out = []
     last_mod = None
     lem_last = lemma(parts[-1][0]) if parts else None
@@ -314,9 +458,14 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         mod = r[2] if r else "?"
         if rewritten[i] and t.rstrip(" .").endswith("않다"):
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
-        if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq"):
-            mod = last_mod
-            shared.append("mod")
+        if mod == "declarative" and i < len(parts) - 1 and last_mod and conj in ("and", "or", "seq"):
+            joined = _joined_modality(parts, chunk, i) if conj == "or" else None
+            provision = conj == "and" and _OWN_PROVISION.search(
+                (f"{actor} " if actor and i == 0 else "") + parts[i][0])
+            if joined or (last_mod and last_mod != "declarative" and not provision
+                          and not _in_condition(parts, chunk, i, cond, commas)):
+                mod = joined or last_mod
+                shared.append("mod")
         fr = slot_frame(t)
         if "target" not in fr and prev_obj and conj != "seq" and i > 0:
             fr["target"] = [prev_obj]

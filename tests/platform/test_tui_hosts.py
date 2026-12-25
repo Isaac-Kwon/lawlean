@@ -52,7 +52,8 @@ def run(app, scenario) -> None:
 
 async def pick_host(app, pilot, alias: str, name: str = "") -> None:
     await pilot.press("h")
-    await settle(pilot, lambda: isinstance(app.screen, hostui.HostPicker) and app.screen.query("#host-list"))
+    # mounted, not only composed: on_mount fills the list and sets the highlight
+    await settle(pilot, lambda: isinstance(app.screen, hostui.HostPicker) and app.screen.is_mounted)
     if name:
         shot(app, name)
     lst = app.screen.query_one("#host-list")

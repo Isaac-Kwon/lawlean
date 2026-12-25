@@ -11,6 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from lawlean.llm import claude, pool, runlog  # noqa: E402
+from lawlean.platform import watchdog  # noqa: E402
 from tests.llmops.test_perlaw import pipeline_out  # noqa: E402
 from tests.llmops.test_perlaw_batch import FakeClaude  # noqa: E402
 
@@ -37,7 +38,12 @@ def sym(tmp_path, monkeypatch):
         mod = load("sym_run_fix", "13_sym_run.py")
         monkeypatch.setattr(sys, "argv", ["13", "--out", str(out), "--run-dir", str(rd), "--prep-procs", "1",
                                           *(["--scope", "all"] if scope else []), *flags])
-        mod.main()
+        try:
+            mod.main()
+        finally:                                      # a finished run leaves no watchdog behind
+            assert not [t for t in threading.enumerate() if t.name == "watchdog" and t.is_alive()]
+            watchdog.kick()                           # a later request record must not arm the timer again
+            assert not watchdog._secs
 
     run.out, run.rd = out, rd
     return run
