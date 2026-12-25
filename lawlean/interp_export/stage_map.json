@@ -160,6 +160,14 @@
       "scope": "out",
       "reason": "evidence features on annotation spans; not published"
     },
+    "sym_gate": {
+      "scope": "out",
+      "reason": "review candidates from draft readings and single-model labels; not published"
+    },
+    "sym_account": {
+      "scope": "out",
+      "reason": "review candidates about the translation; not published"
+    },
     "cannot_agree": {
       "scope": "study",
       "producer": "fable-agent",
