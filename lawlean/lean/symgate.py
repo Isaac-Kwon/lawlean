@@ -66,6 +66,19 @@ def label_inputs(records: Path, table: Path | None = None) -> list[dict]:
     return [{"path": str(p), "sha256": runs.sha256(p)} for p in files]
 
 
+def split_inputs(ws: Path, files: list[Path]) -> tuple[list[Path], list[dict]]:
+    """(files a run manifest can list as inputs, name and hash of those outside the workspace, for its params): the
+    reading and actor tables belong to the checkout, which need not lie inside the workspace."""
+    from lawlean.llmops import runs
+    inside, outside = [], []
+    for p in (Path(f).resolve() for f in files):
+        if p.is_relative_to(ws):
+            inside.append(p)
+        else:
+            outside.append({"name": p.name, "sha256": runs.sha256(p)})
+    return inside, outside
+
+
 def score(sym: Path, records: Path, table: readings.Table, repo: Path | None = None, actors: Path = ACTORS,
           workers: int = 1, view=None) -> tuple[dict, dict]:
     """(irscore.score result, {article key: instances}) of a sym run against a records file."""
@@ -165,7 +178,9 @@ def cmd_check(a) -> int:
         else:
             params = {"command": "lawlean.lean.symgate check", "sym": sym.name, "store": records.parent.name,
                       "drafts": a.drafts, "codes": list(codes)}
-            inputs = [records, sym / "answers.jsonl", a.table.resolve(), a.actors.resolve()]
+            inputs, outside = split_inputs(ws, [records, sym / "answers.jsonl", a.table, a.actors])
+            if outside:
+                params["outside_inputs"] = outside
             with stage_run(ws, STAGE, params, inputs, runio.pins(ws / "data", ("legalize-kr",))) as sr:
                 summary, where = work(sr.dir), sr.dir
                 sr.artifacts += [(n, "annot") for n in OUTPUTS]
@@ -203,7 +218,10 @@ def cmd_account(a) -> int:
         else:
             files = irscore.corpus.law_files(corpus_repo(), {k.split(".", 1)[0] for k in answers})
             params = {"command": "lawlean.lean.symgate account", "sym": sym.name}
-            with stage_run(ws, ACCOUNT_STAGE, params, [sym / "answers.jsonl", *files],
+            inputs, outside = split_inputs(ws, [sym / "answers.jsonl", *files])
+            if outside:
+                params["outside_inputs"] = outside
+            with stage_run(ws, ACCOUNT_STAGE, params, inputs,
                            runio.pins(ws / "data", ("legalize-kr",))) as sr:
                 summary, where = work(sr.dir), sr.dir
                 sr.artifacts += [(n, "annot") for n in ACCOUNT_OUTPUTS]

@@ -103,3 +103,20 @@ def test_off_by_default(ws):
 def test_store_path_is_a_run_or_a_file(ws):
     assert symgate._records_file(ws["records"]) == ws["records"]
     assert symgate._records_file(ws["root"]) == ws["root"] / store.RECORDS
+
+
+@pytest.mark.parametrize("cmd", ["check", "account"])
+def test_a_run_with_a_manifest(ws, cmd, monkeypatch, capsys):
+    """Without --dest a run is made. The workspace here does not hold the checkout, so its tables go to the params."""
+    monkeypatch.setenv("LAWLEAN_WORKSPACE", str(ws["root"]))
+    monkeypatch.setattr(symgate.runio, "pins", lambda *a, **k: {"legalize-kr": {"pin": "0" * 40, "head_matches_pin": True}})
+    extra = ["--store", str(ws["records"]), "--drafts"] if cmd == "check" else []
+    a = symgate.parser().parse_args([cmd, "--sym", str(ws["sym"]), "--plain", "--workers", "1", *extra])
+    assert a.fn(a) == 0
+    run = next((ws["root"] / "out" / "runs").iterdir())
+    man = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    assert man["status"] == "succeeded" and man["stage"]["id"] == {"check": "sym_gate", "account": "sym_account"}[cmd]
+    assert all((run / o["path"]).is_file() for o in man["outputs"])
+    assert "sym/answers.jsonl" in [i["file"] for i in man["inputs"]]
+    if cmd == "check":
+        assert {x["name"] for x in man["params"]["outside_inputs"]} == {"readings.tsv", "actors.tsv"}
