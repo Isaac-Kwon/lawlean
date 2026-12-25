@@ -17,6 +17,7 @@ the labels of an annotation store, per tier and label source (lawlean/nlp/modali
 from __future__ import annotations
 
 import argparse
+import difflib
 import gzip
 import json
 import os
@@ -168,7 +169,8 @@ def _pairs(before: Path, after: Path, name: str):
     x, y = _lines(before / name), _lines(after / name)
     for p in x:
         q = next(y)
-        if p[0] != q[0] or len(p[-1]) != len(q[-1]):
+        # the number of clauses of a unit may differ where the splitter changed; changed_rows aligns them
+        if p[0] != q[0] or name != "decompose.jsonl.gz" and len(p[-1]) != len(q[-1]):
             raise SystemExit(f"{name}: the snapshots do not align at {p[0]} / {q[0]}")
         yield p, q
     if next(y, None) is not None:
@@ -178,9 +180,17 @@ def _pairs(before: Path, after: Path, name: str):
 def changed_rows(before: Path, after: Path):
     """(path, uid, clause text, old, new) of every clause field that differs. `path` names the caller-visible field."""
     for p, q in _pairs(before, after, "decompose.jsonl.gz"):
-        for r, s in zip(p[1], q[1]):
-            if r[1] != s[1]:
-                raise SystemExit(f"decompose text differs at {p[0]}")
+        # where the splitter itself changed, clauses of equal text are still compared field by field, and each
+        # differing stretch is one "decompose.split" change (the old clause texts joined, the number before and after)
+        match = difflib.SequenceMatcher(None, [r[1] for r in p[1]], [s[1] for s in q[1]], autojunk=False)
+        same = []
+        for tag, i1, i2, j1, j2 in match.get_opcodes():
+            if tag == "equal":
+                same += zip(p[1][i1:i2], q[1][j1:j2])
+            else:
+                yield ("decompose.split", p[0], " | ".join(r[1] for r in (p[1][i1:i2] or q[1][j1:j2])),
+                       str(i2 - i1), str(j2 - j1))
+        for r, s in same:
             for path, i in (("decompose.mod", 2), ("lemma.modality", 3), ("modal_study.class", 6)):
                 if r[i] != s[i]:
                     yield path, p[0], r[1], r[i], s[i]
