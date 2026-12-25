@@ -1666,6 +1666,14 @@ KO.update({
     "write the files here instead of a new run (no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(매니페스트 없음).",
     "status lines instead of the screen": "화면 대신 상태 줄을 출력합니다.",
 })
+KO.update({
+    "rule extraction run that holds sanctions.jsonl": "sanctions.jsonl이 있는 규칙 추출 실행을 지정합니다.",
+    "cached law.go.kr answers with the English law texts": "영문 법령 본문이 담긴 law.go.kr 캐시 폴더를 지정합니다.",
+    "also mark punished cannot-form predicates as drafting review candidates": "처벌 규정이 있는 '할 수 없다' 술어를 입법 문장 검토 후보로도 표시합니다.",
+    "number of sanction links written to read by hand": "직접 읽어 볼 제재 연결 표본의 수를 지정합니다.",
+    "seed of that sample": "그 표본의 난수 시드를 지정합니다.",
+})
 SUMMARY_KO.update({
+    "analysis.annot-evidence": "주석 저장소의 술어 구간에 독립 증거(그 조문을 인용하는 벌칙ㆍ과태료 규정, 명시된 무효, 캐시가 있으면 영문 표현)를 달고 라벨과의 관계를 냅니다",
     "analysis.annot-import": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
 })
