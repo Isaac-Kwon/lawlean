@@ -217,13 +217,14 @@ class JobView(Screen):
 
     def show(self) -> None:
         job = self.app.jobs.get(self.job_id)
-        if not job or not self.is_mounted:
+        body = self.query("#jv-screen")       # empty before compose and after the pop (is_mounted stays True then)
+        if not job or not body:
             return
         size = self.size
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
                           glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock(), samples=self.samples,
                           interval=self.interval, lang=ui_lang())
-        self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
+        body.first(Static).update(Text.from_ansi("\n".join(lines)))
 
 
 class PlanView(Screen):
@@ -248,16 +249,17 @@ class PlanView(Screen):
     def refresh_plan(self) -> None:
         if self.plan_id:
             self.app.io(lambda c: c.get(f"/v1/plans/{self.plan_id}"), self.got_view, tag="plan")
-        if self.is_mounted:
-            self.show()
+        self.show()
 
     def got_view(self, view) -> None:
         if view:
             self.rows = planscreen.live_rows(view)
-        if self.is_mounted:
-            self.show()
+        self.show()
 
     def show(self) -> None:
+        body = self.query("#pv-screen")       # an answer can arrive before compose or after the pop
+        if not body:
+            return
         size = self.size
         goal = self.plan["goal"] if self.plan else None
         title = f"plan for {goal['id']}" if goal else "plan"
@@ -265,7 +267,7 @@ class PlanView(Screen):
         if self.plan and not self.plan_id:
             extra = [f"needs {p['step']}.{p['key']} {p['value']}: give it with `flow plan --set`" for p in self.plan["placeholders"]]
             extra += [f"reuse {r['step']}: run {r['run_id']}" for r in self.plan["reused"]]
-        self.query_one("#pv-screen", Static).update(Text.from_ansi("\n".join(planscreen.plan_lines(
+        body.first(Static).update(Text.from_ansi("\n".join(planscreen.plan_lines(
             title, self.rows, (max(40, size.width), max(10, size.height)), self.at, self.app.glyphs, extra=extra,
             plan_id=self.plan_id))))
 
@@ -360,8 +362,11 @@ class RunView(Screen):
         return viewscreen.result_lines(self.doc, size, self.top, glyphs=self.app.glyphs)
 
     def show(self) -> None:
+        body = self.query("#rv-screen")
+        if not body:
+            return
         size = self.size
-        self.query_one("#rv-screen", Static).update(Text.from_ansi("\n".join(self.lines((max(40, size.width), max(10, size.height))))))
+        body.first(Static).update(Text.from_ansi("\n".join(self.lines((max(40, size.width), max(10, size.height))))))
 
 
 class Lawlean(App):
