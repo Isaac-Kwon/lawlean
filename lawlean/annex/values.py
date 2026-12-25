@@ -20,14 +20,15 @@ QUANTITY = ("㎢", "㎡", "㎥", "㎞", "km/h", "km", "cm", "mm", "m", "㎏", "k
 RATE_WORDS = {"%": "%", "％": "%", "퍼센트": "%", "‰": "‰", "퍼밀": "‰"}
 PARTS_OF = {"100": "%", "백": "%", "1천": "‰", "1000": "‰", "1,000": "‰", "천": "‰"}
 BOUND_WORDS = {"이상": ("lower", True), "초과": ("lower", False), "이하": ("upper", True), "미만": ("upper", False),
-               "이내": ("upper", True)}
+               "이내": ("upper", True),
+               "까지": ("upper", True)}              # of money only: "매월 10일까지" is a date
 
 NUM = r"(?:\d[\d,]*(?:\.\d+)?|[일이삼사오육칠팔구](?=\s?[십백천만억]))?(?:\s?[십백천만억조](?:\s?\d[\d,]*(?:\.\d+)?)?)*"
 UNIT = "|".join(sorted({re.escape(u) for u in (*MONEY_SCALE, *DURATION, *QUANTITY, *RATE_WORDS)}, key=len, reverse=True))
 RE_ATOM = re.compile(rf"^(?P<num>{NUM})\s?(?P<unit>{UNIT})?$")
 RE_PARTS = re.compile(r"^(?P<whole>1,000|1000|100|1천|백|천|[1-9]\d*(?:만|억)?|1만|10만|100만)\s?분의\s?(?P<n>\d[\d,]*(?:\.\d+)?)$")
 ATOM = rf"(?:(?:100|1천|1,000|\d+(?:만|억)?)\s?분의\s?\d[\d,.]*|(?:\d[\d,.]*|[십백천만억])(?:\s?[십백천만억조]|(?:\s|(?<![\d,.]))\d[\d,.]*)*\s?(?:{UNIT})?)"
-BW = "이상|초과|이하|미만|이내"
+BW = "이상|초과|이하|미만|이내|까지"
 RE_RANGE = re.compile(rf"^(?P<of>[^\d]{{0,30}}?)\s*(?P<a>{ATOM})\s*(?P<aw>{BW})"
                       rf"(?:\s*(?:[~∼～]\s*)?(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
 RE_SPAN = re.compile(rf"^(?P<a>{ATOM})\s*[~∼～]\s*(?P<b>{ATOM})$")
@@ -167,6 +168,8 @@ def parse(text: str) -> dict | None:
                        (first["unit"] != second["unit"] and first["type"] != "number")):
             return None
         ref = second or first
+        if "까지" in (m["aw"], m["bw"]) and ref["type"] != "money":
+            return None
         out = {"type": "range", "of_kind": ref["type"], "unit": ref["unit"], "lower": None, "upper": None}
         out[BOUND_WORDS[m["aw"]][0]] = _end(first, m["aw"])
         if second:
@@ -221,3 +224,99 @@ def apply_to_range(value: dict, unit: str) -> dict:
             if out[side]:
                 out[side] = dict(out[side], value=fmt(Fraction(out[side]["value"]) * scale))
     return out
+
+
+# ---- cells that say how a value is computed -------------------------------------------------------------------
+# Typed apart from `parse`, for value cells only: they name no key and no header. "value" keeps the words, so a reader
+# that knows no such type finds no number in it.
+WON = r"\d[\d,]*(?:\s?[십백천만억]+(?:\s?\d[\d,]*)?)*\s?원"
+PART = r"(?:100|1000|1,000|1천|백|천|1만)\s?분의\s?\d+(?:\.\d+)?"
+RE_MULTIPLE = re.compile(rf"^(?:(?P<cap>{WON})의\s?(?:범위|범위\s?내)에서\s)?(?P<of>.{{2,60}}?)"
+                         rf"(?:의\s?(?P<of_f>\d+(?:\.\d+)?\s?배|{PART}|\d+(?:\.\d+)?\s?[%％])"
+                         rf"|\s?(?:×|\s[xX]\s)\s?(?P<x_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％]|0\.\d+))"
+                         r"(?P<most>\s?(?:이하|이내)(?:의\s?(?:금액|과태료))?)?(?:에\s?(?:해당|상당)하는\s?금액)?$")
+RE_BASE = re.compile(r"(?:액|가액|가격|원가|정가|요금|사용료|수수료|임대료|대가|비용|임금|사업비|공사비|수익)(?:\([^()]*\))?$")
+RE_NOT_BASE = re.compile(r"\d\s?[십백천만억]*원|[×÷+＋=\[\]]|\s[-−]\s|중\s|,|\d\s?배|분의|[%％]|^\(")
+RE_PER_COUNT = re.compile(rf"^(?P<of>.{{2,90}}?)에\s?(?P<per>{WON})을\s?곱한\s?금액(?:과\s?(?P<floor>{WON})\s?중\s?(?:큰|많은)\s?금액)?"
+                          rf"(?:\s?\((?P<cap>{WON})을\s?한도로\s?한다\))?$")
+RE_LINEAR = re.compile(rf"^(?P<base>{WON})\s?\+\s?[\[{{]?\s?\((?P<of>[가-힣 ]{{1,20}}?)\s?[-−–]\s?(?P<over>{WON})\)"
+                       rf"\s?[×xX]\s?(?P<f>{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％]|0\.\d+)\s?[\]}}]?$")
+SHARE = r"(?:[가-하][)\.]\s?)?([가-힣][가-힣ㆍ·]{0,11})\s?(\d+(?:\.\d+)?)\s?[%％]"
+RE_SHARES = re.compile(rf"^(?:{SHARE}\s?,?\s?){{2,}}$")
+NEXT = r"(?:다음\s?(?:연도|해)\s)"
+RE_PERIOD = re.compile(rf"^(?P<y>{NEXT})?(?P<m>\d{{1,2}})월(?:\s?(?P<d>\d{{1,2}})일)?\s?부터\s?(?P<y2>{NEXT})?"
+                       r"(?P<m2>\d{1,2})월(?:\s?(?:(?P<d2>\d{1,2})일|(?P<end>말일)))?\s?까지$")
+RE_AT_COST = re.compile(r"^실비\s?\(\s?상한액?\s?[:：]?\s?(?P<n>\d[\d,]*)\s?(?P<won>원)?\s?\)$")
+
+
+def _factor(s: str) -> str | None:
+    s = s.replace(" ", "")
+    if s.endswith("배"):
+        v = _number(s[:-1])
+    elif s.endswith(("%", "％")):
+        v = Fraction(s[:-1].replace(",", "")) / 100
+    elif "분의" in s:
+        whole, n = s.split("분의")
+        w = _number(whole)
+        v = Fraction(n) / w if w else None
+    elif "/" in s:
+        n, d = s.split("/")
+        v = Fraction(int(n), int(d)) if int(d) else None
+    else:
+        v = Fraction(s)
+    return None if v is None else fmt(v)
+
+
+def _won(s: str | None) -> str | None:
+    got = atom(s) if s else None
+    return got["value"] if got and got["type"] == "money" else None
+
+
+def parse_expression(text: str) -> dict | None:
+    """A multiple or share of a named base, an amount per counted thing, a base plus a rate of an excess, shares that
+    add to the whole, a period of the year, or actual cost under a cap: only when the whole cell is that and no more."""
+    s = " ".join((text or "").split())
+    if not s or len(s) > 200:
+        return None
+    m = RE_MULTIPLE.match(s)
+    if m:
+        of, f = m["of"].strip(), _factor(m["of_f"] or m["x_f"])
+        if f is None or not RE_BASE.search(of) or RE_NOT_BASE.search(of) or m["cap"] and _won(m["cap"]) is None:
+            return None
+        return {"type": "product", "value": s, "of": of, "factor": f, "cap": _won(m["cap"]), "floor": None,
+                "at_most": bool(m["most"]), "unit": None}
+    m = RE_PER_COUNT.match(s)
+    if m:
+        got = {k: _won(m[k]) for k in ("per", "floor", "cap")}
+        if any(m[k] and got[k] is None for k in got):
+            return None
+        return {"type": "product", "value": s, "of": m["of"].strip(), "factor": got["per"], "cap": got["cap"],
+                "floor": got["floor"], "at_most": False, "unit": "원"}
+    m = RE_LINEAR.match(s)
+    if m:
+        base, over, f = _won(m["base"]), _won(m["over"]), _factor(m["f"])
+        if None in (base, over, f):
+            return None
+        return {"type": "linear", "value": s, "base": base, "of": m["of"].strip(), "over": over, "factor": f, "unit": "원"}
+    if RE_SHARES.match(s):
+        shares = [(name, Fraction(v)) for name, v in re.findall(SHARE, s)]
+        if sum(v for _, v in shares) != 100 or len({n for n, _ in shares}) != len(shares):
+            return None
+        return {"type": "shares", "value": s, "shares": [{"of": n, "rate": fmt(v)} for n, v in shares], "unit": "%"}
+    m = RE_PERIOD.match(s)
+    if m:
+        first, last = int(m["m"]), int(m["m2"])
+        days = [int(x) for x in (m["d"], m["d2"]) if x]
+        if not (1 <= first <= 12 and 1 <= last <= 12 and all(1 <= d <= 31 for d in days)) \
+                or bool(m["d"]) != bool(m["d2"] or m["end"]):
+            return None
+        ahead = 1 if m["y"] else 0
+        return {"type": "period", "value": s, "unit": None,
+                "from": {"year_after": ahead, "month": first, "day": int(m["d"]) if m["d"] else None},
+                "to": {"year_after": 1 if m["y2"] else ahead, "month": last,
+                       "day": "end" if m["end"] else int(m["d2"]) if m["d2"] else None}}
+    m = RE_AT_COST.match(s)
+    if m:
+        return {"type": "at_cost", "value": s, "cap": fmt(Fraction(m["n"].replace(",", ""))),
+                "unit": "원" if m["won"] else None}
+    return None
