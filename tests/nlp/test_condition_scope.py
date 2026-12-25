@@ -83,3 +83,12 @@ def test_a_clause_inside_a_purpose_keeps_no_modality(sentence, mod):
 
 def test_the_same_verb_done_through_another_is_a_choice_not_a_purpose():
     assert first("장관은 우수기관을 우대하거나 우대하도록 관계 기관에 요청할 수 있다.") == "may"
+
+
+@pytest.mark.parametrize("sentence", [
+    "추징은 「부가가치세법」 제58조를 준용하고, 세무서장은 그 내역을 통보하여야 한다.",
+    "위원의 임기는 2년으로 하며, 위원은 한 차례만 연임할 수 있다.",
+    "위원장은 차관이 되고, 위원은 장관이 위촉하여야 한다.",
+])
+def test_a_provision_of_its_own_takes_no_later_modality(sentence):
+    assert first(sentence) == "declarative"

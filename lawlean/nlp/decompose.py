@@ -362,6 +362,15 @@ def _in_purpose(text: str, later: str, rx: re.Pattern) -> bool:
     return not (again and text.rstrip(". ").endswith(again.group(1) + "한다"))
 
 
+# a rule of its own before a later modal: it applies or borrows provisions, fixes a term or a period,
+# or says who holds an office ("-고 / -며" pieces, seen here in their finalised "-ㄴ다" form)
+_OWN_PROVISION = re.compile(
+    r"준용한다\.?$"
+    r"|제\d+(?:조|항|호)[^,]*?(?<!하여\s)적용(?:한다|하지\s?아니한다)\.?$"
+    r"|(?:임기|기간|기한|위원장|부위원장|간사|의장)(?:은|는)\s[^,]*?로\s?한다\.?$"
+    r"|(?:위원장|부위원장|간사|의장)(?:은|는)\s[^,]*?[이가]\s?된다\.?$")
+
+
 def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int, cond: str = "",
                   commas: frozenset[int] = frozenset()) -> bool:
     """True when clause i belongs to a condition or a modifier and not to the last predicate's scope. Only three signs count:
@@ -445,7 +454,10 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
         if mod == "declarative" and i < len(parts) - 1 and last_mod and conj in ("and", "or", "seq"):
             joined = _joined_modality(parts, chunk, i) if conj == "or" else None
-            if joined or (last_mod and last_mod != "declarative" and not _in_condition(parts, chunk, i, cond, commas)):
+            provision = conj == "and" and _OWN_PROVISION.search(
+                (f"{actor} " if actor and i == 0 else "") + parts[i][0])
+            if joined or (last_mod and last_mod != "declarative" and not provision
+                          and not _in_condition(parts, chunk, i, cond, commas)):
                 mod = joined or last_mod
                 shared.append("mod")
         fr = slot_frame(t)
