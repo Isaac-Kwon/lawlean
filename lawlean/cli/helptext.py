@@ -237,6 +237,8 @@ BY_COMMAND: dict[str, dict[str, str]] = {
     "quality.transdefects-check": {"run": "Translation-defect check: the sym run to read.",
                                    "gate": "Comma list of classes that fail the gate (none by default; never TD6)."},
     "quality.transdefects-sample": {"n": "Findings to draw for the sample."},
+    "quality.ir-gate": {"sym": "Sym run directory with answers.jsonl whose norms are compared with the labels."},
+    "quality.ir-accounting": {"sym": "Sym run directory with answers.jsonl whose articles are accounted."},
     "analysis.terms-build": {"graph": "Graph run with laws.jsonl and units.jsonl; every quote of the term data is checked against its unit.",
                              "data": "Directory with terms.tsv, relations.jsonl, anchors.tsv, families.tsv and policy.json (default: vocab/terms)."},
     "analysis.terms-check": {"run": "Terms run to check (an id under out/runs or a directory).",
@@ -1330,6 +1332,8 @@ SUMMARY_KO: dict[str, str] = {
     "quality.grounding": "sym 답의 모든 술어가 원문에 근거하는지 점검",
     "quality.transdefects-check": "번역 결함 점검: 발견 사항만 보고함 (XK17)",
     "quality.transdefects-sample": "검토용으로 번역 결함 발견 사항의 표본을 시드로 뽑음 (XK17)",
+    "quality.ir-gate": "sym 실행의 규범을 주석 라벨과 대조해 다시 돌릴 단위를 이유와 함께 냅니다(초안 읽기 표, 모델 호출 없음).",
+    "quality.ir-accounting": "sym 실행의 조문에서 모든 당위 어미가 규범이나 skip 슬롯 하나에만 쓰였는지 점검합니다(검토 후보, 모델 호출 없음).",
     "quality.unit-headings": "다음 조문·항의 표제가 본문 안에 들어 있는 단위 목록 (XK19, 평문 출력)",
     "quality.linkcheck": "마크다운 파일의 상대 링크와 제목 앵커 점검",
     "quality.rule-checks": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
@@ -1385,6 +1389,22 @@ KO.update({
         "enumerate 단계의 units.jsonl(읽기 전용).",
     "Translation-defect check: the sym run to read.":
         "번역 결함 점검: 읽을 sym 실행.",
+    "Sym run directory with answers.jsonl whose articles are accounted.":
+        "조문의 당위 어미를 점검할 sym 실행 디렉터리(answers.jsonl).",
+    "Sym run directory with answers.jsonl whose norms are compared with the labels.":
+        "라벨과 규범을 대조할 sym 실행 디렉터리(answers.jsonl).",
+    "corpus parsing processes":
+        "말뭉치를 파싱하는 프로세스 수.",
+    "annotation store: an annot_import run directory or records.jsonl (newest run by default)":
+        "주석 저장소: annot_import 실행 디렉터리 또는 records.jsonl(기본: 가장 최근 실행).",
+    "conflict codes that put a unit on the rerun list (default: all)":
+        "단위를 재실행 목록에 올리는 충돌 코드(기본: 전부).",
+    "annotation store (annot_import run or records.jsonl): TD6 takes polarity from the reading of the labelled clause":
+        "주석 저장소(annot_import 실행 또는 records.jsonl): TD6 이 라벨 절의 읽기로 극성을 판단합니다.",
+    "with --labels: use readings of draft rows of the reading table":
+        "`--labels` 와 함께: 읽기 표의 초안 행에 있는 읽기도 사용합니다.",
+    "with --labels: reading table (default vocab/readings.tsv)":
+        "`--labels` 와 함께: 읽기 표(기본 vocab/readings.tsv).",
     "Comma list of classes that fail the gate (none by default; never TD6).":
         "점검을 실패로 만드는 결함 종류의 쉼표 목록(기본값은 없음, TD6은 포함하지 않음).",
     "Findings to draw for the sample.":
