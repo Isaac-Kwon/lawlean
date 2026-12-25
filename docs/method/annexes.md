@@ -90,13 +90,21 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `range` | `이상`, `초과`, `이하`, `미만`, `이내`, `≤` | `lower`/`upper` with `closed`; `a~b` leaves `closed` null |
 | `action` | `등록취소`, `경고`, `시정명령` | the sanction's name |
 | `suspension` | `영업정지 1개월 15일` | action and period |
+| `product` | `정가의 6배`, `매출액의 100분의 3`, `총액 × 20/100`, `건수에 50만원을 곱한 금액` | `of`, `factor`, `cap`, `floor`, `at_most` |
+| `linear` | `500만원 + [(수익액 - 1천만원) × 0.2]` | `base` + (`of` - `over`) x `factor` |
+| `shares` | `국고 70% 지방비 30%` (adds to 100) | `shares` |
+| `period` | `다음 연도 2월 18일부터 2월 말일까지` | `from`, `to` (`year_after`, `month`, `day`) |
+| `at_cost` | `실비(상한액: 160)` | `cap`; the currency stays in the caption |
+
+The last five are computed values: typed in value cells only, from the whole cell, with `value` repeating the words. A
+reader must skip a type it does not handle. `까지` closes a range of money only.
 
 `unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A caption unit reaches a
 column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
 column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
-column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no\nsecond unit, and the cell is not a sentence. Those cells
+column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no second unit, and the cell is not a sentence. Those cells
 have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
-whole text is one value: formulas, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
+whole text is one value: other formulas and prose, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
 

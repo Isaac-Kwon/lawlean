@@ -293,3 +293,57 @@ def test_a_blank_key_takes_the_label_above_when_the_list_goes_on():
                                        ["", "2) 을", "월 200원"], ["", "1) 병", "월 300원"])])["tables"]
     keys = [c["row_key"] for c in part["cells"] if c["c"] == 2 and c["role"] == "value"]
     assert keys == [["1. 기술", "1) 갑"], ["1. 기술", "2) 을"], ["1) 병"]]
+
+
+def value_cells(*rows):
+    return [c for t in tables.type_annex([plain(*rows)])["tables"] for c in t["cells"] if c["role"] == "value"]
+
+
+def test_a_multiple_of_a_named_base_is_typed_and_prose_is_not():
+    got = values.parse_expression("도서 정가(비매 자료인 경우에는 발행 원가)의 6배")
+    assert got["type"] == "product" and got["factor"] == "6" and got["cap"] is None
+    got = values.parse_expression("5,000만원의 범위에서 해당 우편요금의 2배 이하의 금액")
+    assert (got["factor"], got["cap"], got["at_most"]) == ("2", "50000000", True)
+    assert values.parse_expression("요양급여비용 총액 × 20/100")["factor"] == "0.2"
+    for no in ("500만원과 매출액의 2배 중 큰 금액", "총액 - 기준액의 2배", "인원의 2배", "가격의 2배를 넘지 않도록 장관이 정한다"):
+        assert values.parse_expression(no) is None
+
+
+def test_amounts_per_thing_excess_rates_shares_periods_and_capped_cost():
+    got = values.parse_expression("위반 건수에 50만원을 곱한 금액과 500만원 중 큰 금액(2천만원을 한도로 한다)")
+    assert (got["factor"], got["floor"], got["cap"]) == ("500000", "5000000", "20000000")
+    got = values.parse_expression("500만원 + [(수익액 - 1천만원) × 0.2]")
+    assert (got["base"], got["over"], got["factor"]) == ("5000000", "10000000", "0.2")
+    assert [x["rate"] for x in values.parse_expression("가) 국고 70% 나) 지방비 30%")["shares"]] == ["70", "30"]
+    assert values.parse_expression("국고 70% 지방비 20%") is None
+    got = values.parse_expression("다음 연도 2월 18일부터 2월 말일까지")
+    assert got["from"] == {"year_after": 1, "month": 2, "day": 18} and got["to"]["day"] == "end"
+    assert values.parse_expression("실비(상한액: 160)")["cap"] == "160"
+
+
+def test_up_to_is_a_bound_of_money_only():
+    assert values.parse("750,000원까지")["upper"]["closed"] is True
+    assert values.parse("매월 10일까지") is None
+
+
+def test_a_computed_value_is_typed_only_in_value_cells():
+    got = value_cells(["등급", "과태료"], ["가", "정가의 6배"])
+    assert got[0]["value"]["type"] == "product"
+    (part,) = tables.type_annex([plain(["수수료", "최저 수수료"], ["매각금액 x 2.6%", "30만원"])])["tables"]
+    assert part["key_columns"] == [] and [c["value"]["type"] for c in part["cells"] if c["role"] == "value"] == ["product", "money"]
+
+
+def test_grades_written_one_a_line_split_their_row():
+    assert tables._label_parts(["가", "나", "다", "라"], 4) == ["가", "나", "다", "라"]
+    assert tables._label_parts(["비", "고"], 2) is None
+
+
+def test_a_header_that_comes_again_names_the_rows_below_it():
+    parts = tables.type_annex([plain(["계급", "중사", "상사"], ["봉급액", "208,280", "213,490"], ["계급", "중령", "대령"],
+                                     ["봉급액", "349,280", "373,480"])])["tables"]
+    assert [[c["columns"] for c in p["cells"] if c["role"] == "value"] for p in parts] == [[["중사"], ["상사"]], [["중령"], ["대령"]]]
+
+
+def test_items_after_the_first_alphabet_are_still_numbered():
+    typed = tables.type_annex([plain(["위반행위", "과태료(만원)"], ["코. 갑", ""], ["1) 을", "100"], ["2) 병", "200"])])
+    assert [c["row_key"] for c in values_of(typed)][-1] == ["코. 갑", "2) 병"]
