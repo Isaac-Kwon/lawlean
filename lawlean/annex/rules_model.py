@@ -329,7 +329,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
                        r"(?:으로|로) ", quote)
         before = _bare(quote[:to.start()]) if to else ""
         # the sanction replaced is the one the words name as the case or the object
-        was = re.findall(r"((?:등록|허가|지정|면허|인가|자격|승인|인증|인정) ?취소|(?:업무|영업|자격|사업|효력) ?정지|등록 ?말소|폐쇄|취소)"
+        was = re.findall(r"((?:등록|허가|지정|면허|인가|자격|승인|인증|인정) ?취소|(?:업무|영업|자격|사업|효력) ?정지|등록 ?말소|폐쇄|[가-힣]{0,8}취소)"
                          r"(?: ?처분)?(?=(?:인|일) ?(?:경우|때)|에 해당|(?:을|를) )", before)
         p = {"from": was[-1] if was else "", "to": to[1] if to else ""}
         amount = r"(?:" + _PERIOD + r"|" + _MONEY + r"|\d+배)"
@@ -340,6 +340,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         elif value:
             p["value"] = value[1]
             p["mode"] = {"이상": "at_least", "이하": "up_to", "이내": "up_to", None: "exact"}[value["bound"]]
+            if p["mode"] == "at_least":
+                p["upper"] = "not stated"
         why = "no replacement sanction" if not to else ""
     elif kind == "base_amount":
         m = re.search(r"(?P<of>[^.,]*?(?:금액|액|량|수입|매출|가격|면적|수))(?:은|는|이란) (?P<basis>[^.]+?)(?:을|를) "
@@ -448,6 +450,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             where = quote if "수 " in quote else text
             may = "수 있" in where if kind in ("reduction", "aggravation", "replacement") else \
                 bool(re.search(r"수 있(?:다|으며|고|되)\.?$", quote))
+            if kind == "replacement" and not params.get("from") and not params.get("to"):
+                kind = "other"                                  # nothing is said to take anything's place
             rec = rules._rec(kind, "may" if may else "must", scope=scope,
                              conditions=conditions, limit=limit)
             rec["params"] = params
@@ -615,6 +619,7 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         s["unparsed"] = "" if clean else " / ".join(t for _, t in shared) or s["text"]
         s["read_by"] = "model"
         got["rules"] += records
+    rules.qualify(segments, got["rules"])
     for i, s in enumerate(segments):              # listed grounds under an announcing sentence that is now read
         if s["status"] == "full" and s.get("read_by") == "model" and rules.RE_ANNOUNCE.search(s["text"]):
             for x in segments:

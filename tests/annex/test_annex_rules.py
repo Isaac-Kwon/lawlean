@@ -45,6 +45,8 @@ CASES = [
      "과징금의 금액은 업무정지 기간에 1일당 과징금의 금액을 곱하여 얻은 금액으로 한다."),
     ("exclusion", "must", {"what": "older disposition not counted", "years": "3"},
      "다만, 적발된 날부터 소급하여 3년이 되는 날 전에 한 부과처분은 가중처분의 차수 산정 대상에서 제외한다."),
+    ("replacement", "may", {"from": "지정취소", "to": "업무정지", "value": "6개월", "mode": "exact"},
+     "지정취소인 경우에는 6개월의 업무정지 처분으로 감경할 수 있다."),
     ("reference", "must", {"ref": "「시험법 시행규칙」 별표 11"}, "검사 수수료는 「시험법 시행규칙」 별표 11에 따른다."),
 ]
 
@@ -200,3 +202,105 @@ def test_a_limit_on_an_unread_sentence_is_partial(second):
     got = rules.parse(["가. 처분권자는 사정에 맞추어 알맞게 정한다. " + second])
     assert [s["status"] for s in got["segments"]] == ["none", "partial"]
     assert got["rules"] and all(r["unparsed"] for r in got["rules"])
+
+
+# ---- replacements, exceptions, item limits (constructed from forms frequent in the corpus) -------------------------
+def read(text):
+    return rules.parse([text])["rules"]
+
+
+def phrases(rec, key="conditions"):
+    return [c["text"] for c in rec.get(key) or []]
+
+
+def test_a_lighter_sanction_in_place_of_a_cancellation_is_a_replacement():
+    cut, swap = read("이 경우 처분기준이 업무정지인 경우에는 그 처분기준의 2분의 1 범위에서 감경할 수 있고, "
+                     "지정취소인 경우에는 3개월 이상 1년 이하의 업무정지로 감경할 수 있다.")
+    assert (cut["kind"], cut["params"]["fraction"]) == ("reduction", "1/2")
+    assert swap["kind"] == "replacement" and not swap["unparsed"]
+    assert swap["params"] == {"from": "지정취소", "to": "업무정지", "min": "3개월", "max": "1년", "mode": "range"}
+
+
+def test_a_lower_bound_keeps_no_upper_bound():
+    swap, = read("등록취소인 경우에는 3개월 이상의 영업정지 처분으로 감경할 수 있다.")
+    assert swap["params"] == {"from": "등록취소", "to": "영업정지", "value": "3개월", "mode": "at_least",
+                              "upper": "not stated"}
+
+
+def test_each_disposition_named_gets_its_own_replacement():
+    got = read("지정취소 또는 등록취소인 경우에는 90일의 사업정지 처분으로 감경할 수 있다.")
+    assert [r["params"]["from"] for r in got] == ["지정취소", "등록취소"]
+    assert all(r["params"]["value"] == "90일" and not r["conditions"] for r in got)
+
+
+def test_an_exception_in_a_condition_is_kept_apart_from_it():
+    swap, = read("그 처분이 허가취소(법 제5조제1항제2호에 해당하는 경우는 제외한다)인 경우에는 1개월의 영업정지 처분으로 "
+                 "감경할 수 있다.")
+    assert phrases(swap) == ["그 처분이 허가취소인 경우"]
+    assert phrases(swap, "unless") == ["법 제5조제1항제2호에 해당하는 경우"]
+
+
+def test_exception_after_the_verb_and_items_left_out():
+    swap, = read("인증취소인 경우에는 경고로 감경(법 제22조의11제4항제1호에 해당하는 경우는 제외한다)할 수 있다.")
+    assert swap["params"] == {"from": "인증취소", "to": "경고", "mode": "replace"}
+    assert phrases(swap, "unless") == ["법 제22조의11제4항제1호에 해당하는 경우"]
+    cut, = read("처분권자는 다음의 어느 하나에 해당하는 경우에는 제2호(가목은 제외한다)의 개별기준에 따른 처분을 감경할 수 있다.")[:1]
+    assert cut["items"] == {"except": "가목"} and "가목" in phrases(cut, "unless")
+
+
+def test_a_limit_to_items_is_on_the_record_and_on_the_next_sentence():
+    got = rules.parse(["처분권자는 제2호나목에 따른 처분을 감경할 수 있다. 이 경우 그 처분이 업무정지인 경우에는 그 처분기준의 2분의 1 "
+                       "범위에서 감경할 수 있다."])["rules"]
+    assert [r["items"] for r in got] == [{"only": "제2호나목"}] * 2
+    assert all({"mark": "", "text": "제2호나목", "of": "items"} in r["conditions"] for r in got)
+
+
+def test_qualifying_twice_changes_nothing():
+    out = rules.parse(["처분권자는 제2호다목에 따른 처분을 감경할 수 있다."])
+    before = repr(out)
+    rules.qualify(out["segments"], out["rules"])
+    assert repr(out) == before
+
+
+def test_an_announcement_of_grounds_for_raising_or_lowering():
+    got = rules.parse(["가. 처분권자는 다음의 감경 사유에 해당하는 경우 그 처분기준의 2분의 1 범위에서 감경할 수 있다.",
+                       "1) 위반행위가 사소한 부주의로 인한 것으로 인정되는 경우"])
+    assert phrases(got["rules"][0])[-1] == "위반행위가 사소한 부주의로 인한 것으로 인정되는 경우"
+    assert [s["status"] for s in got["segments"]] == ["full", "ground"]
+
+
+def test_two_ceilings_of_one_sentence():
+    got = read("다만, 둘 이상의 처분기준이 모두 운영정지인 경우에는 무거운 처분기준의 2분의 1 범위에서 가중할 수 있되, 그 가중된 처분기간은 "
+               "각 처분기준을 합산한 기간 또는 6개월을 넘을 수 없다.")
+    assert [r["kind"] for r in got] == ["aggravation", "cap", "cap"]
+    assert [r["limit"]["kind"] for r in got[1:]] == ["sum_of_parts", "fixed"]
+
+
+def test_a_ceiling_in_brackets_binds_the_raised_value():
+    got = read("그 처분기준의 2분의 1 범위에서 가중(최대 1년으로 한정한다)하거나 감경할 수 있다.")
+    assert [r["kind"] for r in got] == ["aggravation", "reduction", "cap"]
+    assert got[2]["params"]["value"] == "1년" and got[2]["applies_to"] == 0 and got[0]["limit"] == got[2]["limit"]
+
+
+def test_addition_of_the_other_standards_with_a_ceiling():
+    got = read("다만, 둘 이상의 처분기준이 모두 영업정지인 경우에는 무거운 처분기준에 나머지 각각의 처분기준의 2분의 1을 더하여 처분하되, "
+               "그 더한 기간은 12개월을 초과할 수 없다.")
+    assert got[0]["params"]["fraction_of"] == "each other standard" and got[0]["params"]["mode"] == "add"
+    assert (got[1]["kind"], got[1]["params"]["value"]) == ("cap", "12개월")
+
+
+def test_equal_standards_and_one_spelling_of_the_suspension():
+    got = read("둘 이상의 처분기준이 동일한 업무 정지인 경우에는 그 중 무거운 처분기준의 2분의 1까지 가중할 수 있다.")
+    assert got[0]["scope"] == "several violations all 업무정지" and got[0]["params"]["fraction"] == "1/2"
+
+
+def test_a_second_window_for_some_violations():
+    short, long = read("위반행위의 횟수에 따른 행정처분의 기준은 최근 1년간(법 제3조 위반은 2년으로 한다) 같은 위반행위를 한 경우에 "
+                       "적용한다.")
+    assert (short["params"]["years"], long["params"]["years"]) == ("1", "2")
+    assert phrases(short, "unless") == phrases(long) == ["법 제3조 위반"]
+
+
+def test_a_suspension_replaced_by_a_corrective_measure():
+    swap, = read("처분권자는 1차 위반인 경우에는 업무정지를 갈음하여 시정명령을 명할 수 있다.")
+    assert swap["params"] == {"from": "업무정지", "to": "시정명령", "mode": "replace"}
