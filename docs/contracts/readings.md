@@ -3,8 +3,10 @@
 Maps each label of the label studies (`lawlean/annot/codebooks.json`) to a **reading** of the clause and to the IR/Lean
 form that reading asks for. Loader and check: `lawlean/annot/readings.py`; command `scripts/annot_readings.py`.
 
-**Every row is a draft.** Nothing in the table is decided. `readings.load` raises `DraftError` when a row has
-`status = draft` unless the caller passes `drafts=True`; commands that score against the table need `--drafts`.
+**A row is a draft unless its status is `decided`** (with the date in `decided`). A draft value is used only when the
+caller asks for it: `readings.load(drafts=True)`, `--drafts` of the commands that score against the table. Without it a
+consumer compares clauses on decided rows only (`Table.usable`) and counts the rest as not compared; `load` raises
+`DraftError` when the table has no decided row.
 
 ## 1. Columns
 
@@ -19,7 +21,8 @@ Tab-separated, `#` lines are comments, then one header line.
 | `lean_form`, `violated_by` | the Lean shape and whether a breach is definable (yes, no, `-` open) |
 | `cue`, `source` | wording cue; where the draft value comes from |
 | `status` | `draft` or `decided` |
-| `depends_on` | open decisions the row hangs on, `\|`-separated (§2); empty otherwise |
+| `decided` | date of the decision (YYYY-MM-DD); empty for drafts. It is the last column of the file |
+| `depends_on` | open decisions the row hangs on, `\|`-separated (§2); empty otherwise and on decided rows |
 | `today`, `proposed` | only when `depends_on` is set: what the nine existing norm kinds allow today, and the proposed form |
 | `reason` | only for `none`: why the label gives no single reading |
 
@@ -27,12 +30,18 @@ A label whose meaning cannot be mapped to one reading (`mixed`, `other`, `unread
 duty or a power) has `reading = none` with a reason; no value is forced. For `hs2-cannot` `other` the sub-kind rows of
 `hs2c-other` decide.
 
-## 2. Open decisions
+## 2. Decisions
 
-| Name | Question |
-|---|---|
-| `cannot_reading` | whether "할 수 없다" is read per clause instead of always as a prohibition |
-| `new_forms` | whether the IR and Lean may gain forms for no_power, no_right and bound, or these must fit the nine existing norm kinds |
+Owner decision 2026-12-25; the rows that hung on these two questions, and only those, are `decided`:
+
+- "할 수 없다" is read per clause, not always as a prohibition.
+- The nine norm kinds stay. `no_power` and `no_right` are written as `constitutive`; `bound` as a `prohibition` of
+  exceeding the value. The finer reading stays in `reading`, so a dedicated form can be added later.
+- Provisions where a breach by a public body must be expressible are not taken by the constitutive default; they are on
+  the review list (§5).
+
+Rows: `hs2-cannot` prohibition, no_power, no_right; `hs2c-other` numeric_ceiling and the three `not_other:` kinds;
+`hs5-negation` no_legal_effect; `hs5-prohibition` numeric_cap. No decision is open in `depends_on` now.
 
 ## 3. Check
 
@@ -46,7 +55,7 @@ without any label in the store are listed, not an error.
 ## 4. Scoring an IR run (`scripts/annot_irscore.py`)
 
 ```
-python scripts/annot_irscore.py --sym DIR --drafts [--store RUN] [--out-dir DIR]
+python scripts/annot_irscore.py --sym DIR [--drafts] [--store RUN] [--out-dir DIR]
 ```
 
 No model call. `DIR` is a sym run directory (`answers.jsonl`); the run id stage is `annot_irscore`.
@@ -63,7 +72,8 @@ in an article, text changed, slots changed, proviso sentence, lead-in of a list 
 slot is still compared, so a deeming read as `skip:deeming` agrees.
 
 **Scored** are labels that are the predicate of the slot clause (span at the end of the clause, function not condition,
-adverbial or embedded). Others are `inner`, and are not scored.
+adverbial or embedded). Others are `inner`, and are not scored. A head clause on the review list and not decided is
+`needs_owner` (§5); one that rests on a draft row is `draft_row` without `--drafts`. Both are counted, not compared.
 
 | Code | Meaning |
 |---|---|
@@ -79,6 +89,30 @@ K1, P1, U1 and F1 put the unit on `rerun.tsv` with the reason. **TD6** (negated 
 precision is `confirmed / (confirmed + refuted)`: confirmed when the wording does not negate the act, refuted when it
 does, undetermined when the row does not check polarity.
 
-Files: `clauses.tsv`, `confusion.tsv` (reading x IR outcome, marked draft), `disagreements.tsv`, `rerun.tsv`,
+Files: `clauses.tsv`, `confusion.tsv` (reading x IR outcome, each cell marked draft or decided), `disagreements.tsv`, `rerun.tsv`,
 `summary.json`, `summary.md`, `manifest.json`. A disagreement is a review candidate: the labels are single-model silver
-and the table is a draft, so neither side counts as the truth.
+and part of the table is a draft, so neither side counts as the truth.
+
+## 5. Review list (`vocab/readings_review.tsv`)
+
+```
+python scripts/annot_readings.py --review [--store RUN] [--out-dir DIR]
+```
+
+A constitutive norm cannot be breached. Some provisions read as `no_power` or `no_right` limit what a public body may
+do, so a breach must stay expressible (헌법 제37조제2항, "본질적인 내용을 침해할 수 없다"). The list names review
+candidates, not errors. A clause is listed when a first labelling reads it as `no_power` or `no_right` and
+
+- `constitution`: it is a clause of the Constitution (법령ID 001444); or
+- `public_limit`: a public body (국가, 지방자치단체, 행정기관, 장관, ... followed by 은/는) stands before the labelled words,
+  and they either begin with 침해, 제한 or 박탈 after a word for rights (권리, 자유, 기본권, 인권, 권익, 재산권), or begin
+  with 부과 directly after 의무를.
+
+The criterion is deliberately narrow: it does not find limits worded otherwise (a permit that may not be granted, a
+treatment that may not be given), which stay with the default.
+
+Columns: the span key (`uid`, `start`, `end`, `text_sha256`), `law`, `reading`, `span_text`, `sentence`, `criterion`,
+`reason`, `status`, `ir_kind`, `decided`. A new row is `needs_owner`: consumers give the clause no reading and no expected
+kind (`irscore` status `needs_owner`), with or without `--drafts`. To decide a row, set `status` to `decided`, `ir_kind`
+to `constitutive` (the default holds) or `prohibition` (a breach is expressible: the clause is then compared as a
+prohibition, its reading unchanged) and `decided` to the date. A new run of the command keeps the decided rows.
