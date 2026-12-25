@@ -9483,6 +9483,1005 @@
      }
     }
    ]
+  },
+  {
+   "id": "hs5-prohibition",
+   "title": {
+    "en": "Prohibitions (…해서는 아니 된다)",
+    "ko": "금지(…해서는 아니 된다)"
+   },
+   "intro": {
+    "en": "The label says what is forbidden and to whom: a number, a standard, a kind of conduct, or an official act.",
+    "ko": "\"…해서는 아니 된다\"가 무엇을 누구에게 금하는지를 적는다. 숫자 한도, 사물의 기준, 행위의 종류, 공적 처분 등으로 나눈다."
+   },
+   "labels": [
+    {
+     "id": "hs5-prohibition/numeric_cap",
+     "name": {
+      "en": "Cap on a number",
+      "ko": "수량 상한"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "A quantity must not exceed a limit.",
+      "ko": "양, 비율, 수, 높이, 기간이 한도를 넘어서는 안 된다."
+     },
+     "test": {
+      "en": "Is the point a number not to be passed?",
+      "ko": "핵심이 넘으면 안 되는 수치인가?"
+     },
+     "applies": [
+      {
+       "uid": "L013572.A7.P3",
+       "start": 91,
+       "end": 136,
+       "law": "첨단재생의료 및 첨단바이오의약품 안전 및 지원에 관한 법률",
+       "article": "제7조제3항",
+       "quote": "다만, 제1호에 해당하는 위원이 전체위원 수의 3분의 1을 초과해서는 아니 된다.",
+       "mark": "초과해서는 아니 된다",
+       "why": {
+        "en": "Members of one group may not exceed a third of all members.",
+        "ko": "한 부류의 위원이 전체의 3분의 1을 넘어서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000536.A14.P4",
+       "start": 0,
+       "end": 42,
+       "law": "여신전문금융업법",
+       "article": "제14조제4항",
+       "quote": "신용카드업자는 다음 각 호의 방법으로 신용카드회원을 모집하여서는 아니 된다.",
+       "mark": "모집하여서는 아니 된다",
+       "why": {
+        "en": "It bans ways of recruiting, not a number.",
+        "ko": "숫자가 아니라 모집 방법을 금한다."
+       },
+       "instead": "hs5-prohibition/status_holder_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "bound",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "A bound, written as a prohibition of exceeding the value; violated by exceeding it.",
+       "ko": "상한이며 값을 넘는 것의 금지로 적는다. 넘기면 위반이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/status_holder_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/standard_for_thing_or_norm",
+     "name": {
+      "en": "Standard for a thing or a rule",
+      "ko": "사물·규정의 기준"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A thing, contract or rule must not contain or conflict with something.",
+      "ko": "물건, 계약, 규정이 어떤 것을 담거나 어긋나서는 안 된다."
+     },
+     "test": {
+      "en": "Is the subject a thing or a document rather than a person?",
+      "ko": "주어가 사람이 아니라 물건이나 문서인가?"
+     },
+     "applies": [
+      {
+       "uid": "L009920.A30.P1",
+       "start": 0,
+       "end": 79,
+       "law": "한국투자공사법",
+       "article": "제30조제1항",
+       "quote": "공사와 위탁기관간에 체결하는 자산위탁의 계약은 위탁기관이 공사의 위탁자산에 대한 운용용도 및 운용방식을 제한하는 내용을 포함하여서는 아니된다.",
+       "mark": "포함하여서는 아니된다",
+       "why": {
+        "en": "A trust contract must not contain terms limiting how assets are managed.",
+        "ko": "위탁계약은 운용방식을 제한하는 내용을 담아서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010379.A46.P1",
+       "start": 0,
+       "end": 52,
+       "law": "해양환경관리법",
+       "article": "제46조제1항",
+       "quote": "누구든지 선박의 항해 및 정박 중에 다음 각 호의 물질을 선박 안에서 소각하여서는 아니 된다.",
+       "mark": "소각하여서는 아니 된다",
+       "why": {
+        "en": "People are told not to burn things.",
+        "ko": "사람에게 소각을 금한다."
+       },
+       "instead": "hs5-prohibition/universal_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: whoever makes the thing that does not conform violates it.",
+       "ko": "금지이며 기준에 어긋나게 만든 쪽이 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+         "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+        },
+        "label": "hs5-prohibition/universal_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/universal_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/confidentiality_and_purpose_limit",
+     "name": {
+      "en": "Secrecy and purpose limit",
+      "ko": "비밀·목적 외 이용 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Information must not be disclosed or used outside its purpose.",
+      "ko": "정보를 누설하거나 목적 밖에 써서는 안 된다."
+     },
+     "test": {
+      "en": "Is it information that must be kept or kept to its purpose?",
+      "ko": "지켜야 할 것이 정보인가?"
+     },
+     "applies": [
+      {
+       "uid": "L007373.A73_4.P5",
+       "start": 0,
+       "end": 66,
+       "law": "산업재해보상보험법 시행규칙",
+       "article": "제73조의4제5항",
+       "quote": "공단은 포상금 지급과 관련하여 알게 된 신고 내용과 신고자의 신상정보 등을 타인에게 제공하거나 누설하여서는 아니 된다.",
+       "mark": "누설하여서는 아니 된다",
+       "why": {
+        "en": "The agency must not hand out or leak a reporter's details.",
+        "ko": "신고자의 신상정보를 남에게 주거나 누설해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L012414.A11_10.P4",
+       "start": 0,
+       "end": 56,
+       "law": "환경오염시설의 통합관리에 관한 법률",
+       "article": "제11조의10제4항",
+       "quote": "통합허가대행업자는 제3항에 따른 경비부담을 이유로 통합허가대행기술자에게 불이익을 주어서는 아니 된다.",
+       "mark": "주어서는 아니 된다",
+       "why": {
+        "en": "It is about treating a person worse.",
+        "ko": "정보가 아니라 불이익을 주는 문제다."
+       },
+       "instead": "hs5-prohibition/anti_retaliation_or_discrimination"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition.",
+       "ko": "금지다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A protected person must not be disadvantaged or discriminated against.",
+         "ko": "보호받는 사람에게 불이익을 주거나 차별해서는 안 된다."
+        },
+        "label": "hs5-prohibition/anti_retaliation_or_discrimination"
+       },
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/anti_retaliation_or_discrimination",
+      "hs5-prohibition/status_holder_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/name_or_licence_lending_ban",
+     "name": {
+      "en": "No lending of licence or name",
+      "ko": "명의·자격 대여 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A licence or name must not be lent, borrowed or brokered.",
+      "ko": "자격증이나 명의를 빌려주거나 빌리거나 알선해서는 안 된다."
+     },
+     "test": {
+      "en": "Is one person using another's licence or name?",
+      "ko": "남의 자격이나 이름을 쓰게 하는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L009621.A22_4",
+       "start": 0,
+       "end": 59,
+       "law": "유아교육법",
+       "article": "제22조의4",
+       "quote": "제22조에 따라 받은 자격증은 다른 사람에게 빌려주거나 빌려서는 아니 되며, 이를 알선하여서도 아니 된다.",
+       "mark": "알선하여서도 아니 된다",
+       "why": {
+        "en": "A certificate must not be lent or borrowed, nor the lending arranged.",
+        "ko": "자격증을 빌려주거나 빌려서는 안 되고 알선해서도 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001532.A8.P2",
+       "start": 0,
+       "end": 55,
+       "law": "보험업법",
+       "article": "제8조제2항",
+       "quote": "보험회사가 아닌 자는 그 상호 또는 명칭 중에 보험회사임을 표시하는 글자를 포함하여서는 아니 된다.",
+       "mark": "포함하여서는 아니 된다",
+       "why": {
+        "en": "A non-insurer uses the title itself; nobody lends it.",
+        "ko": "빌려주는 사람 없이 스스로 그 명칭을 쓰는 것이다."
+       },
+       "instead": "hs5-prohibition/reserved_title_mark_or_activity"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: both the lender and the borrower can violate it.",
+       "ko": "금지이며 빌려준 쪽과 빌린 쪽 모두 위반할 수 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Those without the qualification must not use the title or mark, or carry on the reserved business.",
+         "ko": "자격이 없는 사람이 그 명칭이나 표시를 쓰거나 그 일을 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/reserved_title_mark_or_activity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/reserved_title_mark_or_activity"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/reserved_title_mark_or_activity",
+     "name": {
+      "en": "Reserved title or business",
+      "ko": "명칭·표시 사용 제한"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Those without the qualification must not use the title or mark, or carry on the reserved business.",
+      "ko": "자격이 없는 사람이 그 명칭이나 표시를 쓰거나 그 일을 해서는 안 된다."
+     },
+     "test": {
+      "en": "Does the ban fall on those who lack a status?",
+      "ko": "자격이 없는 사람만을 겨냥하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010446.A8.P1",
+       "start": 0,
+       "end": 74,
+       "law": "부동산개발업의 관리 및 육성에 관한 법률",
+       "article": "제8조제1항",
+       "quote": "등록사업자가 아닌 자는 이 법에 따른 등록사업자임을 표시ㆍ광고하거나 등록사업자로 오인될 우려가 있는 표시ㆍ광고를 하여서는 아니 된다.",
+       "mark": "하여서는 아니 된다",
+       "why": {
+        "en": "Unregistered operators must not present themselves as registered.",
+        "ko": "등록사업자가 아니면서 등록사업자라고 표시해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009766.A19_2",
+       "start": 0,
+       "end": 47,
+       "law": "철도안전법",
+       "article": "제19조의2",
+       "quote": "누구든지 운전면허증을 다른 사람에게 빌려주거나 빌리거나 이를 알선하여서는 아니 된다.",
+       "mark": "알선하여서는 아니 된다",
+       "why": {
+        "en": "Lending a licence.",
+        "ko": "면허증을 빌려주는 문제다."
+       },
+       "instead": "hs5-prohibition/name_or_licence_lending_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition.",
+       "ko": "금지다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A licence or name must not be lent, borrowed or brokered.",
+         "ko": "자격증이나 명의를 빌려주거나 빌리거나 알선해서는 안 된다."
+        },
+        "label": "hs5-prohibition/name_or_licence_lending_ban"
+       },
+       {
+        "when": {
+         "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+         "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+        },
+        "label": "hs5-prohibition/universal_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/name_or_licence_lending_ban",
+      "hs5-prohibition/universal_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/anti_retaliation_or_discrimination",
+     "name": {
+      "en": "No retaliation or discrimination",
+      "ko": "불이익·차별 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A protected person must not be disadvantaged or discriminated against.",
+      "ko": "보호받는 사람에게 불이익을 주거나 차별해서는 안 된다."
+     },
+     "test": {
+      "en": "Is someone treated worse because of who they are or what they did?",
+      "ko": "어떤 사정이나 행동을 이유로 더 나쁘게 대하는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L012414.A11_10.P4",
+       "start": 0,
+       "end": 56,
+       "law": "환경오염시설의 통합관리에 관한 법률",
+       "article": "제11조의10제4항",
+       "quote": "통합허가대행업자는 제3항에 따른 경비부담을 이유로 통합허가대행기술자에게 불이익을 주어서는 아니 된다.",
+       "mark": "주어서는 아니 된다",
+       "why": {
+        "en": "An agency firm must not disadvantage staff over sharing expenses.",
+        "ko": "경비 부담을 이유로 기술자에게 불이익을 줘서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L012248.A29.P1",
+       "start": 0,
+       "end": 48,
+       "law": "선박의 입항 및 출항 등에 관한 법률",
+       "article": "제29조제1항",
+       "quote": "예선업자는 다음 각 호의 경우를 제외하고는 예선의 사용 요청을 거절하여서는 아니 된다.",
+       "mark": "거절하여서는 아니 된다",
+       "why": {
+        "en": "Turning down a tug request is refusing a request.",
+        "ko": "예선 사용 요청을 거절하는 문제다."
+       },
+       "instead": "hs5-prohibition/must_not_refuse_or_obstruct"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: violated by the one who causes the disadvantage.",
+       "ko": "금지이며 불이익을 준 쪽이 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A duty to accept or cooperate, written as a ban.",
+         "ko": "정당한 사유 없이 요청이나 조사를 거부, 방해, 기피해서는 안 된다."
+        },
+        "label": "hs5-prohibition/must_not_refuse_or_obstruct"
+       },
+       {
+        "when": {
+         "en": "An authority must not perform an official act.",
+         "ko": "행정기관이나 법원이 허가, 부과, 등록 같은 공적 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/limit_on_public_power"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/must_not_refuse_or_obstruct",
+      "hs5-prohibition/limit_on_public_power"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/must_not_refuse_or_obstruct",
+     "name": {
+      "en": "No refusing or obstructing",
+      "ko": "거부·방해 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A duty to accept or cooperate, written as a ban.",
+      "ko": "정당한 사유 없이 요청이나 조사를 거부, 방해, 기피해서는 안 된다."
+     },
+     "test": {
+      "en": "Is it really a duty to let something happen?",
+      "ko": "사실상 받아들이라는 의무인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001504.A6_2.P3",
+       "start": 192,
+       "end": 244,
+       "law": "가축전염병 예방법",
+       "article": "제6조의2제3항",
+       "quote": "이 경우 누구든지 정당한 사유 없이 출입 또는 조사를 거부ㆍ방해 또는 회피하여서는 아니 된다.",
+       "mark": "회피하여서는 아니 된다",
+       "why": {
+        "en": "Nobody may refuse or obstruct entry or inspection without good reason.",
+        "ko": "정당한 사유 없이 출입이나 조사를 거부·방해해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010379.A46.P1",
+       "start": 0,
+       "end": 52,
+       "law": "해양환경관리법",
+       "article": "제46조제1항",
+       "quote": "누구든지 선박의 항해 및 정박 중에 다음 각 호의 물질을 선박 안에서 소각하여서는 아니 된다.",
+       "mark": "소각하여서는 아니 된다",
+       "why": {
+        "en": "Burning materials is a plain act.",
+        "ko": "받아들이는 문제가 아니라 단순한 행위 금지다."
+       },
+       "instead": "hs5-prohibition/universal_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition.",
+       "ko": "금지다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+         "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+        },
+        "label": "hs5-prohibition/universal_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/universal_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/ban_on_letting_another_act",
+     "name": {
+      "en": "No making another do it",
+      "ko": "남에게 시키는 것 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The addressee must not let or make another person do something.",
+      "ko": "다른 사람에게 어떤 일을 하게 해서는 안 된다."
+     },
+     "test": {
+      "en": "Is the act another person's, with the duty on the one in charge?",
+      "ko": "행위는 남이 하고 책임은 시키는 쪽에 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001805.A41.P5",
+       "start": 0,
+       "end": 58,
+       "law": "식품위생법",
+       "article": "제41조제5항",
+       "quote": "영업자는 특별한 사유가 없는 한 식품위생교육을 받지 아니한 자를 그 영업에 종사하게 하여서는 아니 된다.",
+       "mark": "하여서는 아니 된다",
+       "why": {
+        "en": "A business must not have an untrained person do its work.",
+        "ko": "교육을 받지 않은 사람을 영업에 종사하게 해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009199.A59.P3",
+       "start": 0,
+       "end": 51,
+       "law": "전자정부법",
+       "article": "제59조제3항",
+       "quote": "감리법인은 다른 자에게 자기의 명칭을 사용하여 정보시스템 감리를 하도록 하여서는 아니 된다.",
+       "mark": "하여서는 아니 된다",
+       "why": {
+        "en": "It is about letting another use one's name.",
+        "ko": "자기 명칭을 빌려주는 문제다."
+       },
+       "instead": "hs5-prohibition/name_or_licence_lending_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: violated by the one in control, not the person made to act.",
+       "ko": "금지이며 시키거나 허용한 쪽이 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A licence or name must not be lent, borrowed or brokered.",
+         "ko": "자격증이나 명의를 빌려주거나 빌리거나 알선해서는 안 된다."
+        },
+        "label": "hs5-prohibition/name_or_licence_lending_ban"
+       },
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/name_or_licence_lending_ban",
+      "hs5-prohibition/status_holder_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/limit_on_public_power",
+     "name": {
+      "en": "Limit on official acts",
+      "ko": "공권력 제한"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An authority must not perform an official act.",
+      "ko": "행정기관이나 법원이 허가, 부과, 등록 같은 공적 행위를 해서는 안 된다."
+     },
+     "test": {
+      "en": "Is it the use of an office's power that is forbidden?",
+      "ko": "금지되는 것이 공적 권한의 행사인가?"
+     },
+     "applies": [
+      {
+       "uid": "L007771.A52.P4",
+       "start": 0,
+       "end": 32,
+       "law": "외국인보호규칙",
+       "article": "제52조제4항",
+       "quote": "청장등은 보호외국인에 대한 촬영을 허가하여서는 아니 된다.",
+       "mark": "허가하여서는 아니 된다",
+       "why": {
+        "en": "The head of the facility must not permit filming of detainees.",
+        "ko": "보호외국인에 대한 촬영을 허가해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000536.A14.P4",
+       "start": 0,
+       "end": 42,
+       "law": "여신전문금융업법",
+       "article": "제14조제4항",
+       "quote": "신용카드업자는 다음 각 호의 방법으로 신용카드회원을 모집하여서는 아니 된다.",
+       "mark": "모집하여서는 아니 된다",
+       "why": {
+        "en": "A company's own conduct.",
+        "ko": "회사의 행위다."
+       },
+       "instead": "hs5-prohibition/status_holder_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "A prohibition addressed to a public body, which can violate it.",
+       "ko": "행정기관이 수범자인 금지이며 그 기관이 위반할 수 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/status_holder_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/status_holder_conduct_ban",
+     "name": {
+      "en": "Ban on a particular actor",
+      "ko": "특정 주체의 행위 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A named person or business must not do an act of its own.",
+      "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+     },
+     "test": {
+      "en": "Is a particular kind of person named as the one who must not?",
+      "ko": "누가 해서는 안 되는지가 특정되어 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L011433.A15.P2",
+       "start": 0,
+       "end": 48,
+       "law": "생활주변방사선 안전관리법",
+       "article": "제15조제2항",
+       "quote": "제1항에도 불구하고 제조업자는 다음 각 호의 제품을 제조 또는 수출입해서는 아니 된다.",
+       "mark": "수출입해서는 아니 된다",
+       "why": {
+        "en": "A manufacturer must not make or trade the listed products.",
+        "ko": "제조업자는 열거한 제품을 만들거나 수출입해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001818.A14.P2",
+       "start": 0,
+       "end": 59,
+       "law": "수도법",
+       "article": "제14조제2항",
+       "quote": "누구든지 다음 각 호의 어느 하나에 해당하는 수도용 자재나 제품을 제조ㆍ수입ㆍ공급ㆍ판매하여서는 아니 된다.",
+       "mark": "제조ㆍ수입ㆍ공급ㆍ판매하여서는 아니 된다",
+       "why": {
+        "en": "It is addressed to anyone.",
+        "ko": "누구든지를 상대로 한다."
+       },
+       "instead": "hs5-prohibition/universal_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: violated by the actor named.",
+       "ko": "금지이며 지목된 주체가 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+         "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+        },
+        "label": "hs5-prohibition/universal_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/universal_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/universal_conduct_ban",
+     "name": {
+      "en": "Ban on everyone",
+      "ko": "누구에게나 적용되는 금지"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+      "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+     },
+     "test": {
+      "en": "Is it addressed to anyone at all?",
+      "ko": "누가 하든 안 되는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010716.A8.P1",
+       "start": 0,
+       "end": 43,
+       "law": "6ㆍ25 전사자유해의 발굴 등에 관한 법률",
+       "article": "제8조제1항",
+       "quote": "누구든지 전사자의 유해 또는 유품을 훼손하거나 임의로 처리하여서는 아니 된다.",
+       "mark": "처리하여서는 아니 된다",
+       "why": {
+        "en": "No one may damage the remains of the war dead.",
+        "ko": "누구든지 전사자의 유해를 훼손해서는 안 된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L015173.A2.P2",
+       "start": 0,
+       "end": 38,
+       "law": "국방방첩본부령",
+       "article": "제2조제2항",
+       "quote": "소속군인등은 임무를 수행할 때 다음 각 호의 행위를 해서는 안 된다.",
+       "mark": "해서는 안 된다",
+       "why": {
+        "en": "Only service members are addressed.",
+        "ko": "소속 군인만을 상대로 한다."
+       },
+       "instead": "hs5-prohibition/status_holder_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Prohibition: anyone who does it violates it.",
+       "ko": "금지이며 하는 사람 누구나 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/status_holder_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/other",
+     "name": {
+      "en": "Other prohibition",
+      "ko": "그 밖"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A prohibition that fits none of the others.",
+      "ko": "어느 항목에도 맞지 않는 금지다."
+     },
+     "test": {
+      "en": "Does no other prohibition label fit?",
+      "ko": "다른 금지 항목이 모두 맞지 않는가?"
+     },
+     "applies": [],
+     "not_applies": [
+      {
+       "uid": "L007363.A93.P1",
+       "start": 0,
+       "end": 50,
+       "law": "산업안전보건기준에 관한 규칙",
+       "article": "제93조제1항",
+       "quote": "사업주는 기계ㆍ기구 또는 설비에 설치한 방호장치를 해체하거나 사용을 정지해서는 아니 된다.",
+       "mark": "정지해서는 아니 된다",
+       "why": {
+        "en": "An employer's ban fits an existing label.",
+        "ko": "사업주에 대한 금지는 해당 항목이 있다."
+       },
+       "instead": "hs5-prohibition/status_holder_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A named person or business must not do an act of its own.",
+         "ko": "사업자, 소유자, 위원 같은 특정 주체가 어떤 행위를 해서는 안 된다."
+        },
+        "label": "hs5-prohibition/status_holder_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/status_holder_conduct_ban"
+     ],
+     "applies_none": {
+      "en": "No line in the labelled set was given this label.",
+      "ko": "라벨을 붙인 문장 가운데 이 라벨을 받은 것이 없다."
+     }
+    },
+    {
+     "id": "hs5-prohibition/not_this_modality",
+     "name": {
+      "en": "Not a prohibition",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The line is not a prohibition.",
+      "ko": "금지 문장이 아니다."
+     },
+     "test": {
+      "en": "Is it in fact a finding or a description?",
+      "ko": "실제로는 판단 결과나 설명인가?"
+     },
+     "applies": [
+      {
+       "uid": "L015190.A22.P5.I3",
+       "start": 0,
+       "end": 109,
+       "law": "중대범죄수사청 조직 및 운영에 관한 법률 시행령",
+       "article": "제22조제5항제3호",
+       "quote": "사건관계인의 진술이나 수사심의신청서에 따라 수사심의를 신청한 사건에서 피의자의 혐의가 인정되지 않거나 죄가 안 되거나 공소권이 없는 것이 명백하여 수사심의조사를 진행할 필요가 없다고 판단되는 경우",
+       "mark": "죄가 안 되거나",
+       "why": {
+        "en": "\"The act is not a crime\" is a finding, not a ban.",
+        "ko": "\"죄가 안 되거나\"는 판단 결과이지 금지가 아니다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010716.A8.P1",
+       "start": 0,
+       "end": 43,
+       "law": "6ㆍ25 전사자유해의 발굴 등에 관한 법률",
+       "article": "제8조제1항",
+       "quote": "누구든지 전사자의 유해 또는 유품을 훼손하거나 임의로 처리하여서는 아니 된다.",
+       "mark": "처리하여서는 아니 된다",
+       "why": {
+        "en": "A real ban.",
+        "ko": "실제 금지다."
+       },
+       "instead": "hs5-prohibition/universal_conduct_ban"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Nobody may do it (\"누구든지\", or no addressee at all).",
+         "ko": "누구든지 해서는 안 된다(수범자를 적지 않은 경우 포함)."
+        },
+        "label": "hs5-prohibition/universal_conduct_ban"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/universal_conduct_ban"
+     ]
+    },
+    {
+     "id": "hs5-prohibition/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A table cell that cannot be read.",
+      "ko": "표의 칸이라 읽을 수 없다."
+     },
+     "test": {
+      "en": "Is there no readable sentence?",
+      "ko": "읽을 수 있는 문장이 아닌가?"
+     },
+     "applies": [],
+     "not_applies": [
+      {
+       "uid": "L007824.A6.P8",
+       "start": 0,
+       "end": 31,
+       "law": "위험물 선박운송 및 저장규칙",
+       "article": "제6조제8항",
+       "quote": "회수압력용기는 수용량이 3천 리터를 초과해서는 안 된다.",
+       "mark": "초과해서는 안 된다",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-prohibition/numeric_cap"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A quantity must not exceed a limit.",
+         "ko": "양, 비율, 수, 높이, 기간이 한도를 넘어서는 안 된다."
+        },
+        "label": "hs5-prohibition/numeric_cap"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-prohibition/numeric_cap"
+     ],
+     "applies_none": {
+      "en": "The lines given this label are cells of drawn tables that cannot usefully be quoted.",
+      "ko": "이 라벨을 받은 줄은 선으로 그린 표의 칸뿐이라 인용하지 않는다."
+     }
+    }
+   ]
   }
  ],
  "paths": [
