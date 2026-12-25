@@ -271,8 +271,8 @@ def residual(text: str) -> bool:
 
 
 # ---------- which earlier clauses must not take the last predicate's modality ----------
-# A condition (…한 경우, …할 때, …하면, …더라도) or a relative subject (…한 자는) that opens in the sentence
-_BOUNDARY = re.compile(r"[한은는인된될할을던]\s(?:(?:경우|때)(?:에는|에도|에|는|로서)?|시(?:에는|에|는)|자(?:는|가))(?=[\s,.])"
+# A condition (…한 경우, …할 때, …하면, …더라도) or a relative subject (…한 자는, …한 사람은) that opens in the sentence
+_BOUNDARY = re.compile(r"[한은는인된될할을던]\s(?:(?:경우|때)(?:에는|에도|에|는|로서)?|시(?:에는|에|는)|자(?:는|가)|사람(?:은|이))(?=[\s,.])"
                        r"|(?:하|되|으|라|니|리|려|르|치|키|우|주|두|나|내|[가-힣]이)면(?=[\s,])"
                        r"|(?:더라도|하여도|되어도|않아도|없어도|있어도|아니어도)(?=[\s,])")
 _OWN_CONDITION = re.compile(r"^(?:(?:특히\s)?(?:필요한|부득이한)\s(?:경우|때)|필요하면)")     # opens a condition of its own after the clause

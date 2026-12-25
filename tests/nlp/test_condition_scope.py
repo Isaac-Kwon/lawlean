@@ -61,3 +61,7 @@ def test_the_class_of_another_predicate_is_not_shared_past_the_joined_one():
 
 def test_a_clause_before_a_change_of_plan_condition_keeps_no_modality():
     assert first("장관은 계획을 수립하거나 변경하려면 위원회의 심의를 거쳐야 한다.") == "declarative"
+
+
+def test_a_relative_subject_ends_the_shared_scope():
+    assert first("업무를 수행하거나 수행하였던 사람은 알게 된 비밀을 누설하거나 도용하여서는 아니 된다.") == "declarative"
