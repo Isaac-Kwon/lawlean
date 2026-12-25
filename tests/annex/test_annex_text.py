@@ -170,3 +170,141 @@ def test_fetch_takes_only_what_is_not_held(world, capsys):
     assert got["counts"]["held"] == 2 and all(r["status"] == "held" for r in got["files"])
     seen.clear()
     assert fetch.main([*base, "--dest", str(world / "f2")], get=get) == 0 and not seen          # nothing asked twice
+
+
+def test_fetch_never_replaces_a_file(world):
+    fetch = script("annex_fetch")
+    files = world / "cache/files"
+    base = ["--corpus", str(world / "corpus"), "--cache", str(world / "cache"), "--plain", "--workers", "1"]
+    asked = []
+
+    def get(url):                                   # a file of the same number appears while it is being fetched
+        asked.append(url)
+        seq = url.rsplit("=", 1)[1]
+        put(files / f"{int(seq) % 100:02d}/{seq}.hwp", "kept")
+        return b"\xd0\xcf\x11\xe0 new"
+
+    assert fetch.main([*base, "--dest", str(world / "f")], get=get) == 0 and len(asked) == 2
+    assert [p.read_text() for p in sorted(files.rglob("90000*.hwp"))] == ["kept", "kept"]
+    assert not list(files.rglob("*.part"))
+    assert not fetch.write_new(files / "03/900003.hwp", b"new") and (files / "03/900003.hwp").read_text() == "kept"
+
+
+def test_fetch_skips_a_file_of_any_known_extension_before_asking(world, capsys):
+    fetch = script("annex_fetch")
+    put(world / "cache/files/03/900003.html", "kept")           # an extension the annex readers do not look for
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return b"\xd0\xcf\x11\xe0 new"
+
+    base = ["--corpus", str(world / "corpus"), "--cache", str(world / "cache"), "--plain"]
+    fetch.main([*base, "--dest", str(world / "f")], get=get)
+    assert [u.rsplit("=", 1)[1] for u in asked] == ["900004"]
+    assert not (world / "cache/files/03/900003.hwp").exists()
+
+
+def test_the_request_names_no_project(monkeypatch):
+    import io
+    fetch = script("annex_fetch")
+    sent = []
+
+    def opened(request, timeout=None):
+        sent.append(dict(request.header_items()))
+        return io.BytesIO(b"x")
+
+    monkeypatch.setattr(fetch.collector.urllib.request, "urlopen", opened)
+    assert fetch.collector.http_get("https://example.invalid/") == b"x"
+    assert sent == [{"User-agent": "fetch-client/1.0"}]
+
+
+def test_fetch_stores_an_ordinance_file_under_the_name_it_is_looked_for(tmp_path):
+    from lawlean.annex import fetch, store
+    put(tmp_path / "corpus/kr/시험법/시행령.md", md("000002", "시험법 시행령", "대통령령", 7, [(1, FINE, "900001&gubun=ELIS")]))
+    (stem,) = fetch.wanted(tmp_path / "corpus", tmp_path / "cache")[0]
+    put(tmp_path / f"files/01/{stem}.hwp", "x")
+    assert stem == "ELIS-900001" and store.locate(tmp_path / "files", "flDownload.do?gubun=ELIS&flSeq=900001")
+
+
+def test_an_earlier_output_is_not_overwritten(world):
+    args = ["--cache", str(world / "cache"), "--plain"]
+    run_text = ["--units", str(world / "graph"), "--corpus", str(world / "corpus"), "--workers", "1",
+                "--dest", str(world / "t"), *args]
+    assert script("annex_text").main(run_text) == 0
+    stages_ = [("annex_text", run_text, "t/annexes.jsonl")]
+    for name, argv, out in (("annex_tables", ["--text", str(world / "t"), "--dest", str(world / "tb"), *args], "tb/annex_tables.jsonl"),
+                            ("annex_check", ["--tables", str(world / "tb"), "--dest", str(world / "c"), *args], "c/cells.jsonl")):
+        assert script(name).main(argv) == 0
+        stages_.append((name, argv, out))
+    for name, argv, out in stages_:
+        put(world / out, "kept")
+        assert script(name).main(argv) == 2 and (world / out).read_text() == "kept"
+    fetch = script("annex_fetch")
+    put(world / "f/annex_fetch.json", "kept")
+    assert fetch.main(["--corpus", str(world / "corpus"), "--cache", str(world / "cache"), "--plain", "--dry-run",
+                       "--dest", str(world / "f")]) == 0
+    assert (world / "f/annex_fetch.1.json").read_text() == "kept"
+
+
+@pytest.mark.parametrize("head, typed", [(["위반행위", "과태료", "비고란"], {"300"}), (["위반행위", "인원", "면적"], set()),
+                                         (["위반행위", "1차", "2차"], set())])
+def test_caption_unit_needs_a_column_that_shows_it(head, typed):
+    blocks = [{"t": "p", "text": "(단위: 만원)"}, table([head, ["가. 미신고", "300", "20"]])]
+    cells = [c for t in tables.type_annex(blocks)["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert {c["literal"] for c in cells if c["value"] and c["value"]["type"] == "money"} == typed
+
+
+def test_caption_unit_reaches_the_only_value_column():
+    (part,) = tables.type_annex([{"t": "p", "text": "(단위: 만원)"}, table([["위반행위", "1차"], ["가. 미신고", "300"]])])["tables"]
+    assert [c["value"]["value"] for c in part["cells"] if c["role"] == "value"] == ["3000000"]
+
+
+def test_one_bad_annex_does_not_stop_the_run(world, monkeypatch):
+    from lawlean.annex import build
+
+    real_read, real_type = text.read_annex, tables.type_annex
+
+    def read(annex, index, files):
+        if annex.number == 4:
+            raise ValueError("made up")
+        return real_read(annex, index, files)
+
+    def type_(blocks):
+        raise KeyError("made up")
+
+    monkeypatch.setattr(build.text, "read_annex", read)
+    args = ["--cache", str(world / "cache"), "--plain"]
+    assert script("annex_text").main(["--units", str(world / "graph"), "--graph", str(world / "graph"), "--corpus",
+                                      str(world / "corpus"), "--workers", "1", "--dest", str(world / "t"), *args]) == 0
+    rows = {r["id"]: r for r in rows_of(world / "t/annexes.jsonl")}
+    assert len(rows) == 4 and rows["L000002.T4"]["status"] == "error" and "made up" in rows["L000002.T4"]["why"]
+    monkeypatch.setattr(build.tables, "type_annex", type_)
+    assert script("annex_tables").main(["--text", str(world / "t"), "--dest", str(world / "tb"), *args]) == 0
+    got = {r["id"]: r for r in rows_of(world / "tb/rows.jsonl")}
+    assert len(got) == 4 and got["L000002.T1"]["class"] == "error" and "made up" in got["L000002.T1"]["why"]
+    assert json.loads((world / "tb/summary.json").read_text(encoding="utf-8"))
+    assert real_type([]) == {"tables": [], "general_rules": [], "notes": []}
+
+
+def test_a_file_with_nothing_is_empty(world):
+    put(world / "cache/files/01/100001.hwpx", hwpx([""], []))
+    one = next(a for a in pinned.pinned_annexes(world / "corpus") if a.number == 1)
+    got = text.read_annex(one, pinned.licbyl_index(world / "cache"), world / "cache/files")
+    assert got["status"] == "empty"
+
+
+def test_no_pipeline_or_preset_starts_the_fetch():
+    from lawlean.cli import schema
+    from lawlean.platform import config, presets, stages
+
+    steps = [s.partition(":")[0] for _, seq in schema.PIPELINES.values() for s in seq]
+    assert steps and "annex_fetch" not in steps
+    assert not [s.id for s in stages.STAGES for i in s.inputs if i.from_stage == "annex_fetch"]
+    assert not [n for n, p in presets.all_presets(config.load()).items() if p.get("stage") == "annex_fetch"]
+
+
+def test_a_cell_of_many_numbers_is_read_in_time():
+    import subprocess
+    code = "from lawlean.annex import values; assert values.parse('14,800 10,800 23,700 10,800 23,700 33,400 10,800 점수') is None"
+    subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[2], timeout=30, check=True)
