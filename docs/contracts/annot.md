@@ -116,3 +116,22 @@ texts = corpus.unit_texts(repo, uids, workers=8)  # uid -> [unit text]
 corpus.text_of(rec, texts)                        # the unit text of a record, None when changed
 corpus.text_sha256(text)
 ```
+
+## 11. Report (`annot_report`)
+
+`scripts/annot_report.py [--store RUN]` writes `report.json`, `report.md`, `shares.tsv`. It reads the store and the study
+runs its records name; it writes no label.
+
+- **Lines.** One per (codebook, packet, pid) of the first labellings, unlocated lines included: they are labels too.
+  A pid alone is not unique (repeated unit numbers in a source file).
+- **Copies** (`lineage.copied_from`) are never counted in n, intervals, kappa or support. Their share of all hits is
+  given separately as `occurrences`.
+- **Frames** come from the study's own files. `수 없다` codebooks: census when every line of the population has a label
+  (`hits.jsonl` minus `pid_alias.tsv`; for the `other` sub-kinds, the lines labelled `other`); no interval then. Sense
+  codebooks: `groups.tsv` of the extraction run; weight = distinct lines of the pool / labelled lines of the pool.
+  Where a frame cannot be built the status is `none`, the reason is stated and only sample shares are given.
+- **Interval**: Wilson at the Kish effective n. Stratification inside a pool (by kind and law, and by verb in the
+  rare pools) is not modelled, so weights are approximate there.
+- **Splits**: in force / future text (the study's `force`), body / supplementary provision (uid), assertion (final clause).
+- **Scope**: the lines were selected by an extraction script; shares describe that selection. Both existing labellings
+  of a line are from one model, so their kappa is same-model consistency; the owner-audited count is stated (0 included).

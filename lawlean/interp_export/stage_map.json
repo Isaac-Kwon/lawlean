@@ -132,6 +132,10 @@
       "scope": "out",
       "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
     },
+    "annot_report": {
+      "scope": "out",
+      "reason": "shares and agreement of the label studies; not published"
+    },
     "modality_diff": {
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"
