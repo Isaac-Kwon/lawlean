@@ -57,3 +57,7 @@ def test_a_modality_inside_the_next_piece_is_found_before_a_condition():
 def test_the_class_of_another_predicate_is_not_shared_past_the_joined_one():
     cs = decompose("장관은 금액을 가중하거나 감경할 수 있되, 가중하는 경우에도 그 금액은 500만원을 초과할 수 없다.")
     assert cs[0]["mod"] == "may"
+
+
+def test_a_clause_before_a_change_of_plan_condition_keeps_no_modality():
+    assert first("장관은 계획을 수립하거나 변경하려면 위원회의 심의를 거쳐야 한다.") == "declarative"
