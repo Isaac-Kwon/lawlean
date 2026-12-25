@@ -61,7 +61,7 @@ def _fraction_text(text: str) -> str:
     return f"{int(num)}/{int(den)}"
 
 
-def sentence_numbers(text: str) -> set[Fraction]:
+def sentence_numbers(text: str, words: bool = True) -> set[Fraction]:
     """The values a sentence states; numbers of cited provisions are not among them."""
     t = _CITE.sub(" ", text)
     out: set[Fraction] = set()
@@ -75,7 +75,8 @@ def sentence_numbers(text: str) -> set[Fraction]:
     t = _FRACTION.sub(take(_fraction_value), t)
     out.update(_amount_value(m[0]) for m in _AMOUNT.finditer(t))
     out.update(v for w, v in _WORDS if w in t)
-    out.update(Fraction(v) for p, v in _COUNT_WORDS if re.search(p, t))
+    if words:                                                 # 두, 하나: left out where only figures are asked
+        out.update(Fraction(v) for p, v in _COUNT_WORDS if re.search(p, t))
     return out
 
 
@@ -143,8 +144,12 @@ _QUANTITY = r"(?:기간|일수|물량|수량|면적|가격|금액|횟수|중량|
 
 
 # "the heaviest standard", however the thing measured is called: an addition to it is not an ordinary aggravation
-_HEAVIEST = (r"(?:무거운|중한|높은|큰|많은|긴) ?(?:[가-힣]{0,4} ?정지 ?(?:처분)? ?)?(?:행정)?"
+_HEAVIEST = (r"(?<!가)(?:무거운|중한|높은|큰|많은|긴) ?(?:[가-힣]{0,4} ?정지 ?(?:처분)? ?)?(?:행정)?"
              r"(?:처분|부과|과태료|과징금|금액|기간)")
+
+
+# "X에도 불구하고" sets X aside: the opposite of a reference to it
+_DEROGATION = re.compile(r"(?:" + rules.REF + r")(?:\([^()]*\))?(?:의 규정)?(?:에도|에) ?불구하고")
 
 
 def _actor(text: str) -> str:
@@ -152,34 +157,75 @@ def _actor(text: str) -> str:
     return re.sub(r"(?:은|는)$", "", m[1]) if m else ""
 
 
+# which way a clause moves the amount
+_UP = re.compile(r"늘[리릴려린림]|가중|가산|더하|더한|더할|증액|높[이일여]")
+_DOWN = re.compile(r"줄[이일여인임]|감경|경감|감액|감면|면제|낮[추출춰]|뺀|뺄|빼|차감|공제")
+_BOUND = r"(?:의)? ?(?:이하|이내|범위|까지|한도)|(?:을|를) (?:넘지|초과하지)"
+
+
+def _direction(kind: str, text: str, m: re.Match) -> tuple[bool, bool]:
+    """(the number at `m` belongs to a rule of this kind, one coordination gives it to both directions)."""
+    after = re.split(r"[,.]|다만", text[m.end():])[0]
+    if other := re.search(_FRAC + "|" + _PERIOD + "|" + _MONEY, after):
+        after = after[:other.start()]
+    up, down = bool(_UP.search(after)), bool(_DOWN.search(after))
+    if up or down:
+        return down if kind == "reduction" else up, up and down
+    before = re.split(r"[,.]", text[:m.start()])[-1]
+    seen = [(x.start(), k) for k, rx in (("aggravation", _UP), ("reduction", _DOWN)) for x in rx.finditer(before)]
+    return not seen or max(seen)[1] == kind, False
+
+
+def _mode(value: re.Match, words: str) -> tuple[str, str]:
+    """(up_to or exact, why not certain) of the number matched; `words` is the quote without its conditions."""
+    after = value.string[value.end():]
+    if re.match(_BOUND, after):
+        return "up_to", ""
+    if re.match(r"(?:의|을|를)? ?(?:이상|초과)", after):
+        return "exact", "a lower bound, not an amount"
+    return "exact", "exact or up to is not clear" if re.search(r"이하|이내|범위", _bare(words)) else ""
+
+
 def _fraction_params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str]:
     p: dict = {}
-    found = list(re.finditer(_FRAC, quote)) or list(re.finditer(_FRAC, text))
+
+    def own(pattern: str) -> list[re.Match]:
+        """The matches of the sentence that are this rule's: in its quote, or shared by "가중하거나 감경"."""
+        out = []
+        for m in re.finditer(pattern, _bare(text)):          # a number in a bracketed aside is not the rule's
+            fits, shared = _direction(kind, m.string, m)
+            if fits and (m[0] in quote or shared):
+                out.append(m)
+        return out
+
+    words = quote
+    for phrase in [*(raw.get("conditions") or []), *(raw.get("except") or [])]:
+        words = words.replace(phrase, " ") if phrase else words
+    found = own(_FRAC)
     values = {_fraction_text(m[0]) for m in found}
     heavy = bool(re.search(_HEAVIEST, quote))
-    obj = re.search(r"(" + rules.OBJ + r")(?:의|에서) ?" + rules.FRAC, quote) or \
-        re.search(rules.FRAC + r"[^.,]{0,12}?(" + rules.OBJ + r")(?:을|를)", quote)
+    obj = re.search(r"(" + rules.OBJ + r")(?:의|에서) ?" + _FRAC, quote) or \
+        re.search(_FRAC + r"[^.,]{0,12}?(" + rules.OBJ + r")(?:을|를)", quote)
     of = str(raw.get("of") or "")
     p["object"] = "heaviest standard" if heavy else obj[1] if obj else of if of and of in text else ""
     p["actor"] = _actor(text)
     if len(values) > 1:
         return p, "several fractions"
     if values:
-        m = found[0]
-        after = m.string[m.end():]
         p["fraction"] = values.pop()
-        up_to = re.match(r"(?:의)? ?(?:범위|까지|이내|한도)|(?:을|를) (?:넘지|초과하지)", after)
-        p["mode"] = "up_to" if up_to else "exact"
+        p["mode"], why = _mode(found[0], words)
         if heavy:
             may = "수 있" in quote
+            up_to = p["mode"] == "up_to"
             p["fraction_of"] = "each other standard" if "나머지" in quote else "heaviest standard"
-            p["mode"] = "up_to" if may else "add_within" if up_to else "add"
-        return p, ""
-    if d := _one(_PERIOD + "|" + _MONEY, quote, text):
-        p["value"] = d
-        p["mode"] = "up_to" if re.search(re.escape(d) + r"(?:의)? ?(?:범위|까지|이내)", text) else "exact"
-        return p, ""
-    return p, "" if not sentence_numbers(text) else "no fraction or amount"
+            p["mode"], why = "up_to" if may else "add_within" if up_to else "add", ""
+        return p, why
+    amounts = own(_PERIOD + "|" + _MONEY)
+    if len({m[0] for m in amounts}) == 1:
+        p["value"] = amounts[0][0]
+        p["mode"], why = _mode(amounts[0], words)
+        return p, why
+    return p, "" if not sentence_numbers(text) else "no fraction or amount of its own"
 
 
 def _ref(text: str) -> str:
@@ -277,11 +323,14 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         was = re.findall(r"((?:등록|허가|지정|면허|인가|자격|승인|인증|인정) ?취소|(?:업무|영업|자격|사업|효력) ?정지|등록 ?말소|폐쇄|취소)"
                          r"(?: ?처분)?(?=(?:인|일) ?(?:경우|때)|에 해당|(?:을|를) )", before)
         p = {"from": was[-1] if was else "", "to": to[1] if to else ""}
-        value = to and re.search(r"(" + _PERIOD + r"|" + _MONEY + r"|\d+배)(?:의)?(?P<least> ?이상)?(?:의)? ?$",
-                                 before)
-        if value:
+        amount = r"(?:" + _PERIOD + r"|" + _MONEY + r"|\d+배)"
+        span = to and re.search(r"(" + amount + r") ?이상 ?(" + amount + r") ?이하(?:의)? ?(?:[가-힣]{1,6} ?)?$", before)
+        value = to and re.search(r"(" + amount + r")(?:의)? ?(?P<bound>이상|이하|이내)?(?:의)? ?(?:[가-힣]{1,6})?$", before)
+        if span:
+            p.update(min=span[1], max=span[2], mode="range")
+        elif value:
             p["value"] = value[1]
-            p["mode"] = "at_least" if value["least"] else "exact"
+            p["mode"] = {"이상": "at_least", "이하": "up_to", "이내": "up_to", None: "exact"}[value["bound"]]
         why = "no replacement sanction" if not to else ""
     elif kind == "base_amount":
         m = re.search(r"(?P<of>[^.,]*?(?:금액|액|량|수입|매출|가격|면적|수))(?:은|는|이란) (?P<basis>[^.]+?)(?:을|를) "
@@ -303,8 +352,9 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         if not re.search(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|한정|에만|해서만", quote):
             why = "no words that exclude"
     elif kind == "reference":
+        rest = _DEROGATION.sub(" ", quote)
         ref = r"(" + rules.REF + r"(?: ?\[?별표(?: ?\d+)?(?:의 ?\d+)?\]?(?: 제\d+호)?)?)"
-        m = re.search(ref + r"(?:을|를)? ?(?:준용|에 따|의 예|에서 정)", quote) or re.search(ref, quote)
+        m = re.search(ref + r"(?:을|를)? ?(?:준용|에 따|의 예|에서 정)", rest) or re.search(ref, rest)
         p = {"ref": m[1]} if m else {}
         why = "" if m else "no provision named"
     else:
@@ -315,6 +365,32 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
 
 
 # ---- one sentence ---------------------------------------------------------------------------------------------------
+_NUMERIC = ("fraction", "value", "min", "max", "years", "months", "month_days", "per", "add", "below")
+
+
+def _check_numbers(text: str, mapped: list[tuple[dict, str]]) -> None:
+    """A numeric parameter stands in the words of its rule; the numbers of a sanction rule end up in a parameter."""
+    def numbers(params: dict) -> set[Fraction]:
+        return set().union(set(), *({record_number(v)} if "/" in v else sentence_numbers(v, words=False)
+                                    for k, v in params.items() if k in _NUMERIC))
+
+    held = set().union(set(), *(numbers(r["params"]) for r, _ in mapped))
+    for rec, quote in mapped:
+        kind, p = rec["kind"], rec["params"]
+        written = {k: v for k, v in p.items() if k in _NUMERIC and v not in quote}
+        absent = numbers(written) - sentence_numbers(quote)
+        if absent and not (kind in ("reduction", "aggravation") and p.get("mode")):   # a shared number: checked there
+            rec["_note"].append(("quote", "a number is not in the words of the rule"))
+        if kind not in ("reduction", "aggravation", "replacement"):
+            continue
+        rest = _ASIDE.sub(" ", quote)
+        for phrase in [c["text"] for c in rec["conditions"] + rec.get("unless", [])]:
+            rest = rest.replace(phrase, " ")
+        figures = sentence_numbers(re.sub(r"\d+차", " ", rest), words=False)      # "1차" names a step
+        if figures - held:
+            rec["_note"].append(("unplaced", "a number of the rule is in no parameter"))
+        elif figures and kind != "replacement" and not (p.get("fraction") or p.get("value")) and not rec["_note"]:
+            rec["_note"].append(("unplaced", "the rule has no amount although its words state one"))
 def _phrases(raw: dict) -> list[str]:
     return [*(raw.get("conditions") or []), *(raw.get("except") or []), raw.get("limit") or ""]
 
@@ -324,6 +400,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
     records, refused = [], []
     stated = sentence_numbers(text)
     left = (reading.get("left") or "").strip()
+    mapped: list[tuple[dict, str]] = []                    # record, its quote
+    aside: list[str] = []                                  # what "X에도 불구하고" sets aside
     for raw in reading.get("rules") or []:
         kind, quote = raw.get("kind"), raw.get("quote") or ""
         numbers = [(n, record_number(str(n))) for n in raw.get("number") or []]
@@ -334,6 +412,9 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             refused.append({"check": "number", "kind": kind, "detail": ", ".join(map(str, absent))})
         elif not quote or any(x not in text for x in [quote, *_phrases(raw)]):
             refused.append({"check": "not_copied", "kind": kind, "detail": quote[:80]})
+        elif kind == "reference" and _DEROGATION.search(quote) \
+                and not re.search(rules.REF, _DEROGATION.sub(" ", quote)):
+            aside.append(_DEROGATION.search(quote)[0])
         else:
             params, scope, why = _params(kind, raw, quote, text)
             limit, note = None, []
@@ -363,13 +444,19 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             if not rec["unless"]:
                 del rec["unless"]
             records.append(rec)
+            mapped.append((rec, quote))
+    _check_numbers(text, mapped)
+    for rec in records:
+        if m := _DEROGATION.search(text):
+            rec["sets_aside"] = m[0]
+    refused += [{"check": "derogation", "kind": "reference", "detail": d} for d in aside]
     reasons: list[tuple[str, str]] = []
     if left:
         reasons.append(("left", left))
     if records or refused:
         held = [x for raw in reading.get("rules") or [] for x in _phrases(raw)] + [left]
         reasons += [("clause", c) for c in uncovered(text, held)]
-    if refused:
+    if any(r["check"] != "derogation" for r in refused):
         reasons.append(("refused", "a record of the sentence was refused"))
     return records, reasons, refused
 
