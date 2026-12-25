@@ -150,7 +150,11 @@ def judge_signals(run_dir: Path, run: str) -> list[dict]:
             if not ln.strip():
                 continue
             v = json.loads(ln)
-            unit = (key.get(v["packet_id"]) or {}).get("unit_id")
+            entry = key.get(v["packet_id"]) or {}
+            # a packet whose reading was altered on purpose says nothing about the unit; a key without `variant` is older
+            if entry.get("variant", "orig") != "orig":
+                continue
+            unit = entry.get("unit_id")
             k = uid_key(unit or "")
             if not k:
                 continue
