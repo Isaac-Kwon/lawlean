@@ -77,6 +77,16 @@ def test_a_total_row_is_data_and_code_columns_are_not_values():
     assert [c["value"]["type"] for c in got["tables"][0]["cells"] if c["value"]] == ["rate"]
 
 
+def test_unit_at_the_end_of_a_long_cell_and_a_label_row_before_data():
+    w = "1. 일반기준 " + "가" * 300 + " 2. 개별기준 (단위: 만원)"
+    got = tables.type_annex([table([[w, w, w], ["위반행위", "과태료 금액", "과태료 금액"], ["위반행위", "1차 위반", "2차 위반"],
+                                    ["가. 다음의 경우", "", ""], ["1) 미신고", "30", "50"]],
+                                   {(0, 1), (0, 2), (1, 2), (2, 0)})])
+    cells = [c for t in got["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert [c["value"]["value"] for c in cells] == ["300000", "500000"]
+    assert cells[0]["columns"] == ["과태료 금액", "1차 위반"]
+
+
 def test_equations_are_marked_not_read():
     ns = 'xmlns:hs="a" xmlns:hp="b"'
     xml = f'<hs:sec {ns}><hp:p><hp:run><hp:t>산식 </hp:t><hp:equation><hp:script>a over b</hp:script></hp:equation></hp:run></hp:p></hs:sec>'

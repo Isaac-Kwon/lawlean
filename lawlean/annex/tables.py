@@ -154,7 +154,8 @@ def type_annex(blocks: list[dict]) -> dict:
         nonlocal mode, unit, unit_age
         if not s:
             return
-        got = values.declared_unit(s) if "단위" in s and len(s) < 200 else None
+        # a long cell of general rules ends with the unit of the table below it: "... 2. 개별기준 (단위: 만원)"
+        got = values.declared_unit(s if len(s) < 200 else s[-30:]) if "단위" in s else None
         if got:
             unit, unit_age = got, 0
         if RE_NOTE.match(s):
