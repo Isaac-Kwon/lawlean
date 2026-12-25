@@ -69,3 +69,17 @@ def test_a_relative_subject_ends_the_shared_scope():
 
 def test_an_embedded_question_keeps_no_modality():
     assert first("장관은 사업자가 시설을 유지하고 있는지 여부를 확인하여야 한다.") == "declarative"
+
+
+@pytest.mark.parametrize("sentence, mod", [
+    ("제조자는 폐기물의 발생을 억제하고 재활용을 촉진하기 위하여 평가 체계를 구축할 수 있다.", "declarative"),
+    ("장관은 홍보를 지원하거나 행사를 기념하기 위하여 화폐의 발행을 요청할 수 있다.", "declarative"),
+    ("기관은 현장을 확인하고, 피해를 예방하기 위하여 필요한 조치를 하여야 한다.", "obligation"),
+    ("장관은 보고를 하게 하거나 자료를 제출하도록 명할 수 있다.", "may"),
+])
+def test_a_clause_inside_a_purpose_keeps_no_modality(sentence, mod):
+    assert first(sentence) == mod
+
+
+def test_the_same_verb_done_through_another_is_a_choice_not_a_purpose():
+    assert first("장관은 우수기관을 우대하거나 우대하도록 관계 기관에 요청할 수 있다.") == "may"

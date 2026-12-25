@@ -345,19 +345,42 @@ def _joined_modality(parts: list[tuple[str, str]], chunk: list[int], i: int) -> 
     return None
 
 
-def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int, cond: str = "") -> bool:
+# the next piece is a short purpose: "A하고 B하기 위하여"; for -거나 also "B하기 위한" and "A하거나 B하도록",
+# but not "A하거나 B하도록 하여야", where 도록 is a causative and A is a choice of its own
+_PURPOSE_WORD = r"(?:(?!이를|이에|이의|그\s|필요|이\s)[^\s,]+\s)"
+_PURPOSE_OR = re.compile(r"^" + _PURPOSE_WORD + r"{0,4}?[^\s,]*기\s(?:위하여|위해|위한)(?=[\s,])"
+                         r"|^(?:(?![^\s]*[을를]\s)[^\s,]+\s)?[^\s,]*도록(?=[\s,])(?!,?\s*[하한할함해])")
+_PURPOSE_AND = re.compile(r"^" + _PURPOSE_WORD + r"{0,2}?[^\s,]*기\s(?:위하여|위해)(?=[\s,])")
+
+
+def _in_purpose(text: str, later: str, rx: re.Pattern) -> bool:
+    m = rx.match(later)
+    if not m or _SUBJECT.search(m.group(0)):
+        return False
+    # "우대하거나 우대하도록 요청": the same verb done oneself or through another is a choice
+    again = re.search(r"([^\s]+)하도록$", m.group(0))
+    return not (again and text.rstrip(". ").endswith(again.group(1) + "한다"))
+
+
+def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int, cond: str = "",
+                  commas: frozenset[int] = frozenset()) -> bool:
     """True when clause i belongs to a condition or a modifier and not to the last predicate's scope. Only three signs count:
     it is joined by -거나 and a condition or a relative subject opens before the next predicate that has a modality of its
-    own; it is the "-고" of "-고 있는"; or it reports a past fact or "…이 아니다" (the "-고 / -며" of a ground)."""
+    own; it is coordinated inside a purpose (…하기 위하여); it is the "-고" of "-고 있는"; or it reports a past fact or "…이 아니다" (the "-고 / -며" of a ground)."""
     while i + 1 < len(parts) and chunk[i + 1] == chunk[i]:     # the nouns of one "A 또는 B하고" join as the last one does
         i += 1
     text, conj = parts[i]
     if conj == "and":
         if _PAST_OR_STATE.search(text):
             return True
-        return i + 1 < len(parts) and bool(_AUX_ADNOMINAL.match(parts[i + 1][0]))
+        if i + 1 >= len(parts):
+            return False
+        later = parts[i + 1][0]
+        return bool(_AUX_ADNOMINAL.match(later)) or chunk[i] not in commas and _in_purpose(parts[i][0], later, _PURPOSE_AND)
     if conj != "or" or _main_choice(parts, cond, i):
         return False
+    if i + 1 < len(parts) and _in_purpose(parts[i][0], parts[i + 1][0], _PURPOSE_OR):
+        return True
     first = True
     for j in range(i + 1, len(parts)):
         later = parts[j][0]
@@ -387,6 +410,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         actor, body = m.group("actor"), body[m.end():]
     pts = [] if _RX["definition"].search(s) else _split_points(body)   # "X란 … 말한다": the body is one noun phrase
     raw, cur = [], 0
+    commas = frozenset(n for n, (_, end, _) in enumerate(pts) if body[:end].rstrip().endswith(","))
     for a, end, conj in pts:
         raw.append((body[cur:end].strip(" ,"), conj))
         cur = end
@@ -421,7 +445,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
         if mod == "declarative" and i < len(parts) - 1 and last_mod and conj in ("and", "or", "seq"):
             joined = _joined_modality(parts, chunk, i) if conj == "or" else None
-            if joined or (last_mod and last_mod != "declarative" and not _in_condition(parts, chunk, i, cond)):
+            if joined or (last_mod and last_mod != "declarative" and not _in_condition(parts, chunk, i, cond, commas)):
                 mod = joined or last_mod
                 shared.append("mod")
         fr = slot_frame(t)
