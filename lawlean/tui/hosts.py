@@ -54,6 +54,16 @@ TEXT = {
     "stop_remote": ("Stop the daemon on {host}? Its running jobs become interrupted.",
                     "{host} 의 데몬을 종료할까요? 실행 중인 작업은 interrupted 가 됩니다."),
     "stopped_remote": ("daemon on {host} stopped", "{host} 의 데몬을 종료함"),
+    "unknown_plan": ("No answer: it is not known whether the plan was queued. Pressing s again is safe, "
+                     "it is not queued twice.\n{why}",
+                     "응답이 없어 계획이 대기열에 들어갔는지 알 수 없습니다. s 를 다시 눌러도 두 번 들어가지 않으니 안전합니다.\n{why}"),
+    "unknown_job": ("No answer: it is not known whether the job was queued. Submitting the same form again is safe, "
+                    "it is not queued twice.\n{why}",
+                    "응답이 없어 작업이 대기열에 들어갔는지 알 수 없습니다. 같은 양식을 다시 제출해도 두 번 들어가지 않으니 안전합니다.\n{why}"),
+    "unknown_chain": ("No answer: it is not known whether step {step} was queued. Starting {name} again is safe, "
+                      "it goes on from that step and does not queue it twice.\n{why}",
+                      "응답이 없어 {step} 단계가 대기열에 들어갔는지 알 수 없습니다. {name} 을(를) 다시 실행하면 "
+                      "그 단계부터 이어지며 두 번 들어가지 않으니 안전합니다.\n{why}"),
 }
 
 
