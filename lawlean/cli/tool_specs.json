@@ -3597,6 +3597,132 @@
    }
   }
  },
+ "scripts/annot_import.py": {
+  "description": "NM1: import the label studies into the span-keyed annotation store (docs/contracts/annot.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "study",
+    "flags": [
+     "--study"
+    ],
+    "help": "the cannot-form study run (hits, packets, labels)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "study",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "agree",
+    "flags": [
+     "--agree"
+    ],
+    "help": "the second labelling run of that study",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "agree",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "other",
+    "flags": [
+     "--other"
+    ],
+    "help": "the run that sub-classified the label 'other'",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "other",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "modal_labels",
+    "flags": [
+     "--modal-labels"
+    ],
+    "help": "the sense labelling run of the modal study",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "modal_labels",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/batch_recover.py": {
   "description": "Recover Message Batch results from the Anthropic account. Owner-only tool: `list` and `fetch-all` need",
   "options": [],
@@ -7020,15 +7146,15 @@
       "choices": null,
       "count": false,
       "default": 0,
-      "dest": "mutants",
+      "dest": "mutants_per_op",
       "flags": [
-       "--mutants"
+       "--mutants-per-op"
       ],
-      "help": "add N seeded altered copies as extra packets",
+      "help": "add up to N seeded altered copies per mutation operator (30 or more for calibration)",
       "many": false,
       "metavar": null,
       "multiple": false,
-      "name": "mutants",
+      "name": "mutants_per_op",
       "positional": false,
       "required": false,
       "type": "int"
@@ -9543,6 +9669,274 @@
    }
   ],
   "subcommands": {}
+ },
+ "scripts/modality_diff.py": {
+  "description": "NM3: what the modality detector says on every clause of the pinned corpus, and the difference between two such runs.",
+  "options": [],
+  "subcommands": {
+   "diff": {
+    "description": "",
+    "help": "compare two snapshot runs",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "before",
+      "flags": [
+       "--before"
+      ],
+      "help": "snapshot run directory before the change",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "before",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "after",
+      "flags": [
+       "--after"
+      ],
+      "help": "snapshot run directory after the change",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "after",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261225,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "sampling seed",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 40,
+      "dest": "per_change",
+      "flags": [
+       "--per-change"
+      ],
+      "help": "distinct clauses sampled per changed class pair",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "per_change",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out_dir",
+      "flags": [
+       "--out-dir"
+      ],
+      "help": "write the files here instead of a new run (trial, no manifest)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the progress screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "score": {
+    "description": "",
+    "help": "agreement of the detector with the labels of an annotation store, per tier and source",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "store",
+      "flags": [
+       "--store"
+      ],
+      "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "store",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 8,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "scan processes",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out_dir",
+      "flags": [
+       "--out-dir"
+      ],
+      "help": "write the files here instead of a new run (trial, no manifest)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the progress screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "snapshot": {
+    "description": "",
+    "help": "record the class of every clause of the pinned corpus",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "limit",
+      "flags": [
+       "--limit"
+      ],
+      "help": "read only the first N law files (trial)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "limit",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 8,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "scan processes",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out_dir",
+      "flags": [
+       "--out-dir"
+      ],
+      "help": "write the files here instead of a new run (trial, no manifest)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the progress screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
  },
  "scripts/numeric_ranges.py": {
   "description": "Numeric variance and hierarchy ranges (XK11+XK13). Reads, never calls a model.",

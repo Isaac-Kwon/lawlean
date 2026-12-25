@@ -9,6 +9,7 @@
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | 조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함) |
 | [`annex-refs`](#analysis-annex-refs) | 공식 목록에 없는 별표와 서식 번호 인용 (F1) |
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | 과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조 |
+| [`annot-import`](#analysis-annot-import) | 양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1) |
 | [`base-vocab`](#analysis-base-vocab) | 말뭉치에서 기본 어휘로 가는 링크 |
 | [`base-vocab-build`](#analysis-base-vocab-build) | 기본 어휘 파일 만들기 |
 | [`cannot-study`](#analysis-cannot-study) | 법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1) |
@@ -50,6 +51,9 @@
 | [`law-dates`](#analysis-law-dates) | 고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | 법령 특유의 구조와 점검 |
 | [`modal-study`](#analysis-modal-study) | 하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3) |
+| [`modality-diff`](#analysis-modality-diff) | 두 기록 사이에서 달라진 양태 분류를 건수, 예시, 시드 표본과 함께 냄 (NM3) |
+| [`modality-score`](#analysis-modality-score) | 글자 범위로 식별한 라벨 저장소에 대해 분류별 양태 판정기의 정밀도와 재현율을 라벨 등급별로 냄 (NM3) |
+| [`modality-snapshot`](#analysis-modality-snapshot) | 고정한 legalize-kr 본문의 모든 절에 양태 판정기가 붙이는 분류를 기록함 (NM3) |
 | [`numeric-ranges`](#analysis-numeric-ranges) | 대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13) |
 | [`numeric-ranges-sample`](#analysis-numeric-ranges-sample) | 수치 범위 실행에서 분류별 30건을 시드로 뽑아 독립 판정자에게 넘길 표본을 만듦 (XK11+XK13) |
 | [`official-aliases`](#analysis-official-aliases) | 공식 법령 약칭 사전을 만들고 그래프의 인용과 대조 (C1) |
@@ -291,6 +295,35 @@ lawlean-cli analysis annex-sanction-tables --job
 | `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annot-import` { #analysis-annot-import }
+
+양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annot-import">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis annot-import
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--study` | `string` |  |  | 자유 입력 (text) | '수 없다' 연구 실행(발견 목록, 묶음, 라벨)을 지정합니다. |
+| `--agree` | `string` |  |  | 자유 입력 (text) | 그 연구의 두 번째 라벨링 실행을 지정합니다. |
+| `--other` | `string` |  |  | 자유 입력 (text) | 'other' 라벨을 세분류한 실행을 지정합니다. |
+| `--modal-labels` | `string` |  |  | 자유 입력 (text) | 양태 연구의 의미 라벨링 실행을 지정합니다. |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -913,7 +946,7 @@ lawlean-cli analysis codes-judge-packets --units <UNITS>
 | `--texts` | `string` |  |  | 자유 입력 (text) | 단위 id와 본문을 담은 jsonl 파일입니다. 없으면 각 기록의 본문 필드를 씁니다. |
 | `--seed` (공통) | `integer` | `20261222` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
 | `--fraction` | `number` | `0.1` |  | 자유 입력 (number) | 층마다 뽑을 단위의 비율을 지정합니다(기본 0.10). |
-| `--mutants` | `integer` | `0` |  | 자유 입력 (number) | 시드로 만든 변형본 N개를 묶음에 더합니다. |
+| `--mutants-per-op` | `integer` | `0` |  | 자유 입력 (number) | 변형 연산마다 시드로 만든 변형본을 최대 N개 더합니다(보정에는 30개 이상). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -1561,6 +1594,86 @@ lawlean-cli analysis modal-study
 | `--include-cannot` | `boolean` | `false` |  | 켜고 끄는 스위치 | 불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함). |
 | `--replaces` | `string` |  |  | 자유 입력 (text) | 이 실행이 대체하는 이전 양태 연구의 실행 id. 매니페스트 params의 `replaces`에 기록됩니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 한 줄씩 상태를 출력합니다(기본값). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis modality-diff` { #analysis-modality-diff }
+
+두 기록 사이에서 달라진 양태 분류를 건수, 예시, 시드 표본과 함께 냄 (NM3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.modality-diff">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis modality-diff --before <BEFORE> --after <AFTER>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--before` | `path` |  | 예 | 자유 입력 (path) | 변경 전 기록의 실행 디렉터리를 지정합니다. |
+| `--after` | `path` |  | 예 | 자유 입력 (path) | 변경 후 기록의 실행 디렉터리를 지정합니다. |
+| `--seed` | `integer` | `20261225` |  | 자유 입력 (number) | 표본 추출의 시드. |
+| `--per-change` | `integer` | `40` |  | 자유 입력 (number) | 바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis modality-score` { #analysis-modality-score }
+
+글자 범위로 식별한 라벨 저장소에 대해 분류별 양태 판정기의 정밀도와 재현율을 라벨 등급별로 냄 (NM3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.modality-score">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis modality-score --store <STORE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--store` | `path` |  | 예 | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 읽기 프로세스 수를 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis modality-snapshot` { #analysis-modality-snapshot }
+
+고정한 legalize-kr 본문의 모든 절에 양태 판정기가 붙이는 분류를 기록함 (NM3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.modality-snapshot">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis modality-snapshot
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 앞의 N개 법령 파일만 읽습니다(시험용). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 읽기 프로세스 수를 지정합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -3260,7 +3373,7 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (준용 치환이 든 mutatis.jsonl) |
 | `--budget` | `integer` | `20000` |  | 자유 입력 (number) | 묶음 하나의 최대 크기 (바이트) |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
@@ -3295,7 +3408,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | 종속 대상을 몇 단계까지 따라갈지 |
 | `--cap` | `integer` | `300` |  | 자유 입력 (number) | 조문마다 나열하는 항목의 최대 수 |
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 별도 스캔과 대조할 조문 uid. 여러 개면 반복 |
@@ -3328,7 +3441,7 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--kind` | `string` | `statute` |  | 다음 중 하나 `ministerial`, `ordinance`, `presidential`, `statute` | 초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다. |
 | `--parent` | `string` |  |  | 자유 입력 (text) | 초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다. |
 | `--show` | `boolean` | `false` |  | 켜고 끄는 스위치 | 실행이 끝나면 점검 결과를 화면에 출력합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -3355,7 +3468,7 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (sanctions.jsonl) |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
 | `--export` | `string` | `md` |  | 다음 중 하나 `md`, `docx`, `both`, `none` | JSON 옆에 쓸 시트 파일 |
@@ -3385,7 +3498,7 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조문 또는 단위 uid. 여러 번 지정할 수 있습니다 |
 | `--text` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조항 텍스트. 여러 번 지정할 수 있습니다 |
 | `--queries` | `path` |  |  | 자유 입력 (path) | 한 줄에 uid 하나 또는 텍스트 하나가 든 파일 |
@@ -3818,7 +3931,7 @@ lawlean-cli analysis tax-chain
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--status` | `string` | `in_force` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 읽을 본문: `in_force`(기본, 이후 시행 판은 따로 나열하고 읽지 않음), `all`(고정본 그대로), `not_yet_effective`(시행 전 본문만). |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부를 가르는 기준일 YYYY-MM-DD(기본은 말뭉치 고정일 2026-12-09). |
 | `--overlay` | `path` |  |  | 자유 입력 (path) | 현행 본문 덧씌움 디렉터리(기본 <data>/collection/inforce-20261209). 고정본의 시행일이 기준일보다 늦을 때 씁니다. |
@@ -3872,7 +3985,7 @@ lawlean-cli analysis tax-ops
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--no-companions` | `boolean` | `false` |  | 켜고 끄는 스위치 | 관련 법령 없이 시범 대상인 소득세법만 읽습니다. |
 | `--sample-n` | `integer` | `20` |  | 자유 입력 (number) | 독립 판정자에게 줄 표본의 문장 수입니다. |
 | `--seed` | `integer` | `20261219` |  | 자유 입력 (number) | 표본의 시드 |

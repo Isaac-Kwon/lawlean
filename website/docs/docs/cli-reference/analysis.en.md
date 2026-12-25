@@ -9,6 +9,7 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | Ordinance fines above the 1,000만원 ceiling, in the text and the annexes |
 | [`annex-refs`](#analysis-annex-refs) | References to annex numbers that are not listed (F1) |
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
+| [`annot-import`](#analysis-annot-import) | Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1) |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
 | [`base-vocab-build`](#analysis-base-vocab-build) | Build the base vocabulary files |
 | [`cannot-study`](#analysis-cannot-study) | Every '<verb> 수 없다' form of the pinned corpus by the verb it attaches to, with labelling packets (HS1; the cannot modality of modal-study) |
@@ -50,6 +51,9 @@ Rule-based analyses over the corpus and the graph.
 | [`law-dates`](#analysis-law-dates) | Date table of the pinned snapshot and date-based queries (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
 | [`modal-study`](#analysis-modal-study) | Clause-final predicates of every modality of the harness (`prohibition`, `cannot`, `obligation`, `may`, `negation`, `deeming`, `presumption`, `declarative`) by verb, a seeded stratified sample, labelling packets and an open-coding sample per modality (HS3) |
+| [`modality-diff`](#analysis-modality-diff) | Changed modality classes between two snapshots, with counts, examples and a seeded sample (NM3) |
+| [`modality-score`](#analysis-modality-score) | Precision and recall of the modality detector per class against a span-keyed label store, per tier (NM3) |
+| [`modality-snapshot`](#analysis-modality-snapshot) | Record the class the modality detector gives every clause of the pinned legalize-kr text (NM3) |
 | [`numeric-ranges`](#analysis-numeric-ranges) | Decree values against the statutory range on delegation edges, and per-concept distributions split by in-force status (XK11+XK13) |
 | [`numeric-ranges-sample`](#analysis-numeric-ranges-sample) | Seeded sample of 30 items per class from a numeric-ranges run, for an independent judge (XK11+XK13) |
 | [`official-aliases`](#analysis-official-aliases) | Official short law names against the graph (C1) |
@@ -291,6 +295,35 @@ lawlean-cli analysis annex-sanction-tables --job
 | `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-import` { #analysis-annot-import }
+
+Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-import">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-import
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--study` | `string` |  |  | free text | the cannot-form study run (`hits`, `packets`, `labels`) |
+| `--agree` | `string` |  |  | free text | the second labelling run of that study |
+| `--other` | `string` |  |  | free text | the run that sub-classified the label 'other' |
+| `--modal-labels` | `string` |  |  | free text | the sense labelling run of the modal study |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -913,7 +946,7 @@ lawlean-cli analysis codes-judge-packets --units <UNITS>
 | `--texts` | `string` |  |  | free text | jsonl of {unit_id, text}; else each record's `text` field |
 | `--seed` (common) | `integer` | `20261222` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--fraction` | `number` | `0.1` |  | free number | share of the units to sample, per stratum (default 0.10) |
-| `--mutants` | `integer` | `0` |  | free number | add N seeded altered copies as extra packets |
+| `--mutants-per-op` | `integer` | `0` |  | free number | add up to N seeded altered copies per mutation operator (30 or more for calibration) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -1561,6 +1594,86 @@ lawlean-cli analysis modal-study
 | `--include-cannot` | `boolean` | `false` |  | switch | also sample and pack the cannot modality (done by HS1) |
 | `--replaces` | `string` |  |  | free text | run id of an earlier modal study this run replaces (recorded in the manifest params as `replaces`) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis modality-diff` { #analysis-modality-diff }
+
+Changed modality classes between two snapshots, with counts, examples and a seeded sample (NM3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.modality-diff">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis modality-diff --before <BEFORE> --after <AFTER>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--before` | `path` |  | yes | free path | snapshot run directory before the change |
+| `--after` | `path` |  | yes | free path | snapshot run directory after the change |
+| `--seed` | `integer` | `20261225` |  | free number | sampling seed |
+| `--per-change` | `integer` | `40` |  | free number | distinct clauses sampled per changed class pair |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis modality-score` { #analysis-modality-score }
+
+Precision and recall of the modality detector per class against a span-keyed label store, per tier (NM3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.modality-score">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis modality-score --store <STORE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `path` |  | yes | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--workers` | `integer` | `8` |  | free number | scan processes |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis modality-snapshot` { #analysis-modality-snapshot }
+
+Record the class the modality detector gives every clause of the pinned legalize-kr text (NM3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.modality-snapshot">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis modality-snapshot
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--limit` | `integer` |  |  | free number | read only the first N law files (trial) |
+| `--workers` | `integer` | `8` |  | free number | scan processes |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

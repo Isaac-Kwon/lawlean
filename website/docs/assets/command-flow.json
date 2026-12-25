@@ -1138,6 +1138,7 @@
    "producers": [
     "analysis.adr-measure",
     "analysis.annex-refs",
+    "analysis.annot-import",
     "analysis.base-vocab-build",
     "analysis.cannot-study",
     "analysis.cc-status",
@@ -1173,6 +1174,9 @@
     "analysis.interp-vs-questions",
     "analysis.law-dates",
     "analysis.modal-study",
+    "analysis.modality-diff",
+    "analysis.modality-score",
+    "analysis.modality-snapshot",
     "analysis.numeric-ranges",
     "analysis.numeric-ranges-sample",
     "analysis.official-aliases",
@@ -5440,6 +5444,7 @@
    "graph.visualize-ego",
    "graph.visualize-laws",
    "analysis.adr-measure",
+   "analysis.annot-import",
    "analysis.base-vocab-build",
    "analysis.cannot-study",
    "analysis.clauses",
@@ -5459,6 +5464,9 @@
    "analysis.gosi-link",
    "analysis.law-dates",
    "analysis.modal-study",
+   "analysis.modality-diff",
+   "analysis.modality-score",
+   "analysis.modality-snapshot",
    "analysis.numeric-ranges-sample",
    "analysis.prefilter",
    "analysis.q5-corpus",
@@ -5510,6 +5518,7 @@
    "graph.visualize-ego",
    "graph.visualize-laws",
    "analysis.adr-measure",
+   "analysis.annot-import",
    "analysis.base-vocab-build",
    "analysis.cannot-study",
    "analysis.clauses",
@@ -5537,6 +5546,9 @@
    "analysis.gosi-link",
    "analysis.law-dates",
    "analysis.modal-study",
+   "analysis.modality-diff",
+   "analysis.modality-score",
+   "analysis.modality-snapshot",
    "analysis.numeric-ranges",
    "analysis.numeric-ranges-sample",
    "analysis.prefilter",
@@ -7938,6 +7950,50 @@
    "summary": "Sanction-standard annex tables: amounts against the statute's ceiling, cited articles",
    "summary_ko": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
    "target": "annex_sanction_tables"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-import",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-import",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1)",
+   "summary_ko": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
+   "target": "tool_analysis_annot_import"
   },
   {
    "env": [
@@ -11116,6 +11172,178 @@
    "summary": "Clause-final predicates of every modality of the harness (`prohibition`, `cannot`, `obligation`, `may`, `negation`, `deeming`, `presumption`, `declarative`) by verb, a seeded stratified sample, labelling packets and an open-coding sample per modality (HS3)",
    "summary_ko": "하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)",
    "target": "tool_analysis_modal_study"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.modality-diff",
+   "inputs": [],
+   "kind": "tool",
+   "name": "modality-diff",
+   "options": {
+    "after": {
+     "help": "snapshot run directory after the change",
+     "help_ko": "변경 후 기록의 실행 디렉터리를 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    },
+    "before": {
+     "help": "snapshot run directory before the change",
+     "help_ko": "변경 전 기록의 실행 디렉터리를 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--before",
+     "name": "before",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--after",
+     "name": "after",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Changed modality classes between two snapshots, with counts, examples and a seeded sample (NM3)",
+   "summary_ko": "두 기록 사이에서 달라진 양태 분류를 건수, 예시, 시드 표본과 함께 냄 (NM3)",
+   "target": "tool_analysis_modality_diff"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.modality-score",
+   "inputs": [],
+   "kind": "tool",
+   "name": "modality-score",
+   "options": {
+    "store": {
+     "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+     "help_ko": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--store",
+     "name": "store",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Precision and recall of the modality detector per class against a span-keyed label store, per tier (NM3)",
+   "summary_ko": "글자 범위로 식별한 라벨 저장소에 대해 분류별 양태 판정기의 정밀도와 재현율을 라벨 등급별로 냄 (NM3)",
+   "target": "tool_analysis_modality_score"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.modality-snapshot",
+   "inputs": [],
+   "kind": "tool",
+   "name": "modality-snapshot",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Record the class the modality detector gives every clause of the pinned legalize-kr text (NM3)",
+   "summary_ko": "고정한 legalize-kr 본문의 모든 절에 양태 판정기가 붙이는 분류를 기록함 (NM3)",
+   "target": "tool_analysis_modality_snapshot"
   },
   {
    "env": [
