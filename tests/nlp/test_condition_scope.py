@@ -47,3 +47,13 @@ def test_nouns_of_one_predicate_join_as_the_last_one_does():
 ])
 def test_the_first_of_two_main_clause_choices_keeps_the_modality(sentence, mod):
     assert [c["mod"] for c in decompose(sentence) if c["text"].endswith(("한다.", "게 한다."))][0] == mod
+
+
+def test_a_modality_inside_the_next_piece_is_found_before_a_condition():
+    cs = decompose("세무서장은 차액을 환급하거나 징수하여야 하며, 환급한 세액을 초과하여 그 차액을 징수하는 때에는 이자를 가산하여 징수하여야 한다.")
+    assert cs[0]["mod"] == "obligation"
+
+
+def test_the_class_of_another_predicate_is_not_shared_past_the_joined_one():
+    cs = decompose("장관은 금액을 가중하거나 감경할 수 있되, 가중하는 경우에도 그 금액은 500만원을 초과할 수 없다.")
+    assert cs[0]["mod"] == "may"
