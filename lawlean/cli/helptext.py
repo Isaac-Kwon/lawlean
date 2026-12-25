@@ -1644,3 +1644,16 @@ KO.update({
     "Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen).": "생성한 파일을 Lean 프로젝트(lean/Lawlean/Treaty/Gen)에도 씁니다.",
     "Run `lake build Lawlean.Treaty` in the Lean project and record the result.": "Lean 프로젝트에서 `lake build Lawlean.Treaty`를 실행하고 결과를 기록합니다.",
 })
+
+KO.update({
+    "the cannot-form study run (hits, packets, labels)": "'수 없다' 연구 실행(발견 목록, 묶음, 라벨)을 지정합니다.",
+    "the second labelling run of that study": "그 연구의 두 번째 라벨링 실행을 지정합니다.",
+    "the run that sub-classified the label 'other'": "'other' 라벨을 세분류한 실행을 지정합니다.",
+    "the sense labelling run of the modal study": "양태 연구의 의미 라벨링 실행을 지정합니다.",
+    "corpus parsing processes (1 = in this process)": "말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리).",
+    "write the files here instead of a new run (no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(매니페스트 없음).",
+    "status lines instead of the screen": "화면 대신 상태 줄을 출력합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-import": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
+})

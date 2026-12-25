@@ -1,0 +1,118 @@
+# Annotation records (`lawlean.annot/v1`)
+
+Labels attached to predicate occurrences of the pinned statute text. Produced by the stage `annot_import`
+(`scripts/annot_import.py`); read by later annotation stages. Schema: `lawlean/annot/annot_record.v1.json`, codebooks:
+`lawlean/annot/codebooks.json`, validator: `lawlean.annot.record.validate`. Labels are readings for review, not errors and
+not ground truth.
+
+## 1. The text the offsets index
+
+- Corpus: legalize-kr at the pin of `corpus.lock.json`.
+- A **unit** is a 조, 항, 호, 목, or a 부칙 block or article, as walked by `lawlean.survey.cannot.run.scan_doc`; its `uid` is the
+  id that walk gives (`lawlean/corpus/ids.py`, `lawlean/corpus/buchik.py`). Deleted units are not walked.
+- The **unit text** is that node's `text` as returned by `lawlean.corpus.parse` (amendment tags such as `<개정 …>` removed,
+  whitespace normalised; 부칙 texts keep line breaks). Child units are not part of it. It is not the Markdown file.
+- `start`, `end`: half-open offsets in Unicode code points into the unit text.
+- `text_sha256`: SHA-256 (hex) of the whole unit text in UTF-8. A parser or pin change shows as a hash that no longer
+  matches; such records must be imported again, never shifted by hand.
+- One uid can have more than one text (repeated numbering in a source file). `(uid, text_sha256)` picks the text.
+
+## 2. Key and identity
+
+- **Span key**: `(uid, start, end, text_sha256)` (`record.key_of`).
+- **Record id**: `id` = `<source>:<packet>:<pid>`, unique in a store. One record is one labelling of one label line.
+- Several records may share a key: two labellings of one line (first and second) stay two records; and where the extractor
+  split one written predicate into several lines (`지도ㆍ감독하게 할 수 있다` read once per verb), the lines of one source
+  share the span of the written words. Do not assume one record per (source, key).
+- `pid` is lineage only. It belongs to one extraction run; never key on it.
+
+## 3. Span
+
+The span is the written predicate occurrence, without the final punctuation:
+- `<verb> 수 없…`: from the verb word to the end of `없…` (`설치할 수 없다`).
+- Clause-final predicates: the words of the modal ending plus the word it attaches to (`신고하여야 한다`, `하지 아니하고`,
+  `것으로 본다`, `할 수 있다`, `하여서는 아니 된다`); for plain present clauses the last word (`결정한다`).
+- A member of a compound written with `ㆍ`: when the compound word is the verb word, the span starts at the member
+  (`설치ㆍ운영하지 아니하고` for 설치, `운영하지 아니하고` for 운영).
+- `span_text` is the unit text from `start` to `end` (it shows the text's own ending, not the rewritten clause).
+- `sentence_span`: offsets of the sentence the label line quoted.
+
+## 4. Record
+
+| Field | Content |
+|---|---|
+| `schema` | `lawlean.annot/v1` |
+| `id`, `uid`, `start`, `end`, `text_sha256`, `span_text`, `sentence_span` | §1–§3 |
+| `modality` | the ending class of the study: cannot, obligation, may, prohibition, negation, deeming, presumption, declarative (the extraction script's class, not a label) |
+| `codebook` | id in `codebooks.json`: `hs2-cannot`, `hs2c-other`, `hs5-<modality>` |
+| `tier` | `silver` \| `consensus` \| `contested` \| `owner` (§6) |
+| `facets` | §5; a facet that is not set is `null` |
+| `unset` | facet name → reason, for exactly the `null` facets |
+| `labels` | the labeller's line, verbatim values (`pid`, `label`/`kind`/`sense`, `reason`, …) |
+| `lineage` | `source`, `source_run`, `extraction_run`, `file` (workspace-relative), `line`, `packet`, `pid`, `copied_from`, `labellers: [{model, role}]`, `prompts: [{file, sha256 \| sha256_prefix}]` |
+| `match` | `{method}`: `extraction_offset` (the extraction's offset, checked against the text), `sentence_ending` (sentence, then the ending of the clause), `sentence_ending+pid` (the extraction pid chose between identical sentences) |
+
+`lineage.copied_from`: the `수 없다` studies labelled one representative per identical (sentence, verb). The label is copied
+to the other units with that sentence; `copied_from` is the representative's pid, `labels.pid` stays the representative.
+Agreement and sampling statistics must use the records with `copied_from = null`, or state how copies are weighted.
+
+## 5. Facets
+
+| Facet | Values | Set by the importer from |
+|---|---|---|
+| `function` | rule, condition, adverbial, embedded, amendment, none | HS5 `clause_function` |
+| `reading` | duty, prohibition, permission, claim, power, no_power, no_right, constitutive, bound, factual | never: the label-to-reading table is a separate, open decision |
+| `bearer`, `counterparty` | `{type, span}` or null | `bearer.type` = HS5 `actor` (no span) |
+| `frame` | list of proviso, list_item, buchik, junyong, or `["main"]` | computed from the sentence (`다만`/`단` at its start, `준용`) and the uid; not a labeller judgement |
+| `quantity` | object or null | never |
+| `sense` | string | the label of the codebook (`label`, `kind` or `sense`); read it together with `codebook` |
+
+An `hs2-cannot` sense such as `prohibition` is that codebook's label, not the `reading` facet.
+
+## 6. Tiers
+
+`silver`: one labeller. `consensus`: two labellers of **different models**, adjudicated (the validator rejects one model).
+`contested`: still split after adjudication. `owner`: audited. The importer writes only `silver`; both existing labellings
+of a line come from the same model.
+
+## 7. Sources
+
+| `source` | Run (default) | Lines |
+|---|---|---|
+| `hs2`, `hs2-second` | `…-cannot_study-2c92`, `…-cannot_agree-0d2f` | `수 없다` labels; second labelling of 10 packets |
+| `hs2c`, `hs2c-second` | `…-cannot_other-4cd0` (`labels/o*`, `labels/x_*`) | sub-kinds of `other` |
+| `hs5`, `hs5-second` | `…-modal_label-1d65` (`merged/`, `second/`) | sense labels per modality; extraction `…-modal_study-c9a2` |
+
+A later extraction has other pids; the importer locates lines by text, so labels are not tied to it.
+
+## 8. Locating, and what is not located
+
+A line is located by `uid`, then its sentence, then the ending of its clause: the verb word and the ending words before it
+must be the same, and the role (`assertion` = last clause) restricts the candidates. When more than one place fits equally
+the line is **ambiguous**; nothing is assigned to the first one. Per source, total = matched + ambiguous + unmatched.
+Ambiguous and unmatched lines are in `unmatched.jsonl`:
+`{id, source, status, reason, uid, pid, copied_from, file, line, packet, candidates, sentence, clause, labels}`.
+
+## 9. Run files
+
+| File | Content |
+|---|---|
+| `records.jsonl` | records, sorted by (uid, start, end, id) |
+| `unmatched.jsonl` | §8 |
+| `summary.json`, `summary.md` | per source: total, matched, ambiguous, unmatched (own and copied lines), methods, reasons; hashes of the label files |
+| `check_sample.tsv` | seeded sample of matches with the span marked `⟦ ⟧`, to read against the text |
+| `manifest.json` | inputs by sha256 (label and corpus files), corpus pin, code commit, command |
+
+## 10. API
+
+```python
+from lawlean.annot import store, record, corpus
+run = store.latest_run(workspace)                 # newest successful annot_import run, or None
+s = store.AnnotStore.open(run)                    # or a records.jsonl path
+s.records; s.by_uid(uid); s.by_key()              # key -> records of that span
+store.write_records(path, records)                # validated, atomic; ids unique
+record.validate(rec) -> list[str]; record.key_of(rec); record.codebooks()
+texts = corpus.unit_texts(repo, uids, workers=8)  # uid -> [unit text]
+corpus.text_of(rec, texts)                        # the unit text of a record, None when changed
+corpus.text_sha256(text)
+```
