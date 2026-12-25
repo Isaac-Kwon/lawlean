@@ -13,6 +13,7 @@ from pathlib import Path
 
 import duckdb
 
+from lawlean.corpus.parents import fix_parents
 from lawlean.graph import closure
 
 from . import pins, runs
@@ -91,6 +92,11 @@ def _load_rule_tables(con, src) -> None:
                 "try_cast(effective AS DATE), NULL, parent_uid FROM " + _json_source(path("laws"), {
                     "uid": s, "law_id": s, "mst": i, "title": s, "kind": s, "status": s, "promulgated": s,
                     "effective": s, "parent_uid": s}))
+    with path("laws").open(encoding="utf-8") as fh:                     # the file of an older run may name the wrong
+        changed = fix_parents(json.loads(line) for line in fh if line.strip())      # namesake as parent
+    for uid, key, _, new in changed:
+        if key == "parent_uid":
+            con.execute("UPDATE laws SET parent_uid = ? WHERE law_uid = ?", [new, uid])
     con.execute("INSERT INTO units SELECT uid, parent, split_part(uid, '.', 1), "
                 "nullif(regexp_extract(uid, '^[^.]+\\.A[^.]+'), ''), kind, label_ko, title, text, deleted FROM "
                 + _json_source(path("units"), {"uid": s, "parent": s, "kind": s, "label_ko": s, "title": s,

@@ -18,6 +18,7 @@ from lawlean.graph import lawgo_links
 from lawlean.platform import atomicio, dashkit, iosafe, progress, view
 
 from . import lineage
+from lawlean.corpus.parents import load_laws
 
 SNAPSHOT = lawgo_links.SNAPSHOT_FILE
 SEED = 20261215
@@ -174,7 +175,7 @@ class Job:
 
     def laws(self) -> dict[str, dict]:
         out = {}
-        for d in jsonl(self.graph / "laws.jsonl"):
+        for d in load_laws(self.graph / "laws.jsonl"):
             d.setdefault("title_norm", title_norm(d))
             out[d["uid"]] = d
         return out

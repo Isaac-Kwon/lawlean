@@ -17,6 +17,7 @@ from lawlean.platform import runs
 
 from . import compare, delegation, fill, gosi, mutatis, sanction, templates
 from .units import Article, Laws
+from lawlean.corpus.parents import load_laws
 
 LABELS = Path(__file__).resolve().parent / "labels"
 SAMPLE = 25
@@ -63,7 +64,7 @@ def penal_uid(rows: list[dict]) -> str:
 # ---------- workers ----------
 
 def init_extract(graph: str) -> None:
-    rows = list(jsonl(Path(graph) / "laws.jsonl"))
+    rows = load_laws(Path(graph) / "laws.jsonl")
     _STATE.update(laws=Laws(rows), parsed=Path(graph) / "parsed", penal=penal_uid(rows))
 
 
@@ -94,7 +95,7 @@ def init_fill(corpus: str, ml: str, repo: str) -> None:
     sys.path.insert(0, ml)
     from lawlean_ml import gate_run, triage
     from lawlean_ml.bridge import Store
-    rows = list(jsonl(Path(corpus) / "laws.jsonl"))
+    rows = load_laws(Path(corpus) / "laws.jsonl")
     _STATE.update(triage=triage, gate=gate_run, store=Store(Path(corpus)), laws=Laws(rows),
                   parsed=Path(corpus) / "parsed", penal=penal_uid(rows))
 
@@ -253,7 +254,7 @@ def run(a, view) -> Path:
 
     view.phase("rule-filled copies and the gate")
     accepted: dict[str, list] = defaultdict(list)
-    parent = {r["uid"]: r.get("parent_uid") for r in jsonl(a.corpus / "laws.jsonl")}
+    parent = {r["uid"]: r.get("parent_uid") for r in load_laws(a.corpus / "laws.jsonl")}
     with (a.answers / "sym_run" / a.name / "answers.jsonl").open(encoding="utf-8") as fh:
         for line in fh:
             if '"part": {' in line:

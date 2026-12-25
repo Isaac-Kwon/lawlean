@@ -16,6 +16,7 @@ from lawlean.export.extras import Extras
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
 from lawlean.export.sources import ROOT, Run, corpus_dir, corpus_lock, pins, sym_docs
+from lawlean.corpus.parents import load_laws
 
 SCHEMA = "lawlean.export/v2"
 # No statute text and nothing derivable: `surface` becomes `span`, `law_name` is kept only for unresolved laws.
@@ -144,7 +145,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         raise ExportError(f"{dest} is a repository; a tree with local statute text must not be written there")
     enum, graph, symrun = roles["enumerate"], roles["graph"], roles.get("sym")
     all_laws = {}
-    for row in _jsonl(enum.path / "laws.jsonl"):
+    for row in load_laws(enum.path / "laws.jsonl"):
         all_laws[row["uid"]] = row
 
     previous = json.loads((dest / "export.json").read_text(encoding="utf-8")) if (dest / "export.json").is_file() \

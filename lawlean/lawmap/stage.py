@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import build, domains as dm, inputs
+from lawlean.corpus.parents import load_laws
 
 Progress = Callable[[dict], None]
 
@@ -21,7 +22,7 @@ def run(cfg: dict, ctx: dict, progress: Progress) -> dict:
     ctx: pin, corpus_commit, code_commit, input_runs. Returns {"doc": lawmap, "counts": {...}, "used": [...]}."""
     g: Path = cfg["graph"]
     _p(progress, "laws")
-    laws = list(build.iter_jsonl(g / "laws.jsonl"))
+    laws = load_laws(g / "laws.jsonl")
     by_uid = {x["uid"]: x for x in laws}
     table = cfg["table"]
 

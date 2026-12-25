@@ -28,6 +28,7 @@ from lawlean.extract import delegation
 from lawlean.graph.refs import Ctx, declared_scopes, iter_refs
 from lawlean.graph.repair import repair
 from lawlean.survey import abbrev, complexity, delegscope, style
+from lawlean.corpus.parents import load_laws
 
 RULE = "reader_lint/1"
 VOCAB = Path(__file__).resolve().parents[2] / "vocab"
@@ -124,7 +125,7 @@ class Env:
         self.graph = graph
         self.rows: dict[str, dict] = {}
         self.names: dict[str, str] = {}
-        rows = [json.loads(ln) for ln in (graph / "laws.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+        rows = load_laws(graph / "laws.jsonl")
         for r in sorted(rows, key=lambda x: (x.get("status") == "시행", x.get("n_articles") or 0)):
             self.names[r["title_norm"]] = r["law_id"]
         self.by_id = {r["law_id"]: r for r in rows}

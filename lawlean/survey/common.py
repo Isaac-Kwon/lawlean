@@ -17,6 +17,7 @@ from lawlean.platform import runfiles
 from lawlean.platform.runfiles import resolve_run, run_id_of
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
+from lawlean.corpus import parents
 
 LATER = "not_yet_in_force"
 IN_FORCE = "in_force"
@@ -39,7 +40,7 @@ def load_laws(graph: Path) -> dict[str, dict]:
     """uid -> law record with the added fields `ministry` (first ministry or '') and `status_at_pin`."""
     at = pinned_at()
     out = {}
-    for d in jsonl(graph / "laws.jsonl"):
+    for d in parents.load_laws(graph / "laws.jsonl"):
         d["ministry"] = (d.get("ministries") or [""])[0]
         d["force"] = IN_FORCE if (d.get("effective") or "") <= at else LATER
         out[d["uid"]] = d
