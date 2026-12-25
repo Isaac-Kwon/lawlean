@@ -95,7 +95,7 @@ _NOTE = re.compile(r"<[^<>]*>|〈[^〈〉]*〉")
 
 
 def norm(s: str) -> str:
-    return re.sub(r"\W", "", html.unescape(s or ""))
+    return re.sub(r"[\W\u318d]", "", html.unescape(s or ""))          # U+318D (araea) is used as a middle dot
 
 
 def core(s: str) -> str:

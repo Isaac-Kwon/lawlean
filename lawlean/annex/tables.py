@@ -12,7 +12,8 @@ import re
 from . import values
 
 HEADER_WORDS = re.compile(r"\d차|위반")
-ORDINAL_HEAD = re.compile(r"^(번호|연번|순번|일련번호|호)$")
+# columns whose numbers name a row or a class of goods, not a quantity
+ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|^호$")
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
@@ -23,11 +24,19 @@ def tags_of(text: str) -> list[str]:
 
 
 def _rows(tbl: dict):
-    """(row index, spanning text or None): a row filled by one merged cell, or one column only."""
+    """(row index, spanning text or None): a row with one text, merged over several columns (blank cells aside) or
+    standing alone in the first column (a label such as "2. 개별기준"), a "■ law [별표 n]" line, a blank row, or any row
+    of a one-column table."""
     rows, anchor = tbl["rows"], tbl["anchor"]
     for i, r in enumerate(rows):
-        if len(set(r)) == 1 and (len(r) == 1 or sum(anchor[i]) <= 1):
-            yield i, (r[0] if any(anchor[i]) else "")
+        filled = [j for j, c in enumerate(r) if c]
+        if not filled:
+            yield i, ""
+        elif len({r[j] for j in filled}) == 1 and (len(r) == 1 or sum(anchor[i][j] for j in filled) <= 1
+                                                   and (len(filled) > 1 or filled[0] == 0)):
+            yield i, (r[filled[0]] if any(anchor[i]) else "")
+        elif r[filled[0]].startswith("■"):
+            yield i, " ".join(_distinct(r))
         else:
             yield i, None
 
@@ -41,7 +50,11 @@ def _header_count(tbl: dict, idx: list[int], inherited: bool) -> int:
     if len(idx) < 2:
         return 0
     first = rows[idx[0]]
-    if inherited and any(_typed(c) for c in first):
+    # after a label row the header above still holds, unless this row looks like a new header (short labels only)
+    if inherited and (any(_typed(c) for c in first) or any(len(c) > 15 for c in first)):
+        return 0
+    # "총계 | 67" is a row of data, "대지전압 | 150V 미만" a header of conditions
+    if any(j and (v := values.parse(c)) and v["type"] != "range" for j, c in enumerate(first)):
         return 0
     n = 1
     while n < min(len(idx) - 1, MAX_HEADER):
@@ -83,8 +96,9 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     width = len(rows[idx[0]])
     col_head = [" ".join(_distinct(h[j] for h in head if j < len(h))) for j in range(width)]
     body = idx[nh:]
-    value_col = next((j for j in range(1, width) if any(anchor[i][j] and _typed(rows[i][j]) for i in body)
-                      and not ORDINAL_HEAD.match(col_head[j].replace(" ", ""))), None)
+    ordinal = [bool(ORDINAL_HEAD.search(h.replace(" ", ""))) for h in col_head]
+    value_col = next((j for j in range(1, width) if not ordinal[j]
+                      and any(anchor[i][j] and _typed(rows[i][j]) for i in body)), None)
     n_key = value_col or 1
     cells = []
     for i in idx:
@@ -99,9 +113,11 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             if role != "header":
                 cell["row_key"] = _distinct(rows[i][k] for k in range(n_key))
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
-            if not (ORDINAL_HEAD.match(col_head[j].replace(" ", "")) and role != "header"):
+            if not (ordinal[j] and role != "header"):
                 v = values.parse(literal)
                 unit, source = values.declared_unit(col_head[j]), "header"
+                if unit is None and role == "value":
+                    unit, source = values.declared_unit(" ".join(cell["row_key"])), "row"
                 if unit is None:
                     unit, source = caption_unit, "caption"
                 if v and role != "header" and unit:

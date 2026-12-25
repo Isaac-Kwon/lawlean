@@ -86,6 +86,12 @@ def atom(text: str) -> dict | None:
         return None
     unit = m["unit"] or ""
     num = m["num"].strip()
+    if not unit and re.search(r"[십백천만억조]", num):      # "1조" is one set, not a trillion
+        return None
+    if "조" in num and unit not in MONEY_SCALE:
+        return None
+    if unit == "년" and re.fullmatch(r"(?:19|20)\d\d", num):   # a calendar year, not a period
+        return None
     if unit in MONEY_SCALE:                           # "3백만원": the scale words belong to the number
         v = _number(num) if not re.fullmatch(r"[십백천만억조]", num) else None
         if v is None and unit == "원":
@@ -145,7 +151,7 @@ def parse(text: str) -> dict | None:
         return {"type": "range", "of_kind": hi["type"], "unit": hi["unit"], "lower": {"value": lo["value"], "closed": None,
                 "word": "~"}, "upper": {"value": hi["value"], "closed": None, "word": "~"}}
     m = RE_RANGE.match(s)
-    if m:
+    if m and not m["of"].rstrip().endswith(("-", "−", "－", "+", "±", "~", "∼", "～", "<", ">", "≤", "≥")):   # a sign
         first = atom(m["a"])
         second = atom(m["b"]) if m["b"] else None
         if not first or (m["b"] and not second):

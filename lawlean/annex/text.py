@@ -66,7 +66,17 @@ def title_in(doc_text: str, title: str) -> bool | None:
     core = pinned.core(title)
     if not core:
         return None
-    return core in pinned.norm(doc_text[:3000])
+    return core in pinned.norm(doc_text[:6000])
+
+
+def head_text(blocks: list[dict]) -> str:
+    """The first text of a file with every merged cell once."""
+    out: list[str] = []
+    for b in blocks[:12]:
+        for c in ([b["text"]] if b["t"] == "p" else (c for r in b["rows"][:12] for c in r)):
+            if c and (not out or out[-1] != c):
+                out.append(c)
+    return " ".join(out)
 
 
 def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
@@ -92,7 +102,7 @@ def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
     plain = re.sub(r"⟦[^⟧]*⟧|■[^\n]*|[\s|]", "", text)
     if len(plain) - len(pinned.norm(annex.title)) < 10 and doc.objects:
         return dict(row, status="image_only" if doc.objects.get("picture") else "object_only")
-    row["title_in_file"] = title_in(text, annex.title)
+    row["title_in_file"] = title_in(head_text(doc.blocks), annex.title)
     row["text_drawn_table"] = any(b["t"] == "p" and RE_BOX.search(b["text"]) for b in doc.blocks)
     return dict(row, status="ok")
 
