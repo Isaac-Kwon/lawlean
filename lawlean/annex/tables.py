@@ -13,6 +13,8 @@ from . import values
 
 HEADER_WORDS = re.compile(r"\d차|위반")
 # columns whose numbers name a row or a class of goods, not a quantity
+# a lone first-column cell that opens a section of the annex rather than a group of rows
+SECTION = re.compile(r"^\s*(?:(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고|\(?\s*단위|[■□])")
 ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|^호$")
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
@@ -24,8 +26,8 @@ def tags_of(text: str) -> list[str]:
 
 
 def _rows(tbl: dict):
-    """(row index, spanning text or None): a row with one text, merged over several columns (blank cells aside) or
-    standing alone in the first column (a label such as "2. 개별기준"), a "■ law [별표 n]" line, a blank row, or any row
+    """(row index, spanning text or None): a row with one text, merged over several columns (blank cells aside), a
+    section label standing alone in the first column ("2. 개별기준", a "■ law [별표 n]" line), a blank row, or any row
     of a one-column table."""
     rows, anchor = tbl["rows"], tbl["anchor"]
     for i, r in enumerate(rows):
@@ -33,7 +35,7 @@ def _rows(tbl: dict):
         if not filled:
             yield i, ""
         elif len({r[j] for j in filled}) == 1 and (len(r) == 1 or sum(anchor[i][j] for j in filled) <= 1
-                                                   and (len(filled) > 1 or filled[0] == 0)):
+                                                   and (len(filled) > 1 or SECTION.match(r[filled[0]]))):
             yield i, (r[filled[0]] if any(anchor[i]) else "")
         elif r[filled[0]].startswith("■"):
             yield i, " ".join(_distinct(r))
@@ -57,11 +59,12 @@ def _header_count(tbl: dict, idx: list[int], inherited: bool) -> int:
     if any(j and (v := values.parse(c)) and v["type"] != "range" for j, c in enumerate(first)):
         return 0
     n = 1
-    while n < min(len(idx) - 1, MAX_HEADER):
+    while n < min(len(idx), MAX_HEADER):
         i, prev = idx[n], idx[n - 1]
         down = any(not anchor[i][j] and rows[i][j] and rows[i][j] == rows[prev][j] and (j == 0 or anchor[i][j - 1] is False
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
-        if any(_typed(c) for c in rows[i]) or not (down or all(HEADER_WORDS.search(c) for c in rows[i] if c)):
+        words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
+        if any(_typed(c) for c in rows[i]) or not (down or words):
             break
         n += 1
     return n
