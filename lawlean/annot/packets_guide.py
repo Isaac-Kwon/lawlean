@@ -63,7 +63,8 @@ def clean(text: str) -> str:
             keep.append(re.sub(r"(?ms)^### `note`\n.*?(?=^### |\Z)", "", part))
     out = "\n\n".join(p.strip() for p in keep if p.strip())
     out = re.sub(r"\s*Read `common\.md` once before the first packet\.", "", out)
-    out = re.sub(r"\bh[0-9a-f]{10}\b ?", "", out)                                  # line ids of the first study
+    out = re.sub(r",\s*h[0-9a-f]{10}\b|\bh[0-9a-f]{10}\b ?", "", out)             # line ids of the first study
+    out = out.replace("; when unsure use `mixed` or `other`", "")                  # doubt goes into the probabilities
     out = out.replace("`note`", "`cue`").replace(" note \"", " cue \"").replace("in the reason", "in the `cue`")
     return re.sub(r"(?m)^(#+) ", r"#\1 ", out)
 
@@ -85,7 +86,7 @@ def _answer(book: str) -> str:
     if fields:
         notes.insert(0, "The other fields belong to your first choice. Allowed values:")
     labels = ", ".join(f"`{v}`" for v in cb["values"])
-    other = "\n".join(notes)
+    other = "".join(f"{n}\n" for n in notes) + ("\n" if notes else "")
     return f"""## Your answer
 
 One JSON line per input line, in the same order, nothing else. Exactly these keys, no others:
@@ -107,9 +108,7 @@ One JSON line per input line, in the same order, nothing else. Exactly these key
 
 Labels (values of `label`): {labels}
 
-{other}
-
-Names such as `other`, `mixed` or `unclear`, where this codebook has them, are labels like the rest, with the meaning the
+{other}Names such as `other`, `mixed` or `unclear`, where this codebook has them, are labels like the rest, with the meaning the
 definitions give them. Doubt between two labels is stated in the probabilities.
 
 A line that breaks these rules is rejected as a whole; nothing is corrected for you.

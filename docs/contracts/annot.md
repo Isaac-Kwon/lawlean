@@ -158,7 +158,9 @@ values, guide files of the first labelling, answer format) and `summary.json` (c
 packet, answer file pattern `answers/<packet>.labels.jsonl`).
 
 - **Guide**: the definitions are the guide files of the first labelling, checked against the hashes in the records, with
-  the sections about its input, output and files cut and line ids removed; the answer format replaces them.
+  the sections about its input, output and files cut and line ids removed; the answer format replaces them. An
+  instruction to pick `mixed` or `other` when unsure is dropped (doubt goes into the probabilities), so these two
+  labels may be used less than in the first labelling.
 
 - **Item**: opaque id from seed, kind and record id. A packet line holds only `item`, the fields the first labeller read
   (law, kind, article, modality, sentence, clause, attached, object, subject, condition, proviso, group, role, negated,
