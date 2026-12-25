@@ -21,11 +21,12 @@ CLASSES = {"ok": ("text read", "본문을 읽음"), "deleted": ("the pinned anne
            "file_missing": ("no collected file", "파일 없음"),
            "title_mismatch": ("the official list has another annex under this number", "같은 번호에 다른 별표가 있음"),
            "unreadable": ("format not read or broken file", "읽지 못한 파일"),
-           "image_only": ("pictures and no text", "그림뿐임"), "object_only": ("equation or OLE objects and no text", "수식·개체뿐임")}
+           "image_only": ("pictures and no text", "그림뿐임"), "object_only": ("equation or OLE objects and no text", "수식·개체뿐임"),
+           "empty": ("neither text nor objects", "본문도 개체도 없음"), "error": ("reading failed", "읽는 중 오류")}
 TABLE_CLASSES = {"typed": ("at least one typed value cell", "값 칸이 하나 이상 타입됨"),
                  "conditions_only": ("typed ranges in key or header cells, no typed value cell", "조건 범위만 타입됨"),
                  "untyped": ("tables, nothing typed", "표는 있으나 타입된 칸 없음"), "no_table": ("no table part", "표 없음"),
-                 "not_read": ("no text of the annex", "본문이 없는 별표")}
+                 "not_read": ("no text of the annex", "본문이 없는 별표"), "error": ("typing failed", "타입 붙이는 중 오류")}
 CALC = re.compile("과태료|과징금|행정처분|처분\\s?기준|수수료|사용료|점용료|요금|요율|세율|비율|금액|보상|급여|수당|연금|지급|가산|감경|점수|배점|부담금|기준")
 
 
@@ -37,6 +38,12 @@ def commit_of(repo: Path) -> str:
         return ""
 
 
+def unused(dest: Path, name: str) -> None:
+    """Refuse a result directory that already holds this stage's output: an earlier output is never overwritten."""
+    if (Path(dest) / name).exists():
+        raise MissingData(f"{name} is already in {dest}; give an empty --dest")
+
+
 # ---- annex_text -----------------------------------------------------------------------------------------------
 _CTX: dict = {}
 
@@ -46,7 +53,10 @@ def _init(index: dict, files: str) -> None:
 
 
 def _one(annex: pinned.Annex) -> dict:
-    return text.read_annex(annex, _CTX["index"], _CTX["files"])
+    try:
+        return text.read_annex(annex, _CTX["index"], _CTX["files"])
+    except Exception as e:      # noqa: BLE001  (one bad annex must not stop the run)
+        return dict(text.blank_row(annex), status="error", why=f"{type(e).__name__}: {e}"[:200])
 
 
 RE_OTHER = re.compile(r"(?:「(?P<title>[^」]{1,80})」|(?<![가-힣])(?P<pre>법|영|규칙|시행령|시행규칙))\s*$")
@@ -108,6 +118,7 @@ def linked(a, annexes: dict[str, str], board: Board) -> tuple[dict[str, list[str
 
 
 def annex_text(a, cache: Cache, board: Board, dest: Path) -> None:
+    unused(dest, TEXT_FILE)
     scope = Scope(a.laws)
     corpus = Path(a.corpus)
     if not (corpus / "kr").is_dir():
@@ -198,6 +209,7 @@ def locate_input(a, name: str, given) -> Path:
 
 
 def annex_tables(a, cache: Cache, board: Board, dest: Path) -> None:
+    unused(dest, TABLES_FILE)
     scope = Scope(a.laws)
     source = locate_input(a, TEXT_FILE, a.text)
     a.extra_inputs = [Path(source).as_posix()]
@@ -209,10 +221,16 @@ def annex_tables(a, cache: Cache, board: Board, dest: Path) -> None:
         for i, r in enumerate(read_records(source)):
             if not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
                 continue
-            typed = tables.type_annex(r["blocks"]) if r["status"] == "ok" else {"tables": [], "general_rules": [], "notes": []}
-            s = tables.summary_of(typed)
-            cls = "not_read" if r["status"] != "ok" else "no_table" if not s["tables"] else \
-                "typed" if s["typed_value_cells"] else "conditions_only" if s["range_cells"] else "untyped"
+            none = {"tables": [], "general_rules": [], "notes": []}
+            why = r.get("why", "") if r["status"] == "error" else ""
+            try:
+                typed = tables.type_annex(r["blocks"]) if r["status"] == "ok" else none
+                s = tables.summary_of(typed)
+                cls = "not_read" if r["status"] != "ok" else "no_table" if not s["tables"] else \
+                    "typed" if s["typed_value_cells"] else "conditions_only" if s["range_cells"] else "untyped"
+            except Exception as e:      # noqa: BLE001  (one bad annex must not stop the run)
+                typed, s, cls, why = none, tables.summary_of(none), "error", f"{type(e).__name__}: {e}"[:200]
+            stats["annexes.error"] += cls == "error" or r["status"] == "error"
             if r["status"] != "deleted":
                 calc = bool(CALC.search(r["title"]))
                 stats["annexes"] += 1
@@ -225,11 +243,12 @@ def annex_tables(a, cache: Cache, board: Board, dest: Path) -> None:
                     if c["value"]:
                         stats[f"values.{c['value']['type']}"] += 1
             rows.append({"class": cls, "id": r["id"], "law": r["law"], "title": r["title"], "status": r["status"], **s,
-                         "general_rules": len(typed["general_rules"]), "notes": len(typed["notes"])})
+                         "general_rules": len(typed["general_rules"]), "notes": len(typed["notes"]), "why": why})
             board.tick(i + 1)
             if r["status"] == "ok":
                 yield {**{k: r[k] for k in ("id", "law_uid", "law", "level", "mst", "title", "belongs_to", "referred_by",
-                                            "source_file", "sha256", "match_method", "objects")}, "class": cls, **typed}
+                                            "source_file", "sha256", "match_method", "objects")}, "class": cls, **typed,
+                       **({"why": why} if why else {})}
 
     Path(dest).mkdir(parents=True, exist_ok=True)
     atomicio.write_jsonl(Path(dest) / TABLES_FILE, records())

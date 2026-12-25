@@ -17,7 +17,10 @@ The list of annexes is the front matter (`첨부파일`, `별표구분: 별표`)
 list (`licbyl`), and used only when the titles agree (punctuation, HTML entities, the cited-article tail and amendment
 notes aside). Otherwise the file of the pinned link is used, which `annex_fetch` downloads. `title_in_file` records
 whether the file itself shows the pinned title. Every annex has a `status`; unreadable, picture-only, equation-only,
-deleted and missing ones are counted, never dropped.
+empty, deleted and missing ones are counted, never dropped. A failure on one annex, in either stage, gives its row
+`error` with the cause, and the run goes on. `annex_fetch` asks the network, so no pipeline or preset runs it: start it
+by name. It creates files and never replaces one. No stage overwrites an earlier output: the analyses refuse a result
+directory that holds one, and `annex_fetch` renames its earlier report.
 
 `referred_by` lists the units whose text names the annex (stage 02 attachment edges), so an article leads to the annex
 and from there to a cell. A mention written as "「another law」 별표 1" or "법 별표 1" is moved to that law.
@@ -37,7 +40,9 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `action` | `등록취소`, `경고`, `시정명령` | the sanction's name |
 | `suspension` | `영업정지 1개월 15일` | action and period |
 
-`unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A cell is typed only when its
+`unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A caption unit reaches a
+column only when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
+column. A cell is typed only when its
 whole text is one value: formulas, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.

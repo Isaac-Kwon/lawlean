@@ -9,10 +9,13 @@ Every pinned annex gets a row, whatever happens: `status` is
   unreadable      the file's format is not read, or it is broken (`why`)
   image_only      the file holds pictures and no text
   object_only     the file holds equation or OLE objects and no text
+  empty           the file holds neither text nor objects
+  error           reading this annex failed (`why`); the run goes on
 `objects` counts equations, pictures and OLE objects of a read file; `text_drawn_table` says a table is drawn with box
 characters and therefore not read as a table."""
 from __future__ import annotations
 
+import html
 import re
 from pathlib import Path
 
@@ -79,13 +82,17 @@ def head_text(blocks: list[dict]) -> str:
     return " ".join(out)
 
 
-def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
-    row = {"id": annex.id, "law_uid": annex.uid, "law": annex.law, "level": annex.level, "mst": annex.mst,
+def blank_row(annex: pinned.Annex) -> dict:
+    """The row of an annex before anything is known about its file."""
+    return {"id": annex.id, "law_uid": annex.uid, "law": annex.law, "level": annex.level, "mst": annex.mst,
            "number": annex.number, "branch": annex.branch, "title": annex.title, "corpus_file": annex.file,
            "belongs_to": belongs_to(annex.uid, annex.title), "referred_by": [], "source_file": None, "sha256": None,
            "match_method": None, "title_match": None, "listed_title": None, "title_in_file": None, "format": None,
            "status": None, "why": "", "objects": {}, "text_drawn_table": False, "blocks": []}
-    import html
+
+
+def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
+    row = blank_row(annex)
     if RE_GONE.match(html.unescape(annex.title)):
         return dict(row, status="deleted")
     src = source_of(annex, index, files)
@@ -100,6 +107,8 @@ def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
         return dict(row, status="unreadable", why=f"{doc.status}: {doc.why}")
     text = doc.text()
     plain = re.sub(r"⟦[^⟧]*⟧|■[^\n]*|[\s|]", "", text)
+    if not plain and not doc.objects:
+        return dict(row, status="empty")
     if len(plain) - len(pinned.norm(annex.title)) < 10 and doc.objects:
         return dict(row, status="image_only" if doc.objects.get("picture") else "object_only")
     row["title_in_file"] = title_in(head_text(doc.blocks), annex.title)
