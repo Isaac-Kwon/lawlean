@@ -3505,6 +3505,1141 @@
      ]
     }
    ]
+  },
+  {
+   "id": "hs5-declarative",
+   "title": {
+    "en": "Plain present statements (…한다)",
+    "ko": "단순 현재형 문장(…한다)"
+   },
+   "intro": {
+    "en": "Sentences that end in the plain present. The label says what the statement does: state a purpose, define, set up an organ, fix a value, delegate, give a task.",
+    "ko": "\"…한다\", \"…이다\"로 끝나는 문장이다. 목적을 밝히는지, 정의하는지, 기관을 두는지, 값을 정하는지, 위임하는지, 일을 맡기는지를 적는다."
+   },
+   "labels": [
+    {
+     "id": "hs5-declarative/purpose_clause",
+     "name": {
+      "en": "Purpose clause",
+      "ko": "목적 규정"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The opening sentence saying what the enactment is for.",
+      "ko": "법령이 무엇을 위한 것인지 밝히는 첫 문장이다."
+     },
+     "test": {
+      "en": "Does it state the aim of the whole enactment?",
+      "ko": "법령 전체의 목적을 말하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L004605.A1",
+       "start": 0,
+       "end": 54,
+       "law": "자연공원법 시행령",
+       "article": "제1조",
+       "quote": "이 영은 「자연공원법」에서 위임된 사항과 그 시행에 관하여 필요한 사항을 규정함을 목적으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "The decree says it exists to carry out the Act.",
+        "ko": "법에서 위임한 사항과 그 시행에 필요한 사항을 규정함이 목적이라고 밝힌다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009542.A4.P2",
+       "start": 0,
+       "end": 27,
+       "law": "외국인근로자의 고용 등에 관한 법률",
+       "article": "제4조제2항",
+       "quote": "정책위원회는 다음 각 호의 사항을 심의ㆍ의결한다.",
+       "mark": "심의ㆍ의결한다",
+       "why": {
+        "en": "It gives a committee its work.",
+        "ko": "목적이 아니라 위원회의 업무를 정한다."
+       },
+       "instead": "hs5-declarative/actor_act_rule"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "declaration"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Declared, not commanded: there is nothing to violate. The formal kind is declaration.",
+       "ko": "선언일 뿐 명령이 아니어서 어길 것이 없다. 형식 종류는 선언(declaration)이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/actor_act_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/amending_text",
+     "name": {
+      "en": "Amending instruction",
+      "ko": "개정 지시문"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Text of an amending law that edits wording.",
+      "ko": "다른 법령의 글자를 바꾸거나 넣으라는 개정 지시문이다."
+     },
+     "test": {
+      "en": "Does it change the words of another text?",
+      "ko": "다른 글의 글자를 고치는 문장인가?"
+     },
+     "applies": [
+      {
+       "uid": "L010374.B19806",
+       "start": 4649,
+       "end": 4688,
+       "law": "국가재정법 시행령",
+       "article": "부칙(공포번호 19806)",
+       "quote": "제30조의4제3호중 \"「기금관리기본법」\"을 \"「국가재정법」\"으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "It replaces one quoted phrase with another.",
+        "ko": "인용한 문구를 다른 문구로 바꾼다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010482.A19",
+       "start": 107,
+       "end": 135,
+       "law": "재외국민의 교육지원 등에 관한 법률 시행령",
+       "article": "제19조",
+       "quote": "이 경우 \"관할청\"은 각각 \"교육부장관\"으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "A term is read differently for one use; no text changes.",
+        "ko": "글자를 바꾸지 않고, 적용할 때만 달리 읽는다."
+       },
+       "instead": "hs5-declarative/reference_application"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading: it edits text and rules nobody's conduct.",
+       "ko": "읽기를 두지 않는다. 행위에 대한 규칙이 아니라 글자를 고치는 것이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Says which provision governs a matter.",
+         "ko": "어떤 사항에 어느 규정을 적용하거나 준용하는지 정한다."
+        },
+        "label": "hs5-declarative/reference_application"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/reference_application"
+     ]
+    },
+    {
+     "id": "hs5-declarative/actor_act_rule",
+     "name": {
+      "en": "Someone does an act",
+      "ko": "주체의 행위"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+      "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+     },
+     "test": {
+      "en": "Is the sentence about what a particular actor does?",
+      "ko": "특정한 주체가 무엇을 하는지를 말하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001707.A66_12.P1",
+       "start": 0,
+       "end": 38,
+       "law": "출입국관리법",
+       "article": "제66조의12제1항",
+       "quote": "외국인보호위원회는 제66조의5 각 호의 사항에 대하여 심의ㆍ의결한다.",
+       "mark": "심의ㆍ의결한다",
+       "why": {
+        "en": "The committee deliberates and decides the listed matters.",
+        "ko": "외국인보호위원회가 사항을 심의·의결한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010645.A34.P2",
+       "start": 193,
+       "end": 216,
+       "law": "해양심층수의 개발 및 관리에 관한 법률 시행령",
+       "article": "제34조제2항",
+       "quote": "이 경우 소수점 둘째 자리에서 반올림한다.",
+       "mark": "반올림한다",
+       "why": {
+        "en": "It fixes how to round, not who acts.",
+        "ko": "누가 하는지가 아니라 반올림하는 방법이다."
+       },
+       "instead": "hs5-declarative/computation_or_method_rule"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading: the same form can be a duty (the body must do it) or a power (it may), so the act has to be read.",
+       "ko": "읽기를 두지 않는다. 같은 형태가 반드시 해야 하는 일일 수도, 할 수 있는 권한일 수도 있어 행위 내용을 봐야 한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how something is calculated or how a given act is carried out.",
+         "ko": "어떻게 계산할지, 어떤 방식이나 순서로 할지를 정한다."
+        },
+        "label": "hs5-declarative/computation_or_method_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/computation_or_method_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/legal_effect_or_status",
+     "name": {
+      "en": "Legal effect or status",
+      "ko": "법적 효과·지위"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Something begins, ends, passes, or a status arises, with nobody acting.",
+      "ko": "누가 따로 행위하지 않아도 권리, 의무, 지위가 생기거나 옮겨 가거나 없어진다."
+     },
+     "test": {
+      "en": "Does the law itself make the change?",
+      "ko": "법이 스스로 그 변화를 일으키는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009998.A46.P3",
+       "start": 0,
+       "end": 24,
+       "law": "치료감호 등에 관한 법률",
+       "article": "제46조제3항",
+       "quote": "시효는 피치료감호자를 체포함으로써 중단된다.",
+       "mark": "중단된다",
+       "why": {
+        "en": "Arrest interrupts the limitation period.",
+        "ko": "피치료감호자를 체포하면 시효가 중단된다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001711.A6.P8",
+       "start": 0,
+       "end": 38,
+       "law": "국가유공자 등 단체 설립에 관한 법률",
+       "article": "제6조제8항",
+       "quote": "사무총장은 회장의 지시를 받아 각 국가유공자등단체의 업무를 처리한다.",
+       "mark": "처리한다",
+       "why": {
+        "en": "A person carries out work.",
+        "ko": "사람이 업무를 처리한다."
+       },
+       "instead": "hs5-declarative/actor_act_rule"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: the effect happens by law and nobody can violate it.",
+       "ko": "효력·지위 규정이다. 효과가 법에 따라 생기며 위반할 수 없다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       },
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/actor_act_rule",
+      "hs5-declarative/fixed_value_or_attribute"
+     ]
+    },
+    {
+     "id": "hs5-declarative/content_by_list_or_annex",
+     "name": {
+      "en": "Content in a list or annex",
+      "ko": "목록·별표·서식에 맡긴 내용"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The content is given by the list that follows, an annex or a form.",
+      "ko": "내용이 다음 각 호, 별표, 별지 서식에 있다."
+     },
+     "test": {
+      "en": "Do you have to look elsewhere for the content?",
+      "ko": "내용을 보려면 다른 곳을 봐야 하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L006561.A21.P2",
+       "start": 152,
+       "end": 199,
+       "law": "교육감 소속 지방공무원 인사기록ㆍ통계 및 인사사무 처리 규칙",
+       "article": "제21조제2항",
+       "quote": "다만, 공무원 재임용에 필요한 경력증명서는 별지 제28호서식의 경력증명서로 발급한다.",
+       "mark": "발급한다",
+       "why": {
+        "en": "A certificate is issued on form No. 28.",
+        "ko": "경력증명서는 별지 제28호서식으로 발급한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009654.A19.P1",
+       "start": 0,
+       "end": 58,
+       "law": "건강기능식품에 관한 법률 시행규칙",
+       "article": "제19조제1항",
+       "quote": "법 제13조제1항 단서에 따라 건강기능식품판매업의 영업자가 매년 받아야 하는 교육시간은 2시간으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "The value is in the sentence itself.",
+        "ko": "값이 문장 안에 적혀 있다."
+       },
+       "instead": "hs5-declarative/fixed_value_or_attribute"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; the sentence by itself creates no breach. Any duty to use a form is separate.",
+       "ko": "효력·지위 규정이며 그 자체로 위반이 생기지 않는다. 서식을 써야 할 의무는 따로 정한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/fixed_value_or_attribute"
+     ]
+    },
+    {
+     "id": "hs5-declarative/fixed_value_or_attribute",
+     "name": {
+      "en": "Fixed value or attribute",
+      "ko": "정해진 값·속성"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Fixes how much, how long, when or which.",
+      "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+     },
+     "test": {
+      "en": "Does it just say what a value is?",
+      "ko": "값이 무엇인지를 말할 뿐인가?"
+     },
+     "applies": [
+      {
+       "uid": "L009654.A19.P1",
+       "start": 0,
+       "end": 58,
+       "law": "건강기능식품에 관한 법률 시행규칙",
+       "article": "제19조제1항",
+       "quote": "법 제13조제1항 단서에 따라 건강기능식품판매업의 영업자가 매년 받아야 하는 교육시간은 2시간으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "Training is two hours a year.",
+        "ko": "교육시간은 2시간으로 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L013090.A6.P4",
+       "start": 0,
+       "end": 30,
+       "law": "전국법원장회의 규칙",
+       "article": "제6조제4항",
+       "quote": "회의는 재적구성원 3분의 2 이상의 출석으로 개의한다.",
+       "mark": "개의한다",
+       "why": {
+        "en": "It sets how a meeting opens, not just a value.",
+        "ko": "값이 아니라 회의를 여는 방식이다."
+       },
+       "instead": "hs5-declarative/computation_or_method_rule"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive. A limit that must not be exceeded is a bound instead.",
+       "ko": "효력·지위 규정이다. 넘어서는 안 되는 한도라면 상한(bound)이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how something is calculated or how a given act is carried out.",
+         "ko": "어떻게 계산할지, 어떤 방식이나 순서로 할지를 정한다."
+        },
+        "label": "hs5-declarative/computation_or_method_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/computation_or_method_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/computation_or_method_rule",
+     "name": {
+      "en": "Calculation or method",
+      "ko": "계산·방법 규정"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Fixes how something is calculated or how a given act is carried out.",
+      "ko": "어떻게 계산할지, 어떤 방식이나 순서로 할지를 정한다."
+     },
+     "test": {
+      "en": "Is the news in the sentence \"how\"?",
+      "ko": "이 문장이 새로 알려 주는 것이 \"어떻게\"인가?"
+     },
+     "applies": [
+      {
+       "uid": "L013090.A6.P4",
+       "start": 0,
+       "end": 30,
+       "law": "전국법원장회의 규칙",
+       "article": "제6조제4항",
+       "quote": "회의는 재적구성원 3분의 2 이상의 출석으로 개의한다.",
+       "mark": "개의한다",
+       "why": {
+        "en": "A meeting opens when two thirds are present.",
+        "ko": "회의는 재적 3분의 2 이상의 출석으로 연다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009712.A26.P1",
+       "start": 0,
+       "end": 24,
+       "law": "공무원 성과평가 등에 관한 규정",
+       "article": "제26조제1항",
+       "quote": "경력평정점의 총점은 30점을 만점으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "A plain number is fixed.",
+        "ko": "숫자 하나를 정할 뿐이다."
+       },
+       "instead": "hs5-declarative/fixed_value_or_attribute"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it defines the method. What follows when the method is not used is set by other rules.",
+       "ko": "효력·지위 규정이다. 방법을 어긴 결과는 다른 규정이 정한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       },
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/fixed_value_or_attribute",
+      "hs5-declarative/actor_act_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/organ_establishment_and_composition",
+     "name": {
+      "en": "Organ and its members",
+      "ko": "기관 설치·구성"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Sets up an organ or post and says who sits in it.",
+      "ko": "기관이나 직위를 두고 누가 맡는지를 정한다."
+     },
+     "test": {
+      "en": "Is something being set up or staffed?",
+      "ko": "조직을 두거나 구성하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L011603.A3.P3",
+       "start": 0,
+       "end": 26,
+       "law": "중장기전략위원회 규정",
+       "article": "제3조제3항",
+       "quote": "위원장은 위원 중에서 기획예산처장관이 지명한다.",
+       "mark": "지명한다",
+       "why": {
+        "en": "The minister names the chair from among the members.",
+        "ko": "위원장은 장관이 위원 중에서 지명한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001416.A108.P1",
+       "start": 0,
+       "end": 37,
+       "law": "국회법",
+       "article": "제108조제1항",
+       "quote": "질의나 토론이 끝났을 때에는 의장은 질의나 토론의 종결을 선포한다.",
+       "mark": "선포한다",
+       "why": {
+        "en": "The chair performs a step in a meeting.",
+        "ko": "의장이 회의에서 하는 행위다."
+       },
+       "instead": "hs5-declarative/actor_act_rule"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/actor_act_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/penalty_clause",
+     "name": {
+      "en": "Penalty clause",
+      "ko": "벌칙 조항"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A sentence that sets a punishment.",
+      "ko": "처벌을 정하는 문장이다."
+     },
+     "test": {
+      "en": "Does it say what punishment follows?",
+      "ko": "어떤 처벌을 받는지를 말하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009318.A42",
+       "start": 0,
+       "end": 40,
+       "law": "전자상거래 등에서의 소비자보호에 관한 법률",
+       "article": "제42조",
+       "quote": "다음 각 호의 어느 하나에 해당하는 자는 3천만원 이하의 벌금에 처한다.",
+       "mark": "처한다",
+       "why": {
+        "en": "Those listed are punished by a fine.",
+        "ko": "해당하는 사람은 벌금에 처한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001702.A50",
+       "start": 0,
+       "end": 46,
+       "law": "상법",
+       "article": "제50조",
+       "quote": "상인이 그 영업에 관하여 수여한 대리권은 본인의 사망으로 인하여 소멸하지 아니한다.",
+       "mark": "소멸하지 아니한다",
+       "why": {
+        "en": "It says an agency survives a death; it punishes nobody.",
+        "ko": "처벌이 아니라 대리권이 소멸하지 않는다는 효과 규정이다."
+       },
+       "instead": "hs5-negation/no_legal_effect"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading of its own: the sanction is recorded separately, and the forbidden conduct is in the conditions or in another article.",
+       "ko": "읽기를 두지 않는다. 제재는 따로 기록하고, 금지되는 행위는 요건 부분이나 다른 조문에 있다."
+      },
+      "otherwise": []
+     },
+     "confused_with": [
+      "hs5-negation/no_legal_effect"
+     ]
+    },
+    {
+     "id": "hs5-declarative/delegation_to_lower_rule",
+     "name": {
+      "en": "Delegation to a lower rule",
+      "ko": "하위 법령에 위임"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Leaves details to a decree, rule or named authority.",
+      "ko": "세부 내용을 대통령령, 부령, 고시 등에 맡긴다."
+     },
+     "test": {
+      "en": "Is the content still to be written by someone else?",
+      "ko": "내용을 누군가 따로 정해야 하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009845.A17_3.P5",
+       "start": 0,
+       "end": 40,
+       "law": "녹색제품 구매촉진에 관한 법률",
+       "article": "제17조의3제5항",
+       "quote": "지원센터의 설치기준, 평가 방법 등에 필요한 사항은 대통령령으로 정한다.",
+       "mark": "정한다",
+       "why": {
+        "en": "The standards are to be set by Presidential Decree.",
+        "ko": "설치기준 등은 대통령령으로 정한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009654.A19.P1",
+       "start": 0,
+       "end": 58,
+       "law": "건강기능식품에 관한 법률 시행규칙",
+       "article": "제19조제1항",
+       "quote": "법 제13조제1항 단서에 따라 건강기능식품판매업의 영업자가 매년 받아야 하는 교육시간은 2시간으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "The value is already fixed here.",
+        "ko": "값을 여기서 바로 정한다."
+       },
+       "instead": "hs5-declarative/fixed_value_or_attribute"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive (the formal version records a delegation and makes no norm of it).",
+       "ko": "효력·지위 규정이며, 형식화에서는 위임으로만 표시하고 규범을 만들지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/fixed_value_or_attribute"
+     ]
+    },
+    {
+     "id": "hs5-declarative/term_definition_or_scope",
+     "name": {
+      "en": "Definition or scope",
+      "ko": "정의·범위"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Defines a term or draws the boundary of one.",
+      "ko": "용어를 정의하거나 범위를 넓히거나 좁힌다."
+     },
+     "test": {
+      "en": "Is it telling what a word covers?",
+      "ko": "어떤 말이 무엇을 포함하는지를 말하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L012289.A14",
+       "start": 0,
+       "end": 56,
+       "law": "생물자원관의 설립 및 운영에 관한 법률 시행령",
+       "article": "제14조",
+       "quote": "법 제22조제3항에서 \"업무 추진사항 등 대통령령으로 정하는 사항\"이란 다음 각 호의 사항을 말한다.",
+       "mark": "말한다",
+       "why": {
+        "en": "It says what a phrase in the Act means.",
+        "ko": "법의 어떤 문구가 무엇을 말하는지 정한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006561.A21.P2",
+       "start": 152,
+       "end": 199,
+       "law": "교육감 소속 지방공무원 인사기록ㆍ통계 및 인사사무 처리 규칙",
+       "article": "제21조제2항",
+       "quote": "다만, 공무원 재임용에 필요한 경력증명서는 별지 제28호서식의 경력증명서로 발급한다.",
+       "mark": "발급한다",
+       "why": {
+        "en": "It names a form to use and defines no word.",
+        "ko": "용어를 정하지 않고 서식을 가리킨다."
+       },
+       "instead": "hs5-declarative/content_by_list_or_annex"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; recorded as a definition.",
+       "ko": "효력·지위 규정이며 정의로 처리한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The content is given by the list that follows, an annex or a form.",
+         "ko": "내용이 다음 각 호, 별표, 별지 서식에 있다."
+        },
+        "label": "hs5-declarative/content_by_list_or_annex"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/content_by_list_or_annex"
+     ]
+    },
+    {
+     "id": "hs5-declarative/reference_application",
+     "name": {
+      "en": "Which rules apply",
+      "ko": "준용·적용"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Says which provision governs a matter.",
+      "ko": "어떤 사항에 어느 규정을 적용하거나 준용하는지 정한다."
+     },
+     "test": {
+      "en": "Does it send you to another rule?",
+      "ko": "다른 규정을 따르라고 가리키는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001872.A2.P1.I6",
+       "start": 84,
+       "end": 114,
+       "law": "근로기준법",
+       "article": "제2조제1항제6호",
+       "quote": "근로자가 취업한 후 3개월 미만인 경우도 이에 준한다.",
+       "mark": "준한다",
+       "why": {
+        "en": "The same applies to a worker employed for less than three months.",
+        "ko": "3개월 미만인 경우도 이에 준한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010374.B19806",
+       "start": 4649,
+       "end": 4688,
+       "law": "국가재정법 시행령",
+       "article": "부칙(공포번호 19806)",
+       "quote": "제30조의4제3호중 \"「기금관리기본법」\"을 \"「국가재정법」\"으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "Words are rewritten.",
+        "ko": "글자를 바꾼다."
+       },
+       "instead": "hs5-declarative/amending_text"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; the substance is in the provision pointed to.",
+       "ko": "효력·지위 규정이며 실제 내용은 가리킨 규정에 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Text of an amending law that edits wording.",
+         "ko": "다른 법령의 글자를 바꾸거나 넣으라는 개정 지시문이다."
+        },
+        "label": "hs5-declarative/amending_text"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/amending_text"
+     ]
+    },
+    {
+     "id": "hs5-declarative/commencement_or_transitional",
+     "name": {
+      "en": "Start date or transition",
+      "ko": "시행일·경과조치"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Says when the law starts or which cases old and new rules cover.",
+      "ko": "언제부터 시행하고 어느 사건에 어느 규정을 적용하는지 정한다."
+     },
+     "test": {
+      "en": "Is it about time between old and new law?",
+      "ko": "옛 법과 새 법 사이의 시간을 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L002058.B30975.A1",
+       "start": 0,
+       "end": 25,
+       "law": "가축전염병 예방법 시행령",
+       "article": "부칙(공포번호 30975) 제1조",
+       "quote": "이 영은 2020년 8월 28일부터 시행한다.",
+       "mark": "시행한다",
+       "why": {
+        "en": "The decree starts on 28 August 2020.",
+        "ko": "2020년 8월 28일부터 시행한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001638.A98.P2",
+       "start": 0,
+       "end": 40,
+       "law": "도로교통법",
+       "article": "제98조제2항",
+       "quote": "제1항에 따른 국제운전면허증의 유효기간은 발급받은 날부터 1년으로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "It is a licence's validity, not the law's own start.",
+        "ko": "면허의 유효기간이지 법령의 시행일이 아니다."
+       },
+       "instead": "hs5-declarative/fixed_value_or_attribute"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/fixed_value_or_attribute"
+     ]
+    },
+    {
+     "id": "hs5-declarative/other",
+     "name": {
+      "en": "Other plain statement",
+      "ko": "그 밖"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A readable plain sentence that fits none of the others.",
+      "ko": "읽을 수는 있으나 어느 항목에도 맞지 않는 문장이다."
+     },
+     "test": {
+      "en": "Does no other label fit?",
+      "ko": "다른 항목이 모두 맞지 않는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001692.A13",
+       "start": 35,
+       "end": 66,
+       "law": "형법",
+       "article": "제13조",
+       "quote": "다만, 법률에 특별한 규정이 있는 경우에는 예외로 한다.",
+       "mark": "한다",
+       "why": {
+        "en": "It only says that a special provision is an exception.",
+        "ko": "특별한 규정이 있으면 예외로 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001744.A14.P1",
+       "start": 90,
+       "end": 122,
+       "law": "관광진흥법",
+       "article": "제14조제1항",
+       "quote": "해당 여행지에 대한 안전정보가 변경된 경우에도 또한 같다.",
+       "mark": "같다",
+       "why": {
+        "en": "It applies the same rule again.",
+        "ko": "\"또한 같다\"는 준용이다."
+       },
+       "instead": "hs5-declarative/reference_application"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Says which provision governs a matter.",
+         "ko": "어떤 사항에 어느 규정을 적용하거나 준용하는지 정한다."
+        },
+        "label": "hs5-declarative/reference_application"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/reference_application"
+     ]
+    },
+    {
+     "id": "hs5-declarative/not_this_modality",
+     "name": {
+      "en": "Not a plain statement",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The script misread the ending: the clause is not a plain statement.",
+      "ko": "스크립트가 끝말을 잘못 읽었다. 단순 현재형 문장이 아니다."
+     },
+     "test": {
+      "en": "Is the ending really something else?",
+      "ko": "실제 끝말이 다른 형태인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001805.A41.P4",
+       "start": 0,
+       "end": 92,
+       "law": "식품위생법",
+       "article": "제41조제4항",
+       "quote": "제2항에도 불구하고 다음 각 호의 어느 하나에 해당하는 면허를 받은 자가 제36조제1항제3호에 따른 식품접객업을 하려는 경우에는 식품위생교육을 받지 아니하여도 된다.",
+       "mark": "된다",
+       "why": {
+        "en": "\"Need not take the training\" is a release from a duty.",
+        "ko": "\"교육을 받지 아니하여도 된다\"는 의무를 면해 주는 표현이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001416.A108.P1",
+       "start": 0,
+       "end": 37,
+       "law": "국회법",
+       "article": "제108조제1항",
+       "quote": "질의나 토론이 끝났을 때에는 의장은 질의나 토론의 종결을 선포한다.",
+       "mark": "선포한다",
+       "why": {
+        "en": "A real plain present.",
+        "ko": "실제 현재형 행위다."
+       },
+       "instead": "hs5-declarative/actor_act_rule"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading here; the line belongs to another family of labels.",
+       "ko": "여기서는 읽기를 두지 않는다. 다른 라벨 묶음에서 다룰 문장이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/actor_act_rule"
+     ]
+    },
+    {
+     "id": "hs5-declarative/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A table fragment, heading or cut sentence.",
+      "ko": "표 조각, 제목, 잘린 문장이다."
+     },
+     "test": {
+      "en": "Is there no readable rule?",
+      "ko": "읽을 수 있는 문장이 아닌가?"
+     },
+     "applies": [
+      {
+       "uid": "L009698.A15_2.P1",
+       "start": 62,
+       "end": 84,
+       "law": "외국인근로자의 고용 등에 관한 법률 시행규칙",
+       "article": "제15조의2제1항",
+       "quote": "가. 노동자 단체 나. 사용자 단체 다.",
+       "mark": "다",
+       "why": {
+        "en": "A fragment of a list with no predicate.",
+        "ko": "서술어 없이 나열만 남은 조각이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001707.A66_12.P1",
+       "start": 0,
+       "end": 38,
+       "law": "출입국관리법",
+       "article": "제66조의12제1항",
+       "quote": "외국인보호위원회는 제66조의5 각 호의 사항에 대하여 심의ㆍ의결한다.",
+       "mark": "심의ㆍ의결한다",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-declarative/actor_act_rule"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body or person does an act in the plain present; the sentence gives a task or competence.",
+         "ko": "어떤 주체가 \"…한다\"라고 적혀 있어 업무나 권한을 정한다."
+        },
+        "label": "hs5-declarative/actor_act_rule"
+       },
+       {
+        "when": {
+         "en": "Fixes how much, how long, when or which.",
+         "ko": "수, 기간, 날짜, 대상이 무엇인지를 고정한다."
+        },
+        "label": "hs5-declarative/fixed_value_or_attribute"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-declarative/actor_act_rule",
+      "hs5-declarative/fixed_value_or_attribute"
+     ]
+    }
+   ]
   }
  ],
  "paths": [
