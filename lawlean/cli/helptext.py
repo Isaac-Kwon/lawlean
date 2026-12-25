@@ -1554,6 +1554,7 @@ SUMMARY_KO.update({
     "analysis.annex-fetch": "고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기",
     "analysis.annex-text": "고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기",
     "analysis.annex-tables": "별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고",
+    "analysis.annex-rules": "별표의 일반기준·비고를 정해진 패턴으로 규칙 기록으로 읽고, 읽지 못한 문장도 표시",
     "analysis.annex-check": "타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조",
 })
 KO.update({
