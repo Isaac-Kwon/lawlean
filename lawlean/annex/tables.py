@@ -1,0 +1,198 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Typed tables of an annex, from the blocks `annex_text` wrote.
+
+A source table is cut at the rows one merged cell fills (captions, general rules, group labels): each run of ordinary
+rows is a part with header rows, key columns and value cells. A typed cell keeps its literal text and position
+(block, row, column); a cell that is not one whole value stays untyped. 일반기준 and 비고 text is attached to the parts
+with the rules it names (가중, 감경, 합산, 끝수)."""
+from __future__ import annotations
+
+import re
+
+from . import values
+
+HEADER_WORDS = re.compile(r"\d차|위반")
+ORDINAL_HEAD = re.compile(r"^(번호|연번|순번|일련번호|호)$")
+TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
+        ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
+MAX_HEADER = 4
+
+
+def tags_of(text: str) -> list[str]:
+    return [t for t, p in TAGS if p.search(text)]
+
+
+def _rows(tbl: dict):
+    """(row index, spanning text or None): a row filled by one merged cell, or one column only."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    for i, r in enumerate(rows):
+        if len(set(r)) == 1 and (len(r) == 1 or sum(anchor[i]) <= 1):
+            yield i, (r[0] if any(anchor[i]) else "")
+        else:
+            yield i, None
+
+
+def _typed(cell: str) -> bool:
+    return values.parse(cell) is not None
+
+
+def _header_count(tbl: dict, idx: list[int], inherited: bool) -> int:
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    if len(idx) < 2:
+        return 0
+    first = rows[idx[0]]
+    if inherited and any(_typed(c) for c in first):
+        return 0
+    n = 1
+    while n < min(len(idx) - 1, MAX_HEADER):
+        i, prev = idx[n], idx[n - 1]
+        down = any(not anchor[i][j] and rows[i][j] and rows[i][j] == rows[prev][j] and (j == 0 or anchor[i][j - 1] is False
+                   or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
+        if any(_typed(c) for c in rows[i]) or not (down or all(HEADER_WORDS.search(c) for c in rows[i] if c)):
+            break
+        n += 1
+    return n
+
+
+def _distinct(cells) -> list[str]:
+    out: list[str] = []
+    for c in cells:
+        if c and (not out or out[-1] != c):
+            out.append(c)
+    return out
+
+
+def _span(grid: list[list[str]], anchor: list[list[bool]], i: int, j: int) -> tuple[int, int]:
+    """(rows, columns) a merged cell covers from its first position."""
+    cs = 1
+    while j + cs < len(grid[i]) and not anchor[i][j + cs] and grid[i][j + cs] == grid[i][j]:
+        cs += 1
+    rs = 1
+    while i + rs < len(grid) and not anchor[i + rs][j] and grid[i + rs][j] == grid[i][j]:
+        rs += 1
+    return rs, cs
+
+
+def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None) -> dict:
+    """One run of ordinary rows. `header` is the header inherited from the run before, and is replaced when the run has
+    its own header rows."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    nh = _header_count(tbl, idx, bool(header))
+    own = [rows[i] for i in idx[:nh]]
+    head = own or header
+    width = len(rows[idx[0]])
+    col_head = [" ".join(_distinct(h[j] for h in head if j < len(h))) for j in range(width)]
+    body = idx[nh:]
+    value_col = next((j for j in range(1, width) if any(anchor[i][j] and _typed(rows[i][j]) for i in body)
+                      and not ORDINAL_HEAD.match(col_head[j].replace(" ", ""))), None)
+    n_key = value_col or 1
+    cells = []
+    for i in idx:
+        role_row = "header" if i in idx[:nh] else "body"
+        for j in range(width):
+            if not anchor[i][j] or not rows[i][j]:
+                continue
+            literal = rows[i][j]
+            role = "header" if role_row == "header" else "key" if j < n_key else "value"
+            rs, cs = _span(rows, anchor, i, j)
+            cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
+            if role != "header":
+                cell["row_key"] = _distinct(rows[i][k] for k in range(n_key))
+                cell["columns"] = _distinct(h[j] for h in head if j < len(h))
+            if not (ORDINAL_HEAD.match(col_head[j].replace(" ", "")) and role != "header"):
+                v = values.parse(literal)
+                unit, source = values.declared_unit(col_head[j]), "header"
+                if unit is None:
+                    unit, source = caption_unit, "caption"
+                if v and role != "header" and unit:
+                    if v["type"] == "number":
+                        got = values.apply_unit(v, unit[0], col_head[j])
+                        if got:
+                            v = dict(got, unit_from={"source": source, "text": unit[1]})
+                    elif v["type"] == "range" and v["unit"] is None:
+                        v = dict(values.apply_to_range(v, unit[0]), unit_from={"source": source, "text": unit[1]})
+                cell["value"] = v
+            cells.append(cell)
+    return {"header_rows": idx[:nh], "header_inherited": bool(header) and not own, "header": head,
+            "rows": [idx[0], idx[-1]], "width": width, "key_columns": list(range(n_key)), "cells": cells}
+
+
+RE_GENERAL = re.compile(r"일반\s?기준")
+RE_SPECIFIC = re.compile(r"개별\s?기준")
+RE_NOTE = re.compile(r"^\s*[※*]?\s*[\[〈<(]?\s*(?:비\s?고|주\s?[:：)])")
+
+
+def type_annex(blocks: list[dict]) -> dict:
+    """{"tables": [...], "general_rules": [...], "notes": [...]} of one annex."""
+    parts: list[dict] = []
+    general: list[dict] = []
+    notes: list[dict] = []
+    mode = None                                    # None | "general" | "note"
+    unit: tuple[str, str] | None = None
+    unit_age = 0
+
+    def text(block: int, row: int | None, s: str) -> None:
+        nonlocal mode, unit, unit_age
+        if not s:
+            return
+        got = values.declared_unit(s) if "단위" in s and len(s) < 200 else None
+        if got:
+            unit, unit_age = got, 0
+        if RE_NOTE.match(s):
+            mode = "note"
+        elif RE_GENERAL.search(s[:30]):
+            mode = "general"
+        elif RE_SPECIFIC.search(s[:30]):
+            mode = None
+        entry = {"block": block, "row": row, "text": s, "rules": tags_of(s)}
+        if mode == "general":
+            general.append(entry)
+            if RE_SPECIFIC.search(s[30:]):          # the general rules and "2. 개별기준" in one cell
+                mode = None
+        elif mode == "note":
+            notes.append(dict(entry, after_table=len(parts) - 1 if parts else None))
+
+    for b, block in enumerate(blocks):
+        if block["t"] == "p":
+            text(b, None, block["text"])
+            unit_age += 1
+            if unit_age > 3:
+                unit = None
+            continue
+        run: list[int] = []
+        header: list[list[str]] = []
+
+        def flush() -> None:
+            nonlocal run, header, mode
+            if not run:
+                return
+            flat = " ".join(c for i in run for c in block["rows"][i])
+            first = block["rows"][run[0]][0]
+            if RE_NOTE.match(first) or (len(run) == 1 and not any(_typed(c) for c in block["rows"][run[0]])):
+                for i in run:
+                    text(b, i, " | ".join(_distinct(block["rows"][i])))
+            else:
+                mode = None
+                part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""))
+                part.update(block=b, part=len(parts))
+                header = part["header"]
+                parts.append(part)
+            run = []
+
+        for i, spanning in _rows(block):
+            if spanning is None:
+                run.append(i)
+            else:
+                flush()
+                text(b, i, spanning)
+        flush()
+        unit = None
+    return {"tables": parts, "general_rules": general, "notes": notes}
+
+
+def summary_of(typed: dict) -> dict:
+    """Counts of one annex: value cells (not header, not key) and how many are typed."""
+    cells = [c for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
+    conditions = sum(1 for t in typed["tables"] for c in t["cells"] if c["value"] and c["value"]["type"] == "range")
+    return {"tables": len(typed["tables"]), "value_cells": len(cells), "typed_value_cells": sum(c["value"] is not None
+            for c in cells), "range_cells": conditions}
