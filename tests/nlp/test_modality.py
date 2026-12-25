@@ -7,6 +7,7 @@ import pytest
 
 from lawlean.nlp import modality
 from lawlean.nlp.actions import lemma
+from lawlean.nlp.decompose import decompose
 
 
 @pytest.mark.parametrize("clause,cls", [
@@ -53,6 +54,43 @@ def test_verb_survives_the_cut():
 ])
 def test_ending_within_the_clause(clause, cls):
     assert modality.modality(clause) == cls
+
+
+@pytest.mark.parametrize("sentence", [
+    "그 금액을 감액하거나 지급하지 아니할 수 있다.",
+    "익명으로 기부하거나 기부자를 알 수 없는 경우에는 영수증을 발급하지 않을 수 있다.",
+    "장관은 서류전형으로 하며, 필요한 경우에는 체력검사를 실시하지 않을 수 있다.",
+    "신고인은 직무를 수행하며 품위를 해치는 행위를 하지 아니하여야 한다.",
+    "위원은 회의에 출석하거나 안건을 검토한 경우에는 수당을 지급하지 않는다.",
+])
+def test_a_negated_ending_is_not_shared_backwards(sentence):
+    first = decompose(sentence)[0]
+    assert first["mod"] == "declarative" and "mod" not in first["shared"]
+
+
+@pytest.mark.parametrize("sentence,cls", [
+    ("장관은 임용절차를 거치지 않고 기간을 연장할 수 있다.", "may"),
+    ("사업자는 동의를 받지 않고 다른 목적으로 사용해서는 아니 된다.", "prohibition"),
+    ("위원회는 특정 분야에 편중되지 않고 채널을 구성해야 한다.", "obligation"),
+    ("장관은 절차를 거치지 않거나 기간을 연장할 수 있다.", "may"),
+])
+def test_a_rewritten_connective_takes_the_shared_class(sentence, cls):
+    assert decompose(sentence)[0]["mod"] == cls
+
+
+def test_final_negation_survives_noun_expansion():
+    cs = decompose("장구를 지급ㆍ착용하게 하는 등으로 조치를 한 경우에는 그렇지 않다.")
+    assert [c["mod"] for c in cs] == ["negation"] * len(cs)
+
+
+def test_own_negation_stays():
+    assert decompose("그 경우에는 그렇지 않다.")[-1]["mod"] == "negation"
+    assert decompose("장관은 수당을 지급하지 않으며 여비를 지급할 수 있다.")[0]["mod"] == "negation"
+
+
+@pytest.mark.parametrize("clause", ["이를 흠이 있는 문서로 보고", "제6호에 따른 과세문서로 보고", "기준연도의 결산상각방법으로 보고"])
+def test_deeming_after_document_and_method(clause):
+    assert modality.modality(clause) == "deeming"
 
 
 def test_label_ending_is_not_a_ban_at_the_end():
