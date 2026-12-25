@@ -2,10 +2,10 @@
 """HS3: the clause-final predicates of statute text, classed by the harness itself (lawlean.nlp.actions).
 
 A sentence is split into clauses by `lawlean.nlp.decompose.decompose` (the harness's own clause splitter) and every clause is
-classed by `lawlean.nlp.actions.lemma`, which strips the first matching `MODAL_TAILS` pattern. Nothing is re-typed here: the
+classed by `lawlean.nlp.actions.lemma`, which strips the first matching row of `lawlean.nlp.modality`. Nothing is re-typed here: the
 patterns, the verb lemma and the modality come from the harness, so a study of a modality is a study of what the harness
 calls that modality. Hits are:
-  - every clause whose own modality is one of the `MODAL_TAILS` classes (prohibition, cannot, obligation, may, negation,
+  - every clause whose own modality is one of the `modality.CLASSES` (prohibition, cannot, obligation, may, negation,
     deeming, presumption), also when the clause is coordinated ("신고하여야 하며, ..."); and
   - for `declarative` (the residual class, no modal tail) only the last clause of the sentence.
 A "+not" modality ("통지하지 아니할 수 있다" -> may+not) is counted in its base class and flagged `negated`.
@@ -17,11 +17,12 @@ from __future__ import annotations
 import re
 from typing import Iterator
 
-from lawlean.nlp.actions import LIGHT, MODAL_TAILS, lemma
+from lawlean.nlp import modality
+from lawlean.nlp.actions import LIGHT, lemma
 from lawlean.nlp.decompose import decompose
 from lawlean.survey.cannot import extract as cx
 
-MODALITIES = tuple(dict.fromkeys(m for _, m in MODAL_TAILS)) + ("declarative", "amendment", "non_predicate")
+MODALITIES = modality.CLASSES + ("declarative", "amendment", "non_predicate")
 # amendment: the sentence is an instruction that rewrites another text ("제3조 중 「가」를 「나」로 한다", "다음과 같이 개정한다").
 # non_predicate: a last clause with no modal tail and no verb the harness can lemmatise ("제2조 생략", table rows, "...경우" fragments).
 _Q = r"[「『“\"'‘][^」』”\"'’]*[」』”\"'’]"
@@ -189,10 +190,9 @@ def tail_of(clause: str) -> str:
     """The modal tail text that `lemma` strips from a clause (same loop as lemma), or the last word for a declarative clause."""
     c = re.sub(r"\([^()]*\)", "", norm_not(drop_brackets(clause)))
     c = re.sub(r"[.\s]+$", "", c)
-    for rx, _ in MODAL_TAILS:
-        m = rx.search(c)
-        if m:
-            return m.group(0).strip()
+    t = modality.tail(c)
+    if t:
+        return t[1].group(0).strip()
     w = c.split()
     return w[-1] if w else ""
 
@@ -213,7 +213,7 @@ _ADVERB = re.compile(r"(?:지체\s*)?없이\s+")
 def classify(clause: str) -> tuple[str, str, str, str] | None:
     """(modality incl. +not, action key, verb lemma, source) of a clause. `lemma` is used first. Where it gives no result
     although a modal tail is there (사망한 것으로 본다: the verb is part of the tail, so it returns None) the modality is read with
-    the same MODAL_TAILS loop and the attached word is the word before the tail without its particle (것, 대리인), source `tail`.
+    the same table and the attached word is the word before the tail without its particle (것, 대리인), source `tail`.
     A clause with no modal tail whose last word is not a finite verb (a list item or heading ending in a noun: 손해, 역할, 인하)
     has no predicate: `lemma` would read its ending 해/할/하 as a 하다 verb (손해 -> 손하다), so it is not a hit of a verb here.
     '않' is read as '아니' (하지 않을 수 있다 = 하지 아니할 수 있다), and '지체 없이 하여야' takes the object before the adverb."""
@@ -230,17 +230,17 @@ def classify(clause: str) -> tuple[str, str, str, str] | None:
         return r[2], r[0], r[1], "lemma"
     c = re.sub(r"\([^()]*\)", "", clause or "")
     c = re.sub(r"[.\s]+$", "", c)
-    for rx, m in MODAL_TAILS:
-        if rx.search(c):
-            words = rx.sub("", c).split()
-            w = _JOSA_END.sub("", words[-1]) if words else ""
-            if w == "것" and len(words) > 1:           # 받은 것으로 본다: the deemed act is the verb before 것
-                v = verb_before_keot(words[-2])
-                if v:
-                    return m, v, v, "tail_keot"
-            if m == "negation" and w and not w.endswith("다"):    # '적지 아니한다': the stem before 지 is the verb
-                w += "다"
-            return m, w or NONE, w or NONE, "tail"
+    m, rest, cut = modality.strip_tail(c)
+    if cut:
+        words = rest.split()
+        w = _JOSA_END.sub("", words[-1]) if words else ""
+        if w == "것" and len(words) > 1:           # 받은 것으로 본다: the deemed act is the verb before 것
+            v = verb_before_keot(words[-2])
+            if v:
+                return m, v, v, "tail_keot"
+        if m == "negation" and w and not w.endswith("다"):    # '적지 아니한다': the stem before 지 is the verb
+            w += "다"
+        return m, w or NONE, w or NONE, "tail"
     return "declarative", NONE, NONE, "none"
 
 
