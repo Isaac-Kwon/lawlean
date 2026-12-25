@@ -194,3 +194,102 @@ def test_an_unnumbered_mention_is_the_laws_only_annex():
     assert build.names_the_only_annex("과태료의 부과기준은 별표와 같다.")
     assert not build.names_the_only_annex("부담비율은 「보조금법 시행령」 별표 1에서 정한다.")
     assert not build.names_the_only_annex("별지 서식 및 「건축법」 별표에 따른다.")
+
+
+def values_of(typed):
+    return [c for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
+
+
+def test_numbers_of_a_formula_drawn_in_cells_are_left_untyped():
+    typed = tables.type_annex([merged([["방법", "F", "×", "값"], ["단리: R=", "F", "×", "24"], ["", "P", "", "n+1"],
+                                      ["기타", "", "", "5"]])])
+    cell = next(c for c in values_of(typed) if c["literal"] == "24")
+    assert cell["value"] is None and cell["doubt"] == "formula_fragment"
+    assert next(c for c in values_of(typed) if c["literal"] == "5")["value"]
+    marks = tables.type_annex([merged([["구분", "가", "나"], ["갑", "○", "3"], ["을", "×", "5"]])])
+    assert all(c["value"] for c in values_of(marks) if c["literal"] in ("3", "5"))
+    ticks = tables.type_annex([merged([["형식", "표시", "출력"], ["H1", "×", "55"], ["H2", "×", "60"], ["H3", "×", "65"]])])
+    assert all(c["value"] for c in values_of(ticks) if c["literal"] != "×")
+    eq = "⟦equation: {130} over {x}⟧"
+    drawn = tables.type_annex([merged([["등급", "식", "값"], ["Ⅲ", eq, "70"], ["Ⅳ", "설명이 긴 칸으로 " + eq + " 을 쓴다", "15"]])])
+    got = {c["literal"]: c.get("doubt") for c in values_of(drawn)}
+    assert got["70"] == "equation_object" and got["15"] is None
+
+
+def test_a_row_numbering_violations_is_a_header():
+    typed = tables.type_annex([merged([["위반행위", "과태료(만원)", None, None], ["위반행위", "1회", "2회", "3회 이상"],
+                                      ["가. 갑", "500", "750", "1,000"]])])
+    assert [c["columns"][-1] for c in values_of(typed)] == ["1회", "2회", "3회 이상"]
+    assert not tables._count_header(["점검", "2회", "1회"])
+
+
+def test_a_parent_item_in_a_later_key_column_is_kept():
+    typed = tables.type_annex([grid([(0, 0, 1, 1, "분야"), (0, 1, 1, 1, "대상"), (0, 2, 1, 1, "수수료"), (1, 0, 2, 1, "가. 자동차"),
+                                     (1, 1, 1, 1, "1) 배출가스"), (1, 2, 1, 1, ""), (2, 1, 1, 1, "가) 동력계"),
+                                     (2, 2, 1, 1, "765,000")])])
+    assert values_of(typed)[-1]["row_key"] == ["가. 자동차", "1) 배출가스", "가) 동력계"]
+
+
+def test_a_range_says_whether_it_picks_the_row_or_is_the_answer():
+    fee = tables.type_annex([merged([["등급", "매출액", "금액"], ["1", "10억원 이하", "10만원"], ["2", "10억원 초과", "20만원"]])])
+    assert {c["range_as"] for c in values_of(fee) if "range_as" in c} == {"condition"}
+    rate = tables.type_annex([merged([["중대성", "부과기준율"], ["중대", "1% ~ 2%"], ["보통", "0.5% ~ 1%"]])])
+    assert {c["range_as"] for c in values_of(rate)} == {"answer"}
+
+
+def caption(text, width, row):
+    return (row, 0, 1, width, text)
+
+
+def two_tables(second):
+    """A headed table, a caption across the whole width, then rows without a header of their own."""
+    cells = [(0, 0, 1, 1, "위반행위"), (0, 1, 1, 2, "근거 법조문"), (0, 3, 1, 1, "과징금(만원)"), (1, 0, 1, 1, "가. 갑"),
+             (1, 1, 1, 2, "법 제1조"), (1, 3, 1, 1, "100"), caption("2) 그 밖의 위반 (단위: 만원)", 4, 2)]
+    for i, row in enumerate(second):
+        cells += [(3 + i, j, 1, span, text) for j, span, text in row]
+    return tables.type_annex([grid(cells)])["tables"]
+
+
+def test_an_earlier_header_names_only_columns_of_the_same_shape():
+    same = two_tables([[(0, 1, "나. 을"), (1, 2, "법 제2조"), (3, 1, "200")]])[-1]
+    assert same["header_inherited"] and [c["columns"] for c in same["cells"]][-1] == ["과징금(만원)"]
+    across = two_tables([[(0, 2, "나. 을"), (2, 1, "5"), (3, 1, "200")]])[-1]     # a cell from one name into the next
+    assert "header_mismatch" in across["doubt"] and not across["header_inherited"]
+    assert all(c["columns"] == [] for c in across["cells"])
+    more = two_tables([[(0, 1, "나. 을"), (1, 1, "300"), (2, 1, "400"), (3, 1, "200")]])[-1]  # two cells under one name
+    assert "header_mismatch" in more["doubt"]
+
+
+def test_a_row_of_brackets_after_a_caption_is_a_header_of_its_own():
+    part = two_tables([[(0, 1, "전년도 생산량 석탄 등급별 발열량"), (1, 1, "15만톤 미만"), (2, 2, "15만톤 이상")],
+                       [(0, 1, "가) 100㎉ 이하"), (1, 1, "100"), (2, 2, "200")]])[-1]
+    assert part["header_rows"] == [3] and not part["header_inherited"] and "doubt" not in part
+    assert [c["columns"] for c in part["cells"] if c["role"] == "value"] == [["15만톤 미만"], ["15만톤 이상"]]
+
+
+def test_a_second_level_of_suspension_lengths_is_a_header():
+    typed = tables.type_annex([grid([(0, 0, 2, 1, "위반행위"), (0, 1, 1, 2, "과징금"), (1, 1, 1, 1, "영업정지 1개월"),
+                                     (1, 2, 1, 1, "영업정지 3개월"), (2, 0, 1, 1, "가. 갑"),
+                                     (2, 1, 1, 1, "매출액의 100분의 2"), (2, 2, 1, 1, "매출액의 100분의 3")])])
+    assert typed["tables"][0]["header_rows"] == [0, 1]
+
+
+def test_columns_before_a_named_group_are_keys():
+    head = [(0, 0, 2, 1, "시·도"), (0, 1, 2, 1, "시·군"), (0, 2, 1, 2, "지역 및 등급"), (1, 2, 1, 1, "가지역"),
+            (1, 3, 1, 1, "나지역")]
+    body = [(2, 0, 1, 1, "강원도"), (2, 1, 1, 1, "태백시"), (2, 2, 1, 1, ""), (2, 3, 1, 1, "태백등기소")]
+    (part,) = tables.type_annex([grid(head + body)])["tables"]
+    assert part["key_columns"] == [0, 1] and part["cells"][-1]["row_key"] == ["강원도", "태백시"]
+
+
+def test_numbering_shows_that_a_second_column_names_rows():
+    (part,) = tables.type_annex([plain(["구분", "대상자", "인정기준"], ["1. 연금", "가. 자녀", "인정"],
+                                       ["2. 급여", "나. 부모", "불인정"])])["tables"]
+    assert part["key_columns"] == [0, 1]
+
+
+def test_a_blank_key_takes_the_label_above_when_the_list_goes_on():
+    (part,) = tables.type_annex([plain(["구분", "지급대상", "지급액"], ["1. 기술", "1) 갑", "월 100원"],
+                                       ["", "2) 을", "월 200원"], ["", "1) 병", "월 300원"])])["tables"]
+    keys = [c["row_key"] for c in part["cells"] if c["c"] == 2 and c["role"] == "value"]
+    assert keys == [["1. 기술", "1) 갑"], ["1. 기술", "2) 을"], ["1) 병"]]
