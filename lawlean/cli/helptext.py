@@ -1669,3 +1669,21 @@ KO.update({
 SUMMARY_KO.update({
     "analysis.annot-import": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
 })
+
+KO.update({
+    "annotation store: an annot_import run directory or a records.jsonl file": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다.",
+    "reading table (default vocab/readings.tsv)": "읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
+    "print the whole result as JSON": "전체 결과를 JSON으로 출력합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-readings": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+})
+
+KO.update({
+    "sym run directory with answers.jsonl": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
+    "use draft rows of the reading table (required while any row is a draft)": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+    "actor table for the bearer comparison": "수범자 비교에 쓰는 행위자 표를 지정합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-irscore": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
+})
