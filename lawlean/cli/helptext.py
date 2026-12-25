@@ -1672,3 +1672,20 @@ SUMMARY_KO.update({
 SUMMARY_KO.update({
     "analysis.annot-report": "주석 저장소의 라벨 비율을 표본 비율과 가중 비율로, 구간 추정과 함께 냅니다. 시행 여부와 부칙별로 나누고, 등급별 개수와 일치도를 함께 적습니다.",
 })
+KO.update({
+    "build adjudication packets from a disagreements file or merge run (no value: the store's own two labellings)": '불일치 파일이나 병합 실행으로 판정용 묶음을 만듭니다. 값이 없으면 저장소의 두 라벨링을 씁니다.',
+    'random sample lines per codebook': '코드북마다 무작위로 뽑는 줄 수.',
+    'lines per packet': '묶음 하나의 줄 수.',
+    'share of each packet that is a known-answer control': '묶음마다 정답을 아는 대조 줄의 비율.',
+    'sample lines repeated without the script hints, over all codebooks': '스크립트 힌트 없이 다시 내는 표본 줄 수(모든 코드북 합계).',
+    'minimal pairs per codebook (ending or bearer swapped)': '코드북마다 만드는 최소 대립쌍 수(어미나 주체를 바꿈).',
+    'seed of the sample': '표본의 시드.',
+    'an annot_packets run (repeatable)': 'annot_packets 실행을 지정합니다(여러 번 가능).',
+    'a directory of label files (repeatable)': '라벨 파일 디렉터리를 지정합니다(여러 번 가능).',
+    'model of label files that have no meta file': '메타 파일이 없는 라벨 파일의 모델 이름.',
+    'control accuracy below which the drift alarm is raised': '대조 줄 정확도가 이 값보다 낮으면 경보를 냅니다.',
+})
+SUMMARY_KO.update({
+    "analysis.annot-packets": "주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다.",
+    "analysis.annot-merge": "주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다.",
+})

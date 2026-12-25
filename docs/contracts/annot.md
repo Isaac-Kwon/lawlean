@@ -135,3 +135,31 @@ runs its records name; it writes no label.
 - **Splits**: in force / future text (the study's `force`), body / supplementary provision (uid), assertion (final clause).
 - **Scope**: the lines were selected by an extraction script; shares describe that selection. Both existing labellings
   of a line are from one model, so their kappa is same-model consistency; the owner-audited count is stated (0 included).
+
+## 12. Labelling packets and merge (`annot_packets`, `annot_merge`)
+
+Neither calls a model. A packet run holds `packets/<name>.jsonl` (what a labeller reads), `key.jsonl` (what each item is;
+never given to a labeller), `guides.json` (codebook values, guide files of the first labelling, answer format) and
+`summary.json`.
+
+- **Item**: opaque id from seed, kind and record id. A packet line holds only `item`, the fields the first labeller read
+  (law, kind, article, modality, sentence, clause, attached, object, subject, condition, proviso, group, role, negated,
+  joiner) and `marked`, the sentence with the span in `⟦ ⟧`. No label, pid, uid or control mark.
+- **Sample**: seeded simple random sample of `--per-class` (300) independent silver lines per codebook. It is random over
+  the labelled lines, which the extraction had selected, not over the corpus.
+- **Controls**: `--control-share` (5%) of each packet, from `consensus` and `owner` lines outside the sample. A store
+  without such lines gives packets without controls.
+- **Ablation** (`abl_*`): `--ablate` (300) sample lines again, without `group`, `role`, `modality`.
+- **Minimal pairs**: `--mutants` (30) per codebook; the ending of the span or (sense codebooks) the bearer is swapped and
+  the label, or the actor, must change. They sit among the sample lines.
+- **Adjudication** (`--adjudicate`, `adj_*`): lines whose two labels differ, both readings with their reasons in a seeded
+  order, no labeller named; the answer names the label (or `split`) and the cue.
+- **Answers**: `<packet>.labels.jsonl` (`{item, <label field>, other codebook fields, reason}`; adjudication
+  `{item, <label field>, cue}`) and `<packet>.meta.json` (`{model, prompt_sha256}`).
+- **Merge**: Cohen kappa per codebook, `same_model` and `cross_model` apart, hinted and ablated apart. Originals are
+  never changed. New records: `relabel:<model>:<item>` (role `second`, silver) and, for different models only,
+  `consensus:<first record id>`: tier `consensus` when all other-model labels agree with the first, or the adjudicator
+  picks one of the two; `contested` when the adjudicator answers otherwise. A difference without adjudication is listed
+  in `disagreements.jsonl` and has no new tier. Same-model agreement leaves the line `silver`.
+- **Drift**: per model, accuracy on the controls; below `--control-min` (0.9) the alarm is raised and the script exits 2.
+- A merge run's `records.jsonl` is a store (`--store`). `store.latest_run` finds only import runs, so name it.

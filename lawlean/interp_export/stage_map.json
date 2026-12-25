@@ -136,6 +136,14 @@
       "scope": "out",
       "reason": "shares and agreement of the label studies; not published"
     },
+    "annot_packets": {
+      "scope": "out",
+      "reason": "blind labelling packets and their key; not published"
+    },
+    "annot_merge": {
+      "scope": "out",
+      "reason": "merged labelling records; not published"
+    },
     "modality_diff": {
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"
