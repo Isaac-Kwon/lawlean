@@ -160,7 +160,7 @@ def _actor(text: str) -> str:
 # which way a clause moves the amount
 _UP = re.compile(r"늘[리릴려린림]|가중|가산|더하|더한|더할|증액|높[이일여]")
 _DOWN = re.compile(r"줄[이일여인임]|감경|경감|감액|감면|면제|낮[추출춰]|뺀|뺄|빼|차감|공제")
-_BOUND = r"(?:의)? ?(?:이하|이내|범위|까지|한도)|(?:을|를) (?:넘지|초과하지)"
+_BOUND = r"(?:의)? ?(?:(?:기간|금액)(?:의)? ?)?(?:이하|이내|범위|까지|한도)|(?:을|를) (?:넘지|초과하지)"
 
 
 def _direction(kind: str, text: str, m: re.Match) -> tuple[bool, bool]:
@@ -203,7 +203,10 @@ def _fraction_params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict,
         words = words.replace(phrase, " ") if phrase else words
     found = own(_FRAC)
     values = {_fraction_text(m[0]) for m in found}
-    heavy = bool(re.search(_HEAVIEST, quote))
+    obj_named = re.search(r"(?:" + rules.OBJ + r")(?:의|에서) ?" + _FRAC, quote)
+    lead = text[:max(text.find(quote), 0)]            # "... 무거운 처분기준에 따르되 | 2분의 1 범위에서 가중"
+    heavy = bool(re.search(_HEAVIEST, quote) or re.search(_HEAVIEST, of_words := str(raw.get("of") or ""))
+                 or (not obj_named and re.search(_HEAVIEST, lead)))
     obj = re.search(r"(" + rules.OBJ + r")(?:의|에서) ?" + _FRAC, quote) or \
         re.search(_FRAC + r"[^.,]{0,12}?(" + rules.OBJ + r")(?:을|를)", quote)
     of = str(raw.get("of") or "")
@@ -229,9 +232,9 @@ def _fraction_params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict,
 
 
 def _ref(text: str) -> str:
-    m = re.search(r"(" + rules.REF + r")(?:에 따른|의) [^.]{0,30}?(?:상한|한도)", text) or \
-        re.search(r"(" + rules.REF + r")", text)
-    return m[1] if m else ""
+    found = [*re.finditer(r"(" + rules.REF + r")(?:에 따른|의) [^.]{0,30}?(?:상한|한도)", text),
+             *re.finditer(r"(" + rules.REF + r")", text)]
+    return next((m[1] for m in found if re.search(r"\d", m[1])), "")      # "영" alone is also the start of 영업
 
 
 def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str]:
@@ -274,6 +277,9 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
                                               r"각각의 (?:처분|부과) ?기준에 따라", quote) else ""
         p = {"mode": mode}
         why = "" if mode else "neither summed nor separate"
+        if mode and not (re.search(r"(?:둘|2|두) ?(?:개|가지|건)? ?이상|각각|각 |같이 발생|마다|(?:행위|사항)별", text)
+                         and re.search(r"처분|과태료|과징금|(?:정지|제한) ?기간|벌점", text)):
+            why = "not a sum over several violations"
     elif kind == "cap":
         obj = re.search(r"(" + rules.OBJ + r"|총 ?(?:금액|액|기간))(?:의 (?:총액|합))?(?:은|는|이)", quote)
         p = {"object": obj[1] if obj else str(raw.get("of") or "") if str(raw.get("of") or "") in text else ""}
@@ -284,6 +290,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         elif "상한" in quote or "한도" in quote:
             p["ref"] = _ref(quote) or _ref(text)
         why = "" if p.get("value") or p.get("ref") else "no ceiling"
+        if re.search(r"중 (?:더 )?(?:짧은|적은|낮은|작은|큰|많은|긴)", text):
+            why = "the lesser or greater of two ceilings"
     elif kind == "floor":
         m = re.search(r"(" + _PERIOD + "|" + _MONEY + r")(?: 이상|보다|에 미달|미만)", quote)
         p = {"value": m[1] if m else ""}
@@ -316,7 +324,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             scope = m["what"] or ""
         why = "" if m else "formula not read"
     elif kind == "replacement":
-        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
+        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종|활동|허가|등록|면허|인증|운영|조업|표시|사용)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
                        r"(?:으로|로) ", quote)
         before = _bare(quote[:to.start()]) if to else ""
         # the sanction replaced is the one the words name as the case or the object

@@ -228,3 +228,32 @@ def test_a_percent_step_is_in_its_own_words():
 def test_a_replacement_value_before_the_name_of_the_licence():
     text = "면허취소인 경우에는 6개월의 면허정지 처분으로 감경할 수 있다."
     assert one(text, raw("replacement", text, ["6 months"]))[0][0]["params"]["value"] == "6개월"
+
+
+# ---- faults found by the graded sample --------------------------------------------------------------------------------
+def test_the_lesser_of_two_ceilings_is_partial():
+    text = "각 기간을 합산한 기간과 6개월 중 짧은 기간을 한도로 영업정지를 늘릴 수 있다."
+    record = one(text, raw("cap", text, ["6 months"]))[0][0]
+    assert record["_note"] and record["params"].get("ref") != "영"
+
+
+def test_a_sum_of_pay_items_is_not_a_sum_over_violations():
+    text = "이 경우에는 기본급과 가산금을 합산한 총액을 지급한다."
+    assert one(text, raw("sum_of_several", text))[0][0]["_note"]
+
+
+def test_the_heaviest_named_before_the_quote():
+    text = "그 중 무거운 처분의 기준에 따르되 2분의 1의 범위에서 가중하여 처분한다."
+    record = one(text, raw("aggravation", "2분의 1의 범위에서 가중하여 처분한다", ["1/2"]))[0][0]
+    assert record["params"]["object"] == "heaviest standard"
+
+
+def test_up_to_a_period_of_that_share():
+    text = "그 처분기준의 2분의 1 기간까지 경감할 수 있다."
+    assert one(text, raw("reduction", text, ["1/2"]))[0][0]["params"]["mode"] == "up_to"
+
+
+@pytest.mark.parametrize("name", ["활동정지", "허가취소"])
+def test_the_whole_name_of_the_new_sanction(name):
+    text = f"위반이 되풀이되면 {name}로 한다."
+    assert one(text, raw("replacement", text))[0][0]["params"]["to"] == name
