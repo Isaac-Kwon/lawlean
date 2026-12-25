@@ -4,6 +4,9 @@ import Lawlean.Quantity
 import Lawlean.Legal
 import Lawlean.Meta
 import Lawlean.Sym
+import Lawlean.Effect
+import Lawlean.Effect.Proofs
+import Lawlean.Effect.Agree
 import Lawlean.Check
 import Lawlean.Base
 import Lawlean.Foundation
