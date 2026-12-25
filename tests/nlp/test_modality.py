@@ -46,6 +46,8 @@ def test_verb_survives_the_cut():
     ("거짓으로 보고한 자", "declarative"),
     ("서면으로 보고한 경우", "declarative"),
     ("동의한 것으로 보고, 제1항을 적용한다", "deeming"),
+    ("그 밖의 행위로 보고 같은 법을 적용한다", "deeming"),
+    ("거짓으로 보고 또는 자료를 제출한 자", "declarative"),
     ('"갑"으로 보고, 제1항을 적용한다', "deeming"),
     ("할 수 없는 경우", "cannot"),
 ])
