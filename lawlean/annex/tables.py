@@ -19,6 +19,11 @@ ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
+# a cell that is a piece of a formula laid out in cells: an operator alone, or one hanging at either end
+RE_OPERATOR = re.compile(r"^[=÷+＋×∑Σ√]+$|[=÷×+＋](?<![A-Z]\+)\s*$|^\s*[=÷×]")    # "BBB+" is a grade
+RE_EQUATION = re.compile(r"⟦equation:[^⟧]*⟧")
+# "1회", "2차 위반", "3회 이상": the numbering of repeated violations, which names columns
+RE_COUNT = re.compile(r"\s*(\d)\s?(?:차|회)(?:\s?(?:이상|적발|위반))*\s*(?:\(.*\))?")
 RE_NUMBERED_TITLE = re.compile(r"\s*(?:\d{1,2}|[가-하])\.")
 RE_UNIT_ONLY = re.compile(r"\(\s*단위\s*[:：][^)]*\)")
 MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, not a column name
@@ -115,21 +120,29 @@ def _names_column(tbl: dict, idx: list[int], j: int, v: dict) -> bool:
     return v["type"] == "suspension" and bool(below) and all(b and b["type"] == "money" for b in below)
 
 
+def _count_header(row: list[str]) -> set[str]:
+    """The cells of a row that number repeated violations from the first ("1회 | 2회 | 3회 이상"), else none."""
+    got = {c: int(m[1]) for c in _distinct(row) if (m := RE_COUNT.fullmatch(c))}
+    order = list(got.values())
+    return set(got) if len(order) >= 2 and order[0] == 1 and order == sorted(set(order)) else set()
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
         return 0
     first = rows[idx[0]]
+    counts = _count_header(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
     # the same first label again, or a declared unit)
-    if header and (any(_typed(c) for c in first) or any(len(c) > 15 for c in first) and not _repeats(first, header)
+    if header and (any(_typed(c) and c not in counts for c in first) or any(len(c) > 15 for c in first) and not _repeats(first, header)
                    and not _two_row_head(tbl, idx)):
         return 0
     # "총계 | 67" is a row of data, "대지전압 | 150V 미만" a header of conditions
-    if any(j and (v := values.parse(c)) and v["type"] != "range" and not _names_column(tbl, idx, j, v)
-           for j, c in enumerate(first)):
+    if any(j and (v := values.parse(c)) and v["type"] != "range" and c not in counts
+           and not _names_column(tbl, idx, j, v) for j, c in enumerate(first)):
         return 0
     n = 1
     while n < min(len(idx), MAX_HEADER):
@@ -137,7 +150,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         down = any(not anchor[i][j] and rows[i][j] and rows[i][j] == rows[prev][j] and (j == 0 or anchor[i][j - 1] is False
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
-        if (any(_typed(c) for c in rows[i]) or not (down or words)) and not _column_brackets(tbl, idx, n):
+        counts = _count_header(rows[i])
+        if (any(_typed(c) and c not in counts for c in rows[i]) or not (down or words or counts)) \
+                and not _column_brackets(tbl, idx, n):
             break
         n += 1
     return n
@@ -294,26 +309,63 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     return n if n < width and not held and not grouped and not runs_on else 1
 
 
-def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, list[str]]:
+def _path(parents: dict[int, list[str]], row: list[str], n_key: int) -> list[str]:
+    """The row key from the outermost name in: each key column after the items above its own."""
+    return _distinct(x for k in range(n_key) for x in [*parents.get(k, []), row[k]])
+
+
+def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, dict[int, list[str]]]:
     """Row -> the items above it in the list its own item belongs to: "1) ..." under "가. ..." in an earlier row."""
     rows, anchor = tbl["rows"], tbl["anchor"]
     stack: list[tuple[int, int, str]] = []                     # (column, level, label)
-    out: dict[int, list[str]] = {}
+    out: dict[int, dict[int, list[str]]] = {}
     for i in body:
-        k = next((j for j in range(n_key) if anchor[i][j] and rows[i][j]), None)
-        if k is None:
-            continue
-        label = rows[i][k]
-        level = next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
-        stack = [s for s in stack if s[0] < k or s[0] == k and level is not None and s[1] < level]
-        out[i] = [s[2] for s in stack if s[0] == k]
-        if level is not None:
-            stack.append((k, level, label))
+        for k in [j for j in range(n_key) if anchor[i][j] and rows[i][j]]:
+            label = rows[i][k]
+            level = next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
+            stack = [s for s in stack if s[0] < k or s[0] == k and level is not None and s[1] < level]
+            out.setdefault(i, {})[k] = [s[2] for s in stack if s[0] == k]
+            if level is not None:
+                stack.append((k, level, label))
     # a row that only continues a merged label keeps that label's parents
     for a, i in zip(body, body[1:]):
         if i not in out and a in out:
             out[i] = out[a]
     return out
+
+
+def _formula_rows(tbl: dict) -> dict[int, str]:
+    """Row -> why its numbers cannot be read alone: it holds an operator of a formula drawn in cells. A table of
+    marks has no operators: "×" beside "○", or "×" in three or more cells of a table without "="."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    cells = [c.strip() for r, a in zip(rows, anchor) for c, first in zip(r, a) if first]
+    marks = any(c in ("○", "◯") for c in cells) or cells.count("×") >= 3 and not any("=" in c for c in cells)
+    return {i: DOUBT_FORMULA for i, r in enumerate(rows)
+            if any(len(c) <= 40 and RE_OPERATOR.search(c) and not (marks and c.strip() == "×") for c in r)}
+
+
+def _beside_equation(row: list[str], j: int, cs: int) -> bool:
+    """The cell next to one that is an equation object and hardly anything else."""
+    near = [row[k] for k in (j - 1, j + cs) if 0 <= k < len(row)]
+    return any("⟦equation" in c and len(RE_EQUATION.sub("", c).strip()) <= 10 for c in near)
+
+
+def _mark_ranges(cells: list[dict]) -> None:
+    """Say of every range whether it picks the row ("condition") or is what the row gives ("answer").
+
+    Keys and headers pick. In a value column it picks when the column cuts a scale at both ends and another value
+    column holds something that is not a range; otherwise the range is the answer ("부과기준율 1% ~ 2%")."""
+    columns: dict[int, list[dict]] = {}
+    for c in cells:
+        if c["role"] == "value" and c["value"]:
+            columns.setdefault(c["c"], []).append(c["value"])
+    plain = {j for j, vs in columns.items() if any(v["type"] != "range" for v in vs)}
+    scales = {j for j, vs in columns.items() if j not in plain
+              and all(any(v.get(end) is not None for v in vs) for end in ("lower", "upper"))}
+    for c in cells:
+        if c["value"] and c["value"]["type"] == "range":
+            picks = c["role"] != "value" or c["c"] in scales and bool(plain - {c["c"]})
+            c["range_as"] = "condition" if picks else "answer"
 
 
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
@@ -349,6 +401,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     shown = bool(caption_unit) and (any(_column_shows(col_head[k], caption_unit[0], False) for k in value_cols)
                                     or _declares_another(tbl, caption_unit[0]))
     parents = _parents(tbl, body, n_key)
+    formula = _formula_rows(tbl)
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -360,14 +413,14 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             rs, cs = _span(rows, anchor, i, j)
             cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
             if role != "header":
-                cell["row_key"] = _distinct(parents.get(i, []) + [rows[i][k] for k in range(n_key)])
+                cell["row_key"] = _path(parents.get(i, {}), rows[i], n_key)
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
             if role == "value" and (rs > 1 or cs > 1):          # a merged cell answers for all it covers
                 if cs > 1:
                     cell["columns_covered"] = _unique(_distinct(h[k] for h in head if k < len(h))
                                                       for k in range(j, j + cs))
                 if rs > 1:
-                    cell["row_keys_covered"] = _unique(_distinct(parents.get(k, []) + rows[k][:n_key])
+                    cell["row_keys_covered"] = _unique(_path(parents.get(k, {}), rows[k], n_key)
                                                        for k in range(i, i + rs) if k in idx)
             if not (ordinal[j] and role != "header"):
                 v = values.parse(literal)
@@ -391,13 +444,22 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     elif v["type"] == "range" and v["unit"] is None:
                         v = dict(values.apply_to_range(v, unit[0]), unit_from={"source": source, "text": unit[1]})
                 cell["value"] = v
+                if v and role != "header":
+                    why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
+                    if not why and _beside_equation(rows[i], j, cs):
+                        why = DOUBT_EQUATION
+                    if why:
+                        cell["value"], cell["doubt"] = None, why
             cells.append(cell)
-    found = [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2)
+    _mark_ranges(cells)
+    found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2)
     doubt = {"doubt": found} if found else {}
     return {**doubt, "header_rows": idx[:nh], "header_inherited": bool(header) and not own, "header": head,
             "rows": [idx[0], idx[-1]], "width": width, "key_columns": list(range(n_key)), "cells": cells}
 
 
+DOUBT_FORMULA = "formula_fragment"    # numbers of a formula laid out in cells are left untyped
+DOUBT_EQUATION = "equation_object"    # a number beside a cell that is an equation object
 DOUBT_SPARSE = "drawing_or_form"      # pictures or mostly blank cells: keys and values are not reliable
 DOUBT_KEYS = "keys_unproven"          # no typed column shows where the keys of a text table end
 DOUBT_JOINED = "lines_left_joined"    # a split row has a cell whose lines could not be paired

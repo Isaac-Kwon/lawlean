@@ -50,6 +50,13 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
 - **Size brackets** under the same header cell as a key column are keys when they are bounded from both sides; limits
   that run one way are values.
 
+- **Numbered violations.** A row of "1회 | 2회 | 3회" (or 차), counting up from the first, is a header, not data.
+- **Ranges** carry `range_as`: `condition` (a key, a header, or a scale cut at both ends beside another value column:
+  it picks the row) or `answer` (what the row gives). Read it instead of guessing from the column.
+- **Formula pieces.** Numbers in a row with an operator of a formula drawn in cells, or beside an equation object, are
+  left untyped; the cell and its part carry `doubt` (`formula_fragment`, `equation_object`). A formula drawn without
+  any operator is not recognised.
+
 A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A table cut into two
 blocks keeps its header when only blank paragraphs lie between and the first row already holds values.
 

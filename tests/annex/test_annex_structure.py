@@ -194,3 +194,44 @@ def test_an_unnumbered_mention_is_the_laws_only_annex():
     assert build.names_the_only_annex("과태료의 부과기준은 별표와 같다.")
     assert not build.names_the_only_annex("부담비율은 「보조금법 시행령」 별표 1에서 정한다.")
     assert not build.names_the_only_annex("별지 서식 및 「건축법」 별표에 따른다.")
+
+
+def values_of(typed):
+    return [c for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
+
+
+def test_numbers_of_a_formula_drawn_in_cells_are_left_untyped():
+    typed = tables.type_annex([merged([["방법", "F", "×", "값"], ["단리: R=", "F", "×", "24"], ["", "P", "", "n+1"],
+                                      ["기타", "", "", "5"]])])
+    cell = next(c for c in values_of(typed) if c["literal"] == "24")
+    assert cell["value"] is None and cell["doubt"] == "formula_fragment"
+    assert next(c for c in values_of(typed) if c["literal"] == "5")["value"]
+    marks = tables.type_annex([merged([["구분", "가", "나"], ["갑", "○", "3"], ["을", "×", "5"]])])
+    assert all(c["value"] for c in values_of(marks) if c["literal"] in ("3", "5"))
+    ticks = tables.type_annex([merged([["형식", "표시", "출력"], ["H1", "×", "55"], ["H2", "×", "60"], ["H3", "×", "65"]])])
+    assert all(c["value"] for c in values_of(ticks) if c["literal"] != "×")
+    eq = "⟦equation: {130} over {x}⟧"
+    drawn = tables.type_annex([merged([["등급", "식", "값"], ["Ⅲ", eq, "70"], ["Ⅳ", "설명이 긴 칸으로 " + eq + " 을 쓴다", "15"]])])
+    got = {c["literal"]: c.get("doubt") for c in values_of(drawn)}
+    assert got["70"] == "equation_object" and got["15"] is None
+
+
+def test_a_row_numbering_violations_is_a_header():
+    typed = tables.type_annex([merged([["위반행위", "과태료(만원)", None, None], ["위반행위", "1회", "2회", "3회 이상"],
+                                      ["가. 갑", "500", "750", "1,000"]])])
+    assert [c["columns"][-1] for c in values_of(typed)] == ["1회", "2회", "3회 이상"]
+    assert not tables._count_header(["점검", "2회", "1회"])
+
+
+def test_a_parent_item_in_a_later_key_column_is_kept():
+    typed = tables.type_annex([grid([(0, 0, 1, 1, "분야"), (0, 1, 1, 1, "대상"), (0, 2, 1, 1, "수수료"), (1, 0, 2, 1, "가. 자동차"),
+                                     (1, 1, 1, 1, "1) 배출가스"), (1, 2, 1, 1, ""), (2, 1, 1, 1, "가) 동력계"),
+                                     (2, 2, 1, 1, "765,000")])])
+    assert values_of(typed)[-1]["row_key"] == ["가. 자동차", "1) 배출가스", "가) 동력계"]
+
+
+def test_a_range_says_whether_it_picks_the_row_or_is_the_answer():
+    fee = tables.type_annex([merged([["등급", "매출액", "금액"], ["1", "10억원 이하", "10만원"], ["2", "10억원 초과", "20만원"]])])
+    assert {c["range_as"] for c in values_of(fee) if "range_as" in c} == {"condition"}
+    rate = tables.type_annex([merged([["중대성", "부과기준율"], ["중대", "1% ~ 2%"], ["보통", "0.5% ~ 1%"]])])
+    assert {c["range_as"] for c in values_of(rate)} == {"answer"}
