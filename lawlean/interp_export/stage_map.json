@@ -140,6 +140,10 @@
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"
     },
+    "annot_evidence": {
+      "scope": "out",
+      "reason": "evidence features on annotation spans; not published"
+    },
     "cannot_agree": {
       "scope": "study",
       "producer": "fable-agent",
