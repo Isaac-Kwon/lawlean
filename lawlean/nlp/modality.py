@@ -24,10 +24,12 @@ class Rule:
     within: re.Pattern | None = None      # for find(): anywhere in the clause
     tail: re.Pattern | None = None        # for tail(): the pattern ends the clause
     keep: bool = False                    # strip_tail() leaves the clause whole
+    spare: bool = False                   # where cutting leaves no verb, nlp.actions keeps the clause's last word as the verb
 
 
-def _rule(id: str, cls: str, within: str | None = None, tail: str | None = None, keep: bool = False) -> Rule:
-    return Rule(id, cls, re.compile(within) if within else None, re.compile(f"(?:{tail})$") if tail else None, keep)
+def _rule(id: str, cls: str, within: str | None = None, tail: str | None = None, keep: bool = False,
+          spare: bool = False) -> Rule:
+    return Rule(id, cls, re.compile(within) if within else None, re.compile(f"(?:{tail})$") if tail else None, keep, spare)
 
 
 # Row order matters: in find() the earlier row wins when two endings stop at the same place; in tail() the first row that
@@ -41,17 +43,17 @@ RULES: tuple[Rule, ...] = (
     _rule("may+not", "may+not", within=r"(아니|않)(할|을)\s*수\s*있"),
     _rule("cannot.eopda", "cannot", within=r"수\s*없|못\s?(한다|하며|하고|함|합니다)", tail=r"\s*수\s*없다"),
     # 수 없으다: what nlp.decompose writes for a cut 수 없으며
-    _rule("cannot.variant", "cannot", tail=r"\s*수\s*없(?:으다|습니다|음)"),
+    _rule("cannot.variant", "cannot", tail=r"\s*수\s*없(?:으다|습니다|음)", spare=True),
     _rule("cannot.mot", "cannot", tail=r"\s*못한다"),
-    _rule("cannot.mot.variant", "cannot", tail=r"\s*못(?:합니다|함)"),
+    _rule("cannot.mot.variant", "cannot", tail=r"\s*못(?:합니다|함)", spare=True),
     _rule("may", "may", within=r"수\s*있", tail=r"\s*수\s*있다"),
-    _rule("may.variant", "may", tail=r"\s*수\s*있(?:으다|습니다|음)"),
+    _rule("may.variant", "may", tail=r"\s*수\s*있(?:으다|습니다|음)", spare=True),
     _rule("obligation", "obligation", within=r"(야|어야|여야)\s*(한다|하며|하고|함|하나|하되|할|된다|되며|합니다|됩니다)", tail=r"야\s*한다"),
-    _rule("obligation.variant", "obligation", tail=r"야\s*(?:합니다|함|된다|됩니다)"),
+    _rule("obligation.variant", "obligation", tail=r"야\s*(?:합니다|함|된다|됩니다)", spare=True),
     _rule("negation.anihanda", "negation", within=r"지\s*(아니|않)", tail=r"지\s*아니한다"),
     _rule("negation.anihada", "negation", tail=r"지\s*아니하다"),
     # the contracted 않 and the polite and nominal forms. Past forms (않았다, 아니하였다) report a fact and stay out.
-    _rule("negation.anh", "negation", tail=r"지\s*(?:않는다|않다|않으다|않습니다|않음|아니합니다|아니함)"),
+    _rule("negation.anh", "negation", tail=r"지\s*(?:않는다|않다|않으다|않습니다|않음|아니합니다|아니함)", spare=True),
     # 간주 as a verb only: 간주임대료, 협의 간주에 관한 ... are nouns
     _rule("deeming.ganju", "deeming", within=r"간주(?=[한함하되된될됨됩합해할])"),
     _rule("deeming.ganju.tail", "deeming", tail=r"간주(?:한다|된다|함|됨|합니다|됩니다)", keep=True),

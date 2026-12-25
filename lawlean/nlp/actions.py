@@ -58,6 +58,8 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     c = re.sub(r"[.\s]+$", "", c)
     if not c:
         return None
+    whole = c
+    closing = modality.tail(c)
     mod, c, cut = modality.strip_tail(c)
     via_seo = cut.startswith("서")     # the tail took the connective with it ("해서는 안 된다"): what is left is the stem or its -어/-아/-여 form
     words = c.split()
@@ -79,6 +81,9 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
             lem = w
         elif via_seo:
             lem = _dict_form(w)
+        elif closing and closing[0].spare and whole.endswith("다"):
+            words, lem = whole.split(), whole.split()[-1]
+            w = lem
         else:
             return None
     # causative "X하게 하다" / "X하도록 하다": the caused action carries the meaning

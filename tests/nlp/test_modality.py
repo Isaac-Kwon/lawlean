@@ -28,6 +28,10 @@ def test_closing_ending(clause, cls):
     assert modality.strip_tail(clause.rstrip("."))[0] == cls
 
 
+def test_unresolved_stem_keeps_the_old_verb():
+    assert lemma("제2항에 따른 심의를 거치지 않다.") == ("않다", "않다", "negation")
+
+
 def test_verb_survives_the_cut():
     assert lemma("대금은 지급하지 않는다.") == ("지급", "지급하다", "negation")
     assert lemma("요금으로 간주한다.") == ("간주", "간주하다", "deeming")
