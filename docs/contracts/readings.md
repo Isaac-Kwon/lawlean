@@ -82,3 +82,55 @@ does, undetermined when the row does not check polarity.
 Files: `clauses.tsv`, `confusion.tsv` (reading x IR outcome, marked draft), `disagreements.tsv`, `rerun.tsv`,
 `summary.json`, `summary.md`, `manifest.json`. A disagreement is a review candidate: the labels are single-model silver
 and the table is a draft, so neither side counts as the truth.
+
+## 5. Label gate (`lawlean.lean.symgate check`)
+
+```
+python -m lawlean.lean.symgate check --sym DIR --drafts [--store RUN] [--codes K1,P1,U1,F1,B1,N1,N2] [--dest DIR]
+```
+
+No model call. The join and the comparison are those of §4; this command only decides which units go on a list to run
+again. It is off by default: the sym run, its validation and `17_check` read no labels, and no answer is changed. A unit
+is listed when a clause has one of `--codes` (default: all of §4, so also the bearer and number codes, which
+`annot_irscore` reports but does not put on its own list). A mismatch is a review candidate: the labels come from a single
+model and the table is a draft, so `--drafts` is required while any row is one.
+
+Files (run stage `sym_gate`): `gate_rerun.tsv` (uid, article, codes, tier, depends_on, reason), `gate_clauses.jsonl`
+(the clauses with a code), `gate_summary.json`, `manifest.json`.
+
+`python -m lawlean.lean.transdefects check --labels RUN [--drafts] [--table FILE]` uses the same join for TD6: a negated
+act is flagged only when the clause reads `prohibition`; a norm without a reading is judged as without labels.
+
+## 6. Ending accounting (`lawlean.lean.symgate account`)
+
+```
+python -m lawlean.lean.symgate account --sym DIR [--dest DIR]
+```
+
+No labels and no model call. Every deontic ending of a unit (obligation, prohibition, cannot, may, may+not, as found by
+the rows of `lawlean.nlp.modality`; not 간주, 추정 or ~지 아니한다) must be consumed by exactly one norm or skip slot.
+
+An ending counts as a norm of its own when it closes a clause (final form, or a coordinating connective). These are only
+counted (`non_norm`): inside quotation marks (`quoted`), inside parentheses (`parenthetical`), `adnominal` (할 수 있는),
+`embedded` (수 있도록, 한다는), and a `condition` (a connective no slot splits at, without a comma, whose clause goes on
+to 경우, 때, ~면, or 자·것 with a particle).
+
+| Consumed by | When |
+|---|---|
+| `slot` | the norm or skip slot whose clause the ending closes; a second duty inside one slot is unconsumed |
+| `proviso` | the ending is in a 다만 sentence and the slot it belongs to carries an exception (`exempt`, `alt`, `overrides` or a negation) or is a skip |
+| `list_items` | the ending is in the lead-in of a list whose items hold the norms |
+
+`unconsumed` (reasons `slot_not_answered`, `second_ending_in_slot`, `proviso_not_carried`, `no_slot`) and `double` (more
+than one entry for the slot) are reported apart; both are review candidates. An article whose slots no longer match its
+answer is listed under `skipped_articles`.
+
+Files (run stage `sym_account`): `account_rerun.tsv` (uid, article, unconsumed, double, reason), `unconsumed.jsonl`,
+`double.jsonl`, `account_summary.json`, `manifest.json`.
+
+## 7. Label hints in the sym prompt (`scripts/13_sym_run.py --label-hints RUN`)
+
+Off by default; `prompts/task_sym.md` is then sent unchanged. With hints the run sends prompt version `sym-labels/v1`:
+`prompts/task_sym_labels.md` and a clause table per labelled article, which the model may disagree with. Draft rows of the
+table need `--label-drafts`. One run directory holds one prompt version and one label input (`label_hints.json`); the
+manifest of the run records the fragment's hash, and each answer row the record ids it was shown.
