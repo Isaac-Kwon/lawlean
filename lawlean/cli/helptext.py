@@ -1555,6 +1555,7 @@ SUMMARY_KO.update({
     "analysis.annex-text": "고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기",
     "analysis.annex-tables": "별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고",
     "analysis.annex-rules": "별표의 일반기준·비고를 정해진 패턴으로 규칙 기록으로 읽고, 읽지 못한 문장도 표시",
+    "analysis.annex-ceilings": "별표의 일반기준이 조문으로만 가리키는 법정 상한을 근거 문장과 함께 조문에서 읽기",
     "analysis.annex-calc": "별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기",
     "analysis.annex-check": "타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조",
 })

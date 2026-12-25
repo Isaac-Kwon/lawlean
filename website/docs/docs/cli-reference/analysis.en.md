@@ -7,6 +7,7 @@ Rule-based analyses over the corpus and the graph.
 | [`adr-measure`](#analysis-adr-measure) | Measurements quoted in the architecture decision records (Q3.2) |
 | [`analyses`](#analysis-analyses) | Rule-based analyses on the graph |
 | [`annex-calc`](#analysis-annex-calc) | Lookups and calculations on the annex tables |
+| [`annex-ceilings`](#analysis-annex-ceilings) | Statutory maxima named by the annexes |
 | [`annex-check`](#analysis-annex-check) | Sampled annex cells for checking |
 | [`annex-fetch`](#analysis-annex-fetch) | Fetch the pinned annex files the collection does not hold |
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | Ordinance fines above the 1,000만원 ceiling, in the text and the annexes |
@@ -234,6 +235,36 @@ lawlean-cli analysis annex-calc --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--queries` | `string` |  |  | free text | Queries file (JSON lines) to answer from the annex tables; without it the cells are counted. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annex-ceilings` { #analysis-annex-ceilings }
+
+Statutory maxima named by the annexes
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annex-ceilings">Command flow</a>
+
+Statutory maxima named by the annexes. Reads the outputs of earlier runs: `annex_rules`, `annex_tables`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `annex_ceilings`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-ceilings
+lawlean-cli analysis annex-ceilings --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
 | `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
 | `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |

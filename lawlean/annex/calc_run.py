@@ -16,6 +16,7 @@ from lawlean.platform import atomicio
 
 from . import calc, calc_rules
 from .build import TABLES_FILE, locate_input, read_records, unused
+from .ceilings_run import CEILINGS_FILE
 from .rules_run import RULES_FILE
 
 ANSWERS_FILE = "calc_answers.jsonl"
@@ -46,15 +47,26 @@ def records_of(path: Path, wanted: set) -> dict:
     return {r["id"]: r for r in read_records(path) if r["id"] in wanted}
 
 
-def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rules_given: bool) -> dict:
+def ceiling_rows(path: Path, wanted: set) -> dict:
+    """{annex id: {(ref, kind): row}} of an annex_ceilings.jsonl, only the wanted annexes."""
+    out: dict = {}
+    for r in read_records(path):
+        if r["annex"] in wanted:
+            out.setdefault(r["annex"], {})[(r["ref"], r["kind"])] = r
+    return out
+
+
+def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rules_given: bool,
+                ceilings: dict | None = None) -> dict:
     """`calc_rules.answer`; a query or a record of an unexpected shape refuses that query and not the run."""
     try:
-        return calc_rules.answer(query, record, rule_record, rules_given)
+        return calc_rules.answer(query, record, rule_record, rules_given, ceilings)
     except Exception as e:      # noqa: BLE001
         return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
-                "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None}
+                "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
+                "ceilings": []}
 
 
 def _shown(got: dict) -> str | None:
@@ -98,6 +110,12 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
         if not optional:
             rule_path = locate_input(a, RULES_FILE, a.rules)
             a.extra_inputs.append(Path(rule_path).as_posix())
+    ceiling_path = None
+    if a.ceilings:
+        optional = Path(a.ceilings) == Path(a.units) and not (Path(a.ceilings) / CEILINGS_FILE).is_file()
+        if not optional:
+            ceiling_path = locate_input(a, CEILINGS_FILE, a.ceilings)
+            a.extra_inputs.append(Path(ceiling_path).as_posix())
     queries = read_queries(a.queries) if a.queries else None
     if queries is not None:
         a.extra_inputs.append(Path(a.queries).as_posix())
@@ -123,12 +141,14 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
         tables = records_of(source, wanted)
         given = rule_path is not None
         rule_records = records_of(rule_path, wanted) if given else {}
+        looked = ceiling_rows(ceiling_path, wanted) if ceiling_path else None
         board.step("queries", len(queries))
         for i, q in enumerate(queries):
             r = tables.get(q["annex"])
             if r is not None and not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
                 continue
-            got = safe_answer(q, r, rule_records.get(q["annex"]), given)
+            got = safe_answer(q, r, rule_records.get(q["annex"]), given,
+                              None if looked is None else looked.get(q["annex"], {}))
             got["law"], got["title"] = (r or {}).get("law"), (r or {}).get("title")
             answers.append(got)
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
@@ -153,4 +173,5 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
           "General rules are applied only as annex_rules records state them; one that is needed and not read, or only "
           "partly read, refuses the query and is named.",
           "An answer that involves discretion is marked review_candidate. Answers are review candidates, not decisions."],
-         {"inputs": a.extra_inputs, "general_rules": "given" if rule_path else "not given"}, scope=scope)
+         {"inputs": a.extra_inputs, "general_rules": "given" if rule_path else "not given",
+          "ceilings": "given" if ceiling_path else "not given"}, scope=scope)

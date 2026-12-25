@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The calculator benchmark: the fixture's queries against an annex_tables run (and an annex_rules run).
 
-    python tests/annex/calc_bench.py <annex_tables.jsonl> [<annex_rules.jsonl>] [--no-ceiling]
+    python tests/annex/calc_bench.py <annex_tables.jsonl> [<annex_rules.jsonl> [<annex_ceilings.jsonl>]] [--no-ceiling]
 
 Without rules the fixture's "compute" states the general rules by hand. With rules, the keys under "e2e" replace them
 and the rules are read from the annex_rules records; --no-ceiling also drops the statute ceilings given as facts.
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from lawlean.annex.calc import sq  # noqa: E402
-from lawlean.annex.calc_run import records_of, safe_answer  # noqa: E402
+from lawlean.annex.calc_run import ceiling_rows, records_of, safe_answer  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "calc_bench.jsonl"
 
@@ -42,18 +42,21 @@ def verdict_of(case: dict, a: dict) -> str:
     return "conditional_right" if values == {sq(case["expect"])} else "wrong"
 
 
-def run(tables: Path, rules: Path | None = None, ceiling: bool = True) -> list[tuple]:
+def run(tables: Path, rules: Path | None = None, ceiling: bool = True,
+        looked_up: Path | None = None) -> list[tuple]:
     """[(case, answer, one of VERDICTS)]"""
     got = cases()
     wanted = {c["annex"] for c in got}
     records = records_of(tables, wanted)
     rule_records = records_of(rules, wanted) if rules else {}
+    maxima = ceiling_rows(looked_up, wanted) if looked_up else None
     out = []
     for c in got:
         q = {"id": c["id"], "annex": c["annex"], **c["query"], **(c.get("e2e", {}) if rules else {})}
         if not ceiling:
             q["facts"] = {k: v for k, v in q.get("facts", {}).items() if k != "ceiling"}
-        a = safe_answer(q, records.get(c["annex"]), rule_records.get(c["annex"]), rules is not None)
+        a = safe_answer(q, records.get(c["annex"]), rule_records.get(c["annex"]), rules is not None,
+                        None if maxima is None else maxima.get(c["annex"], {}))
         out.append((c, a, verdict_of(c, a)))
     return out
 
@@ -69,7 +72,8 @@ def table(results: list[tuple]) -> dict[str, Counter]:
 def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     paths = [Path(x) for x in argv if not x.startswith("--")]
-    results = run(paths[0], paths[1] if len(paths) > 1 else None, "--no-ceiling" not in argv)
+    results = run(paths[0], paths[1] if len(paths) > 1 else None, "--no-ceiling" not in argv,
+                  paths[2] if len(paths) > 2 else None)
     for c, a, verdict in results:
         said = a["reason"] if verdict == "refused" else a["value"] if a["status"] != "conditional" else \
             [([(x["condition"][:40], x["holds"]) for x in o["assume"]], o["value"]) for o in a["cases"]]
