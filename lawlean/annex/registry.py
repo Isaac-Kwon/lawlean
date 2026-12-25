@@ -42,6 +42,66 @@ ARTIFACT_DOC = dict(DOC)
 STAGE_COMMANDS = {sid: ("analysis", x[2]) for sid, x in ITEMS.items()}
 RUN_DIR_PARAMS = {"annex_sanction_tables": ("snapshot", "sanctions"), "annex_ordinance_fines": ("snapshot",)}
 
+# ---- AX: the pinned annexes themselves (fetch -> text -> typed tables -> check) -----------------------------
+RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "sample.jsonl", "steps/")
+L02 = "02_build_graph"
+ART.update({"annex_fetch": ("annex_fetch.json",), "annex_text": ("annexes.jsonl",) + RESULT,
+            "annex_tables": ("annex_tables.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
+_TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the pinned links.",
+                         "고정 말뭉치 별표 가운데 수집본에 없는 파일을 고정 링크에서 받은 결과."),
+         "annex_text": ("Every pinned annex with its article, source file, paragraphs and tables.",
+                        "고정 말뭉치의 모든 별표: 소속 조문, 원본 파일, 문단과 표."),
+         "annex_tables": ("Annex tables with header rows, row keys, exact values, units, ranges and rules.",
+                          "별표의 표: 머리행, 행 키, 정확한 값, 단위, 범위, 일반기준·비고."),
+         "annex_check": ("A seeded sample of typed annex cells to check against the files.",
+                         "원본과 대조할 타입 붙인 별표 칸의 시드 표본.")}
+DOC.update(_TEXT)
+ARTIFACT_DOC.update(_TEXT)
+STAGE_COMMANDS.update({sid: ("analysis", sid.replace("_", "-")) for sid in _TEXT})
+RUN_DIR_PARAMS.update({"annex_text": ("snapshot",)})
+FILES_PARAM = PARAMS["files"]
+AX_PARAMS = {
+    "workers": {"type": "integer", "minimum": 1, "description": "Reader processes (default: up to 8)."},
+    "annexes": {"type": "integer", "minimum": 1, "description": "Annexes to sample (default 60)."},
+    "cells": {"type": "integer", "minimum": 1, "description": "Typed value cells per sampled annex (default 5)."},
+    "dry_run": {"type": "boolean", "description": "Count the missing files only; no request."},
+    "include_deleted": {"type": "boolean", "description": "Also fetch annexes the pinned title says are deleted."},
+    "fetch_workers": {"type": "integer", "minimum": 1, "maximum": 2, "description": "Download workers, 1 or 2."},
+    "gap": {"type": "number", "minimum": 0.5, "description": "Pause of each worker between downloads, 0.5 s or more."},
+    "limit": {"type": "integer", "minimum": 0, "description": "Stop after this many requests (0: all)."},
+}
+
+
+def _opt(params: dict) -> list[str]:
+    return [x for name in params for x in ("--" + name.replace("_", "-"), "{param:%s}" % name)]
+
+
+def _ax_stages(Stage, In, Out) -> list:
+    common = ["--cache", "{data_dir}/collection/lawgo-api", "--dest", "{work_dir}", "--runs", "{runs_dir}", "--plain"]
+    scope = {p: PARAMS[p] for p in ("laws", "sample")}
+    text = {"files": FILES_PARAM, "workers": AX_PARAMS["workers"], **scope, "snapshot": PARAMS["snapshot"]}
+    check = {"files": FILES_PARAM, "annexes": AX_PARAMS["annexes"], "cells": AX_PARAMS["cells"]}
+    fetch = {"workers": AX_PARAMS["fetch_workers"], "gap": AX_PARAMS["gap"], "limit": AX_PARAMS["limit"]}
+    return [
+        Stage("annex_fetch", "Fetch the pinned annex files the collection does not hold", "annex_fetch.py",
+              ["--corpus", "{corpus:legalize-kr}", "--cache", "{data_dir}/collection/lawgo-api", "--dest", "{work_dir}",
+               "--plain", "{bool:dry_run:--dry-run}", "{bool:include_deleted:--include-deleted}", *_opt(fetch)],
+              outputs=[Out("annex_fetch")], corpora=("legalize-kr",), resource_class="io", resumable=True,
+              params={"dry_run": AX_PARAMS["dry_run"], "include_deleted": AX_PARAMS["include_deleted"], **fetch}),
+        Stage("annex_text", "Text and tables of every pinned annex", "annex_text.py",
+              ["--units", "{work_dir}", "--graph", "{work_dir}", "--corpus", "{corpus:legalize-kr}", *common, *_opt(text)],
+              inputs=[In("laws", L01), In("units", L01), In("edges", L02)], corpora=("legalize-kr",),
+              outputs=[Out("annex_text"), Out("view", optional=True)], params=text),
+        Stage("annex_tables", "Typed tables of the annexes", "annex_tables.py",
+              ["--text", "{work_dir}", "--units", "{work_dir}", *common, *_opt(scope)],
+              inputs=[In("annex_text", "annex_text")], outputs=[Out("annex_tables"), Out("view", optional=True)],
+              params=scope),
+        Stage("annex_check", "Sampled annex cells for checking", "annex_check.py",
+              ["--tables", "{work_dir}", "--units", "{work_dir}", *common, *_opt(check)],
+              inputs=[In("annex_tables", "annex_tables")], outputs=[Out("annex_check"), Out("view", optional=True)],
+              params=check),
+    ]
+
 
 def stages(Stage, In, Out) -> list:
     out = []
@@ -54,11 +114,18 @@ def stages(Stage, In, Out) -> list:
                          inputs=[In("laws", L01), *[In(a, st, req) for a, st, req in inputs]],
                          outputs=[Out(sid), Out("view", optional=True)],
                          params={p: PARAMS[p] for p in (*params, "snapshot")}))
-    return out
+    return out + _ax_stages(Stage, In, Out)
 
 
 def skip_reason(cfg, sid: str, params: dict) -> str | None:
     """Why a step of `pipeline official` cannot run now (the collected data it reads is not there)."""
+    if sid in ("annex_fetch", "annex_text"):
+        cache = Path(cfg.data, "collection", "lawgo-api")
+        if not any((cache / "licbyl").rglob("*.json")):
+            return "not collected: licbyl"
+        if sid == "annex_text" and not (cache / "files").is_dir() and not params.get("files"):
+            return "no annex files under data/collection/lawgo-api/files"
+        return None
     if sid not in ITEMS:
         return None
     cache = Path(cfg.data, "collection", "lawgo-api")

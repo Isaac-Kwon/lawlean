@@ -467,6 +467,22 @@
       "scope": "out",
       "reason": "deterministic or other analysis"
     },
+    "annex_fetch": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "annex_text": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "annex_tables": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "annex_check": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
     "annex_sanction_tables": {
       "scope": "out",
       "reason": "deterministic or other analysis"

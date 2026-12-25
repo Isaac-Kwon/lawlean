@@ -1,0 +1,49 @@
+# Annexes (별표): text and typed tables
+
+Fines, sanction standards, fees, rates and benefit amounts are often stated only in an annex. These stages make every
+pinned annex readable and its tables usable in calculations. They are rule-based: no model is called.
+
+| Stage | Script | Writes |
+|---|---|---|
+| `annex_fetch` | `scripts/annex_fetch.py` | the files the collected official list lacks, into `collection/lawgo-api/files/` |
+| `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
+| `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
+| `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
+
+## Identity and matching
+
+The list of annexes is the front matter (`첨부파일`, `별표구분: 별표`) of the pinned statute files. The id is
+`L<법령ID>.T<number>[_<branch>]`. A file is matched to an annex by `(법령MST, 별표번호, 가지번호)` in the official annex
+list (`licbyl`), and used only when the titles agree (punctuation, HTML entities, the cited-article tail and amendment
+notes aside). Otherwise the file of the pinned link is used, which `annex_fetch` downloads. `title_in_file` records
+whether the file itself shows the pinned title. Every annex has a `status`; unreadable, picture-only, equation-only,
+deleted and missing ones are counted, never dropped.
+
+`referred_by` lists the units whose text names the annex (stage 02 attachment edges), so an article leads to the annex
+and from there to a cell. A mention written as "「another law」 별표 1" or "법 별표 1" is moved to that law.
+
+## Typed cells
+
+A source table is cut at rows that one merged cell fills (captions, general rules, group labels). Each part has header
+rows, key columns and value cells; every cell keeps its literal text and position (`block`, `r`, `c`, spans).
+
+| `value.type` | From | Value |
+|---|---|---|
+| `money` | `500만원`, `1억 2천만원`, a bare number under a declared unit | won, with `scale` of the unit |
+| `rate` | `5%`, `100분의 14`, `1천분의 3`, `2분의 1` | `%`, `‰` or `ratio` |
+| `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
+| `number` | a bare number with no declared unit | unit `null` |
+| `range` | `이상`, `초과`, `이하`, `미만`, `이내`, `≤` | `lower`/`upper` with `closed`; `a~b` leaves `closed` null |
+| `action` | `등록취소`, `경고`, `시정명령` | the sanction's name |
+| `suspension` | `영업정지 1개월 15일` | action and period |
+
+`unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A cell is typed only when its
+whole text is one value: formulas, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
+untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
+`aggregation`, `rounding`); it is not computed.
+
+## Limits
+
+PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
+and not interpreted. Header rows and key columns are found by heuristics. A typed value is a reading to verify against
+the source, not a legal conclusion.

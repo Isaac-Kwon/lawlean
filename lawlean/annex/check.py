@@ -69,6 +69,7 @@ def pick(records: list[dict], n: int, cells: int) -> list[tuple[str, dict, list]
 
 def annex_check(a, cache: Cache, board: Board, dest: Path) -> None:
     source = build.locate_input(a, build.TABLES_FILE, a.tables)
+    a.extra_inputs = [Path(source).as_posix()]
     files = Path(a.files) if a.files else cache.root / "files"
     board.step("tables")
     records = [r for r in build.read_records(source) if r["class"] == "typed"]

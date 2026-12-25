@@ -6,9 +6,13 @@
 |---|---|
 | [`adr-measure`](#analysis-adr-measure) | 설계 결정 기록(ADR)에 인용한 측정값 (Q3.2) |
 | [`analyses`](#analysis-analyses) | 그래프에 대한 규칙 기반 분석 |
+| [`annex-check`](#analysis-annex-check) | 타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조 |
+| [`annex-fetch`](#analysis-annex-fetch) | 고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기 |
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | 조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함) |
 | [`annex-refs`](#analysis-annex-refs) | 공식 목록에 없는 별표와 서식 번호 인용 (F1) |
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | 과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조 |
+| [`annex-tables`](#analysis-annex-tables) | 별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고 |
+| [`annex-text`](#analysis-annex-text) | 고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기 |
 | [`annot-evidence`](#analysis-annot-evidence) | 주석 저장소의 술어 구간에 독립 증거(그 조문을 인용하는 벌칙ㆍ과태료 규정, 명시된 무효, 캐시가 있으면 영문 표현)를 달고 라벨과의 관계를 냅니다 |
 | [`annot-import`](#analysis-annot-import) | 양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1) |
 | [`annot-irscore`](#analysis-annot-irscore) | 기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음). |
@@ -208,6 +212,69 @@ lawlean-cli analysis analyses --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis annex-check` { #analysis-annex-check }
+
+타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-check">명령 흐름</a>
+
+타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조. 앞선 실행의 산출물을 읽습니다: `annex_tables` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_check`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-check
+lawlean-cli analysis annex-check --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | 자유 입력 (text) | 수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다. |
+| `--annexes` | `integer` |  |  | 자유 입력 (number) | 표본으로 뽑을 별표 수입니다(기본값 60). |
+| `--cells` | `integer` |  |  | 자유 입력 (number) | 표본 별표마다 뽑을 타입 붙은 값 칸 수입니다(기본값 5). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annex-fetch` { #analysis-annex-fetch }
+
+고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`
+
+<a href="../command-flow/#analysis.annex-fetch">명령 흐름</a>
+
+고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기. 쓰는 산출물: `annex_fetch`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-fetch
+lawlean-cli analysis annex-fetch --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--dry-run` | `boolean` |  |  | 켜고 끄는 스위치 | 없는 파일 수만 세고 요청하지 않습니다. |
+| `--include-deleted` | `boolean` |  |  | 켜고 끄는 스위치 | 고정 제목이 삭제라고 하는 별표의 파일도 받습니다. |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 내려받기 작업자 수(1 또는 2)입니다. |
+| `--gap` | `number` |  |  | 자유 입력 (number) | 작업자마다 내려받기 사이에 쉬는 시간(0.5초 이상)입니다. |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 요청이 이 수에 이르면 멈춥니다(0: 전부). |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis annex-ordinance-fines` { #analysis-annex-ordinance-fines }
 
 조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)
@@ -297,6 +364,69 @@ lawlean-cli analysis annex-sanction-tables --job
 | `--files` | `string` |  |  | 자유 입력 (text) | 수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다. |
 | `--sanctions` | `string` |  |  | 자유 입력 (path) | extract_rules 실행 ID 또는 sanctions.jsonl 경로입니다. 법률상 상한 대조를 더합니다. |
 | `--census` | `integer` |  |  | 자유 입력 (number) | 법령·행정규칙·자치법규 별표 목록마다 고정 시드로 이만큼의 파일을 더 읽어 형식별로 읽힌 수를 셉니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annex-tables` { #analysis-annex-tables }
+
+별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-tables">명령 흐름</a>
+
+별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고. 앞선 실행의 산출물을 읽습니다: `annex_text` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_tables`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-tables
+lawlean-cli analysis annex-tables --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annex-text` { #analysis-annex-text }
+
+고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-text">명령 흐름</a>
+
+고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_text`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-text
+lawlean-cli analysis annex-text --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | 자유 입력 (text) | 수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다. |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 파일을 읽는 프로세스 수입니다(기본값: 최대 8). |
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
 | `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |

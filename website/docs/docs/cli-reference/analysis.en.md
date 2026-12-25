@@ -6,9 +6,13 @@ Rule-based analyses over the corpus and the graph.
 |---|---|
 | [`adr-measure`](#analysis-adr-measure) | Measurements quoted in the architecture decision records (Q3.2) |
 | [`analyses`](#analysis-analyses) | Rule-based analyses on the graph |
+| [`annex-check`](#analysis-annex-check) | Sampled annex cells for checking |
+| [`annex-fetch`](#analysis-annex-fetch) | Fetch the pinned annex files the collection does not hold |
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | Ordinance fines above the 1,000만원 ceiling, in the text and the annexes |
 | [`annex-refs`](#analysis-annex-refs) | References to annex numbers that are not listed (F1) |
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
+| [`annex-tables`](#analysis-annex-tables) | Typed tables of the annexes |
+| [`annex-text`](#analysis-annex-text) | Text and tables of every pinned annex |
 | [`annot-evidence`](#analysis-annot-evidence) | Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels |
 | [`annot-import`](#analysis-annot-import) | Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1) |
 | [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call) |
@@ -208,6 +212,69 @@ lawlean-cli analysis analyses --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis annex-check` { #analysis-annex-check }
+
+Sampled annex cells for checking
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annex-check">Command flow</a>
+
+Sampled annex cells for checking. Reads the outputs of earlier runs: `annex_tables` (the current run of the producing stage unless --input-run names another). Writes: `annex_check`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-check
+lawlean-cli analysis annex-check --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | free text | Directory of the collected annex files; default: <law.go.kr cache>/files. |
+| `--annexes` | `integer` |  |  | free number | Annexes to sample (default 60). |
+| `--cells` | `integer` |  |  | free number | Typed value cells per sampled annex (default 5). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annex-fetch` { #analysis-annex-fetch }
+
+Fetch the pinned annex files the collection does not hold
+
+Kind: stage (writes a run with a manifest); Resource class: `io`
+
+<a href="../command-flow/#analysis.annex-fetch">Command flow</a>
+
+Fetch the pinned annex files the collection does not hold. Writes: `annex_fetch`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-fetch
+lawlean-cli analysis annex-fetch --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--dry-run` | `boolean` |  |  | switch | Count the missing files only; no request. |
+| `--include-deleted` | `boolean` |  |  | switch | Also fetch annexes the pinned title says are deleted. |
+| `--workers` | `integer` |  |  | free number | Download workers, 1 or 2. |
+| `--gap` | `number` |  |  | free number | Pause of each worker between downloads, 0.5 s or more. |
+| `--limit` | `integer` |  |  | free number | Stop after this many requests (0: all). |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis annex-ordinance-fines` { #analysis-annex-ordinance-fines }
 
 Ordinance fines above the 1,000만원 ceiling, in the text and the annexes
@@ -297,6 +364,69 @@ lawlean-cli analysis annex-sanction-tables --job
 | `--files` | `string` |  |  | free text | Directory of the collected annex files; default: <law.go.kr cache>/files. |
 | `--sanctions` | `string` |  |  | free path | Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check. |
 | `--census` | `integer` |  |  | free number | Also try this many seeded annex files of every list (`laws`, `rules`, `ordinances`) and count the readable ones per format. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annex-tables` { #analysis-annex-tables }
+
+Typed tables of the annexes
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annex-tables">Command flow</a>
+
+Typed tables of the annexes. Reads the outputs of earlier runs: `annex_text` (the current run of the producing stage unless --input-run names another). Writes: `annex_tables`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-tables
+lawlean-cli analysis annex-tables --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annex-text` { #analysis-annex-text }
+
+Text and tables of every pinned annex
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annex-text">Command flow</a>
+
+Text and tables of every pinned annex. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `annex_text`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-text
+lawlean-cli analysis annex-text --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | free text | Directory of the collected annex files; default: <law.go.kr cache>/files. |
+| `--workers` | `integer` |  |  | free number | Reader processes (default: up to 8). |
 | `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
 | `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
 | `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |

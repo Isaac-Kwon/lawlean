@@ -65,7 +65,9 @@ def main(stage: str, title: str, analyse, ap: argparse.ArgumentParser, argv: lis
         inputs = [runfiles.real(Path(d) / n) for d, n in ((a.units, "laws.jsonl"), (getattr(a, "graph", None), "edges.jsonl"))
                   if d and (Path(d) / n).is_file()]
         inputs.append(dest / "snapshot.jsonl")
-        runs.write_manifest(dest, stage, params={k: str(v) for k, v in vars(a).items() if v not in (None, False)},
+        inputs += getattr(a, "extra_inputs", [])                # other files an analysis read
+        runs.write_manifest(dest, stage, params={k: str(v) for k, v in vars(a).items()
+                                                 if v not in (None, False) and k != "extra_inputs"},
                             inputs=[{"file": Path(p).as_posix(), "sha256": runs.sha256(p)} for p in inputs],
                             outputs=sorted(f for f in dest.rglob("*") if f.is_file() and f.name != "manifest.json"))
     print(dest)

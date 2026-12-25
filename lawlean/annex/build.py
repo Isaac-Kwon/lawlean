@@ -125,6 +125,8 @@ def annex_text(a, cache: Cache, board: Board, dest: Path) -> None:
         cache.load(path)                                            # recorded in snapshot.jsonl
     board.step("links")
     refs, stats = linked(a, {x.id: x.uid for x in annexes}, board)
+    units = Path(a.units) / "units.jsonl"
+    a.extra_inputs = [units.as_posix()] if units.is_file() else []
     rows: list[dict] = []
     board.step("annex files", len(annexes))
 
@@ -198,6 +200,7 @@ def locate_input(a, name: str, given) -> Path:
 def annex_tables(a, cache: Cache, board: Board, dest: Path) -> None:
     scope = Scope(a.laws)
     source = locate_input(a, TEXT_FILE, a.text)
+    a.extra_inputs = [Path(source).as_posix()]
     rows: list[dict] = []
     stats: Counter = Counter()
     board.step("annexes")
