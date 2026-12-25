@@ -2,7 +2,7 @@
 """HS3: modal study on invented sentences of every modality, sampling determinism and caps, packet sizes."""
 import re
 
-from lawlean.nlp.actions import MODAL_TAILS
+from lawlean.nlp import modality as detector
 from lawlean.survey.modal import extract, run, sample
 
 
@@ -17,7 +17,7 @@ def only(text: str, modality: str) -> dict:
 
 
 def test_modalities_come_from_the_harness():
-    assert set(extract.MODALITIES) == {m for _, m in MODAL_TAILS} | {"declarative", "amendment", "non_predicate"}
+    assert set(extract.MODALITIES) == set(detector.CLASSES) | {"declarative", "amendment", "non_predicate"}
 
 
 def test_every_modality_on_invented_sentences():

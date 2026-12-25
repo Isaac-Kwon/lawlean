@@ -11,20 +11,7 @@ from __future__ import annotations
 
 import re
 
-# (pattern at the end of the clause, modality). The pattern is removed; what remains ends with the verb form.
-MODAL_TAILS = [
-    (re.compile(r"(?<![에로디기])서[는도]?\s*(?:아니|안)\s*된다$"), "prohibition"),        # 하여서는 / 해서는 / 하여서도 ... : the connective 서 is part of the tail
-    (re.compile(r"\s*아니\s*된다$"), "prohibition"),
-    (re.compile(r"\s*안\s*된다$"), "prohibition"),
-    (re.compile(r"\s*수\s*없다$"), "cannot"),
-    (re.compile(r"\s*못한다$"), "cannot"),
-    (re.compile(r"야\s*한다$"), "obligation"),
-    (re.compile(r"\s*수\s*있다$"), "may"),
-    (re.compile(r"지\s*아니한다$"), "negation"),
-    (re.compile(r"지\s*아니하다$"), "negation"),
-    (re.compile(r"(?<=[가-힣])로\s*본다$"), "deeming"),
-    (re.compile(r"\s*추정한다$"), "presumption"),
-]
+from lawlean.nlp import modality
 
 # last-word conjugated form → lemma (ordered: longer first)
 _CONJ = [
@@ -71,15 +58,8 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     c = re.sub(r"[.\s]+$", "", c)
     if not c:
         return None
-    mod = "declarative"
-    via_seo = False           # the tail took the connective with it ("해서는 안 된다"): what is left is the stem or its -어/-아/-여 form
-    for rx, m in MODAL_TAILS:
-        mt = rx.search(c)
-        if mt:
-            via_seo = mt.group(0).startswith("서")
-            c = rx.sub("", c)
-            mod = m
-            break
+    mod, c, cut = modality.strip_tail(c)
+    via_seo = cut.startswith("서")     # the tail took the connective with it ("해서는 안 된다"): what is left is the stem or its -어/-아/-여 form
     words = c.split()
     if not words:
         return None
