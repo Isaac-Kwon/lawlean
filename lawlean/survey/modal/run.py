@@ -37,6 +37,33 @@ KEEP = ("pid", "uid", "law", "law_uid", "kind", "force", "article", "modality", 
         "attached_source", "action", "object", "subject", "condition", "proviso", "junyong", "passive", "role", "form", "offset", "group", "attached_quality", "joiner")
 
 
+class PidRegistry:
+    """One pid per hit. The corpus walk gives sha1(uid:offset), and a uid is not always unique (two addenda blocks of a law
+    whose promulgation numbers restart share it), so the n-th later hit with the same uid and offset hashes "uid:offset#n".
+    The first keeps the pid of the walk, which is the pid of earlier runs. A hash that two different keys share is made
+    longer; if that is taken too, the run stops. The files are read in a fixed order, so a rerun gives the same pids."""
+
+    def __init__(self) -> None:
+        self.seen: Counter = Counter()
+        self.used: set[str] = set()
+        self.repeats = 0        # hits whose (uid, offset) an earlier hit had
+        self.widened = 0        # hits whose short hash another key had
+
+    def assign(self, uid: str, offset: int) -> str:
+        n = self.seen[(uid, offset)]
+        self.seen[(uid, offset)] += 1
+        key = f"{uid}:{offset}#{n}" if n else f"{uid}:{offset}"
+        digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
+        self.repeats += bool(n)
+        for size in (10, 20):
+            pid = "h" + digest[:size]
+            if pid not in self.used:
+                self.used.add(pid)
+                self.widened += size > 10
+                return pid
+        raise RuntimeError(f"pid collision that cannot be resolved: {pid} for {key}")
+
+
 def group_of(h: dict) -> str:
     return f"{h['modality']}|{h['attached']}"
 
@@ -156,13 +183,14 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
     t0 = time.monotonic()
     say = say or (lambda m: print(m, file=sys.stderr, flush=True))
     (out_dir / "hits").mkdir(exist_ok=True)
-    acc, errors = Acc(), []
+    acc, errors, pids = Acc(), [], PidRegistry()
     fh: dict[str, gzip.GzipFile] = {}
     n_hits = 0
     try:
         for hits, errs in scan(repo, pin_date, limit, workers, say):
             errors += errs
             for h in hits:
+                h["pid"] = pids.assign(h["uid"], h["offset"])
                 m = h["modality"]
                 if m not in fh:
                     fh[m] = gzip.open(out_dir / "hits" / f"{m}.jsonl.gz", "wt", encoding="utf-8", newline="\n", compresslevel=3)
@@ -238,6 +266,7 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
     summary = {
         "schema": SCHEMA, "hits": n_hits, "distinct_hits": len(acc.reps), "aliased": n_hits - len(acc.reps),
         "parse_errors": errors[:20], "n_parse_errors": len(errors),
+        "pid_repeated_keys": pids.repeats, "pid_widened": pids.widened,
         "sampling": {"target_total": target, "K": k, "K_amendment": k_amend, "amend_target": amend_target, "seed": seed, "min_group": min_group, "rare_cap": rare_cap,
                      "rule": "groups = (modality, attached verb) of distinct sentences; fewer than min_group -> pool (modality, (rare)) capped at rare_cap; every other group capped at K", "unit": "deduplicated (modality, sentence, attached verb)", "stratum": "(kind, law)",
                      "excluded_modalities": sorted(set(extract.MODALITIES) - include), "sample_total": sum(v["sample"] for v in per_mod.values()),
