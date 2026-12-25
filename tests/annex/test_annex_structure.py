@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Header levels, stacked rows and layout tables, on small constructed tables."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
+
+from lawlean.annex import readers, tables  # noqa: E402
+
+
+def grid(cells, paras=None):
+    """cells: (row, column, rowspan, colspan, text)."""
+    rows, anchor = readers._grid(cells)
+    return {"t": "tbl", "rows": rows, "anchor": anchor, **({"paras": paras} if paras else {})}
+
+
+def plain(*rows):
+    return grid([(i, j, 1, 1, c) for i, r in enumerate(rows) for j, c in enumerate(r)])
+
+
+def lookup(typed, row, column, section=None):
+    """The value cells that answer a row key and a column path (and a section title when given)."""
+    return [c["value"] for t in typed["tables"] if section is None or t["section"] == section for c in t["cells"]
+            if c["role"] == "value" and c["value"] and c["row_key"][-len(row):] == row and c["columns"] == column]
+
+
+def days():
+    return grid([(0, 0, 2, 2, "구분"), (0, 2, 1, 3, "가입기간"), (1, 2, 1, 1, "1년 미만"), (1, 3, 1, 1, "1년 이상 3년 미만"),
+                 (1, 4, 1, 1, "3년 이상"), (2, 0, 2, 1, "나이"), (2, 1, 1, 1, "50세 미만"), (2, 2, 1, 1, "120일"),
+                 (2, 3, 1, 1, "150일"), (2, 4, 1, 1, "180일"), (3, 1, 1, 1, "50세 이상"), (3, 2, 1, 1, "121일"),
+                 (3, 3, 1, 1, "181일"), (3, 4, 1, 1, "211일")])
+
+
+def test_a_row_of_brackets_under_a_merged_header_is_a_second_header_level():
+    typed = tables.type_annex([days()])
+    (part,) = typed["tables"]
+    assert part["header_rows"] == [0, 1] and part["key_columns"] == [0, 1]
+    assert [v["value"] for v in lookup(typed, ["50세 이상"], ["가입기간", "1년 이상 3년 미만"])] == ["181"]
+    assert not any(c["role"] == "value" and "세" in c["literal"] for c in part["cells"])
+
+
+def test_a_data_row_of_limits_stays_data():
+    # the same shape, but the cells below are limits too: nothing says the first row is a header
+    typed = tables.type_annex([grid([(0, 0, 2, 1, "항목"), (0, 1, 1, 2, "배출 기준"), (1, 1, 1, 1, "30 이하"), (1, 2, 1, 1, "40 이하"),
+                                     (2, 0, 1, 1, "나"), (2, 1, 1, 1, "50 이하"), (2, 2, 1, 1, "60 이하")])])
+    (part,) = typed["tables"]
+    assert part["header_rows"] == [0]
+
+
+def stacked(**change):
+    paras = {"2,0": ["1", "2", "3"], "2,1": ["20 이하", "20 초과 30 이하", "30 초과"], "2,2": ["5", "8", "10"], **change}
+    rows = [["등급", "매출액(단위: 백만원)", "금액 (단위: 만원)"], ["", "", ""], [" ".join(paras[f"2,{j}"]) for j in range(3)]]
+    return dict(plain(*rows), paras={k: v for k, v in paras.items() if len(v) > 1})
+
+
+def test_parallel_paragraphs_are_unstacked_and_marked():
+    typed = tables.type_annex([stacked()])
+    (part,) = typed["tables"]
+    assert [v["value"] for v in lookup(typed, ["2"], ["금액 (단위: 만원)"])] == ["80000"]
+    assert part["header_rows"] == [0]                       # the blank row did not cut the header off
+    (mark,) = part["unstacked"]
+    assert mark["row"] == 2 and mark["parts"] == 3 and mark["original"][0] == "1 2 3"
+    cell = next(c for c in part["cells"] if c["literal"] == "10")
+    assert (cell["r"], cell["part"], cell["rs"]) == (2, 2, 1)
+
+
+def test_rows_whose_parts_do_not_match_stay_whole():
+    for change in ({"2,2": ["5", "8"]}, {"2,2": ["5"]}, {"2,2": ["5", "가", "10"]}):
+        block = stacked(**change)
+        assert tables.unstack(block)[2] == {}
+    assert tables.unstack(dict(plain(["10만원 이상 50만원 미만", "1 2"]), paras={"0,0": ["10만원 이상", "50만원 미만"]}))[2] == {}
+
+
+def test_a_wrapped_label_stays_whole_and_a_numbered_list_is_cut_at_its_numbers():
+    assert tables._label_parts(["토플", "(TOEFL)"], 2) is None
+    assert tables._label_parts(["일", "반", "행"], 3) is None
+    assert tables._label_parts(["법 제58조", "제4항제7호"], 2) is None
+    assert tables._label_parts(["다. 버린 경우", "1) 사업장", "폐기물", "2) 그 밖의 것"], 2) == \
+        ["다. 버린 경우 1) 사업장 폐기물", "다. 버린 경우 2) 그 밖의 것"]
+    assert tables._label_parts(["가. 삭제", "나. 갑", "다. 을"], 2) == ["나. 갑", "다. 을"]
+    assert tables._label_parts(["가. 갑", "나. 을", "다. 병"], 2) is None
+    assert tables._label_parts(["형사법", "청원경찰법"], 2) == ["형사법", "청원경찰법"]
+
+
+def test_one_header_row_of_two_groups_gives_no_key_span():
+    head = [["갑 사업", "갑 사업", "을 사업", "을 사업"]]
+    assert tables._key_span(head, 4, []) == 1
+    assert tables._key_span([["구분", "구분", "금액", "비고"]], 4, []) == 2
+
+
+def test_a_layout_table_gives_general_rules_sections_and_their_own_headers():
+    long = ["■ 시험령 [별표 1] <개정 2020. 1. 1.>", "영업정지를 갈음하는 과징금의 산정기준(제3조 관련)", "1. 일반기준",
+            "가. 영업정지 1개월은 30일로 한다.", "2. 과징금 기준"]
+    block = grid([(0, 0, 1, 2, " ".join(long)), (1, 0, 1, 2, "가. 판매업"), (2, 0, 1, 1, "등급"), (2, 1, 1, 1, "금액 (단위: 만원)"),
+                  (3, 0, 1, 1, "1"), (3, 1, 1, 1, "5"), (4, 0, 1, 2, "나. 제조업"), (5, 0, 1, 1, "등급"),
+                  (5, 1, 1, 1, "과징금으로 내야 하는 금액 (단위: 만원)"), (6, 0, 1, 1, "1"), (6, 1, 1, 1, "12")], {"0,0": long})
+    typed = tables.type_annex([block])
+    assert [t["section"] for t in typed["tables"]] == ["가. 판매업", "나. 제조업"]
+    assert [t["header_rows"] for t in typed["tables"]] == [[2], [5]]
+    (rule,) = typed["general_rules"]
+    assert rule["text"].startswith("1. 일반기준") and "30일" in rule["text"] and "과징금 기준" not in rule["text"]
+    assert [v["value"] for v in lookup(typed, ["1"], ["과징금으로 내야 하는 금액 (단위: 만원)"], "나. 제조업")] == ["120000"]
+
+
+def test_the_reader_keeps_the_paragraphs_of_a_cell():
+    assert readers._paras([(0, 0, ["1", "2"]), (0, 1, ["가"]), (0, 2, ["a\nb"])], [["1 2", "가", "a\nb"]]) == \
+        {"0,0": ["1", "2"], "0,2": ["a", "b"]}

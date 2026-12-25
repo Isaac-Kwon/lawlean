@@ -25,9 +25,26 @@ directory that holds one, and `annex_fetch` renames its earlier report.
 `referred_by` lists the units whose text names the annex (stage 02 attachment edges), so an article leads to the annex
 and from there to a cell. A mention written as "「another law」 별표 1" or "법 별표 1" is moved to that law.
 
+`annexes.jsonl` records carry `version` (now 2). Version 2 adds `paras` to a table block: `{"r,c": [lines]}` for the
+cells with two or more paragraphs or forced line breaks. `rows` still joins them with a blank, so literals are unchanged.
+
+## Table structure
+
+- **Spanning rows** cut a table into parts. A long one, or one that lists numbered general rules, goes to
+  `general_rules`; a short title becomes the `section` of the parts below. A part whose first row is a header of its own
+  (the same first label, spaces aside, or a declared unit) does not inherit the header above.
+- **Further header levels.** A row of ranges only, each under a header cell that spans its columns, beside a column that
+  continues from the header above, with mostly other cell kinds below, is a header: the column path holds both levels.
+- **Key columns** under one header cell ("구분" over two) are all row keys, unless a later one holds values, or a single
+  header row has another spanning group further right.
+- **Stacked rows.** A row is split when at least two cells hold the same number (over 1) of parallel lines, each column
+  of one kind. A cell of words is cut at its item numbers, or by line unless it looks like one wrapped or vertical label.
+  Such cells carry `part`, and the typed part lists `unstacked: [{row, parts, original}]` with source row numbers.
+  A split is a reading of the layout: check `original` when the pairing matters.
+
 ## Typed cells
 
-A source table is cut at rows that one merged cell fills (captions, general rules, group labels). Each part has header
+A source table is cut into parts as above. Each part has header
 rows, key columns and value cells; every cell keeps its literal text and position (`block`, `r`, `c`, spans).
 
 | `value.type` | From | Value |
@@ -52,5 +69,6 @@ untyped. 일반기준 and 비고 text is attached to the annex with the rules it
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
-and not interpreted. Header rows and key columns are found by heuristics. A typed value is a reading to verify against
+and not interpreted. Header rows, key columns, sections and split rows are found by heuristics; forms and drawings laid out as tables
+can be read as data. A typed value is a reading to verify against
 the source, not a legal conclusion.

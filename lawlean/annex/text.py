@@ -91,9 +91,12 @@ def body_text(text: str) -> str:
     return RE_FURNITURE.sub("", text)
 
 
+RECORD_VERSION = 2       # 2: table blocks may carry `paras`, the paragraphs of the cells that have two or more
+
+
 def blank_row(annex: pinned.Annex) -> dict:
     """The row of an annex before anything is known about its file."""
-    return {"id": annex.id, "law_uid": annex.uid, "law": annex.law, "level": annex.level, "mst": annex.mst,
+    return {"version": RECORD_VERSION, "id": annex.id, "law_uid": annex.uid, "law": annex.law, "level": annex.level, "mst": annex.mst,
            "number": annex.number, "branch": annex.branch, "title": annex.title, "corpus_file": annex.file,
            "belongs_to": belongs_to(annex.uid, annex.title), "referred_by": [], "source_file": None, "sha256": None,
            "match_method": None, "title_match": None, "listed_title": None, "title_in_file": None, "format": None,
