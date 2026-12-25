@@ -4640,6 +4640,1077 @@
      ]
     }
    ]
+  },
+  {
+   "id": "hs5-deeming",
+   "title": {
+    "en": "Deeming (…본다)",
+    "ko": "간주(…본다)"
+   },
+   "intro": {
+    "en": "\"A is deemed B\": the law treats one thing as another. The label says what is being treated as what, and why.",
+    "ko": "\"…으로 본다\", \"…으로 간주한다\"처럼 법이 무엇을 다른 것으로 다루는 문장이다. 무엇을 왜 그렇게 다루는지를 적는다."
+   },
+   "labels": [
+    {
+     "id": "hs5-deeming/term_substitution",
+     "name": {
+      "en": "Read one term as another",
+      "ko": "용어 바꿔 읽기"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "In applying another provision, read one term as another.",
+      "ko": "다른 규정을 가져다 쓸 때 어떤 말을 다른 말로 읽는다."
+     },
+     "test": {
+      "en": "Are two quoted terms swapped?",
+      "ko": "따옴표 친 두 말을 바꿔 읽는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001455.A154_2.P5",
+       "start": 65,
+       "end": 87,
+       "law": "특허법",
+       "article": "제154조의2제5항",
+       "quote": "이 경우 \"법원\"은 \"심판장\"으로 본다.",
+       "mark": "\"심판장\"으로 본다",
+       "why": {
+        "en": "Read \"court\" as \"presiding examiner\".",
+        "ko": "\"법원\"은 \"심판장\"으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L013704.A3",
+       "start": 23,
+       "end": 97,
+       "law": "금융소비자 보호에 관한 법률",
+       "article": "제3조",
+       "quote": "다만, 개별 금융상품이 다음 각 호의 상품유형 중 둘 이상에 해당하는 속성이 있는 경우에는 해당 상품유형에 각각 속하는 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "A product is placed in a type; no word is swapped.",
+        "ko": "말을 바꾸는 것이 아니라 상품이 어느 유형에 속한다고 본다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; no violation. It changes how another rule is read.",
+       "ko": "효력·지위 규정이며 위반이 없다. 다른 규정을 읽는 방식을 바꾼다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ]
+    },
+    {
+     "id": "hs5-deeming/cross_reference_update",
+     "name": {
+      "en": "Old citations point to the new law",
+      "ko": "옛 인용을 새 법령 인용으로"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Citations of the old law elsewhere count as citations of the new one.",
+      "ko": "다른 법령이 옛 법령을 인용한 것을 새 법령을 인용한 것으로 본다."
+     },
+     "test": {
+      "en": "Is it about how other laws cite this one?",
+      "ko": "다른 법령의 인용에 관한 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000409.B5349",
+       "start": 343,
+       "end": 451,
+       "law": "낙농진흥법",
+       "article": "부칙(공포번호 5349)",
+       "quote": "②이 법 시행당시 다른 법령에서 종전의 낙농진흥법의 규정을 인용한 경우에 이 법중 그에 해당하는 규정이 있는 때에는 종전의 규정에 갈음하여 이 법 또는 이 법의 해당 조항을 인용한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "Old citations now mean the matching article of the new Act.",
+        "ko": "종전 규정 인용은 이 법의 해당 조항 인용으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001180.B1331",
+       "start": 85,
+       "end": 125,
+       "law": "선박등기법",
+       "article": "부칙(공포번호 1331)",
+       "quote": "③(동전) 이 법 시행전에 조제한 등기부는 이 법에 의한 등기부로 본다.",
+       "mark": "등기부로 본다",
+       "why": {
+        "en": "An old register is kept as a register under the new law.",
+        "ko": "옛 등기부를 새 법의 등기부로 인정한다."
+       },
+       "instead": "hs5-deeming/transitional_carryover"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something from before commencement is carried over under the new law.",
+         "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+        },
+        "label": "hs5-deeming/transitional_carryover"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/transitional_carryover"
+     ]
+    },
+    {
+     "id": "hs5-deeming/transitional_carryover",
+     "name": {
+      "en": "Carry-over across a change of law",
+      "ko": "경과조치로 이어받기"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Something from before commencement is carried over under the new law.",
+      "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+     },
+     "test": {
+      "en": "Is something old being fitted into the new law?",
+      "ko": "옛것을 새 법에 맞춰 인정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L000190.B21108.A2",
+       "start": 0,
+       "end": 42,
+       "law": "아동복지법",
+       "article": "부칙(공포번호 21108) 제2조",
+       "quote": "이 법 시행 당시 아동권리보장원은 이 법에 따른 국가아동권리보장원으로 본다.",
+       "mark": "국가아동권리보장원으로 본다",
+       "why": {
+        "en": "The existing agency is treated as the new one.",
+        "ko": "종전의 아동권리보장원은 이 법의 국가아동권리보장원으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009847.A44_7.P3",
+       "start": 0,
+       "end": 63,
+       "law": "철도의 건설 및 철도시설 유지관리에 관한 법률",
+       "article": "제44조의7제3항",
+       "quote": "제1항에 따라 업무를 계속하는 자는 그 업무를 끝낼 때까지 그 업무에 관하여는 철도시설 안전진단전문기관으로 본다.",
+       "mark": "안전진단전문기관으로 본다",
+       "why": {
+        "en": "A role is given for a task, not as a move from an old law.",
+        "ko": "옛 법에서 넘어오는 것이 아니라 업무에 관한 지위를 주는 것이다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; the past fact is treated as meeting the new law.",
+       "ko": "효력·지위 규정이며 과거의 상태를 새 법에 맞는 것으로 인정한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ]
+    },
+    {
+     "id": "hs5-deeming/staffing_quota_fiction",
+     "name": {
+      "en": "Staff quota",
+      "ko": "정원 간주"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A staff quota is treated as existing, gone, or belonging elsewhere.",
+      "ko": "정원이 있다거나 없어졌다거나 다른 곳에 속한다고 본다."
+     },
+     "test": {
+      "en": "Is it a number of posts?",
+      "ko": "문제 되는 것이 자리(정원)의 수인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001629.A48.P8",
+       "start": 0,
+       "end": 56,
+       "law": "군인사법",
+       "article": "제48조제8항",
+       "quote": "제7항에 따른 정원은 휴직자가 복직한 후 해당 계급에 최초로 결원이 발생한 때에 소멸된 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "The quota is treated as gone when a vacancy arises.",
+        "ko": "결원이 생기면 그 정원은 없어진 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011575.B11404.A3",
+       "start": 0,
+       "end": 41,
+       "law": "대한민국재향소방동우회법",
+       "article": "부칙(공포번호 11404) 제3조",
+       "quote": "① 이 법 시행 당시의 한국소방동우회는 이 법에 따라 설립된 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "An association is carried over, not a number of posts.",
+        "ko": "자리 수가 아니라 단체의 승계다."
+       },
+       "instead": "hs5-deeming/transitional_carryover"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something from before commencement is carried over under the new law.",
+         "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+        },
+        "label": "hs5-deeming/transitional_carryover"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/transitional_carryover"
+     ]
+    },
+    {
+     "id": "hs5-deeming/counting_or_amount_fiction",
+     "name": {
+      "en": "Deemed number or amount",
+      "ko": "계산상 간주"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A number, period or amount is fixed for a calculation.",
+      "ko": "계산을 위해 수, 기간, 금액을 정해 본다."
+     },
+     "test": {
+      "en": "Is the result used in a calculation?",
+      "ko": "그 결과가 계산에 쓰이는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001565.A22.P4.I1",
+       "start": 18,
+       "end": 54,
+       "law": "소득세법",
+       "article": "제22조제4항제1호",
+       "quote": "이 경우 1개월 미만의 기간이 있는 경우에는 이를 1개월로 본다.",
+       "mark": "1개월로 본다",
+       "why": {
+        "en": "Less than one month counts as one month.",
+        "ko": "1개월이 안 되는 기간은 1개월로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L013704.A3",
+       "start": 23,
+       "end": 97,
+       "law": "금융소비자 보호에 관한 법률",
+       "article": "제3조",
+       "quote": "다만, 개별 금융상품이 다음 각 호의 상품유형 중 둘 이상에 해당하는 속성이 있는 경우에는 해당 상품유형에 각각 속하는 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "A whole thing is put in a type.",
+        "ko": "계산값이 아니라 분류다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it changes the number used, not anyone's duty.",
+       "ko": "계산에 쓰는 값을 정하는 효력·지위 규정이며 누구의 의무도 바꾸지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ]
+    },
+    {
+     "id": "hs5-deeming/penal_public_official_fiction",
+     "name": {
+      "en": "Treated as public official for penalties",
+      "ko": "벌칙에서 공무원으로 봄"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Staff who are not public officials are treated as officials for penal provisions.",
+      "ko": "공무원이 아닌 사람을 벌칙을 적용할 때 공무원으로 본다."
+     },
+     "test": {
+      "en": "Is it for applying a penal provision?",
+      "ko": "벌칙 규정을 적용하기 위한 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L013233.A19",
+       "start": 0,
+       "end": 56,
+       "law": "한국해양교통안전공단법",
+       "article": "제19조",
+       "quote": "공단의 임원 및 직원은 「형법」 제129조부터 제132조까지의 규정을 적용할 때에는 공무원으로 본다.",
+       "mark": "공무원으로 본다",
+       "why": {
+        "en": "Staff are treated as officials under the bribery provisions.",
+        "ko": "공단 임직원을 뇌물죄 규정에서 공무원으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009847.A44_7.P3",
+       "start": 0,
+       "end": 63,
+       "law": "철도의 건설 및 철도시설 유지관리에 관한 법률",
+       "article": "제44조의7제3항",
+       "quote": "제1항에 따라 업무를 계속하는 자는 그 업무를 끝낼 때까지 그 업무에 관하여는 철도시설 안전진단전문기관으로 본다.",
+       "mark": "안전진단전문기관으로 본다",
+       "why": {
+        "en": "A role is given for work, not for punishment.",
+        "ko": "처벌이 아니라 업무에 관한 지위다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; the offence itself is in the Criminal Act.",
+       "ko": "효력·지위 규정이며 범죄와 형은 형법에 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ]
+    },
+    {
+     "id": "hs5-deeming/permit_concentration",
+     "name": {
+      "en": "One approval counts as several",
+      "ko": "인허가 의제"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "One approval counts as the approvals that other laws require.",
+      "ko": "한 가지 승인을 받으면 다른 법의 인허가도 받은 것으로 본다."
+     },
+     "test": {
+      "en": "Does an authority's act stand in for other acts of authorities?",
+      "ko": "기관의 한 처분이 다른 처분들을 대신하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L013574.A49",
+       "start": 0,
+       "end": 87,
+       "law": "양식산업발전법",
+       "article": "제49조",
+       "quote": "제43조에 따라 양식업의 허가를 받은 경우에는 해당 양식업의 영위에 필요한 범위에서 다음 각 호의 승인ㆍ허가 등을 받거나 신고ㆍ협의가 이루어진 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "A fishery licence also counts as the listed approvals.",
+        "ko": "양식업 허가를 받으면 열거한 승인·허가를 받은 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001476.A81.P5",
+       "start": 0,
+       "end": 85,
+       "law": "중소기업진흥에 관한 법률",
+       "article": "제81조제5항",
+       "quote": "제57조제1항에 따른 연수실시기관에서 공업표준화와 품질관리에 관한 연수를 이수한 중소기업자는 「산업표준화법」 제28조에 따른 교육을 이수한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "The person's own training counts, not an authority's approval.",
+        "ko": "기관의 처분이 아니라 본인이 받은 연수를 인정한다."
+       },
+       "instead": "hs5-deeming/substitute_compliance"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: the approvals exist in law.",
+       "ko": "효력·지위 규정이며 그 인허가가 법적으로 있는 것이 된다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A required step counts as done because something else was done.",
+         "ko": "다른 일을 했으니 요구된 절차를 한 것으로 본다."
+        },
+        "label": "hs5-deeming/substitute_compliance"
+       },
+       {
+        "when": {
+         "en": "An effect or fact is fixed without the real event.",
+         "ko": "실제로 그런 일이 없어도 어떤 효과나 사실이 있었던 것으로 본다."
+        },
+        "label": "hs5-deeming/legal_effect_fiction"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/substitute_compliance",
+      "hs5-deeming/legal_effect_fiction"
+     ]
+    },
+    {
+     "id": "hs5-deeming/deemed_by_silence_or_default",
+     "name": {
+      "en": "Silence or lapse of time",
+      "ko": "침묵·기간 경과 간주"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Silence or the lapse of a period produces a fixed result.",
+      "ko": "답하지 않거나 기간이 지나면 정해진 결과가 생긴다."
+     },
+     "test": {
+      "en": "Does the result come from doing nothing in time?",
+      "ko": "제때 아무것도 하지 않아서 생기는 결과인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001733.A45_8.P2",
+       "start": 73,
+       "end": 128,
+       "law": "전기통신사업법",
+       "article": "제45조의8제2항",
+       "quote": "이 경우 15일 이내에 당사자가 수락의 의사를 표시하지 아니한 경우에는 조정을 거부한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "No acceptance within 15 days counts as refusal.",
+        "ko": "15일 안에 수락하지 않으면 조정을 거부한 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006174.A78.P1",
+       "start": 168,
+       "end": 231,
+       "law": "건설기계관리법 시행규칙",
+       "article": "제78조제1항",
+       "quote": "다만, 시장ㆍ군수 또는 구청장이 그 현황을 전산정보처리조직에 입력한 때에는 국토교통부장관에게 보고한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "Something else was done, and it counts.",
+        "ko": "침묵이 아니라 다른 행위를 한 것을 인정한다."
+       },
+       "instead": "hs5-deeming/substitute_compliance"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; the silent party cannot undo it by saying they did agree or not.",
+       "ko": "효력·지위 규정이며 답하지 않은 쪽이 속마음을 주장해도 뒤집히지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A required step counts as done because something else was done.",
+         "ko": "다른 일을 했으니 요구된 절차를 한 것으로 본다."
+        },
+        "label": "hs5-deeming/substitute_compliance"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/substitute_compliance"
+     ]
+    },
+    {
+     "id": "hs5-deeming/substitute_compliance",
+     "name": {
+      "en": "Something else counts as doing it",
+      "ko": "다른 것으로 이행한 것으로 봄"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A required step counts as done because something else was done.",
+      "ko": "다른 일을 했으니 요구된 절차를 한 것으로 본다."
+     },
+     "test": {
+      "en": "Has the person done something that stands in for the required step?",
+      "ko": "요구된 절차 대신 본인이 한 다른 일이 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001476.A81.P5",
+       "start": 0,
+       "end": 85,
+       "law": "중소기업진흥에 관한 법률",
+       "article": "제81조제5항",
+       "quote": "제57조제1항에 따른 연수실시기관에서 공업표준화와 품질관리에 관한 연수를 이수한 중소기업자는 「산업표준화법」 제28조에 따른 교육을 이수한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "Training already completed counts as the required training.",
+        "ko": "연수를 마친 중소기업자는 교육을 받은 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010402.A16.P2",
+       "start": 94,
+       "end": 127,
+       "law": "문화유산과 자연환경자산에 관한 국민신탁법 시행령",
+       "article": "제16조제2항",
+       "quote": "이 경우 의견제출이 없는 경우에는 의견이 없는 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "Nothing was submitted.",
+        "ko": "다른 행위를 한 것이 아니라 내지 않은 경우다."
+       },
+       "instead": "hs5-deeming/deemed_by_silence_or_default"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: the underlying requirement is satisfied.",
+       "ko": "효력·지위 규정이며 원래의 요건을 갖춘 것이 된다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Silence or the lapse of a period produces a fixed result.",
+         "ko": "답하지 않거나 기간이 지나면 정해진 결과가 생긴다."
+        },
+        "label": "hs5-deeming/deemed_by_silence_or_default"
+       },
+       {
+        "when": {
+         "en": "Something from before commencement is carried over under the new law.",
+         "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+        },
+        "label": "hs5-deeming/transitional_carryover"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/deemed_by_silence_or_default",
+      "hs5-deeming/transitional_carryover"
+     ]
+    },
+    {
+     "id": "hs5-deeming/time_point_fixing",
+     "name": {
+      "en": "Fixes the moment",
+      "ko": "시점 정하기"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Names the moment at which something counts as having happened.",
+      "ko": "어떤 일이 언제 있었던 것으로 볼지 정한다."
+     },
+     "test": {
+      "en": "Is the point the date or time?",
+      "ko": "핵심이 날짜나 때인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001565.A104.P2",
+       "start": 51,
+       "end": 105,
+       "law": "소득세법",
+       "article": "제104조제2항",
+       "quote": "다만, 다음 각 호의 어느 하나에 해당하는 경우에는 각각 그 정한 날을 그 자산의 취득일로 본다.",
+       "mark": "취득일로 본다",
+       "why": {
+        "en": "A stated day counts as the date of acquisition.",
+        "ko": "정한 날을 자산의 취득일로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006094.A23.P3",
+       "start": 0,
+       "end": 62,
+       "law": "헌법재판소사무처 행정심판위원회 규칙",
+       "article": "제23조제3항",
+       "quote": "심판청구 또는 참가신청의 취하가 있으면 그 취하된 부분은 처음부터 심판청구 또는 참가신청이 없었던 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "It says the claim never existed, not when.",
+        "ko": "언제가 아니라 처음부터 없었다고 본다."
+       },
+       "instead": "hs5-deeming/legal_effect_fiction"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; periods run from that moment.",
+       "ko": "효력·지위 규정이며 그 시점부터 기간을 셈한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An effect or fact is fixed without the real event.",
+         "ko": "실제로 그런 일이 없어도 어떤 효과나 사실이 있었던 것으로 본다."
+        },
+        "label": "hs5-deeming/legal_effect_fiction"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/legal_effect_fiction"
+     ]
+    },
+    {
+     "id": "hs5-deeming/category_assimilation",
+     "name": {
+      "en": "Placed in a class",
+      "ko": "분류에 넣기"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+      "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+     },
+     "test": {
+      "en": "Is it put into a named role or class?",
+      "ko": "어떤 지위나 부류에 넣는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001706.A19",
+       "start": 0,
+       "end": 23,
+       "law": "민법",
+       "article": "제19조",
+       "quote": "주소를 알 수 없으면 거소를 주소로 본다.",
+       "mark": "주소로 본다",
+       "why": {
+        "en": "Where the domicile is unknown, the residence counts as domicile.",
+        "ko": "주소를 알 수 없으면 거소를 주소로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L013574.A50.P5",
+       "start": 0,
+       "end": 74,
+       "law": "양식산업발전법",
+       "article": "제50조제5항",
+       "quote": "제1항에 따라 허가양식업자의 지위를 승계한 자는 해당 허가양식업자에게 부과된 행정처분, 부담이나 조건 등도 함께 승계한 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "Burdens pass to a successor: that is an effect.",
+        "ko": "분류가 아니라 처분과 부담이 넘어가는 효과다."
+       },
+       "instead": "hs5-deeming/legal_effect_fiction"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive; it cannot be rebutted (a rule that can be rebutted says 추정한다).",
+       "ko": "효력·지위 규정이며 반대 증명으로 뒤집히지 않는다. 뒤집힐 수 있는 규정은 \"추정한다\"라고 쓴다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An effect or fact is fixed without the real event.",
+         "ko": "실제로 그런 일이 없어도 어떤 효과나 사실이 있었던 것으로 본다."
+        },
+        "label": "hs5-deeming/legal_effect_fiction"
+       },
+       {
+        "when": {
+         "en": "Something from before commencement is carried over under the new law.",
+         "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+        },
+        "label": "hs5-deeming/transitional_carryover"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/legal_effect_fiction",
+      "hs5-deeming/transitional_carryover"
+     ]
+    },
+    {
+     "id": "hs5-deeming/legal_effect_fiction",
+     "name": {
+      "en": "Deemed effect or fact",
+      "ko": "법적 효과 간주"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An effect or fact is fixed without the real event.",
+      "ko": "실제로 그런 일이 없어도 어떤 효과나 사실이 있었던 것으로 본다."
+     },
+     "test": {
+      "en": "Does the law say something happened (or never happened)?",
+      "ko": "어떤 일이 있었다거나 없었다고 법이 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L006094.A23.P3",
+       "start": 0,
+       "end": 62,
+       "law": "헌법재판소사무처 행정심판위원회 규칙",
+       "article": "제23조제3항",
+       "quote": "심판청구 또는 참가신청의 취하가 있으면 그 취하된 부분은 처음부터 심판청구 또는 참가신청이 없었던 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "A withdrawn petition is treated as never filed.",
+        "ko": "청구를 취하하면 처음부터 청구가 없었던 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001180.B1331",
+       "start": 85,
+       "end": 125,
+       "law": "선박등기법",
+       "article": "부칙(공포번호 1331)",
+       "quote": "③(동전) 이 법 시행전에 조제한 등기부는 이 법에 의한 등기부로 본다.",
+       "mark": "등기부로 본다",
+       "why": {
+        "en": "A register from before commencement is carried over.",
+        "ko": "시행 전 등기부를 이어받는 것이다."
+       },
+       "instead": "hs5-deeming/transitional_carryover"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something from before commencement is carried over under the new law.",
+         "ko": "시행 전의 행위, 기관, 자격이 새 법에서도 이어지게 한다."
+        },
+        "label": "hs5-deeming/transitional_carryover"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/transitional_carryover"
+     ]
+    },
+    {
+     "id": "hs5-deeming/other",
+     "name": {
+      "en": "Other deeming",
+      "ko": "그 밖"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A deeming that fits none of the others.",
+      "ko": "어느 항목에도 맞지 않는 간주다."
+     },
+     "test": {
+      "en": "Does no other deeming label fit?",
+      "ko": "다른 간주 항목이 모두 맞지 않는가?"
+     },
+     "applies": [
+      {
+       "uid": "L007096.B53.A3",
+       "start": 0,
+       "end": 56,
+       "law": "도시개발법 시행규칙",
+       "article": "부칙(공포번호 53) 제3조",
+       "quote": "부칙 제1조 단서에 따라 제13조제2호가 시행되기 전까지 같은 호는 다음과 같이 규정된 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "A provision is treated as reading differently for a while.",
+        "ko": "일정 기간 동안 조문이 다르게 규정된 것으로 본다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001455.A154_2.P5",
+       "start": 65,
+       "end": 87,
+       "law": "특허법",
+       "article": "제154조의2제5항",
+       "quote": "이 경우 \"법원\"은 \"심판장\"으로 본다.",
+       "mark": "\"심판장\"으로 본다",
+       "why": {
+        "en": "Only one term is read as another.",
+        "ko": "말 하나를 바꿔 읽는다."
+       },
+       "instead": "hs5-deeming/term_substitution"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "In applying another provision, read one term as another.",
+         "ko": "다른 규정을 가져다 쓸 때 어떤 말을 다른 말로 읽는다."
+        },
+        "label": "hs5-deeming/term_substitution"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/term_substitution"
+     ]
+    },
+    {
+     "id": "hs5-deeming/not_this_modality",
+     "name": {
+      "en": "Not a deeming",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The script misread the ending: this is not a deeming.",
+      "ko": "스크립트가 잘못 읽었고 간주 문장이 아니다."
+     },
+     "test": {
+      "en": "Is it in fact not \"is deemed\"?",
+      "ko": "실제로는 \"…으로 본다\"가 아닌가?"
+     },
+     "applies": [],
+     "not_applies": [
+      {
+       "uid": "L001706.A19",
+       "start": 0,
+       "end": 23,
+       "law": "민법",
+       "article": "제19조",
+       "quote": "주소를 알 수 없으면 거소를 주소로 본다.",
+       "mark": "주소로 본다",
+       "why": {
+        "en": "A real deeming.",
+        "ko": "실제 간주 문장이다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading; such a line belongs to another family of labels.",
+       "ko": "읽기를 두지 않는다. 다른 라벨 묶음에서 다룰 문장이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ],
+     "applies_none": {
+      "en": "No line in the labelled set was given this label.",
+      "ko": "라벨을 붙인 문장 가운데 이 라벨을 받은 것이 없다."
+     }
+    },
+    {
+     "id": "hs5-deeming/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A fragment or cut sentence.",
+      "ko": "잘리거나 조각난 문장이다."
+     },
+     "test": {
+      "en": "Is part of the sentence missing?",
+      "ko": "문장의 일부가 빠져 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L003843.B9050",
+       "start": 279,
+       "end": 302,
+       "law": "서울대학교병원 설치법 시행령",
+       "article": "부칙(공포번호 9050)",
+       "quote": "에 각각 무상으로 사용허가된 것으로 본다.",
+       "mark": "것으로 본다",
+       "why": {
+        "en": "The sentence begins with a particle: its subject is missing.",
+        "ko": "조사로 시작해 주어가 빠졌다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009847.A44_7.P3",
+       "start": 0,
+       "end": 63,
+       "law": "철도의 건설 및 철도시설 유지관리에 관한 법률",
+       "article": "제44조의7제3항",
+       "quote": "제1항에 따라 업무를 계속하는 자는 그 업무를 끝낼 때까지 그 업무에 관하여는 철도시설 안전진단전문기관으로 본다.",
+       "mark": "안전진단전문기관으로 본다",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-deeming/category_assimilation"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person or thing is placed in a class it is not in, so that the class's rules apply.",
+         "ko": "원래 그 부류가 아닌데 그 부류로 보아 그 규정을 적용한다."
+        },
+        "label": "hs5-deeming/category_assimilation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-deeming/category_assimilation"
+     ]
+    }
+   ]
   }
  ],
  "paths": [
