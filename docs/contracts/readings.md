@@ -174,3 +174,28 @@ Off by default; `prompts/task_sym.md` is then sent unchanged. With hints the run
 table need `--label-drafts`. One run directory holds one prompt version and one label input (`label_hints.json`); the
 manifest of the run records the fragment's hash, and each answer row the record ids it was shown and the hashes of the
 reading table and the review list.
+
+## 9. Label guide (`vocab/label_guide.json`)
+
+The only source of the guide that explains every label, for readers who know neither the codebooks nor Lean. UTF-8,
+schema `lawlean.label_guide/v1`; loader and checks `lawlean/annot/label_guide.py`, test `tests/annot/test_label_guide.py`.
+
+- Top level: `schema`, `readings` (the ten, in order), `codebooks` (`id`, `title`, `intro`, `labels`), `paths`
+  (`ending`, `steps: [{question, yes}]`; `yes` is a reading, or null for "no single reading"), `notes` (`id`, `title`,
+  `text`). Every text is `{en, ko}`.
+- Entry: `id` (a reading name, or `codebook/label`), `name`, `status` (`decided` | `provisional`), `meaning`, `test`,
+  `applies`, `not_applies` (a case plus `instead`, an entry id), `result` (`reading` or null, `ir_kinds`, `violable`
+  `yes` | `no` | `depends`, `text`, `otherwise: [{when, label}]`), `confused_with` (entry ids).
+- Optional: `applies_none` (`{en, ko}`: why `applies` is empty), `contrast` (`with` an entry id, `how` `{en, ko}`,
+  `pair`: two cases).
+- Case: `uid`, `start`, `end`, `law`, `article`, `quote` (the pinned unit text at those offsets), `mark` (the words inside
+  the quote that carry the label), `why`.
+- For a finer label `status`, `result.reading`, `result.ir_kinds` and `result.violable` repeat the reading table.
+
+```
+python scripts/annot_readings.py --guide [--check]      # write docs/labels.md and docs/labels.ko.md, or say whether they are current
+python scripts/annot_readings.py --label NAME [--lang ko]  # one entry: a reading, a label or codebook/label
+```
+
+`--guide` also takes `status`, `reading`, `ir_kinds` and `violable` of the finer labels from the table again; the test
+fails when a label or reading has no entry, a quote is not the pinned text, or a document is stale.
