@@ -264,9 +264,11 @@ lawlean-cli analysis annex-fetch --job
 |---|---|---|---|---|---|
 | `--dry-run` | `boolean` |  |  | switch | Count the missing files only; no request. |
 | `--include-deleted` | `boolean` |  |  | switch | Also fetch annexes the pinned title says are deleted. |
+| `--retry-failed` | `boolean` |  |  | switch | Ask again for items that failed for a permanent cause. |
 | `--workers` | `integer` |  |  | free number | Download workers, 1 or 2. |
 | `--gap` | `number` |  |  | free number | Pause of each worker between downloads, 0.5 s or more. |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests (0: all). |
+| `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

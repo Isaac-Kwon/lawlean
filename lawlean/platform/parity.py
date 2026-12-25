@@ -187,6 +187,8 @@ MANAGED: dict[str, dict[str, Managed]] = {
 
 for _sid in DISPLAY_STAGES:
     MANAGED.setdefault(_sid, {})["--no-tui"] = Managed(NO_TUI)
+for _sid, _flags in _annex.MANAGED.items():
+    MANAGED.setdefault(_sid, {}).update({f: Managed(why) for f, why in _flags.items()})
 
 
 def fixed_flags(args: list[str]) -> dict[str, str]:

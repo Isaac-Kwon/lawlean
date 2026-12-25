@@ -7874,6 +7874,27 @@
      "choices": null,
      "default": null,
      "flags": [
+      "--retry-failed"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Ask again for items that failed for a permanent cause.",
+     "help_ko": "영구 원인으로 실패한 항목을 다시 요청합니다.",
+     "multiple": false,
+     "name": "retry_failed",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
       "--workers"
      ],
      "free_text": true,
@@ -7924,6 +7945,27 @@
      "help_ko": "요청이 이 수에 이르면 멈춥니다(0: 전부).",
      "multiple": false,
      "name": "limit",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--retries"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "How many times a failed request is tried again.",
+     "help_ko": "실패한 요청을 몇 번 다시 시도할지.",
+     "multiple": false,
+     "name": "retries",
      "positional": false,
      "provider": null,
      "provider_args": {},

@@ -69,6 +69,18 @@ AX_PARAMS = {
     "fetch_workers": {"type": "integer", "minimum": 1, "maximum": 2, "description": "Download workers, 1 or 2."},
     "gap": {"type": "number", "minimum": 0.5, "description": "Pause of each worker between downloads, 0.5 s or more."},
     "limit": {"type": "integer", "minimum": 0, "description": "Stop after this many requests (0: all)."},
+    "retries": {"type": "integer", "minimum": 0, "description": "How many times a failed request is tried again."},
+    "retry_failed": {"type": "boolean", "description": "Ask again for items that failed for a permanent cause."},
+}
+
+# script options the stages fill or do not use, with the reason (read by lawlean/platform/parity.py)
+MANAGED = {
+    "annex_fetch": {"--runs": "the outputs go to the run directory (--dest)",
+                    "--no-tui": "runs never draw a TUI (--plain is passed by the stage)"},
+    "annex_tables": {"--snapshot": "reads annexes.jsonl only, no cache file"},
+    "annex_check": {"--snapshot": "reads the annex files the input rows name, no cache answer",
+                    "--laws": "the sample is drawn from the input rows; narrow the annex_tables run instead",
+                    "--sample": "the sample size is set with annexes and cells"},
 }
 
 
@@ -81,13 +93,16 @@ def _ax_stages(Stage, In, Out) -> list:
     scope = {p: PARAMS[p] for p in ("laws", "sample")}
     text = {"files": FILES_PARAM, "workers": AX_PARAMS["workers"], **scope, "snapshot": PARAMS["snapshot"]}
     check = {"files": FILES_PARAM, "annexes": AX_PARAMS["annexes"], "cells": AX_PARAMS["cells"]}
-    fetch = {"workers": AX_PARAMS["fetch_workers"], "gap": AX_PARAMS["gap"], "limit": AX_PARAMS["limit"]}
+    fetch = {"workers": AX_PARAMS["fetch_workers"], "gap": AX_PARAMS["gap"], "limit": AX_PARAMS["limit"],
+             "retries": AX_PARAMS["retries"]}
     return [
         Stage("annex_fetch", "Fetch the pinned annex files the collection does not hold", "annex_fetch.py",
               ["--corpus", "{corpus:legalize-kr}", "--cache", "{data_dir}/collection/lawgo-api", "--dest", "{work_dir}",
-               "--plain", "{bool:dry_run:--dry-run}", "{bool:include_deleted:--include-deleted}", *_opt(fetch)],
+               "{bool:dry_run:--dry-run}", "{bool:include_deleted:--include-deleted}",
+               "{bool:retry_failed:--retry-failed}", *_opt(fetch), "--plain"],
               outputs=[Out("annex_fetch")], corpora=("legalize-kr",), resource_class="io", resumable=True,
-              params={"dry_run": AX_PARAMS["dry_run"], "include_deleted": AX_PARAMS["include_deleted"], **fetch}),
+              params={"dry_run": AX_PARAMS["dry_run"], "include_deleted": AX_PARAMS["include_deleted"],
+                      "retry_failed": AX_PARAMS["retry_failed"], **fetch}),
         Stage("annex_text", "Text and tables of every pinned annex", "annex_text.py",
               ["--units", "{work_dir}", "--graph", "{work_dir}", "--corpus", "{corpus:legalize-kr}", *common, *_opt(text)],
               inputs=[In("laws", L01), In("units", L01), In("edges", L02)], corpora=("legalize-kr",),

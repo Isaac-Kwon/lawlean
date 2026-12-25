@@ -1564,8 +1564,8 @@ KO.update({
     "Also fetch annexes the pinned title says are deleted.": "고정 제목이 삭제라고 하는 별표의 파일도 받습니다.",
     "Download workers, 1 or 2.": "내려받기 작업자 수(1 또는 2)입니다.",
     "Pause of each worker between downloads, 0.5 s or more.": "작업자마다 내려받기 사이에 쉬는 시간(0.5초 이상)입니다.",
-    "Stop after this many requests (0: all).": "요청이 이 수에 이르면 멈춥니다(0: 전부)."
-    ,
+    "Stop after this many requests (0: all).": "요청이 이 수에 이르면 멈춥니다(0: 전부).",
+    "Ask again for items that failed for a permanent cause.": "영구 원인으로 실패한 항목을 다시 요청합니다.",
     "Directory of the collected annex files; default: <law.go.kr cache>/files.":
         "수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다.",
     "Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check.":
