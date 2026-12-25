@@ -4,7 +4,11 @@
     python tests/annex/calc_bench.py <annex_tables.jsonl> [<annex_rules.jsonl>] [--no-ceiling]
 
 Without rules the fixture's "compute" states the general rules by hand. With rules, the keys under "e2e" replace them
-and the rules are read from the annex_rules records; --no-ceiling also drops the statute ceilings given as facts."""
+and the rules are read from the annex_rules records; --no-ceiling also drops the statute ceilings given as facts.
+
+A conditional answer is read with the case's "decides": conditions the case text answers, each with its sentence. The
+outcomes that agree with them are kept: one value equal to the expected one is "conditional_right", another single
+value is "wrong", and several values are "undecided". "decides" is never given to the calculator."""
 import json
 import sys
 from collections import Counter
@@ -22,8 +26,24 @@ def cases() -> list[dict]:
     return [json.loads(x) for x in FIXTURE.read_text(encoding="utf-8").splitlines() if x]
 
 
+VERDICTS = ("right", "conditional_right", "undecided", "refused", "wrong")
+
+
+def verdict_of(case: dict, a: dict) -> str:
+    if a["status"] == "refused":
+        return "refused"
+    if a["status"] != "conditional":
+        return "right" if sq(a["value"]) == sq(case["expect"]) else "wrong"
+    said = {sq(d["condition"]): d["holds"] for d in case.get("decides", [])}
+    values = {sq(o["value"]) for o in a["cases"]
+              if all(said.get(sq(x["condition"]), x["holds"]) == x["holds"] for x in o["assume"])}
+    if len(values) != 1:
+        return "undecided"
+    return "conditional_right" if values == {sq(case["expect"])} else "wrong"
+
+
 def run(tables: Path, rules: Path | None = None, ceiling: bool = True) -> list[tuple]:
-    """[(case, answer, "right" | "refused" | "wrong")]"""
+    """[(case, answer, one of VERDICTS)]"""
     got = cases()
     wanted = {c["annex"] for c in got}
     records = records_of(tables, wanted)
@@ -34,8 +54,7 @@ def run(tables: Path, rules: Path | None = None, ceiling: bool = True) -> list[t
         if not ceiling:
             q["facts"] = {k: v for k, v in q.get("facts", {}).items() if k != "ceiling"}
         a = safe_answer(q, records.get(c["annex"]), rule_records.get(c["annex"]), rules is not None)
-        verdict = "refused" if a["status"] == "refused" else "right" if sq(a["value"]) == sq(c["expect"]) else "wrong"
-        out.append((c, a, verdict))
+        out.append((c, a, verdict_of(c, a)))
     return out
 
 
@@ -52,9 +71,11 @@ def main(argv: list[str]) -> int:
     paths = [Path(x) for x in argv if not x.startswith("--")]
     results = run(paths[0], paths[1] if len(paths) > 1 else None, "--no-ceiling" not in argv)
     for c, a, verdict in results:
-        print(c["set"], c["id"], c["annex"], verdict, a["value"] if verdict != "refused" else a["reason"], sep="\t")
+        said = a["reason"] if verdict == "refused" else a["value"] if a["status"] != "conditional" else \
+            [([(x["condition"][:40], x["holds"]) for x in o["assume"]], o["value"]) for o in a["cases"]]
+        print(c["set"], c["id"], c["annex"], verdict, said, sep="\t")
     for name, n in table(results).items():
-        print(name, *(f"{k}={n[k]}" for k in ("right", "refused", "wrong")), sep="\t")
+        print(name, *(f"{k}={n[k]}" for k in VERDICTS), sep="\t")
     return 0
 
 

@@ -14,22 +14,24 @@ annex_rules record, never from the query (except `ceiling`, a ceiling the statut
     ceiling            the statute's maximum, in the unit of the answer
     round              true: cut as the rounding rule says
     unsupported        words: the case needs a rule this calculator does not apply, so it is refused
-    holds, not_holds   words of a condition or exception of a rule that are true / false in the case
+    holds, not_holds   conditions or exceptions that are true / false in the case: the whole phrase, the id the
+                       answer prints, or words that fit only one condition of the annex (words that fit more refuse)
     disposition        the kind of suspension asked about ("업무정지"), where a rule is only for one kind
 
-A record with `sets_aside` (a sentence that begins "…에도 불구하고") is a special rule: it applies only when
-`holds` names words of its sentence. A ceiling whose condition is open and that would not change the answer is listed
-in `open_caps`.
-
 A record with `unparsed` words is never applied. A record with `conditions`, `unless`, a `scope` of several
-violations or `applies_to` applies only when they are met; a condition the query neither states nor answers refuses
-the query and is named. Every applied record is named in `applied` with its sentence and origin (pattern / model).
+violations, `applies_to` or `sets_aside` (a sentence that begins "…에도 불구하고") applies only when they are met.
+Where the only obstacle is a condition the query neither states nor answers, the answer is `conditional`: `cases`
+holds the answer under each outcome (at most 4, else refused) and none is a default; if all agree, the value is given
+and the conditions are listed in `not_material`. A ceiling or floor that would not change the answer is listed in
+`open_caps`. A statutory ceiling without `ceiling` refuses and names the article in `needs_ceiling`. Every applied
+record is named in `applied` with its sentence and origin (pattern / model).
 
 A rule that is needed and was not read, or a sentence on the same subject that was only partly read, refuses the
 query and is named. Where discretion is involved the answer is a review candidate, never a decision.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 from fractions import Fraction
 
@@ -39,7 +41,9 @@ from .calc import Refuse, evaluate, number, resolve, show, show_span, sq
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
           "heaviest": r"무거운|둘 이상", "sum_of_several": r"합산|둘 이상", "repeat_window": r"최근\s?\S{0,4}년",
-          "rounding": r"끝수|버린|버리|절사", "unit_conversion": r"1개월.{0,10}30일"}
+          "rounding": r"끝수|버린|버리|절사", "unit_conversion": r"1개월.{0,10}30일",
+          "floor": r"하한|미만으로 (?:할|줄|감경|낮)|낮출 수 없|이상으로 (?:한다|하여야|부과)"}
+MOST_CASES = 4
 
 
 # conditions that only restate what the query states; each is matched against the whole condition
@@ -52,19 +56,55 @@ RE_RAISING = re.compile(r"(?:(?:과태료|과징금|처분)[을를]? )?(?:늘리
 RE_ARREARS = re.compile(r"(?:과태료를 )?(?:체납|미납)하고 있는 (?:위반행위자|" + _END.strip() + r")")
 RE_SAME = re.compile(r"같은 (?:유형의 )?위반행위로 [^,]{0,20}?(?:처분|부과)[^,]{0,8}?받은" + _END)
 RE_FRACTIONAL = re.compile(r"[^,]*소수점 이하(?:로|가) (?:산출|계산)(?:되는|된)" + _END)
+# a list of what the authority weighs: it is what `reduce` / `aggravate` states, not a condition of its own
+RE_WEIGHED = re.compile(r"(?P<what>.*?)(?:을|를)? ?(?:모두 |종합적으로 )?고려(?:하여|해서)(?P<rest>.*)")
+RE_WEIGHED_REST = re.compile(r"(?: ?[^,]{0,30}?(?:줄일|감경할|늘릴|가중할) ?필요가 있다고 ?인정(?:되|하)는" + _END + r")?")
+_WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|청장|지사|시장)[은는] |그 밖에|해당하는|해당|위반 ?행위|"
+                            r"위반 ?상태|위반 ?사항|위반|동기|내용|정도|결과|횟수|기간|다음|아래|각 호|어느 하나|사유|사항|"
+                            r"등|및|과|와|의|에|그|[ ㆍ·,]")
+# the disposition a replacement replaces, as its condition words it
+RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?:처분)?"
+                               r"(?: ?\([^()]*\))?(?:인|일|의)" + _END)
 # a sentence that speaks of raising: its ceiling binds only a raised value
 RE_RAISE_WORDS = re.compile(r"(?:늘리|늘려|가중)\S*(?: (?:부과|처분)하\S*)? (?:경우|때)")
+
+
+class Branch(Exception):
+    """A condition the answer depends on and the query leaves open: (key, text, source)."""
+
+
+class NeedsCeiling(Refuse):
+    def __init__(self, ref: str) -> None:
+        super().__init__(f"the cap of {ref} is needed and the annex does not state its amount (give facts.ceiling)")
+        self.ref = ref
+
+
+def key_of(text: str) -> str:
+    return sq(text).rstrip(".,")
+
+
+def id_of(key: str) -> str:
+    return "c" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:8]
+
+
+def weighed(text: str) -> bool:
+    m = RE_WEIGHED.fullmatch(text)
+    return bool(m) and not _WEIGHED_WORDS.sub("", m["what"]) and bool(RE_WEIGHED_REST.fullmatch(m["rest"]))
 
 
 class Rules:
     """The annex_rules record of one annex (None: there is none, or no annex_rules run was given)."""
 
-    def __init__(self, record: dict | None, given: bool, facts: dict | None = None) -> None:
+    def __init__(self, record: dict | None, given: bool, facts: dict | None = None,
+                 assume: dict | None = None) -> None:
         self.record, self.given, self.facts = record, given, facts if isinstance(facts, dict) else {}
         self.applied: list[dict] = []
         self.money = False          # the answer is an amount of money
         self.actions: list = []     # per lookup, the kinds of suspension its cells state
-        self.open_caps: list[dict] = []     # ceilings left undecided because they change nothing
+        self.open_caps: list[dict] = []     # ceilings and floors left undecided because they change nothing
+        self.assume = assume or {}          # {key: bool}: the outcome being computed
+        self.words = ""                     # the looked-up words, when the answer is a disposition
+        self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
 
     def unread(self) -> list[str]:
         return [s["text"] for s in (self.record or {}).get("segments", []) if s["status"] in ("partial", "none")]
@@ -92,17 +132,54 @@ class Rules:
             return all(a[0] == kind for a in self.actions)
         return None
 
-    def judge(self, cond: str, r: dict, listed: bool = False) -> bool | None:
-        """Is the condition true in the case? None: the query does not say."""
+    def _texts(self) -> tuple[set, set]:
+        """(keys of every condition and exception of the annex, keys of the sentences that set something aside)."""
+        every = (self.record or {}).get("rules", [])
+        clauses = {key_of(c["text"]) for r in every for k in ("conditions", "unless") for c in r.get(k) or []
+                   if c.get("text") and c.get("of") != "deleted"}
+        return clauses, {key_of(r.get("source", "")) for r in every if r.get("sets_aside")}
+
+    def _named(self, name: str, key: str) -> bool:
+        """Does a word of `holds` / `not_holds` name the condition with this key?"""
+        flat = key_of(name)
+        if len(flat) < 2:
+            return False
+        if flat == key or name == id_of(key):
+            return True
+        clauses, asides = self._texts()
+        if flat in clauses or flat in asides or flat not in key:
+            return False
+        fits = {k for k in clauses if flat in k}
+        fits |= {k for k in asides if flat in k and not any(x in k for x in fits)}
+        if len(fits) > 1:
+            raise Refuse(f"\"{name}\" fits {len(fits)} conditions of the annex; give the whole phrase or the id")
+        return True
+
+    def said(self, text: str) -> bool | None:
+        """What the query (or the outcome being computed) says about a condition."""
+        key = key_of(text)
+        yes = any(self._named(w, key) for w in self.facts.get("holds", []))
+        no = any(self._named(w, key) for w in self.facts.get("not_holds", []))
+        return None if yes == no else yes
+
+    def judge(self, cond: str, r: dict, listed: bool = False, exception: bool = False) -> bool | None:
+        """Is the condition true in the case? None: it is open."""
         f, text = self.facts, " ".join(cond.split()).rstrip(" .,")
-        flat = sq(text)
-        yes = any(len(sq(w)) > 1 and sq(w) in flat for w in f.get("holds", []))
-        no = any(len(sq(w)) > 1 and sq(w) in flat for w in f.get("not_holds", []))
-        if yes or no:
-            return None if yes and no else yes
-        flag = {"reduction": "reduce", "aggravation": "aggravate"}.get(r["kind"])
-        if flag and f.get(flag) and (listed or RE_ANNOUNCED.fullmatch(text)):
+        got = self.said(text)
+        if got is None:
+            got = self._restated(text, r, listed, exception)
+        return self.assume.get(key_of(text)) if got is None else got
+
+    def _restated(self, text: str, r: dict, listed: bool, exception: bool) -> bool | None:
+        f = self.facts
+        flag = None if exception else {"reduction": "reduce", "aggravation": "aggravate"}.get(r["kind"])
+        if flag and f.get(flag) and (listed or RE_ANNOUNCED.fullmatch(text) or weighed(text)):
             return True                                    # the query says a ground of this rule holds
+        if r["kind"] == "replacement" and self.words and (m := RE_IS_DISPOSITION.fullmatch(text)):
+            word, named = sq(self.words), sq(m["from"])
+            if word.endswith(named):
+                return True
+            return None if named.endswith(word) else False     # "영업등록 취소" for a cell "등록취소": open
         if RE_SEVERAL.fullmatch(text):
             return bool(f.get("combine"))
         if m := RE_ALL_OF.fullmatch(text):
@@ -125,16 +202,15 @@ class Rules:
         return [c for x in (self.record or {}).get("rules", [])
                 if x.get("origin") == "model" and x.get("source") == r.get("source") for c in x.get(key) or []]
 
-    def said(self, text: str) -> bool | None:
-        """Do `holds` / `not_holds` name words of the text?"""
-        flat = sq(text)
-        yes = any(len(sq(w)) > 1 and sq(w) in flat for w in self.facts.get("holds", []))
-        no = any(len(sq(w)) > 1 and sq(w) in flat for w in self.facts.get("not_holds", []))
-        return None if yes == no else yes
+    def _ruled_out(self, r: dict) -> None:
+        got = {"kind": r["kind"], "source": r.get("source", "")}
+        if got not in self.ruled_out:
+            self.ruled_out.append(got)
 
-    def state(self, r: dict, seen: frozenset = frozenset()) -> list[str] | None:
-        """None: the record is not about this case. Else its conditions and exceptions the query leaves open."""
-        open_: list[str] = []
+    def state(self, r: dict, seen: frozenset = frozenset()) -> list[tuple] | None:
+        """None: the record is not about this case. Else its open conditions and exceptions, as (key, words, source)."""
+        open_: list[tuple] = []
+        source = r.get("source", "")
         at = r.get("applies_to")
         if at is not None:
             every = (self.record or {}).get("rules", [])
@@ -148,35 +224,45 @@ class Rules:
             if at not in seen and self.state(target, seen | {at}) is None:
                 return None
         if r.get("sets_aside"):
-            got = self.said(r.get("source", ""))
+            got = self.said(source)
+            if got is None:
+                got = self.assume.get(key_of(source))
             if got is False:
+                self._ruled_out(r)
                 return None
             if got is None:
-                open_.append(f"the case of the rule that sets aside {r['sets_aside']}")
+                open_.append((key_of(source), f"the case of the rule that sets aside {r['sets_aside']}", source))
         scope = r.get("scope") or ""
         if scope.startswith("several violations"):
             every_one = scope.removeprefix("several violations").removeprefix(" all ").strip()
             got = self._disposition(every_one) if every_one else bool(self.facts.get("combine"))
+            if got is None:
+                words = f"all of the violations are {every_one}"
+                got = self.said(words)
+                if got is None:
+                    got = self.assume.get(key_of(words))
+                if got is None:
+                    open_.append((key_of(words), words, source))
             if got is False:
                 return None
-            if got is None:
-                open_.append(f"all of the violations are {every_one}")
         for c in self.clauses(r, "conditions"):
             if c.get("of") == "deleted" or not c.get("text"):
                 continue
             got = self.judge(c["text"], r, c.get("of") == "listed")
             if got is False:
+                self._ruled_out(r)
                 return None
             if got is None:
-                open_.append(c["text"])
+                open_.append((key_of(c["text"]), c["text"], source))
         for c in self.clauses(r, "unless"):
             if c.get("of") == "deleted" or not c.get("text"):
                 continue
-            got = self.judge(c["text"], r)
+            got = self.judge(c["text"], r, exception=True)
             if got:
+                self._ruled_out(r)
                 return None
             if got is None:
-                open_.append("except: " + c["text"])
+                open_.append((key_of(c["text"]), c["text"], source))
         return open_
 
     @staticmethod
@@ -185,9 +271,8 @@ class Rules:
                       f"\"{r.get('source', '')[:120]}\"")
 
     @staticmethod
-    def undecided(r: dict, open_: list[str]) -> Refuse:
-        return Refuse(f"the {r['kind']} rule depends on what the query does not say (facts.holds / facts.not_holds): "
-                      f"\"{'; '.join(x[:120] for x in open_[:3])}\"")
+    def undecided(r: dict, open_: list[tuple]) -> Branch:
+        return Branch(*open_[0])
 
     def usable(self, kind: str, fits=None) -> list[dict]:
         """The records of a kind that apply to the case. One that may apply and cannot be decided refuses."""
@@ -253,6 +338,96 @@ class Rules:
         return self.one(kind, rules, lambda r: number(r["params"]["fraction"]))
 
 
+def _replaced_from(r: dict) -> str:
+    if r["params"].get("from"):
+        return r["params"]["from"]
+    for c in r.get("conditions") or []:
+        if m := RE_IS_DISPOSITION.fullmatch(" ".join(c.get("text", "").split()).rstrip(" .,")):
+            return m["from"]
+    return ""
+
+
+def _replace(word: str, rules: Rules) -> tuple | None:
+    """What a reduction puts in the place of a disposition: ((lower, upper) or words, unit, the new disposition).
+    None: a replacement of this disposition is on record and its conditions or exceptions rule it out."""
+    rules.words = word
+    rules.check_read("reduction")
+    fit, dropped = [], False
+    for r in rules.of("replacement"):
+        was = _replaced_from(r)
+        if was and not (sq(word).endswith(sq(was)) or sq(was).endswith(sq(word))):
+            continue
+        open_ = rules.state(r)
+        if open_ is None:
+            dropped = dropped or bool(was)
+            continue
+        if r.get("unparsed"):
+            raise rules.partial(r)
+        if not was:
+            continue
+        if open_:
+            raise rules.undecided(r, open_)
+        fit.append(r)
+    if not fit:
+        if dropped:
+            return None
+        raise Refuse("a general rule on an amount cannot apply to words")
+    got = set()
+    for r in fit:
+        p = r["params"]
+        ends = [p["min"], p["max"]] if p.get("min") and p.get("max") else [p["value"]] if p.get("value") else []
+        if p.get("mode") == "at_least":
+            raise Refuse(f"the replacement states no upper bound: \"{r.get('source', '')[:120]}\"")
+        if not ends:
+            got.add((p.get("to", ""), None, p.get("to", "")))
+            continue
+        atoms = [values.atom(x) for x in ends]
+        unit = "일" if all(a and a.get("unit") == "일" for a in atoms) else "개월"
+        span = [_amount(x, unit, rules) for x in ends]
+        if None in span or not p.get("to"):
+            raise Refuse(f"the replacement cannot be read: \"{r.get('source', '')[:120]}\"")
+        low = Fraction(0) if p.get("mode") == "up_to" else span[0]
+        got.add(((low, span[-1]), unit, p["to"]))
+    if len(got) > 1:
+        raise Refuse("the replacement rules of the annex disagree; say which ground holds")
+    for r in fit:
+        rules.use(r)
+    return got.pop()
+
+
+def _floor(x: tuple, unit: str, before: tuple, rules: Rules) -> tuple:
+    """The floors of the annex on a reduced value; one that may bind and cannot be read refuses."""
+    rules.check_read("floor")
+    for r in rules.of("floor"):
+        open_ = rules.state(r)
+        if open_ is None:
+            continue
+        value = r["params"].get("value", "")
+        if not _limit_kind(value):
+            raise rules.partial({**r, "unparsed": r.get("unparsed") or "no usable floor"})
+        low = _amount(value, unit, rules)
+        if low is None:
+            continue                                  # a floor of another kind of quantity
+        if r.get("unparsed"):
+            raise rules.partial(r)
+        if x[0] >= low:
+            if open_:
+                rules.open_caps.append(_left_open(r, open_))
+            continue
+        if open_:
+            raise rules.undecided(r, open_)
+        if low > before[1]:
+            raise Refuse(f"the floor is above the amount of the table: \"{r.get('source', '')[:120]}\"")
+        rules.use(r)
+        x = (max(x[0], low), max(x[1], low))
+    return x
+
+
+def _left_open(r: dict, open_: list) -> dict:
+    return {"kind": r["kind"], "origin": r.get("origin", "pattern"), "source": r.get("source", ""),
+            "open": [o[1] if isinstance(o, tuple) else o for o in open_]}
+
+
 def _states_fraction(r: dict) -> bool:
     return r["params"].get("mode") in ("up_to", "add_within") and bool(r["params"].get("fraction"))
 
@@ -264,6 +439,12 @@ def _window(offence: dict, rules: Rules) -> None:
     count = max(inside, default=0) + 1
     if count != offence["count"]:
         raise Refuse(f"within {show(years)} years this is offence {count}, the query asks for {offence['count']}")
+
+
+def _limit_kind(text: str) -> str | None:
+    """"money" or "duration" where the words of a ceiling or floor are one."""
+    got = values.atom(text) if text else None
+    return got["type"] if got and got["type"] in ("money", "duration") else None
 
 
 def _amount(text: str, unit: str, rules: Rules) -> Fraction | None:
@@ -307,7 +488,7 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         if open_ is None:
             continue
         fixed = bool(limit) and limit["kind"] == "fixed"
-        kind_known = fixed and values.atom(limit["value"]) is not None
+        kind_known = fixed and _limit_kind(limit["value"]) is not None
         top = _amount(limit["value"], unit, rules) if kind_known and (unit == "원" or raised) else None
         on_subject = raised or unit == "원"
         if not limit or fixed and not kind_known:             # no usable limit: never skipped
@@ -317,6 +498,8 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         if r.get("unparsed"):
             if raised or unit == "원" and top is not None and x[1] > top:
                 raise rules.partial(r)
+            if top is not None:
+                rules.open_caps.append(_left_open(r, [f"partly read: {r['unparsed']}"]))
             continue
         if fixed:
             if not on_subject:
@@ -333,12 +516,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             elif open_:
                 raise rules.undecided({**r, "kind": "cap"}, open_)
             else:
-                raise Refuse(f"the cap of {limit['ref']} is needed and the annex does not state its amount "
-                             "(give facts.ceiling)")
+                raise NeedsCeiling(limit["ref"])
         if x[1] <= top:                                       # it changes nothing
             if open_:
-                rules.open_caps.append({"origin": r.get("origin", "pattern"), "source": r.get("source", ""),
-                                        "open": open_})
+                rules.open_caps.append(_left_open(r, open_))
             elif not fixed:
                 rules.use(r)
             continue
@@ -388,21 +569,69 @@ def _scalar_duration(v: dict):
 
 def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False) -> dict:
     """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one."""
-    out = {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
-           "review_candidate": False, "reason": None, "applied": [], "open_caps": [], "unread_rules": 0,
-           "doubts": []}
-    rules = Rules(rule_record, rules_given)
+    leaves: list[tuple] = []
+
+    def explore(assume: dict, asked: list) -> None:
+        out = {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
+               "review_candidate": False, "reason": None, "applied": [], "open_caps": [], "unread_rules": 0,
+               "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None}
+        rules = Rules(rule_record, rules_given)
+        try:
+            rules = Rules(rule_record, rules_given, query.get("facts"), assume)
+            out["unread_rules"] = len(rules.unread())
+            if record is None:
+                raise Refuse("annex not in the tables")
+            _answer(query, record, rules, out)
+        except Branch as b:
+            key, words, source = b.args
+            if len(leaves) + sum(c["holds"] for c in asked) + 2 > MOST_CASES or key in assume:
+                raise Refuse(f"the answer depends on more conditions than {MOST_CASES} outcomes hold") from None
+            for holds in (True, False):
+                item = {"id": id_of(key), "condition": words, "source": source, "holds": holds}
+                explore({**assume, key: holds}, [*asked, item])
+            return
+        except Refuse as e:
+            out.update(status="refused", value=None, unit=None, reason=str(e),
+                       needs_ceiling=getattr(e, "ref", None))
+        out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
+        if out["status"] != "refused":
+            out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
+        leaves.append((asked, out))
+
     try:
-        rules = Rules(rule_record, rules_given, query.get("facts"))
-        out["unread_rules"] = len(rules.unread())
-        if record is None:
-            raise Refuse("annex not in the tables")
-        _answer(query, record, rules, out)
+        explore({}, [])
     except Refuse as e:
-        out.update(status="refused", value=None, reason=str(e))
-    out["open_caps"] = rules.open_caps if out["status"] != "refused" else []
-    out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
-    return out
+        return {**(leaves[0][1] if leaves else _empty(query)), "status": "refused", "value": None, "unit": None,
+                "reason": str(e), "applied": [], "open_caps": [], "ruled_out": []}
+    return _together(leaves)
+
+
+def _empty(query: dict) -> dict:
+    return {"id": query.get("id"), "annex": query.get("annex"), "review_candidate": False, "unread_rules": 0,
+            "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None}
+
+
+def _together(leaves: list[tuple]) -> dict:
+    """One answer of the outcomes: the only one, their common value, or all of them as cases."""
+    asked, out = leaves[0]
+    if not asked:
+        return out
+    for conditions, leaf in leaves:
+        if leaf["status"] == "refused":
+            why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
+            return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
+    gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts")}
+    for _, leaf in leaves:
+        for k, seen in gather.items():
+            seen += [x for x in leaf[k] if x not in seen]
+    out = {**out, **gather, "review_candidate": True}
+    if len({(leaf["value"], leaf["unit"]) for _, leaf in leaves}) == 1:
+        material = {c["id"]: {k: c[k] for k in ("id", "condition", "source")} for conditions, _ in leaves
+                    for c in conditions}
+        return {**out, "not_material": list(material.values())}
+    return {**out, "status": "conditional", "value": None, "unit": None,
+            "cases": [{"assume": conditions, "value": leaf["value"], "unit": leaf["unit"]}
+                      for conditions, leaf in leaves]}
 
 
 def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
@@ -453,9 +682,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
 
     raised = bool(facts.get("combine"))
     ground = facts.get("ground")
-    if isinstance(x, str) and any(facts.get(k) for k in ("reduce", "aggravate", "round")):
+    if isinstance(x, str) and any(facts.get(k) for k in ("aggravate", "round")):
         raise Refuse("a general rule on an amount cannot apply to words")
     reduce = bool(facts.get("reduce"))
+    if reduce and isinstance(x, str):
+        rules.words = x
     if reduce:
         barred = rules.excluded(r"감경|줄[이여일]")
         for r in barred:
@@ -464,19 +695,32 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                 raise Refuse(f"an exclusion of the reduction applies: \"{r.get('source', '')[:120]}\"")
             rules.use(r)
             reduce = False                     # the case it names holds: the table's amount stays
-        if facts.get("arrears") and not barred:
+        excepts = any(RE_ARREARS.fullmatch(c.get("text", "").rstrip(" .")) for r in rules.of("reduction")
+                      for c in r.get("unless") or [])
+        if facts.get("arrears") and not barred and not excepts:
             raise Refuse("whether arrears block the reduction is not read")
-    if reduce:
+    if reduce and isinstance(x, str):
+        got = _replace(x, rules)
+        if got is not None:
+            new, unit, disposition = got
+            x, out["disposition"] = new, disposition
+    elif reduce:
         rules.check_read("reduction")
-        f = rules.fraction("reduction", rules.usable("reduction", _states_fraction), ground)
-        x = (x[0] * (1 - f), x[1])
+        fitting = rules.usable("reduction", _states_fraction)
+        if fitting or not any(map(_states_fraction, rules.of("reduction"))):      # else: none is about the case
+            f = rules.fraction("reduction", fitting, ground)
+            before = x
+            x = _floor((x[0] * (1 - f), x[1]), unit, before, rules)
     if facts.get("aggravate"):
         for r in rules.excluded(r"(?:가중|늘[려리])\S* [^.,]{0,10}(?:수 없|않)"):
             raise Refuse(f"an exclusion of the aggravation applies: \"{r.get('source', '')[:120]}\"")
         rules.check_read("aggravation")
-        f = rules.fraction("aggravation", rules.usable(
-            "aggravation", lambda r: _states_fraction(r) and r["params"].get("object") != "heaviest standard"), ground)
-        x, raised = (x[0], x[1] * (1 + f)), True
+        fitting = rules.usable(
+            "aggravation", lambda r: _states_fraction(r) and r["params"].get("object") != "heaviest standard")
+        if fitting or not any(_states_fraction(r) and r["params"].get("object") != "heaviest standard"
+                              for r in rules.of("aggravation")):
+            f = rules.fraction("aggravation", fitting, ground)
+            x, raised = (x[0], x[1] * (1 + f)), True
     if not isinstance(x, str):
         x = _cap(x, unit, raised, facts, rules)
     if facts.get("round"):
@@ -488,4 +732,4 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         x = ((x[0] // step) * step, (x[1] // step) * step)
     spread = not isinstance(x, str) and x[0] != x[1]
     out.update(status="range" if spread else "value", value=_words(x), unit=unit,
-               review_candidate=spread or bool(rules.applied))
+               review_candidate=spread or bool(rules.applied or rules.ruled_out))

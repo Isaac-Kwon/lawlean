@@ -187,19 +187,23 @@ read. It takes an `annex_tables` run, optionally an `annex_rules` run, and a fil
 module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
 the query does not fix, a rule that is needed and was not read, or a sentence on the same subject that was only partly
 read. A rule's amount or fraction is taken from the annex record only; the one exception is `facts.ceiling`, the
-statutory maximum that annexes name by article and do not state. Answers that involve discretion are marked
-`review_candidate`.
+statutory maximum that annexes name by article and do not state (without it the answer refuses and names the article in
+`needs_ceiling`). Answers that involve discretion are marked `review_candidate`.
 
 A rule record with `unparsed` words is never applied; on the subject of a query it refuses and is quoted. A record with
-`conditions`, `unless`, a scope of several violations or `applies_to` applies only when they are met. A condition that
-restates what the query states (several violations, raising, a listed ground of a reduction the query asks for, the
-kind of suspension the looked-up cells state) is recognised by fixed patterns; any other has to be answered in
-`facts.holds` / `facts.not_holds`, or the query refuses and names it. A model record without conditions takes those of
-the other records of its sentence. A record with `sets_aside` applies only when `facts.holds` names words of its sentence.
-A ceiling with an open condition refuses when it could change the answer and is otherwise listed in `open_caps`; a
-ceiling with no usable limit refuses where the query is on its subject. Every applied record is listed in
-the answer with its sentence and origin (`pattern` / `model`).
+`conditions`, `unless`, a scope of several violations, `applies_to` or `sets_aside` applies only when they are met.
+Recognised from the query itself: what restates it (several violations, raising, a listed ground of a reduction or
+raise it asks for, the kind of suspension the looked-up cells state) and what the authority weighs ("…을 고려하여")
+under `facts.reduce` / `facts.aggravate`. Any other condition may be answered in `facts.holds` / `facts.not_holds`, by
+the whole phrase, the id the answer prints, or words that fit one condition only. If it is left open the answer is
+`conditional`: `cases` gives the result under each outcome (at most 4, else refused), none as a default, and a query
+with an outcome that cannot be answered is refused. When all outcomes agree the value is given and the conditions are
+listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
+without conditions takes those of the other records of its sentence.
 
+A `floor` holds a reduced value; a `replacement` (a revocation changed to a suspension) is applied to a looked-up
+disposition it names. A ceiling or floor that would not change the answer, and a partly read ceiling that did not, are
+listed in `open_caps`. Every applied record is listed in the answer with its sentence and origin (`pattern` / `model`).
 Without queries the stage counts the typed cells it can state.
 
 The lookup is the rule of `Lawlean.Effect.Table.lookup` (`lean/Lawlean/Effect.lean`) written again in Python; no
