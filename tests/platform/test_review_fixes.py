@@ -47,7 +47,7 @@ def submit_cli(monkeypatch, *args):
     sent = []
 
     class Fake:
-        def post(self, path, body):
+        def post(self, path, body, headers=None):
             sent.append(body)
             return {"job_id": "j1", "run_id": "r1"}
 
