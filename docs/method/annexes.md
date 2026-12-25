@@ -142,7 +142,8 @@ A number parameter has to stand in the record's own `quote`; a fraction shared b
 가중하거나 감경) belongs to both. An amount followed by 이하, 이내, 범위 or 까지 is `up_to`; an `exact` amount in words
 that have one of these elsewhere is partial. A replacement by a range has `min`, `max` and `mode: range`. A reduction,
 aggravation or replacement with a number that reaches no parameter is partial. "X에도 불구하고" sets X aside and is
-never a `reference`.
+never a `reference`; the other records of
+that sentence name it in `sets_aside`.
 
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations

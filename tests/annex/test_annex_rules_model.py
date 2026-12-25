@@ -202,5 +202,29 @@ def test_a_number_that_reaches_no_parameter_is_partial(kind, text):
 
 def test_setting_a_provision_aside_is_not_a_reference():
     text = "제1호에도 불구하고 따로 계산한다."
-    records, reasons, refused = one(text, raw("reference", "제1호에도 불구하고"))
-    assert not records and refused[0]["check"] == "derogation" and reasons
+    records, _, refused = one(text, raw("reference", "제1호에도 불구하고"), raw("other", "따로 계산한다"))
+    assert [r["kind"] for r in records] == ["other"] and records[0]["sets_aside"] == "제1호에도 불구하고"
+    assert refused[0]["check"] == "derogation"
+
+
+def test_an_aside_does_not_lend_its_number():
+    text = "그 기간의 2분의 1 범위에서 가중(가중한 영업정지 기간은 6개월을 초과할 수 없다)하거나 감경할 수 있다."
+    record = one(text, raw("reduction", text, ["1/2"]))[0][0]
+    assert record["params"]["fraction"] == "1/2" and record["params"]["object"] != "heaviest standard"
+    assert record["_note"]                                        # the 6개월 of the aside has no record of its own
+
+
+def test_a_subtraction_takes_its_share():
+    text = "평균액의 100분의 30에 해당하는 금액을 뺀다."
+    assert one(text, raw("reduction", text, ["30/100"]))[0][0]["params"]["fraction"] == "30/100"
+
+
+def test_a_percent_step_is_in_its_own_words():
+    text = "초과 1%마다 업무정지기간을 3일씩 가산한다."
+    record = one(text, raw("per_unit_addition", text, ["3 days"]))[0][0]
+    assert record["params"]["per"] == "1" and not record["_note"]
+
+
+def test_a_replacement_value_before_the_name_of_the_licence():
+    text = "면허취소인 경우에는 6개월의 면허정지 처분으로 감경할 수 있다."
+    assert one(text, raw("replacement", text, ["6 months"]))[0][0]["params"]["value"] == "6개월"
