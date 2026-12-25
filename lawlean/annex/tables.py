@@ -127,6 +127,35 @@ def _count_header(row: list[str]) -> set[str]:
     return set(got) if len(order) >= 2 and order[0] == 1 and order == sorted(set(order)) else set()
 
 
+def _bracket_head(tbl: dict, idx: list[int]) -> bool:
+    """A row of its own brackets ("전년도 생산량 | 15만톤 미만 | 15만톤 이상") over cells of another kind."""
+    rows = tbl["rows"]
+    if len(idx) < 2 or not rows[idx[0]][0] or _typed(rows[idx[0]][0]):
+        return False
+    first = rows[idx[0]]
+    cols = [j for j, c in enumerate(first) if c and c != first[0]]
+    if len({first[j] for j in cols}) < 2 or any((v := values.parse(first[j])) is None or v["type"] != "range"
+                                                 for j in cols):
+        return False
+    below = [values.parse(rows[i][j]) for i in idx[1:] for j in cols if rows[i][j] not in ("", "-")]
+    return bool(below) and not any(v and v["type"] == "range" for v in below)
+
+
+def _sub_header(tbl: dict, idx: list[int], n: int) -> bool:
+    """A second header level of one type ("영업정지 1개월 | 영업정지 3개월") under a cell that spans its columns, over
+    cells that are never of that type."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    i, prev = idx[n], idx[n - 1]
+    own = [j for j in range(len(rows[i])) if anchor[i][j] and rows[i][j]]
+    kinds = {v["type"] if (v := values.parse(rows[i][j])) else None for j in own}
+    if len(own) < 2 or len(kinds) != 1 or None in kinds or kinds & {"money", "number", "range"}:
+        return False
+    spanned = all(rows[prev][j] and (j > 0 and rows[prev][j] == rows[prev][j - 1]
+                                     or j + 1 < len(rows[prev]) and rows[prev][j] == rows[prev][j + 1]) for j in own)
+    below = [values.parse(rows[k][j]) for k in idx[n + 1:] for j in own if rows[k][j] not in ("", "-")]
+    return spanned and bool(below) and not any(v and v["type"] in kinds for v in below)
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
@@ -137,8 +166,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
     # the same first label again, or a declared unit)
-    if header and (any(_typed(c) and c not in counts for c in first) or any(len(c) > 15 for c in first) and not _repeats(first, header)
-                   and not _two_row_head(tbl, idx)):
+    brackets = _bracket_head(tbl, idx)
+    if header and not brackets and (any(_typed(c) and c not in counts for c in first) or any(len(c) > 15 for c in first)
+                                    and not _repeats(first, header) and not _two_row_head(tbl, idx)):
         return 0
     # "총계 | 67" is a row of data, "대지전압 | 150V 미만" a header of conditions
     if any(j and (v := values.parse(c)) and v["type"] != "range" and c not in counts
@@ -152,7 +182,7 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
         counts = _count_header(rows[i])
         if (any(_typed(c) and c not in counts for c in rows[i]) or not (down or words or counts)) \
-                and not _column_brackets(tbl, idx, n):
+                and not _column_brackets(tbl, idx, n) and not (down and _sub_header(tbl, idx, n)):
             break
         n += 1
     return n
@@ -309,6 +339,117 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     return n if n < width and not held and not grouped and not runs_on else 1
 
 
+def _group_after_stubs(head: list[list[str]], width: int) -> tuple[int, int] | None:
+    """(first, past last) of the first column group with names of its own under it, when every column before it has
+    one header cell down all header rows ("시·도 | 시·군 | 지역 및 등급: 가 나 다"): the group holds what is given."""
+    if len(head) < 2:
+        return None
+    top = head[0]
+    for g in range(1, width - 1):
+        if any(h[g - 1] != top[g - 1] for h in head):
+            return None
+        end = g + 1
+        while end < width and top[end] == top[g]:
+            end += 1
+        if top[g] and end - g > 1 and top[g] != top[g - 1] and len({head[-1][j] for j in range(g, end)}) > 1:
+            return g, end
+    return None
+
+
+def _level(label: str) -> int | None:
+    return next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
+
+
+def _nested_items(tbl: dict, body: list[int], k: int) -> bool:
+    """Whether every cell of column k is an item of one level below the items every cell of column k - 1 is: the
+    numbering then shows that column k names rows too."""
+    got = [{_level(tbl["rows"][i][j]) for i in body if tbl["anchor"][i][j] and tbl["rows"][i][j]} for j in (k - 1, k)]
+    count = sum(1 for i in body if tbl["anchor"][i][k] and tbl["rows"][i][k])
+    return count > 1 and len(got[1]) == 1 and None not in got[0] | got[1] and bool(got[0]) and max(got[0]) < min(got[1])
+
+
+def _goes_on(label: str) -> bool:
+    """An item that is not the first of its list ("9)", "나.")."""
+    level = _level(label)
+    if level is None:
+        return False
+    mark = ITEM_LEVELS[level].match(label)[0].strip("().")
+    return int(mark) > 1 if mark.isdigit() else mark != "가"
+
+
+def _filled(tbl: dict, body: list[int], n_key: int, carry: dict[int, str]) -> dict[int, list[str]]:
+    """Row -> its key cells, a blank one (a merged label broken off at a page) taking the label above it when the
+    list to its right goes on. `carry` holds the labels in force and is kept for the next run under the same header."""
+    out = {}
+    for i in body:
+        row = list(tbl["rows"][i][:n_key])
+        for k in range(n_key):
+            if row[k]:
+                if carry.get(k) != row[k]:
+                    for j in [j for j in carry if j >= k]:
+                        del carry[j]
+                    carry[k] = row[k]
+            elif k in carry and _goes_on(next((c for c in row[k + 1:] if c), "")):
+                row[k] = carry[k]
+        out[i] = row
+    return out
+
+
+def _name_starts(header: list[list[str]]) -> list[int]:
+    """The columns at which the name a header gives changes."""
+    names = list(zip(*header))
+    return [k for k in range(len(names)) if k == 0 or names[k] != names[k - 1]]
+
+
+def _placed(tbl: dict, idx: list[int], header: list[list[str]]) -> dict[int, int] | None:
+    """Name -> the most cells a row puts under it, or None when a cell lies across the border of a name: it begins or
+    ends inside one name and reaches into another."""
+    starts = _name_starts(header)
+    borders = {*starts, len(header[-1])}
+    most: dict[int, int] = {}
+    for i in idx:
+        here: dict[int, int] = {}
+        for j, c in enumerate(tbl["rows"][i]):
+            if not tbl["anchor"][i][j] or not c:
+                continue
+            end = j + _span(tbl["rows"], tbl["anchor"], i, j)[1]
+            if any(j < k < end for k in starts) and not {j, end} <= borders:
+                return None
+            name = max(k for k in starts if k <= j)
+            here[name] = here.get(name, 0) + 1
+        for k, n in here.items():
+            most[k] = max(most.get(k, 0), n)
+    return most
+
+
+def _kinds(tbl: dict, body: list[int]) -> dict[int, set[bool]]:
+    """Column -> whether its cells hold values, words or both."""
+    out: dict[int, set[bool]] = {}
+    for i in body:
+        for j, c in enumerate(tbl["rows"][i]):
+            if tbl["anchor"][i][j] and c not in ("", "-"):
+                out.setdefault(j, set()).add(values.parse(c) is not None)
+    return out
+
+
+def _fits(tbl: dict, idx: list[int], header: list[list[str]], layout: dict | None) -> bool:
+    """Whether an earlier table's header can name these columns: as wide, no cell across the border of two names or
+    more cells under one name than the header has named there, and columns of the same kind (the first column, and at
+    least half of them all; code numbers aside)."""
+    if len(header[-1]) != len(tbl["rows"][idx[0]]):
+        return False
+    if layout is None:                              # a header standing alone: it has named no rows yet
+        return True
+    placed = _placed(tbl, idx, header)
+    if placed is None or any(n > max(1, layout["placed"].get(k, 0)) for k, n in placed.items()):
+        return False
+    kinds = _kinds(tbl, idx)
+    shared = [j for j in kinds.keys() & layout["kinds"].keys()
+              if not ORDINAL_HEAD.search("".join(h[j] for h in header).replace(" ", ""))]
+    other = [j for j in shared if not kinds[j] & layout["kinds"][j]]
+    return 0 not in other and len(other) * 2 <= len(shared)
+
+
 def _path(parents: dict[int, list[str]], row: list[str], n_key: int) -> list[str]:
     """The row key from the outermost name in: each key column after the items above its own."""
     return _distinct(x for k in range(n_key) for x in [*parents.get(k, []), row[k]])
@@ -369,13 +510,17 @@ def _mark_ranges(cells: list[dict]) -> None:
 
 
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
-              standalone: bool = False) -> dict:
+              standalone: bool = False, layout: dict | None = None, carry: dict[int, str] | None = None) -> dict:
     """One run of ordinary rows. `header` is the header inherited from the run before, and is replaced when the run has
     its own header rows."""
     rows, anchor = tbl["rows"], tbl["anchor"]
     nh = _header_count(tbl, idx, header)
     own = [rows[i] for i in idx[:nh]]
-    head = own or header
+    misfit = not own and bool(header) and not _fits(tbl, idx, header, layout)
+    head = own or ([] if misfit else header)
+    carry = {} if carry is None else carry
+    if own or misfit:
+        carry.clear()
     width = len(rows[idx[0]])
     col_head = [" ".join(_distinct(h[j] for h in head if j < len(h))) for j in range(width)]
     body = idx[nh:]
@@ -394,6 +539,13 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                                                                   for end in ("lower", "upper")):
             break
         n_key += 1
+    group = _group_after_stubs(head, width)
+    # a column of the group before the first typed one is given too only if it holds figures ("1/3"), not names
+    if group and group[0] >= span and (value_col is None or group[0] <= value_col < group[1] and all(
+            re.search(r"\d", rows[i][j]) for i in body for j in range(group[0], value_col) if rows[i][j])):
+        n_key = group[0]
+    while value_col is None and n_key < width - 1 and _nested_items(tbl, body, n_key):
+        n_key += 1
     value_cols = {j for j in range(n_key, width) if not ordinal[j]
                   and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
     # does a value column show the caption's unit, or the table declare another one? If not, the caption speaks for the
@@ -402,6 +554,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                                     or _declares_another(tbl, caption_unit[0]))
     parents = _parents(tbl, body, n_key)
     formula = _formula_rows(tbl)
+    keys = _filled(tbl, body, n_key, carry)
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -413,15 +566,15 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             rs, cs = _span(rows, anchor, i, j)
             cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
             if role != "header":
-                cell["row_key"] = _path(parents.get(i, {}), rows[i], n_key)
+                cell["row_key"] = _path(parents.get(i, {}), keys[i], n_key)
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
             if role == "value" and (rs > 1 or cs > 1):          # a merged cell answers for all it covers
                 if cs > 1:
                     cell["columns_covered"] = _unique(_distinct(h[k] for h in head if k < len(h))
                                                       for k in range(j, j + cs))
                 if rs > 1:
-                    cell["row_keys_covered"] = _unique(_path(parents.get(k, {}), rows[k], n_key)
-                                                       for k in range(i, i + rs) if k in idx)
+                    cell["row_keys_covered"] = _unique(_path(parents.get(k, {}), keys[k], n_key)
+                                                       for k in range(i, i + rs) if k in keys)
             if not (ordinal[j] and role != "header"):
                 v = values.parse(literal)
                 unit, source = values.declared_unit(col_head[j]), "header"
@@ -452,9 +605,12 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                         cell["value"], cell["doubt"] = None, why
             cells.append(cell)
     _mark_ranges(cells)
-    found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2)
+    found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
     doubt = {"doubt": found} if found else {}
-    return {**doubt, "header_rows": idx[:nh], "header_inherited": bool(header) and not own, "header": head,
+    if own:
+        layout = {"placed": _placed(tbl, body, own) or {}, "kinds": _kinds(tbl, body)}
+    return {**doubt, "layout": layout, "header_rows": idx[:nh], "header_inherited": bool(head) and not own,
+            "header": head,
             "rows": [idx[0], idx[-1]], "width": width, "key_columns": list(range(n_key)), "cells": cells}
 
 
@@ -463,6 +619,7 @@ DOUBT_EQUATION = "equation_object"    # a number beside a cell that is an equati
 DOUBT_SPARSE = "drawing_or_form"      # pictures or mostly blank cells: keys and values are not reliable
 DOUBT_KEYS = "keys_unproven"          # no typed column shows where the keys of a text table end
 DOUBT_JOINED = "lines_left_joined"    # a split row has a cell whose lines could not be paired
+DOUBT_HEADER = "header_mismatch"      # the header above is of another shape: the columns are left unnamed
 
 
 def _sparse(tbl: dict, idx: list[int]) -> bool:
@@ -499,6 +656,8 @@ def type_annex(blocks: list[dict]) -> dict:
     unit_age = 0
     alone = False                                  # the unit was declared outside the header cells of a table
     carried: list[list[str]] = []                  # header of the table just before, nothing but blanks since
+    layout: dict | None = None                     # the columns the header in force has named
+    carry: dict[int, str] = {}                     # key labels in force under it
 
     def text(block: int, row: int | None, s: str) -> None:
         nonlocal mode, unit, unit_age, alone
@@ -538,12 +697,14 @@ def type_annex(blocks: list[dict]) -> dict:
         section: str | None = None
 
         def flush(cut: bool = False) -> None:
-            nonlocal run, header, mode
+            nonlocal run, header, mode, layout
             if not run:
                 return
             if cut and len(run) == 1 and _head_alone(block["rows"][run[0]]) \
                     and (not header or _repeats(block["rows"][run[0]], header)):
                 header = [block["rows"][run[0]]]        # "용도 | 기준" above the first group label
+                layout = None
+                carry.clear()
                 run = []
                 return
             flat = " ".join(c for i in run for c in block["rows"][i])
@@ -554,8 +715,10 @@ def type_annex(blocks: list[dict]) -> dict:
             else:
                 mode = None
                 part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""),
-                                 standalone=bool(unit) and alone)
-                header = part["header"]
+                                 standalone=bool(unit) and alone, layout=layout, carry=carry)
+                got = part.pop("layout")
+                if DOUBT_HEADER not in part.get("doubt", []):
+                    header, layout = part["header"], got
                 _to_source(part, block, origin, stacked, source)
                 part.update(block=b, part=len(parts), section=section)
                 parts.append(part)

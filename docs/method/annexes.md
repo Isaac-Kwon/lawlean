@@ -50,6 +50,11 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
 - **Size brackets** under the same header cell as a key column are keys when they are bounded from both sides; limits
   that run one way are values.
 
+- **Column groups.** Where every column before a group of sub-headed columns has one header cell down all header
+  rows ("시·도 | 시·군 | 지역 및 등급: 가, 나"), those columns are row keys. A second header level of one type
+  ("영업정지 1개월 | 3개월") over cells never of that type is a header.
+- **Keys shown by numbering.** In a text table, a column whose cells are all items one level below those of the column
+  to its left also names rows. A blank key cell takes the label above when the list to its right goes on.
 - **Numbered violations.** A row of "1회 | 2회 | 3회" (or 차), counting up from the first, is a header, not data.
 - **Ranges** carry `range_as`: `condition` (a key, a header, or a scale cut at both ends beside another value column:
   it picks the row) or `answer` (what the row gives). Read it instead of guessing from the column.
@@ -57,7 +62,10 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   left untyped; the cell and its part carry `doubt` (`formula_fragment`, `equation_object`). A formula drawn without
   any operator is not recognised.
 
-A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A table cut into two
+A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A header is inherited
+only when the part is as wide, no cell lies across the border of two column names, no name gets more cells in a row than
+before, and the columns still hold the same kind of thing. Otherwise `columns` is empty and the part carries
+`header_mismatch`. A row of ranges over cells of another kind is a header of its own. A table cut into two
 blocks keeps its header when only blank paragraphs lie between and the first row already holds values.
 
 A part may carry `doubt`: `drawing_or_form` (pictures or mostly blank cells), `keys_unproven` (no typed column shows
@@ -100,8 +108,10 @@ the source, not a legal conclusion.
 
 Known structural limits (each seen in a read or a lookup; no general rule found):
 
-- Text tables without a typed column keep only the first column (or header cell) as key: district lists
-  (`L006317.T1`, `L014875.T0`), where the second column also names the row.
+- Text tables without a typed column keep only the first column (or header cell) as key unless a column group or the
+  numbering shows more (`L014875.T0`).
+- A table that gives the amount first and the brackets after it (`L013744.T1`) is read with the amount as the key.
+- A data row read as a header is still inherited by rows of the same shape.
 - A numbered list in one cell with sub-items is not split against its amounts (`L007842.T5`).
 - A title standing in a paragraph before a table is not its `section`, so equal tables of two classes of goods or
   buildings are not told apart (`L009705.T1`, `L011770.T1`).
