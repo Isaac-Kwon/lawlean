@@ -44,13 +44,20 @@ def article(uid: str) -> str:
     return out
 
 
+def _kinds(cell: str) -> list[str]:
+    """The norm kinds of an `ir_kinds` cell, in its order. `skip:deeming` (the sym IR records the clause in `deemings`,
+    not as a norm) is the kind deeming; the other skips are no kind of rule."""
+    kinds = ["deeming" if k == "skip:deeming" else k for k in cell.split("|")]
+    return list(dict.fromkeys(k for k in kinds if k in readings.KINDS))
+
+
 def derived(table: readings.Table, codebook: str, label: str) -> dict:
     """What the reading table says about a finer label: status, reading, ir_kinds (the nine kinds only) and violable."""
     row = table.get(codebook, label)
     none = row["reading"] == readings.NONE
     return {"status": "decided" if row["status"] == "decided" else "provisional",
             "reading": None if none else row["reading"],
-            "ir_kinds": [] if none else [k for k in row["ir_kinds"].split("|") if k in readings.KINDS],
+            "ir_kinds": [] if none else _kinds(row["ir_kinds"]),
             "violable": {"yes": "yes", "no": "no"}.get(row["violated_by"], "depends")}
 
 
@@ -173,7 +180,7 @@ WORDS = {
            "test": "Question that decides", "applies": "Applies", "not": "Does not apply", "instead": "gets instead",
            "result": "Resulting classification", "reading": "Reading", "kinds": "Formal kind", "violable": "Can be violated",
            "yesno": {"yes": "yes", "no": "no", "depends": "depends"}, "otherwise": "It is classed differently when",
-           "confused": "Often confused with", "decided": "decided", "provisional": "provisional (draft row of the reading table)",
+           "confused": "Often confused with", "decided": "decided", "provisional": "provisional (not yet settled)",
            "status": "Status", "pair": "A contrasting pair", "fact": "none (a fact inside another rule)", "no_reading": "none"},
     "ko": {"title": "라벨이 뜻하는 것", "other": "docs/labels.md", "other_name": "English",
            "generated": "`vocab/label_guide.json`에서 `python scripts/annot_readings.py --guide`로 만든 문서다. 직접 고치지 않는다.",
@@ -182,7 +189,7 @@ WORDS = {
            "test": "가르는 질문", "applies": "해당하는 경우", "not": "해당하지 않는 경우", "instead": "대신 붙는 라벨",
            "result": "분류 결과", "reading": "읽기", "kinds": "형식 종류", "violable": "위반할 수 있는가",
            "yesno": {"yes": "있다", "no": "없다", "depends": "경우에 따라 다르다"}, "otherwise": "달리 분류되는 경우",
-           "confused": "자주 헷갈리는 것", "decided": "결정됨", "provisional": "잠정(읽기 표의 초안 행)",
+           "confused": "자주 헷갈리는 것", "decided": "결정됨", "provisional": "잠정(아직 확정하지 않음)",
            "status": "상태", "pair": "대조되는 두 문장", "fact": "없음(다른 규칙 속의 사실)", "no_reading": "없음"},
 }
 
@@ -246,7 +253,7 @@ def render(guide: dict, lang: str) -> str:
     """The whole guide in one language, as Markdown."""
     w = WORDS[lang]
     names = {e["id"]: e for e in entries(guide)}
-    out = [f"# {w['title']}", "", f"[{w['other_name']}]({Path(w['other']).name})", "", w["generated"], ""]
+    out = [f"# {w['title']}", "", f"[{w['other_name']}]({Path(w['other']).name})", "", f"<!-- {w['generated']} -->", ""]
     for n in guide["notes"]:
         out += [f"## {n['title'][lang]}", "", n["text"][lang], ""]
     out += [f"## {w['paths']}", ""]

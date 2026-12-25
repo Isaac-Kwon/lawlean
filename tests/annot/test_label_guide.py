@@ -26,6 +26,13 @@ def test_missing_parts_and_labels_are_named():
     assert "hs2-cannot/no_power: no entry" in lg.problems(guide)
 
 
+def test_a_clause_recorded_in_deemings_is_shown_as_deeming():
+    table = readings.load(drafts=True)
+    assert lg.derived(table, "hs5-deeming", "category_assimilation")["ir_kinds"] == ["deeming", "constitutive"]
+    assert lg.derived(table, "hs5-negation", "non_application")["ir_kinds"] == ["constitutive", "deeming"]
+    assert lg.derived(table, "hs5-declarative", "delegation_to_lower_rule")["ir_kinds"] == []
+
+
 def test_article_reference():
     assert lg.article("L001444.A37.P2") == "제37조제2항"
     assert lg.article("L000001.A5_2.P1.I3_2.S1") == "제5조의2제1항제3호의2가목"

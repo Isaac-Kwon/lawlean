@@ -2110,8 +2110,8 @@
       "ir_kinds": [],
       "violable": "depends",
       "text": {
-       "en": "The table gives no reading here; the finer kinds of the next group decide, and many of them are factual.",
-       "ko": "표는 여기에 읽기를 두지 않고 다음 묶음의 하위 라벨이 정한다. 그중 상당수는 사실 상태다."
+       "en": "No reading here. The labels of the next group, which sort these further, decide it; many of them are factual.",
+       "ko": "읽기를 두지 않는다. 그 밖의 갈래를 나눈 다음 묶음의 라벨이 정하며, 그중 상당수는 사실 상태다."
       },
       "otherwise": [
        {
@@ -2927,8 +2927,8 @@
       "otherwise": [
        {
         "when": {
-         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
-         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+         "en": "It was first filed as not a rule about the act, but the sentence does state a prohibition.",
+         "ko": "처음에는 '행위에 관한 규칙이 아님'으로 넣었지만 실제로는 금지를 정하는 문장이다."
         },
         "label": "hs2c-other/not_other:prohibition"
        }
@@ -3139,8 +3139,8 @@
       "otherwise": [
        {
         "when": {
-         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
-         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+         "en": "It was first filed as not a rule about the act, but the sentence does state a prohibition.",
+         "ko": "처음에는 '행위에 관한 규칙이 아님'으로 넣었지만 실제로는 금지를 정하는 문장이다."
         },
         "label": "hs2c-other/not_other:prohibition"
        },
@@ -3234,8 +3234,8 @@
      },
      "status": "decided",
      "meaning": {
-      "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
-      "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+      "en": "It was first filed as not a rule about the act, but the sentence does state a prohibition.",
+      "ko": "처음에는 '행위에 관한 규칙이 아님'으로 넣었지만 실제로는 금지를 정하는 문장이다."
      },
      "test": {
       "en": "Does the sentence itself fix what is forbidden?",
@@ -3355,8 +3355,8 @@
       "otherwise": [
        {
         "when": {
-         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
-         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+         "en": "It was first filed as not a rule about the act, but the sentence does state a prohibition.",
+         "ko": "처음에는 '행위에 관한 규칙이 아님'으로 넣었지만 실제로는 금지를 정하는 문장이다."
         },
         "label": "hs2c-other/not_other:prohibition"
        }
@@ -3383,16 +3383,16 @@
      },
      "applies": [
       {
-       "uid": "L010123.A3",
+       "uid": "L013496.A36.P2",
        "start": 0,
-       "end": 54,
-       "law": "공무원의 노동조합 설립 및 운영 등에 관한 법률 시행령",
-       "article": "제3조",
-       "quote": "법 제6조제2항 및 제4항에 따라 노동조합에 가입할 수 없는 공무원의 범위는 다음 각 호와 같다.",
-       "mark": "가입할 수 없는",
+       "end": 87,
+       "law": "주식ㆍ사채 등의 전자등록에 관한 법률 시행령",
+       "article": "제36조제2항",
+       "quote": "제1항에 따른 자가 법 제43조제1항에 따라 발행인에게 권리를 주장할 수 없는 수량 또는 금액은 다음 각 호의 구분에 따라 산정된 수량 또는 금액으로 한다.",
+       "mark": "주장할 수 없는",
        "why": {
-        "en": "It fixes which officials cannot join the union.",
-        "ko": "노동조합에 가입할 수 없는 공무원의 범위를 정한다."
+        "en": "It fixes the portion for which rights cannot be asserted against the issuer. What is barred is the claim against the issuer.",
+        "ko": "발행인에게 권리를 주장할 수 없는 몫이 있음을 정하고 그 수량을 계산한다. 막히는 것은 발행인에 대한 주장이다."
        }
       }
      ],
@@ -3493,8 +3493,8 @@
       "otherwise": [
        {
         "when": {
-         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
-         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+         "en": "It was first filed as not a rule about the act, but the sentence does state a prohibition.",
+         "ko": "처음에는 '행위에 관한 규칙이 아님'으로 넣었지만 실제로는 금지를 정하는 문장이다."
         },
         "label": "hs2c-other/not_other:prohibition"
        }
@@ -4208,8 +4208,8 @@
       "ir_kinds": [],
       "violable": "no",
       "text": {
-       "en": "Constitutive (the formal version records a delegation and makes no norm of it).",
-       "ko": "효력·지위 규정이며, 형식화에서는 위임으로만 표시하고 규범을 만들지 않는다."
+       "ko": "읽기는 효력·지위 규정이다. 형식화에서는 위임으로만 표시하고 규칙을 만들지 않는다.",
+       "en": "It reads as constitutive. The formal version only marks it as a delegation and makes no rule of it."
       },
       "otherwise": [
        {
@@ -4278,8 +4278,8 @@
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; recorded as a definition.",
-       "ko": "효력·지위 규정이며 정의로 처리한다."
+       "ko": "읽기는 효력·지위 규정이다. 형식화에서는 정의로 따로 적고 규칙을 만들지 않는다(효력·지위 규정으로 적어도 인정한다).",
+       "en": "It reads as constitutive. The formal version records it as a definition, not as a rule (a constitutive rule is accepted too)."
       },
       "otherwise": [
        {
@@ -4348,8 +4348,8 @@
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; the substance is in the provision pointed to.",
-       "ko": "효력·지위 규정이며 실제 내용은 가리킨 규정에 있다."
+       "ko": "읽기는 효력·지위 규정이며 실제 내용은 가리킨 규정에 있다. 형식화에서는 준용 표시로 적고 규칙을 만들지 않는다(효력·지위 규정으로 적어도 인정한다).",
+       "en": "It reads as constitutive, and the content is in the provision it points to. The formal version records it as a reference, not as a rule (a constitutive rule is accepted too)."
       },
       "otherwise": [
        {
@@ -4511,8 +4511,8 @@
      },
      "status": "provisional",
      "meaning": {
-      "en": "The script misread the ending: the clause is not a plain statement.",
-      "ko": "스크립트가 끝말을 잘못 읽었다. 단순 현재형 문장이 아니다."
+      "en": "The automatic pre-sorting by sentence ending put it in the wrong group: it is not a plain statement.",
+      "ko": "끝말로 미리 나누는 자동 분류가 잘못 넣은 문장이다. 단순 현재형 문장이 아니다."
      },
      "test": {
       "en": "Is the ending really something else?",
@@ -4656,8 +4656,8 @@
     "ko": "간주(…본다)"
    },
    "intro": {
-    "en": "\"A is deemed B\": the law treats one thing as another. The label says what is being treated as what, and why.",
-    "ko": "\"…으로 본다\", \"…으로 간주한다\"처럼 법이 무엇을 다른 것으로 다루는 문장이다. 무엇을 왜 그렇게 다루는지를 적는다."
+    "en": "\"A is deemed B\": the law treats one thing as another. The label says what is being treated as what, and why. Every label here reads as constitutive and is formalised as a deeming (writing it as a constitutive rule is accepted too). Proof to the contrary does not overturn it.",
+    "ko": "\"…으로 본다\", \"…으로 간주한다\"처럼 법이 무엇을 다른 것으로 다루는 문장이다. 무엇을 왜 그렇게 다루는지를 적는다. 이 묶음의 라벨은 모두 읽기가 효력·지위 규정이고, 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 반대 사실을 증명해도 뒤집히지 않는다."
    },
    "labels": [
     {
@@ -4709,12 +4709,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; no violation. It changes how another rule is read.",
-       "ko": "효력·지위 규정이며 위반이 없다. 다른 규정을 읽는 방식을 바꾼다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Recording it as a mutatis mutandis reference is accepted too. No violation. It changes how another rule is read.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 다른 규정의 말을 바꿔 읽게 하는 준용 표시로 적어도 인정한다. 위반이 없다. 다른 규정을 읽는 방식을 바꾼다."
       },
       "otherwise": [
        {
@@ -4779,12 +4780,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive.",
-       "ko": "효력·지위 규정이다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Recording it as a mutatis mutandis reference is accepted too.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 다른 규정의 말을 바꿔 읽게 하는 준용 표시로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -4849,12 +4851,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; the past fact is treated as meeting the new law.",
-       "ko": "효력·지위 규정이며 과거의 상태를 새 법에 맞는 것으로 인정한다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The past fact is treated as meeting the new law.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 과거의 상태를 새 법에 맞는 것으로 인정한다."
       },
       "otherwise": [
        {
@@ -4919,12 +4922,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive.",
-       "ko": "효력·지위 규정이다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too).",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다)."
       },
       "otherwise": [
        {
@@ -4989,12 +4993,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: it changes the number used, not anyone's duty.",
-       "ko": "계산에 쓰는 값을 정하는 효력·지위 규정이며 누구의 의무도 바꾸지 않는다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). It changes the number used, not anyone's duty.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 계산에 쓰는 값을 정하며 누구의 의무도 바꾸지 않는다."
       },
       "otherwise": [
        {
@@ -5059,12 +5064,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; the offence itself is in the Criminal Act.",
-       "ko": "효력·지위 규정이며 범죄와 형은 형법에 있다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The offence itself is in the Criminal Act.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 범죄와 형은 형법에 있다."
       },
       "otherwise": [
        {
@@ -5129,12 +5135,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: the approvals exist in law.",
-       "ko": "효력·지위 규정이며 그 인허가가 법적으로 있는 것이 된다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The approvals exist in law.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 그 인허가가 법적으로 있는 것이 된다."
       },
       "otherwise": [
        {
@@ -5207,12 +5214,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; the silent party cannot undo it by saying they did agree or not.",
-       "ko": "효력·지위 규정이며 답하지 않은 쪽이 속마음을 주장해도 뒤집히지 않는다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The silent party cannot undo it by saying they did agree or not.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 답하지 않은 쪽이 속마음을 주장해도 뒤집히지 않는다."
       },
       "otherwise": [
        {
@@ -5277,12 +5285,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: the underlying requirement is satisfied.",
-       "ko": "효력·지위 규정이며 원래의 요건을 갖춘 것이 된다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The underlying requirement is satisfied.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 원래의 요건을 갖춘 것이 된다."
       },
       "otherwise": [
        {
@@ -5355,12 +5364,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; periods run from that moment.",
-       "ko": "효력·지위 규정이며 그 시점부터 기간을 셈한다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Periods run from that moment.",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 그 시점부터 기간을 셈한다."
       },
       "otherwise": [
        {
@@ -5425,12 +5435,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive; it cannot be rebutted (a rule that can be rebutted says 추정한다).",
-       "ko": "효력·지위 규정이며 반대 증명으로 뒤집히지 않는다. 뒤집힐 수 있는 규정은 \"추정한다\"라고 쓴다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). It cannot be rebutted (a rule that can be rebutted says 추정한다).",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다). 반대 증명으로 뒤집히지 않는다. 뒤집힐 수 있는 규정은 \"추정한다\"라고 쓴다."
       },
       "otherwise": [
        {
@@ -5503,12 +5514,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
+       "deeming",
        "constitutive"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive.",
-       "ko": "효력·지위 규정이다."
+       "en": "It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too).",
+       "ko": "읽기는 효력·지위 규정이고 형식화에서는 간주(deeming)로 적는다(효력·지위 규정으로 적어도 인정한다)."
       },
       "otherwise": [
        {
@@ -5600,8 +5612,8 @@
      },
      "status": "provisional",
      "meaning": {
-      "en": "The script misread the ending: this is not a deeming.",
-      "ko": "스크립트가 잘못 읽었고 간주 문장이 아니다."
+      "en": "The automatic pre-sorting by sentence ending put it in the wrong group: it is not a deeming.",
+      "ko": "끝말로 미리 나누는 자동 분류가 잘못 넣은 문장이다. 간주 문장이 아니다."
      },
      "test": {
       "en": "Is it in fact not \"is deemed\"?",
@@ -6556,8 +6568,8 @@
      },
      "status": "provisional",
      "meaning": {
-      "en": "The script misread the ending: it is not a grant of \"may\".",
-      "ko": "스크립트가 잘못 읽었고 할 수 있게 하는 문장이 아니다."
+      "en": "The automatic pre-sorting by sentence ending put it in the wrong group: it is not a grant of \"may\".",
+      "ko": "끝말로 미리 나누는 자동 분류가 잘못 넣은 문장이다. 할 수 있게 하는 문장이 아니다."
      },
      "test": {
       "en": "Is it in fact a requirement or a description?",
@@ -6882,12 +6894,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
-       "constitutive"
+       "constitutive",
+       "deeming"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: it narrows another rule.",
-       "ko": "다른 규칙의 적용 범위를 좁히는 효력·지위 규정이다."
+       "en": "Constitutive: it narrows another rule. It is formalised as a constitutive rule; writing it as a deeming is accepted too.",
+       "ko": "다른 규칙의 적용 범위를 좁히는 효력·지위 규정이다. 형식화에서는 효력·지위 규정으로 적으며, 간주(deeming)로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -6952,12 +6965,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
-       "constitutive"
+       "constitutive",
+       "deeming"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive.",
-       "ko": "효력·지위 규정이다."
+       "en": "Constitutive. It is formalised as a constitutive rule; writing it as a deeming is accepted too.",
+       "ko": "효력·지위 규정이다. 형식화에서는 효력·지위 규정으로 적으며, 간주(deeming)로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -7022,12 +7036,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
-       "constitutive"
+       "constitutive",
+       "deeming"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: it changes the calculation.",
-       "ko": "계산 방식을 정하는 효력·지위 규정이다."
+       "en": "Constitutive: it changes the calculation. It is formalised as a constitutive rule; writing it as a deeming is accepted too.",
+       "ko": "계산 방식을 정하는 효력·지위 규정이다. 형식화에서는 효력·지위 규정으로 적으며, 간주(deeming)로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -7312,12 +7327,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
-       "constitutive"
+       "constitutive",
+       "deeming"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: it limits the charging rule.",
-       "ko": "부과 규정이 미치는 범위를 줄이는 효력·지위 규정이다."
+       "en": "Constitutive: it limits the charging rule. It is formalised as a constitutive rule; writing it as a deeming is accepted too.",
+       "ko": "부과 규정이 미치는 범위를 줄이는 효력·지위 규정이다. 형식화에서는 효력·지위 규정으로 적으며, 간주(deeming)로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -7382,12 +7398,13 @@
      "result": {
       "reading": "constitutive",
       "ir_kinds": [
-       "constitutive"
+       "constitutive",
+       "deeming"
       ],
       "violable": "no",
       "text": {
-       "en": "Constitutive: it shuts the case out of the benefit.",
-       "ko": "혜택에서 제외하는 효력·지위 규정이다."
+       "en": "Constitutive: it shuts the case out of the benefit. It is formalised as a constitutive rule; writing it as a deeming is accepted too.",
+       "ko": "혜택에서 제외하는 효력·지위 규정이다. 형식화에서는 효력·지위 규정으로 적으며, 간주(deeming)로 적어도 인정한다."
       },
       "otherwise": [
        {
@@ -8519,15 +8536,15 @@
      "applies": [
       {
        "uid": "L009396.B6804",
-       "start": 569,
-       "end": 807,
+       "start": 647,
+       "end": 662,
        "law": "공적자금상환기금법",
        "article": "부칙(공포번호 6804)",
-       "quote": "이 경우 기금운용계획등이 심의ㆍ확정된 것으로 본다.\n③제2항의 규정에 의한 기금운용계획등은 국회에서 심의ㆍ의결한 2003년도 예산에 계상된\n범위내에서 작성되어야 한다.\n제4조 (채무면제) 제2조제2호의 규정에 의한 융자금(2002년 12월 31일 현재의 융자금 잔액에 한한다)의 상환의무는 이를 면제한다.\n제5조 (다른 법률의 개정) ①기금관리기본법중 다음과 같이 개정한다.\n별표에 제134호를 다음과 같이 신설한다.\n134.",
+       "quote": "범위내에서 작성되어야 한다.",
        "mark": "작성되어야 한다",
        "why": {
-        "en": "Only the end of a sentence is left.",
-        "ko": "문장의 끝부분만 남은 조각이다."
+        "en": "The beginning is cut off; only the end of a sentence is left.",
+        "ko": "앞이 잘려 나가고 문장의 끝부분만 남은 조각이다."
        }
       }
      ],
@@ -8629,14 +8646,12 @@
       }
      ],
      "result": {
-      "reading": "constitutive",
-      "ir_kinds": [
-       "presumption"
-      ],
-      "violable": "no",
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
       "text": {
-       "en": "The reading table writes it as a presumption although the label says it is not one. It is a draft row and should be checked.",
-       "ko": "읽기 표는 추정으로 적지만 라벨 자체는 법률상 추정이 아니라고 한다. 초안 행이며 확인이 필요하다."
+       "ko": "읽기를 두지 않는다. 계산에 쓰려고 값을 어림하는 것이며, 문장이 무엇을 요구하거나 허용하는지는 그 문장의 끝말로 정해진다.",
+       "en": "No reading. A value is estimated for use in a calculation; what the sentence requires or allows follows from its own ending."
       },
       "otherwise": [
        {
@@ -10655,8 +10670,8 @@
     },
     {
      "question": {
-      "en": "Does a named body perform an act (a task it must carry out or a competence it may use)? The table leaves this open, so read the act.",
-      "ko": "특정 기관이 어떤 행위를 \"한다\"는 것인가? 해야 하는 일일 수도 할 수 있는 권한일 수도 있다. 표에서는 읽기를 비워 두므로 행위 내용을 보고 판단한다."
+      "en": "Does a named body perform an act (a task it must carry out or a competence it may use)? The ending alone does not settle this, so read the act.",
+      "ko": "특정 기관이 어떤 행위를 \"한다\"는 것인가? 해야 하는 일일 수도 할 수 있는 권한일 수도 있다. 끝말만으로는 정할 수 없으므로 행위 내용을 보고 판단한다."
      },
      "yes": null
     }
@@ -10671,8 +10686,8 @@
     "ko": "항목 읽는 법"
    },
    "text": {
-    "en": "Every label has four parts. \"Meaning\" says what the label claims about a clause. \"Applies\" shows real sentences that carry it and why. \"Does not apply\" shows sentences that look alike, why they fall outside, and which label they get instead. \"Resulting classification\" says what follows: which reading, which formal kind, whether it can be breached and by whom.\n\nA finer label says what job a phrase does in the sentence. A reading is one of ten broader answers (duty, prohibition and so on) that the finer labels are grouped into. The formal version, written in a language called Lean in which a computer can check reasoning, has nine kinds of rule.\n\n\"Can it be violated\" asks whether the formal version lets us say that somebody broke this rule. A duty or a prohibition can be violated. A rule that only says what counts, what exists or what has no effect cannot: there is nothing to disobey.",
-    "ko": "라벨마다 네 부분이 있다. \"뜻\"은 그 라벨이 조문에 대해 무엇을 말하는지, \"해당하는 경우\"는 실제 문장과 그 이유, \"해당하지 않는 경우\"는 비슷해 보이지만 빠지는 문장과 그 이유, 그리고 대신 붙는 라벨이다. \"분류 결과\"는 어떤 읽기와 형식 종류가 되는지, 누가 위반할 수 있는지를 적었다.\n\n세부 라벨은 그 표현이 문장에서 하는 일을 적은 것이다. 읽기는 세부 라벨을 묶은 열 가지 큰 답(의무, 금지 등)이다. 형식화는 컴퓨터가 추론을 검사할 수 있는 언어인 Lean으로 옮긴 것이며, 규칙의 종류가 아홉 가지 있다.\n\n\"위반할 수 있는가\"는 형식화한 규칙에서 \"누가 이 규칙을 어겼다\"고 말할 수 있느냐는 뜻이다. 의무와 금지는 위반할 수 있다. 무엇이 무엇으로 인정되는지, 무엇이 있는지, 무엇이 효력이 없는지만 정하는 규칙은 위반할 수 없다. 따르지 않을 거리가 없기 때문이다."
+    "en": "Every label has four parts. \"Meaning\" says what the label claims about a clause. \"Applies\" shows real sentences that carry it and why. \"Does not apply\" shows sentences that look alike, why they fall outside, and which label they get instead. \"Resulting classification\" says what follows: which reading, which formal kind, whether it can be breached and by whom.\n\nA finer label says what job a phrase does in the sentence. A reading is one of ten broader answers (duty, prohibition and so on) that the finer labels are grouped into. The formal version, written in a language called Lean in which a computer can check reasoning, has nine kinds of rule.\n\n\"Can it be violated\" asks whether the formal version lets us say that somebody broke this rule. A duty or a prohibition can be violated. A rule that only says what counts, what exists or what has no effect cannot: there is nothing to disobey.\n\nWhere a result says \"no reading\", the label by itself does not decide whether the sentence is a duty, a prohibition or the like. Such a sentence is left out of the comparison.",
+    "ko": "라벨마다 네 부분이 있다. \"뜻\"은 그 라벨이 조문에 대해 무엇을 말하는지, \"해당하는 경우\"는 실제 문장과 그 이유, \"해당하지 않는 경우\"는 비슷해 보이지만 빠지는 문장과 그 이유, 그리고 대신 붙는 라벨이다. \"분류 결과\"는 어떤 읽기와 형식 종류가 되는지, 누가 위반할 수 있는지를 적었다.\n\n세부 라벨은 그 표현이 문장에서 하는 일을 적은 것이다. 읽기는 세부 라벨을 묶은 열 가지 큰 답(의무, 금지 등)이다. 형식화는 컴퓨터가 추론을 검사할 수 있는 언어인 Lean으로 옮긴 것이며, 규칙의 종류가 아홉 가지 있다.\n\n\"위반할 수 있는가\"는 형식화한 규칙에서 \"누가 이 규칙을 어겼다\"고 말할 수 있느냐는 뜻이다. 의무와 금지는 위반할 수 있다. 무엇이 무엇으로 인정되는지, 무엇이 있는지, 무엇이 효력이 없는지만 정하는 규칙은 위반할 수 없다. 따르지 않을 거리가 없기 때문이다.\n\n결과에 \"읽기를 두지 않는다\"라고 적힌 라벨은 그 라벨만으로는 의무인지 금지인지 같은 것을 정하지 않는다는 뜻이다. 그런 문장은 비교에서 뺀다."
    }
   },
   {
@@ -10693,8 +10708,8 @@
     "ko": "silver, consensus, pending"
    },
    "text": {
-    "en": "silver: one labeller has read the line; most lines are silver. consensus: two labellers that are different models agree, or a third pass chose between them. contested: still split after that. owner: checked by the maintainer.\n\npending: not decided yet. It covers rows of the reading table still marked draft (shown in this guide as provisional) and clauses on the review list that wait for a decision. Comparisons leave pending items out unless drafts are asked for.",
-    "ko": "silver: 라벨러 하나가 읽은 상태이며 대부분이 여기에 해당한다. consensus: 서로 다른 모델인 라벨러 둘이 같게 답했거나, 다시 판정해 한쪽을 골랐다. contested: 그래도 갈린다. owner: 관리자가 확인했다.\n\npending: 아직 결정하지 않은 상태다. 읽기 표에서 초안(draft)으로 남은 행(이 안내서에서는 \"잠정\"으로 표시한다)과, 검토 목록에서 결정을 기다리는 조문이 여기에 해당한다. 초안을 포함하라고 지정하지 않으면 비교에서 뺀다."
+    "en": "silver: one labeller has read the line; most lines are silver. consensus: two labellers that are different models agree, or a third pass chose between them. contested: still split after that. owner: checked by the maintainer.\n\npending: not decided yet. It covers mappings from a label to a reading that are not settled (shown in this guide as provisional) and clauses that wait for a person's decision. Comparisons leave pending items out unless asked to include them.",
+    "ko": "silver: 라벨러 하나가 읽은 상태이며 대부분이 여기에 해당한다. consensus: 서로 다른 모델인 라벨러 둘이 같게 답했거나, 다시 판정해 한쪽을 골랐다. contested: 그래도 갈린다. owner: 관리자가 확인했다.\n\npending: 아직 결정하지 않은 상태다. 라벨과 읽기의 대응이 확정되지 않은 것(이 안내서에서 \"잠정\"으로 표시한다)과, 사람의 결정을 기다리는 조문이 여기에 해당한다. 따로 지정하지 않으면 비교에서 뺀다."
    }
   },
   {
@@ -10715,8 +10730,8 @@
     "ko": "알려진 빈틈"
    },
    "text": {
-    "en": "\"Deemed\" and \"presumed\". The deeming labels have no place for the difference between 간주 (본다: the law fixes it, and proof to the contrary does not undo it) and 추정 (추정한다: it stands until someone proves otherwise). The difference is carried only by which family of labels a line was sent to, according to its wording.\n\nDraft rows. Only a few rows of the reading table are decided. Every other mapping from a finer label to a reading is provisional and is marked so.\n\nA private person's power to change a legal relation by their own declaration (cancel, rescind, ratify, set off) is classed as permission. The formal kind permission does not say that using it changes the other side's legal position.\n\nNo dedicated formal form yet for \"no power\", \"no right\" and \"bound\". They are written with the existing kinds (a constitutive rule, or a prohibition of going over the value).\n\nLabels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so the table leaves them without one. The lines were also picked by a script, so the labelled set is not the whole body of statutes.",
-    "ko": "\"본다\"와 \"추정한다\". 간주(본다) 라벨 묶음에는 간주와 추정의 차이를 적을 자리가 없다. 간주는 법이 그렇게 정한 것이어서 반대 사실을 증명해도 뒤집히지 않고, 추정은 반대 증명이 있으면 깨진다. 이 차이는 문장의 표현에 따라 어느 라벨 묶음으로 보냈느냐에만 담겨 있다.\n\n초안 행. 읽기 표에서 결정된 행은 일부뿐이다. 나머지 세부 라벨과 읽기의 대응은 잠정안이며 그렇게 표시했다.\n\n개인이 스스로의 의사표시로 법률관계를 바꾸는 힘(취소, 해제, 추인, 상계 같은 형성권)은 허용으로 분류한다. 형식 종류인 허용은 그 행사로 상대방의 법적 지위가 달라진다는 점을 나타내지 않는다.\n\n전용 형식이 아직 없는 읽기. 권한 없음(no_power), 청구권 없음(no_right), 상한(bound)은 지금 있는 종류(효력·지위 규정, 또는 값을 넘는 것의 금지)로 적는다.\n\n읽기를 정하지 않는 라벨. mixed, other, unclear, 기관의 단순 현재형 행위처럼 문장에 따라 의무도 권한도 될 수 있는 라벨은 읽기를 비워 둔다. 또 라벨을 붙인 문장은 스크립트로 골랐으므로 전체 법령을 대표하지 않는다."
+    "en": "\"Deemed\" and \"presumed\". The deeming labels have no place for the difference between 간주 (본다: the law fixes it, and proof to the contrary does not undo it) and 추정 (추정한다: it stands until someone proves otherwise). The difference is carried only by which family of labels a line was sent to, according to its wording.\n\nProvisional mappings. Only some mappings from a finer label to a reading are settled. The others are provisional and are marked so.\n\nA private person's power to change a legal relation by their own declaration (cancel, rescind, ratify, set off) is classed as permission. The formal kind permission does not say that using it changes the other side's legal position.\n\nNo dedicated formal form yet for \"no power\", \"no right\" and \"bound\". They are written with the existing kinds (a constitutive rule, or a prohibition of going over the value).\n\nLabels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so they are left without one. The lines were also picked automatically by sentence ending, so the labelled set is not the whole body of statutes.",
+    "ko": "\"본다\"와 \"추정한다\". 간주(본다) 라벨 묶음에는 간주와 추정의 차이를 적을 자리가 없다. 간주는 법이 그렇게 정한 것이어서 반대 사실을 증명해도 뒤집히지 않고, 추정은 반대 증명이 있으면 깨진다. 이 차이는 문장의 표현에 따라 어느 라벨 묶음으로 보냈느냐에만 담겨 있다.\n\n잠정 대응. 세부 라벨과 읽기의 대응 가운데 확정한 것은 일부뿐이다. 나머지는 잠정안이며 그렇게 표시했다.\n\n개인이 스스로의 의사표시로 법률관계를 바꾸는 힘(취소, 해제, 추인, 상계 같은 형성권)은 허용으로 분류한다. 형식 종류인 허용은 그 행사로 상대방의 법적 지위가 달라진다는 점을 나타내지 않는다.\n\n전용 형식이 아직 없는 읽기. 권한 없음(no_power), 청구권 없음(no_right), 상한(bound)은 지금 있는 종류(효력·지위 규정, 또는 값을 넘는 것의 금지)로 적는다.\n\n읽기를 정하지 않는 라벨. mixed, other, unclear, 기관의 단순 현재형 행위처럼 문장에 따라 의무도 권한도 될 수 있는 라벨은 읽기를 비워 둔다. 또 라벨을 붙인 문장은 끝말을 보고 자동으로 골랐으므로 전체 법령을 대표하지 않는다."
    }
   }
  ]

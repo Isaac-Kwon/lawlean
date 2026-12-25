@@ -2,7 +2,7 @@
 
 [한국어](labels.ko.md)
 
-Generated from `vocab/label_guide.json` by `python scripts/annot_readings.py --guide`. Do not edit.
+<!-- Generated from `vocab/label_guide.json` by `python scripts/annot_readings.py --guide`. Do not edit. -->
 
 ## How to read an entry
 
@@ -11,6 +11,8 @@ Every label has four parts. "Meaning" says what the label claims about a clause.
 A finer label says what job a phrase does in the sentence. A reading is one of ten broader answers (duty, prohibition and so on) that the finer labels are grouped into. The formal version, written in a language called Lean in which a computer can check reasoning, has nine kinds of rule.
 
 "Can it be violated" asks whether the formal version lets us say that somebody broke this rule. A duty or a prohibition can be violated. A rule that only says what counts, what exists or what has no effect cannot: there is nothing to disobey.
+
+Where a result says "no reading", the label by itself does not decide whether the sentence is a duty, a prohibition or the like. Such a sentence is left out of the comparison.
 
 ## First, second and third label
 
@@ -22,7 +24,7 @@ The first label is the one the record carries. When the first and second are clo
 
 silver: one labeller has read the line; most lines are silver. consensus: two labellers that are different models agree, or a third pass chose between them. contested: still split after that. owner: checked by the maintainer.
 
-pending: not decided yet. It covers rows of the reading table still marked draft (shown in this guide as provisional) and clauses on the review list that wait for a decision. Comparisons leave pending items out unless drafts are asked for.
+pending: not decided yet. It covers mappings from a label to a reading that are not settled (shown in this guide as provisional) and clauses that wait for a person's decision. Comparisons leave pending items out unless asked to include them.
 
 ## A review candidate, not a finding
 
@@ -34,13 +36,13 @@ Quoted sentences come from the statute text at one fixed date of the corpus, whi
 
 "Deemed" and "presumed". The deeming labels have no place for the difference between 간주 (본다: the law fixes it, and proof to the contrary does not undo it) and 추정 (추정한다: it stands until someone proves otherwise). The difference is carried only by which family of labels a line was sent to, according to its wording.
 
-Draft rows. Only a few rows of the reading table are decided. Every other mapping from a finer label to a reading is provisional and is marked so.
+Provisional mappings. Only some mappings from a finer label to a reading are settled. The others are provisional and are marked so.
 
 A private person's power to change a legal relation by their own declaration (cancel, rescind, ratify, set off) is classed as permission. The formal kind permission does not say that using it changes the other side's legal position.
 
 No dedicated formal form yet for "no power", "no right" and "bound". They are written with the existing kinds (a constitutive rule, or a prohibition of going over the value).
 
-Labels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so the table leaves them without one. The lines were also picked by a script, so the labelled set is not the whole body of statutes.
+Labels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so they are left without one. The lines were also picked automatically by sentence ending, so the labelled set is not the whole body of statutes.
 
 ## Which reading? Start from the ending
 
@@ -81,7 +83,7 @@ Labels that give no reading. Some labels (mixed, other, unclear, a plain act of 
 ### 한다 (단순 현재형)
 
 1. Does it state a purpose, definition, structure, fixed value, legal effect, application of another provision or commencement? yes: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-2. Does a named body perform an act (a task it must carry out or a competence it may use)? The table leaves this open, so read the act. yes: no single reading
+2. Does a named body perform an act (a task it must carry out or a competence it may use)? The ending alone does not settle this, so read the act. yes: no single reading
 
 ## The ten readings
 
@@ -89,7 +91,7 @@ Labels that give no reading. Some labels (mixed, other, unclear, a plain act of 
 
 ### Duty (`duty`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -215,7 +217,7 @@ A contrasting pair:
 
 ### Permission (`permission`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -280,7 +282,7 @@ A contrasting pair:
 
 ### Claim (right to apply or seek a remedy) (`claim`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -340,7 +342,7 @@ A contrasting pair:
 
 ### Power (`power`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -524,7 +526,7 @@ A contrasting pair:
 
 ### Constitutive (says what counts as what in law) (`constitutive`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -658,7 +660,7 @@ A contrasting pair:
 
 ### Factual (a condition, not a rule) (`factual`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -850,7 +852,7 @@ Often confused with: [No power (`hs2-cannot/no_power`)](#hs2-cannot-no_power)
 
 ### Two readings (`hs2-cannot/mixed`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -888,7 +890,7 @@ Often confused with: [No right (`hs2-cannot/no_right`)](#hs2-cannot-no_right)
 
 ### Not a rule about the act (`hs2-cannot/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -914,7 +916,7 @@ Question that decides: Is nobody told that they may not do something?
 - Formal kind: none
 - Can be violated: depends
 
-The table gives no reading here; the finer kinds of the next group decide, and many of them are factual.
+No reading here. The labels of the next group, which sort these further, decide it; many of them are factual.
 
 It is classed differently when:
 
@@ -933,7 +935,7 @@ The "cannot" phrases that are not a plain ban or denial, sorted by what they do:
 
 ### Substitute when the normal way fails (`hs2c-other/fallback_inability`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -972,7 +974,7 @@ Often confused with: [Inability as an excuse (`hs2c-other/excuse_for_inability`)
 
 ### Office-holder cannot act (`hs2c-other/officeholder_incapacity`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1010,7 +1012,7 @@ Often confused with: [Cause in the person (`hs2c-other/personal_incapacity`)](#h
 
 ### Cause in the person (`hs2c-other/personal_incapacity`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1048,7 +1050,7 @@ Often confused with: [Office-holder cannot act (`hs2c-other/officeholder_incapac
 
 ### Cannot be known (`hs2c-other/unknown_or_unascertainable`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1086,7 +1088,7 @@ Often confused with: [Substitute when the normal way fails (`hs2c-other/fallback
 
 ### Cannot be done in time (`hs2c-other/time_bound_inability`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1125,7 +1127,7 @@ Often confused with: [Inability as an excuse (`hs2c-other/excuse_for_inability`)
 
 ### Cannot pay or collect (`hs2c-other/payment_or_performance_default`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1164,7 +1166,7 @@ Often confused with: [Cannot be done in time (`hs2c-other/time_bound_inability`)
 
 ### A business cannot go on (`hs2c-other/undertaking_failure`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1202,7 +1204,7 @@ Often confused with: [A thing cannot be used (`hs2c-other/object_or_system_failu
 
 ### A thing cannot be used (`hs2c-other/object_or_system_failure`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1241,7 +1243,7 @@ Often confused with: [A business cannot go on (`hs2c-other/undertaking_failure`)
 
 ### Test of necessity (`hs2c-other/necessity_or_futility_test`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1280,7 +1282,7 @@ Often confused with: [A business cannot go on (`hs2c-other/undertaking_failure`)
 
 ### Inability as an excuse (`hs2c-other/excuse_for_inability`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1348,7 +1350,7 @@ Written as a prohibition of going over the value; violated by whoever exceeds it
 
 It is classed differently when:
 
-- It was put under "other" first, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
+- It was first filed as not a rule about the act, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
 Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
@@ -1356,7 +1358,7 @@ Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)
 
 ### Make something impossible (`hs2c-other/engineered_impossibility`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1394,7 +1396,7 @@ Often confused with: [Points to a bar elsewhere (`hs2c-other/legal_bar_reference
 
 ### Describes a class (`hs2c-other/class_or_definition_descriptor`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1433,7 +1435,7 @@ Often confused with: [Points to a bar elsewhere (`hs2c-other/legal_bar_reference
 
 ### Points to a bar elsewhere (`hs2c-other/legal_bar_reference`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1463,7 +1465,7 @@ The ban lives in the other provision; here it is a condition.
 
 It is classed differently when:
 
-- It was put under "other" first, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
+- It was first filed as not a rule about the act, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 - It describes a class of persons, things or amounts, often inside a definition. → [Describes a class (`hs2c-other/class_or_definition_descriptor`)](#hs2c-other-class_or_definition_descriptor)
 
 Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition), [Describes a class (`hs2c-other/class_or_definition_descriptor`)](#hs2c-other-class_or_definition_descriptor)
@@ -1472,7 +1474,7 @@ Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)
 
 ### Quoted or recorded wording (`hs2c-other/quoted_or_record_content`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1514,7 +1516,7 @@ Status: decided
 
 #### Meaning
 
-It was put under "other" first, but the sentence does state a prohibition.
+It was first filed as not a rule about the act, but the sentence does state a prohibition.
 
 Question that decides: Does the sentence itself fix what is forbidden?
 
@@ -1578,7 +1580,7 @@ Constitutive: nobody violates it; the seizure simply has no basis.
 
 It is classed differently when:
 
-- It was put under "other" first, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
+- It was first filed as not a rule about the act, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
 Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
@@ -1596,9 +1598,9 @@ Question that decides: Does it fix who lacks a right?
 
 #### Applies
 
-- 법 제6조제2항 및 제4항에 따라 노동조합에 **가입할 수 없는** 공무원의 범위는 다음 각 호와 같다. (공무원의 노동조합 설립 및 운영 등에 관한 법률 시행령 제3조)
+- 제1항에 따른 자가 법 제43조제1항에 따라 발행인에게 권리를 **주장할 수 없는** 수량 또는 금액은 다음 각 호의 구분에 따라 산정된 수량 또는 금액으로 한다. (주식ㆍ사채 등의 전자등록에 관한 법률 시행령 제36조제2항)
 
-  It fixes which officials cannot join the union.
+  It fixes the portion for which rights cannot be asserted against the issuer. What is barred is the claim against the issuer.
 
 #### Does not apply
 
@@ -1624,7 +1626,7 @@ Often confused with: [Points to a bar elsewhere (`hs2c-other/legal_bar_reference
 
 ### Cannot be read (`hs2c-other/unreadable`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1654,7 +1656,7 @@ No reading; the full text is needed.
 
 It is classed differently when:
 
-- It was put under "other" first, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
+- It was first filed as not a rule about the act, but the sentence does state a prohibition. → [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
 Often confused with: [In fact a prohibition (`hs2c-other/not_other:prohibition`)](#hs2c-other-not_other-prohibition)
 
@@ -1668,7 +1670,7 @@ Sentences that end in the plain present. The label says what the statement does:
 
 ### Purpose clause (`hs5-declarative/purpose_clause`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1706,7 +1708,7 @@ Often confused with: [Someone does an act (`hs5-declarative/actor_act_rule`)](#h
 
 ### Amending instruction (`hs5-declarative/amending_text`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1744,7 +1746,7 @@ Often confused with: [Which rules apply (`hs5-declarative/reference_application`
 
 ### Someone does an act (`hs5-declarative/actor_act_rule`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1782,7 +1784,7 @@ Often confused with: [Calculation or method (`hs5-declarative/computation_or_met
 
 ### Legal effect or status (`hs5-declarative/legal_effect_or_status`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1821,7 +1823,7 @@ Often confused with: [Someone does an act (`hs5-declarative/actor_act_rule`)](#h
 
 ### Content in a list or annex (`hs5-declarative/content_by_list_or_annex`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1859,7 +1861,7 @@ Often confused with: [Fixed value or attribute (`hs5-declarative/fixed_value_or_
 
 ### Fixed value or attribute (`hs5-declarative/fixed_value_or_attribute`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1897,7 +1899,7 @@ Often confused with: [Calculation or method (`hs5-declarative/computation_or_met
 
 ### Calculation or method (`hs5-declarative/computation_or_method_rule`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1936,7 +1938,7 @@ Often confused with: [Fixed value or attribute (`hs5-declarative/fixed_value_or_
 
 ### Organ and its members (`hs5-declarative/organ_establishment_and_composition`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -1974,7 +1976,7 @@ Often confused with: [Someone does an act (`hs5-declarative/actor_act_rule`)](#h
 
 ### Penalty clause (`hs5-declarative/penalty_clause`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2012,7 +2014,7 @@ Often confused with: [No effect (`hs5-negation/no_legal_effect`)](#hs5-negation-
 
 ### Delegation to a lower rule (`hs5-declarative/delegation_to_lower_rule`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2038,7 +2040,7 @@ Question that decides: Is the content still to be written by someone else?
 - Formal kind: none
 - Can be violated: no
 
-Constitutive (the formal version records a delegation and makes no norm of it).
+It reads as constitutive. The formal version only marks it as a delegation and makes no rule of it.
 
 It is classed differently when:
 
@@ -2050,7 +2052,7 @@ Often confused with: [Fixed value or attribute (`hs5-declarative/fixed_value_or_
 
 ### Definition or scope (`hs5-declarative/term_definition_or_scope`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2076,7 +2078,7 @@ Question that decides: Is it telling what a word covers?
 - Formal kind: `constitutive`
 - Can be violated: no
 
-Constitutive; recorded as a definition.
+It reads as constitutive. The formal version records it as a definition, not as a rule (a constitutive rule is accepted too).
 
 It is classed differently when:
 
@@ -2088,7 +2090,7 @@ Often confused with: [Content in a list or annex (`hs5-declarative/content_by_li
 
 ### Which rules apply (`hs5-declarative/reference_application`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2114,7 +2116,7 @@ Question that decides: Does it send you to another rule?
 - Formal kind: `constitutive`
 - Can be violated: no
 
-Constitutive; the substance is in the provision pointed to.
+It reads as constitutive, and the content is in the provision it points to. The formal version records it as a reference, not as a rule (a constitutive rule is accepted too).
 
 It is classed differently when:
 
@@ -2126,7 +2128,7 @@ Often confused with: [Amending instruction (`hs5-declarative/amending_text`)](#h
 
 ### Start date or transition (`hs5-declarative/commencement_or_transitional`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2164,7 +2166,7 @@ Often confused with: [Fixed value or attribute (`hs5-declarative/fixed_value_or_
 
 ### Other plain statement (`hs5-declarative/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2202,11 +2204,11 @@ Often confused with: [Which rules apply (`hs5-declarative/reference_application`
 
 ### Not a plain statement (`hs5-declarative/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
-The script misread the ending: the clause is not a plain statement.
+The automatic pre-sorting by sentence ending put it in the wrong group: it is not a plain statement.
 
 Question that decides: Is the ending really something else?
 
@@ -2240,7 +2242,7 @@ Often confused with: [Someone does an act (`hs5-declarative/actor_act_rule`)](#h
 
 ### Cannot be read (`hs5-declarative/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2279,13 +2281,13 @@ Often confused with: [Someone does an act (`hs5-declarative/actor_act_rule`)](#h
 
 ## Deeming (…본다) (`hs5-deeming`)
 
-"A is deemed B": the law treats one thing as another. The label says what is being treated as what, and why.
+"A is deemed B": the law treats one thing as another. The label says what is being treated as what, and why. Every label here reads as constitutive and is formalised as a deeming (writing it as a constitutive rule is accepted too). Proof to the contrary does not overturn it.
 
 <a id="hs5-deeming-term_substitution"></a>
 
 ### Read one term as another (`hs5-deeming/term_substitution`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2308,10 +2310,10 @@ Question that decides: Are two quoted terms swapped?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; no violation. It changes how another rule is read.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Recording it as a mutatis mutandis reference is accepted too. No violation. It changes how another rule is read.
 
 It is classed differently when:
 
@@ -2323,7 +2325,7 @@ Often confused with: [Placed in a class (`hs5-deeming/category_assimilation`)](#
 
 ### Old citations point to the new law (`hs5-deeming/cross_reference_update`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2346,10 +2348,10 @@ Question that decides: Is it about how other laws cite this one?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Recording it as a mutatis mutandis reference is accepted too.
 
 It is classed differently when:
 
@@ -2361,7 +2363,7 @@ Often confused with: [Carry-over across a change of law (`hs5-deeming/transition
 
 ### Carry-over across a change of law (`hs5-deeming/transitional_carryover`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2384,10 +2386,10 @@ Question that decides: Is something old being fitted into the new law?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; the past fact is treated as meeting the new law.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The past fact is treated as meeting the new law.
 
 It is classed differently when:
 
@@ -2399,7 +2401,7 @@ Often confused with: [Placed in a class (`hs5-deeming/category_assimilation`)](#
 
 ### Staff quota (`hs5-deeming/staffing_quota_fiction`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2422,10 +2424,10 @@ Question that decides: Is it a number of posts?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too).
 
 It is classed differently when:
 
@@ -2437,7 +2439,7 @@ Often confused with: [Carry-over across a change of law (`hs5-deeming/transition
 
 ### Deemed number or amount (`hs5-deeming/counting_or_amount_fiction`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2460,10 +2462,10 @@ Question that decides: Is the result used in a calculation?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive: it changes the number used, not anyone's duty.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). It changes the number used, not anyone's duty.
 
 It is classed differently when:
 
@@ -2475,7 +2477,7 @@ Often confused with: [Placed in a class (`hs5-deeming/category_assimilation`)](#
 
 ### Treated as public official for penalties (`hs5-deeming/penal_public_official_fiction`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2498,10 +2500,10 @@ Question that decides: Is it for applying a penal provision?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; the offence itself is in the Criminal Act.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The offence itself is in the Criminal Act.
 
 It is classed differently when:
 
@@ -2513,7 +2515,7 @@ Often confused with: [Placed in a class (`hs5-deeming/category_assimilation`)](#
 
 ### One approval counts as several (`hs5-deeming/permit_concentration`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2536,10 +2538,10 @@ Question that decides: Does an authority's act stand in for other acts of author
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive: the approvals exist in law.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The approvals exist in law.
 
 It is classed differently when:
 
@@ -2552,7 +2554,7 @@ Often confused with: [Something else counts as doing it (`hs5-deeming/substitute
 
 ### Silence or lapse of time (`hs5-deeming/deemed_by_silence_or_default`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2575,10 +2577,10 @@ Question that decides: Does the result come from doing nothing in time?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; the silent party cannot undo it by saying they did agree or not.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The silent party cannot undo it by saying they did agree or not.
 
 It is classed differently when:
 
@@ -2590,7 +2592,7 @@ Often confused with: [Something else counts as doing it (`hs5-deeming/substitute
 
 ### Something else counts as doing it (`hs5-deeming/substitute_compliance`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2613,10 +2615,10 @@ Question that decides: Has the person done something that stands in for the requ
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive: the underlying requirement is satisfied.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). The underlying requirement is satisfied.
 
 It is classed differently when:
 
@@ -2629,7 +2631,7 @@ Often confused with: [Silence or lapse of time (`hs5-deeming/deemed_by_silence_o
 
 ### Fixes the moment (`hs5-deeming/time_point_fixing`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2652,10 +2654,10 @@ Question that decides: Is the point the date or time?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; periods run from that moment.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). Periods run from that moment.
 
 It is classed differently when:
 
@@ -2667,7 +2669,7 @@ Often confused with: [Deemed effect or fact (`hs5-deeming/legal_effect_fiction`)
 
 ### Placed in a class (`hs5-deeming/category_assimilation`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2690,10 +2692,10 @@ Question that decides: Is it put into a named role or class?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive; it cannot be rebutted (a rule that can be rebutted says 추정한다).
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too). It cannot be rebutted (a rule that can be rebutted says 추정한다).
 
 It is classed differently when:
 
@@ -2706,7 +2708,7 @@ Often confused with: [Deemed effect or fact (`hs5-deeming/legal_effect_fiction`)
 
 ### Deemed effect or fact (`hs5-deeming/legal_effect_fiction`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2729,10 +2731,10 @@ Question that decides: Does the law say something happened (or never happened)?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `deeming`, `constitutive`
 - Can be violated: no
 
-Constitutive.
+It reads as constitutive and is formalised as a deeming (a constitutive rule is accepted too).
 
 It is classed differently when:
 
@@ -2744,7 +2746,7 @@ Often confused with: [Carry-over across a change of law (`hs5-deeming/transition
 
 ### Other deeming (`hs5-deeming/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2782,11 +2784,11 @@ Often confused with: [Read one term as another (`hs5-deeming/term_substitution`)
 
 ### Not a deeming (`hs5-deeming/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
-The script misread the ending: this is not a deeming.
+The automatic pre-sorting by sentence ending put it in the wrong group: it is not a deeming.
 
 Question that decides: Is it in fact not "is deemed"?
 
@@ -2818,7 +2820,7 @@ Often confused with: [Placed in a class (`hs5-deeming/category_assimilation`)](#
 
 ### Cannot be read (`hs5-deeming/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2862,7 +2864,7 @@ The label says who may do what: an official power, a private permission, a right
 
 ### Another way, or a step left out (`hs5-may/manner_alternative_or_relaxation`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2901,7 +2903,7 @@ Often confused with: [Decision in one case (`hs5-may/individual_case_disposition
 
 ### Setting standards (`hs5-may/rule_setting`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2939,7 +2941,7 @@ Often confused with: [Own programme (`hs5-may/own_task_or_programme_discretion`)
 
 ### Handing a task to another (`hs5-may/delegation_or_assignment`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -2977,7 +2979,7 @@ Often confused with: [Asking for help or material (`hs5-may/information_or_coope
 
 ### Asking for help or material (`hs5-may/information_or_cooperation_request`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3015,7 +3017,7 @@ Often confused with: [Power to compel (`hs5-may/supervisory_or_coercive_power`)]
 
 ### Power to compel (`hs5-may/supervisory_or_coercive_power`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3054,7 +3056,7 @@ Often confused with: [Support or payment (`hs5-may/support_or_payment_grant`)](#
 
 ### Support or payment (`hs5-may/support_or_payment_grant`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3093,7 +3095,7 @@ Often confused with: [Own programme (`hs5-may/own_task_or_programme_discretion`)
 
 ### Decision in one case (`hs5-may/individual_case_disposition`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3131,7 +3133,7 @@ Often confused with: [Another way, or a step left out (`hs5-may/manner_alternati
 
 ### Own programme (`hs5-may/own_task_or_programme_discretion`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3169,7 +3171,7 @@ Often confused with: [Decision in one case (`hs5-may/individual_case_disposition
 
 ### Right to apply or challenge (`hs5-may/application_or_remedy_right`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3207,7 +3209,7 @@ Often confused with: [Permission or capacity (`hs5-may/permission_or_legal_capac
 
 ### Permission or capacity (`hs5-may/permission_or_legal_capacity`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3250,7 +3252,7 @@ Often confused with: [Right to apply or challenge (`hs5-may/application_or_remed
 
 ### Other "may" (`hs5-may/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3288,11 +3290,11 @@ Often confused with: [Permission or capacity (`hs5-may/permission_or_legal_capac
 
 ### Not a "may" (`hs5-may/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
-The script misread the ending: it is not a grant of "may".
+The automatic pre-sorting by sentence ending put it in the wrong group: it is not a grant of "may".
 
 Question that decides: Is it in fact a requirement or a description?
 
@@ -3326,7 +3328,7 @@ Often confused with: [Permission or capacity (`hs5-may/permission_or_legal_capac
 
 ### Cannot be read (`hs5-may/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3370,7 +3372,7 @@ Sentences with "does not" or "not". The label separates a fact used in a conditi
 
 ### Omission that is a wrong (`hs5-negation/breach_ground`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3408,7 +3410,7 @@ Often confused with: [Something not so (`hs5-negation/negative_fact_condition`)]
 
 ### Something not so (`hs5-negation/negative_fact_condition`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3446,7 +3448,7 @@ Often confused with: [Omission that is a wrong (`hs5-negation/breach_ground`)](#
 
 ### Does not apply (`hs5-negation/non_application`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3469,10 +3471,10 @@ Question that decides: Is an article or statute switched off?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `constitutive`, `deeming`
 - Can be violated: no
 
-Constitutive: it narrows another rule.
+Constitutive: it narrows another rule. It is formalised as a constitutive rule; writing it as a deeming is accepted too.
 
 It is classed differently when:
 
@@ -3484,7 +3486,7 @@ Often confused with: [No effect (`hs5-negation/no_legal_effect`)](#hs5-negation-
 
 ### Does not count as (`hs5-negation/negative_deeming`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3507,10 +3509,10 @@ Question that decides: Is something refused a label?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `constitutive`, `deeming`
 - Can be violated: no
 
-Constitutive.
+Constitutive. It is formalised as a constitutive rule; writing it as a deeming is accepted too.
 
 It is classed differently when:
 
@@ -3522,7 +3524,7 @@ Often confused with: [Left out of a calculation (`hs5-negation/computation_exclu
 
 ### Left out of a calculation (`hs5-negation/computation_exclusion`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3545,10 +3547,10 @@ Question that decides: Is it about adding up?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `constitutive`, `deeming`
 - Can be violated: no
 
-Constitutive: it changes the calculation.
+Constitutive: it changes the calculation. It is formalised as a constitutive rule; writing it as a deeming is accepted too.
 
 It is classed differently when:
 
@@ -3560,7 +3562,7 @@ Often confused with: [Does not count as (`hs5-negation/negative_deeming`)](#hs5-
 
 ### Not needed (`hs5-negation/dispensation`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3599,7 +3601,7 @@ Often confused with: [No benefit given (`hs5-negation/benefit_withheld`)](#hs5-n
 
 ### Protection of a person (`hs5-negation/personal_guarantee`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3675,7 +3677,7 @@ Often confused with: [Protection of a person (`hs5-negation/personal_guarantee`)
 
 ### No charge or sanction (`hs5-negation/burden_not_imposed`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3698,10 +3700,10 @@ Question that decides: Is the thing left out bad for the person?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `constitutive`, `deeming`
 - Can be violated: no
 
-Constitutive: it limits the charging rule.
+Constitutive: it limits the charging rule. It is formalised as a constitutive rule; writing it as a deeming is accepted too.
 
 It is classed differently when:
 
@@ -3713,7 +3715,7 @@ Often confused with: [No benefit given (`hs5-negation/benefit_withheld`)](#hs5-n
 
 ### No benefit given (`hs5-negation/benefit_withheld`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3736,10 +3738,10 @@ Question that decides: Is the thing left out good for the person?
 #### Resulting classification
 
 - Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `constitutive`
+- Formal kind: `constitutive`, `deeming`
 - Can be violated: no
 
-Constitutive: it shuts the case out of the benefit.
+Constitutive: it shuts the case out of the benefit. It is formalised as a constitutive rule; writing it as a deeming is accepted too.
 
 It is classed differently when:
 
@@ -3751,7 +3753,7 @@ Often confused with: [No charge or sanction (`hs5-negation/burden_not_imposed`)]
 
 ### Plain conduct rule or description (`hs5-negation/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3789,7 +3791,7 @@ Often confused with: [Not needed (`hs5-negation/dispensation`)](#hs5-negation-di
 
 ### Not a negation of this kind (`hs5-negation/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3827,7 +3829,7 @@ Often confused with: [Not needed (`hs5-negation/dispensation`)](#hs5-negation-di
 
 ### Cannot be read (`hs5-negation/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3869,7 +3871,7 @@ The label says who must do what: what a document must contain, what a thing must
 
 ### Required contents (`hs5-obligation/required_contents`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3907,7 +3909,7 @@ Often confused with: [Qualification or standard (`hs5-obligation/status_or_stand
 
 ### Qualification or standard (`hs5-obligation/status_or_standard_requirement`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3946,7 +3948,7 @@ Often confused with: [Duty of a private party (`hs5-obligation/regulated_party_d
 
 ### Form, time or method (`hs5-obligation/form_or_manner_of_act`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -3985,7 +3987,7 @@ Often confused with: [Report or filing (`hs5-obligation/report_or_filing_to_auth
 
 ### Step needed first (`hs5-obligation/prerequisite_or_clearance`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4024,7 +4026,7 @@ Often confused with: [Report or filing (`hs5-obligation/report_or_filing_to_auth
 
 ### Report or filing (`hs5-obligation/report_or_filing_to_authority`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4063,7 +4065,7 @@ Often confused with: [Duty between public bodies (`hs5-obligation/inter_agency_d
 
 ### Duty of a private party (`hs5-obligation/regulated_party_duty`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4102,7 +4104,7 @@ Often confused with: [Step needed first (`hs5-obligation/prerequisite_or_clearan
 
 ### Duty between public bodies (`hs5-obligation/inter_agency_duty`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4141,7 +4143,7 @@ Often confused with: [Duty to plan or promote (`hs5-obligation/policy_or_plan_ma
 
 ### Duty to plan or promote (`hs5-obligation/policy_or_plan_mandate`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4180,7 +4182,7 @@ Often confused with: [Decision that must be taken (`hs5-obligation/authority_bou
 
 ### Decision that must be taken (`hs5-obligation/authority_bound_act`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4218,7 +4220,7 @@ Often confused with: [Procedural step (`hs5-obligation/authority_procedure_step`
 
 ### Procedural step (`hs5-obligation/authority_procedure_step`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4257,7 +4259,7 @@ Often confused with: [Decision that must be taken (`hs5-obligation/authority_bou
 
 ### Other obligation (`hs5-obligation/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4295,7 +4297,7 @@ Often confused with: [Duty of a private party (`hs5-obligation/regulated_party_d
 
 ### Not an obligation (`hs5-obligation/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4331,7 +4333,7 @@ Often confused with: [Duty of a private party (`hs5-obligation/regulated_party_d
 
 ### Cannot be read (`hs5-obligation/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4341,15 +4343,9 @@ Question that decides: Is part of the sentence missing?
 
 #### Applies
 
-- 이 경우 기금운용계획등이 심의ㆍ확정된 것으로 본다.
-③제2항의 규정에 의한 기금운용계획등은 국회에서 심의ㆍ의결한 2003년도 예산에 계상된
-범위내에서 **작성되어야 한다**.
-제4조 (채무면제) 제2조제2호의 규정에 의한 융자금(2002년 12월 31일 현재의 융자금 잔액에 한한다)의 상환의무는 이를 면제한다.
-제5조 (다른 법률의 개정) ①기금관리기본법중 다음과 같이 개정한다.
-별표에 제134호를 다음과 같이 신설한다.
-134. (공적자금상환기금법 부칙(공포번호 6804))
+- 범위내에서 **작성되어야 한다**. (공적자금상환기금법 부칙(공포번호 6804))
 
-  Only the end of a sentence is left.
+  The beginning is cut off; only the end of a sentence is left.
 
 #### Does not apply
 
@@ -4381,7 +4377,7 @@ A presumption holds until someone proves otherwise. The label says what is being
 
 ### Estimating a figure (`hs5-presumption/estimate_quantity`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4403,11 +4399,11 @@ Question that decides: Is the estimate then used in a calculation or action?
 
 #### Resulting classification
 
-- Reading: [Constitutive (says what counts as what in law) (`constitutive`)](#constitutive)
-- Formal kind: `presumption`
-- Can be violated: no
+- Reading: none
+- Formal kind: none
+- Can be violated: depends
 
-The reading table writes it as a presumption although the label says it is not one. It is a draft row and should be checked.
+No reading. A value is estimated for use in a calculation; what the sentence requires or allows follows from its own ending.
 
 It is classed differently when:
 
@@ -4419,7 +4415,7 @@ Often confused with: [Amount of loss (`hs5-presumption/damages_amount`)](#hs5-pr
 
 ### Amount of loss (`hs5-presumption/damages_amount`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4457,7 +4453,7 @@ Often confused with: [Presumed cause or defect (`hs5-presumption/liability_or_ca
 
 ### Tax or forfeiture attribution (`hs5-presumption/fiscal_and_forfeiture_attribution`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4495,7 +4491,7 @@ Often confused with: [Default when unknown (`hs5-presumption/default_fact_when_u
 
 ### Presumed blameless (`hs5-presumption/exculpation_safe_harbor`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4533,7 +4529,7 @@ Often confused with: [Presumed fault, knowledge or assent (`hs5-presumption/adve
 
 ### Presumed fault, knowledge or assent (`hs5-presumption/adverse_mental_state_or_participation`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4571,7 +4567,7 @@ Often confused with: [Presumed cause or defect (`hs5-presumption/liability_or_ca
 
 ### Presumed cause or defect (`hs5-presumption/liability_or_causation_fact`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4609,7 +4605,7 @@ Often confused with: [Tax or forfeiture attribution (`hs5-presumption/fiscal_and
 
 ### Weight of a document or possession (`hs5-presumption/document_and_title_evidence`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4648,7 +4644,7 @@ Often confused with: [Presumed intention (`hs5-presumption/party_intent_default`
 
 ### Presumed intention (`hs5-presumption/party_intent_default`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4686,7 +4682,7 @@ Often confused with: [Default when unknown (`hs5-presumption/default_fact_when_u
 
 ### Presumed legal status (`hs5-presumption/legal_qualification_threshold`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4724,7 +4720,7 @@ Often confused with: [Presumed intention (`hs5-presumption/party_intent_default`
 
 ### Default when unknown (`hs5-presumption/default_fact_when_unknown`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4763,7 +4759,7 @@ Often confused with: [Presumed legal status (`hs5-presumption/legal_qualificatio
 
 ### Other presumption (`hs5-presumption/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4801,7 +4797,7 @@ Often confused with: [Estimating a figure (`hs5-presumption/estimate_quantity`)]
 
 ### Not a presumption (`hs5-presumption/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4837,7 +4833,7 @@ Often confused with: [Weight of a document or possession (`hs5-presumption/docum
 
 ### Cannot be read (`hs5-presumption/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4917,7 +4913,7 @@ Often confused with: [Ban on a particular actor (`hs5-prohibition/status_holder_
 
 ### Standard for a thing or a rule (`hs5-prohibition/standard_for_thing_or_norm`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4955,7 +4951,7 @@ Often confused with: [Ban on everyone (`hs5-prohibition/universal_conduct_ban`)]
 
 ### Secrecy and purpose limit (`hs5-prohibition/confidentiality_and_purpose_limit`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -4994,7 +4990,7 @@ Often confused with: [No retaliation or discrimination (`hs5-prohibition/anti_re
 
 ### No lending of licence or name (`hs5-prohibition/name_or_licence_lending_ban`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5032,7 +5028,7 @@ Often confused with: [Reserved title or business (`hs5-prohibition/reserved_titl
 
 ### Reserved title or business (`hs5-prohibition/reserved_title_mark_or_activity`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5071,7 +5067,7 @@ Often confused with: [No lending of licence or name (`hs5-prohibition/name_or_li
 
 ### No retaliation or discrimination (`hs5-prohibition/anti_retaliation_or_discrimination`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5110,7 +5106,7 @@ Often confused with: [No refusing or obstructing (`hs5-prohibition/must_not_refu
 
 ### No refusing or obstructing (`hs5-prohibition/must_not_refuse_or_obstruct`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5148,7 +5144,7 @@ Often confused with: [Ban on everyone (`hs5-prohibition/universal_conduct_ban`)]
 
 ### No making another do it (`hs5-prohibition/ban_on_letting_another_act`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5187,7 +5183,7 @@ Often confused with: [No lending of licence or name (`hs5-prohibition/name_or_li
 
 ### Limit on official acts (`hs5-prohibition/limit_on_public_power`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5225,7 +5221,7 @@ Often confused with: [Ban on a particular actor (`hs5-prohibition/status_holder_
 
 ### Ban on a particular actor (`hs5-prohibition/status_holder_conduct_ban`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5263,7 +5259,7 @@ Often confused with: [Ban on everyone (`hs5-prohibition/universal_conduct_ban`)]
 
 ### Ban on everyone (`hs5-prohibition/universal_conduct_ban`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5301,7 +5297,7 @@ Often confused with: [Ban on a particular actor (`hs5-prohibition/status_holder_
 
 ### Other prohibition (`hs5-prohibition/other`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5337,7 +5333,7 @@ Often confused with: [Ban on a particular actor (`hs5-prohibition/status_holder_
 
 ### Not a prohibition (`hs5-prohibition/not_this_modality`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
@@ -5375,7 +5371,7 @@ Often confused with: [Ban on everyone (`hs5-prohibition/universal_conduct_ban`)]
 
 ### Cannot be read (`hs5-prohibition/unclear`)
 
-Status: provisional (draft row of the reading table)
+Status: provisional (not yet settled)
 
 #### Meaning
 
