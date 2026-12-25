@@ -31,6 +31,34 @@ def test_article_reference():
     assert lg.article("L000001.A5_2.P1.I3_2.S1") == "제5조의2제1항제3호의2가목"
 
 
+def test_documents_are_current():
+    guide = lg.load()
+    assert lg.sync(lg.load(), readings.load(drafts=True)) == guide
+    assert lg.stale(guide) == [], "run: python scripts/annot_readings.py --guide"
+
+
+def test_every_label_and_reading_is_in_both_documents():
+    guide = lg.load()
+    for lang in lg.DOCS:
+        text = lg.render(guide, lang)
+        for name in lg.label_ids():
+            assert f"(`{name}`)" in text
+
+
+def test_command_prints_one_entry_and_checks(capsys):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("annot_readings", Path(__file__).parents[2] / "scripts" / "annot_readings.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main(["--label", "hs2-cannot/no_power", "--lang", "ko"]) == 0
+    assert "권한 없음" in capsys.readouterr().out
+    assert mod.main(["--label", "other"]) == 0                      # several codebooks have it
+    assert capsys.readouterr().out.count("`hs") >= 7
+    assert mod.main(["--label", "nothing"]) == 1
+    assert mod.main(["--guide", "--check", "--plain"]) == 0
+
+
 @pytest.mark.skipif(not (REPO / "kr").is_dir(), reason="the pinned corpus is not here")
 def test_quotes_are_the_pinned_text():
     guide = lg.load()

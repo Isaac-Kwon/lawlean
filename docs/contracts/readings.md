@@ -136,3 +136,11 @@ schema `lawlean.label_guide/v1`; loader and checks `lawlean/annot/label_guide.py
 - Case: `uid`, `start`, `end`, `law`, `article`, `quote` (the pinned unit text at those offsets), `mark` (the words inside
   the quote that carry the label), `why`.
 - For a finer label `status`, `result.reading`, `result.ir_kinds` and `result.violable` repeat the reading table.
+
+```
+python scripts/annot_readings.py --guide [--check]      # write docs/labels.md and docs/labels.ko.md, or say whether they are current
+python scripts/annot_readings.py --label NAME [--lang ko]  # one entry: a reading, a label or codebook/label
+```
+
+`--guide` also takes `status`, `reading`, `ir_kinds` and `violable` of the finer labels from the table again; the test
+fails when a label or reading has no entry, a quote is not the pinned text, or a document is stale.
