@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 229 commands, 2833 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 231 commands, 2862 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -8,13 +8,13 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
 | [`analysis`](analysis.md) | 146 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
-| [`quality`](quality.md) | 13 | Checks of answers and references. |
+| [`quality`](quality.md) | 15 | Checks of answers and references. |
 | [`lean`](lean.md) | 10 | Lean generation, compilation and validation. |
 | [`export`](export.md) | 10 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
 
-Options marked *common* behave the same on every command that has them: the name, flags, type and help text are identical on at least 8 commands of at least 3 groups (`common-options.json`: 15 options).
+Options marked *common* behave the same on every command that has them: the name, flags, type and help text are identical on at least 8 commands of at least 3 groups (`common-options.json`: 16 options).
 
 ## Environment variables
 

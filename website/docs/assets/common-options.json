@@ -190,6 +190,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -442,6 +444,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -694,6 +698,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -942,6 +948,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -1190,6 +1198,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -1438,6 +1448,8 @@
     "quality.check-pins",
     "quality.coverage",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.rule-checks",
@@ -1840,6 +1852,41 @@
   },
   {
    "commands": [
+    "analysis.annot-evidence",
+    "analysis.annot-import",
+    "analysis.annot-irscore",
+    "analysis.annot-merge",
+    "analysis.annot-packets",
+    "analysis.annot-readings",
+    "analysis.annot-report",
+    "analysis.annot-rules",
+    "analysis.reader-bundle",
+    "analysis.reader-impact",
+    "analysis.reader-lint",
+    "analysis.reader-obligations",
+    "analysis.reader-similar",
+    "analysis.tax-chain",
+    "analysis.tax-ops",
+    "quality.ir-accounting",
+    "quality.ir-gate",
+    "export.analyses"
+   ],
+   "flags": [
+    "--no-tui"
+   ],
+   "groups": [
+    "analysis",
+    "export",
+    "quality"
+   ],
+   "help": "status lines instead of the screen",
+   "help_ko": "화면 대신 상태 줄을 출력합니다.",
+   "name": "plain",
+   "positional": false,
+   "type": "boolean"
+  },
+  {
+   "commands": [
     "collection.lawgo-collect",
     "analysis.decompose",
     "analysis.implicit-terms",
@@ -2001,5 +2048,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 229
+ "total_commands": 231
 }

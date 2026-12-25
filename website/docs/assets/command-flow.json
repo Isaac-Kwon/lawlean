@@ -1275,6 +1275,8 @@
     "ml.triage",
     "quality.check-pins",
     "quality.grounding",
+    "quality.ir-accounting",
+    "quality.ir-gate",
     "quality.linkcheck",
     "quality.parse-vs-official",
     "quality.spdx",
@@ -4758,6 +4760,28 @@
   {
    "artifacts": [
     {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "quality.ir-accounting"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "quality.ir-gate"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": null,
      "option": "--findings",
      "required": false
@@ -5626,6 +5650,8 @@
    "llm.sym-trial",
    "quality.check-pins",
    "quality.grounding",
+   "quality.ir-accounting",
+   "quality.ir-gate",
    "quality.linkcheck",
    "quality.spdx",
    "quality.transdefects-check",
@@ -20800,6 +20826,142 @@
    "summary": "Check that every predicate of a sym answer is grounded in the source text",
    "summary_ko": "sym 답의 모든 술어가 원문에 근거하는지 점검",
    "target": "tool_quality_grounding"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "quality",
+   "id": "quality.ir-accounting",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "ir-accounting",
+   "options": {
+    "sym": {
+     "help": "Sym run directory with answers.jsonl whose articles are accounted.",
+     "help_ko": "조문의 당위 어미를 점검할 sym 실행 디렉터리(answers.jsonl).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Check that every deontic ending of a sym run's articles is consumed by exactly one norm or skip slot (review candidates, no model call)",
+   "summary_ko": "sym 실행의 조문에서 모든 당위 어미가 규범이나 skip 슬롯 하나에만 쓰였는지 점검합니다(검토 후보, 모델 호출 없음).",
+   "target": "tool_quality_ir_accounting"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "quality",
+   "id": "quality.ir-gate",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "ir-gate",
+   "options": {
+    "sym": {
+     "help": "Sym run directory with answers.jsonl whose norms are compared with the labels.",
+     "help_ko": "라벨과 규범을 대조할 sym 실행 디렉터리(answers.jsonl).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Compare the norms of a sym run with the annotation labels and list the units to rerun, with a reason (draft reading table, no model call)",
+   "summary_ko": "sym 실행의 규범을 주석 라벨과 대조해 다시 돌릴 단위를 이유와 함께 냅니다(초안 읽기 표, 모델 호출 없음).",
+   "target": "tool_quality_ir_gate"
   },
   {
    "env": [

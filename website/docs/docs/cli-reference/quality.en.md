@@ -8,6 +8,8 @@ Checks of answers and references.
 | [`check-pins`](#quality-check-pins) | Check that every corpus is at its pinned commit |
 | [`coverage`](#quality-coverage) | Source-to-IR coverage gate (omission checks and anchors) |
 | [`grounding`](#quality-grounding) | Check that every predicate of a sym answer is grounded in the source text |
+| [`ir-accounting`](#quality-ir-accounting) | Check that every deontic ending of a sym run's articles is consumed by exactly one norm or skip slot (review candidates, no model call) |
+| [`ir-gate`](#quality-ir-gate) | Compare the norms of a sym run with the annotation labels and list the units to rerun, with a reason (draft reading table, no model call) |
 | [`linkcheck`](#quality-linkcheck) | Check relative links and heading anchors in Markdown files |
 | [`parse-vs-official`](#quality-parse-vs-official) | Our 조/항/호/목 segmentation against law.go.kr bodies (I1) |
 | [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
@@ -132,6 +134,63 @@ lawlean-cli quality grounding --run <RUN>
 | `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
 | `--out` | `path` |  |  | free path | stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out) |
 | `--glossary` | `path` |  |  | free path | File with the glossary of accepted terms. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `quality ir-accounting` { #quality-ir-accounting }
+
+Check that every deontic ending of a sym run's articles is consumed by exactly one norm or skip slot (review candidates, no model call)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.ir-accounting">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli quality ir-accounting --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sym` | `string` |  | yes | from `sym_runs` | Sym run directory with answers.jsonl whose articles are accounted. |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `quality ir-gate` { #quality-ir-gate }
+
+Compare the norms of a sym run with the annotation labels and list the units to rerun, with a reason (draft reading table, no model call)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.ir-gate">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli quality ir-gate --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sym` | `string` |  | yes | from `sym_runs` | Sym run directory with answers.jsonl whose norms are compared with the labels. |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or records.jsonl (newest run by default) |
+| `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
+| `--drafts` | `boolean` | `false` |  | switch | use draft rows of the reading table (required while any row is a draft) |
+| `--actors` | `path` |  |  | free path | actor table for the bearer comparison |
+| `--codes` | `string` | `K1,P1,U1,F1,B1,N1,N2` |  | free text | conflict codes that put a unit on the rerun list (default: all) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -272,6 +331,9 @@ lawlean-cli quality transdefects-check --run <RUN>
 |---|---|---|---|---|---|
 | `--run` | `string` |  | yes | from `runs` | Translation-defect check: the sym run to read. |
 | `--gate` | `string` |  |  | from `runs` | Comma list of classes that fail the gate (none by default; never TD6). |
+| `--labels` | `string` |  |  | free path | annotation store (annot_import run or records.jsonl): TD6 takes polarity from the reading of the labelled clause |
+| `--drafts` | `boolean` | `false` |  | switch | with --labels: use readings of draft rows of the reading table |
+| `--table` | `string` |  |  | free text | with --labels: reading table (default vocab/readings.tsv) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

@@ -8,6 +8,8 @@
 | [`check-pins`](#quality-check-pins) | 모든 말뭉치가 고정 커밋에 있는지 점검 |
 | [`coverage`](#quality-coverage) | 원문에서 IR로의 범위 점검 (누락 확인과 앵커) |
 | [`grounding`](#quality-grounding) | sym 답의 모든 술어가 원문에 근거하는지 점검 |
+| [`ir-accounting`](#quality-ir-accounting) | sym 실행의 조문에서 모든 당위 어미가 규범이나 skip 슬롯 하나에만 쓰였는지 점검합니다(검토 후보, 모델 호출 없음). |
+| [`ir-gate`](#quality-ir-gate) | sym 실행의 규범을 주석 라벨과 대조해 다시 돌릴 단위를 이유와 함께 냅니다(초안 읽기 표, 모델 호출 없음). |
 | [`linkcheck`](#quality-linkcheck) | 마크다운 파일의 상대 링크와 제목 앵커 점검 |
 | [`parse-vs-official`](#quality-parse-vs-official) | 고정 말뭉치의 조·항·호·목 분할을 같은 MST의 law.go.kr 본문과 단위별로 비교 (I1) |
 | [`rule-checks`](#quality-rule-checks) | IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주) |
@@ -132,6 +134,63 @@ lawlean-cli quality grounding --run <RUN>
 | `--run` | `path` |  | 예 | `runs`에서 | 입력을 읽을 실행 (또는 실행 디렉터리). |
 | `--out` | `path` |  |  | 자유 입력 (path) | 01–02단계 산출물 (기본: --run의 두 단계 위에 units.jsonl이 있으면 그곳, 없으면 <workspace>/lawlean/out) |
 | `--glossary` | `path` |  |  | 자유 입력 (path) | 인정된 용어집 파일. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `quality ir-accounting` { #quality-ir-accounting }
+
+sym 실행의 조문에서 모든 당위 어미가 규범이나 skip 슬롯 하나에만 쓰였는지 점검합니다(검토 후보, 모델 호출 없음).
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#quality.ir-accounting">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli quality ir-accounting --sym <SYM>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--sym` | `string` |  | 예 | `sym_runs`에서 | 조문의 당위 어미를 점검할 sym 실행 디렉터리(answers.jsonl). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 파싱하는 프로세스 수. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `quality ir-gate` { #quality-ir-gate }
+
+sym 실행의 규범을 주석 라벨과 대조해 다시 돌릴 단위를 이유와 함께 냅니다(초안 읽기 표, 모델 호출 없음).
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#quality.ir-gate">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli quality ir-gate --sym <SYM>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--sym` | `string` |  | 예 | `sym_runs`에서 | 라벨과 규범을 대조할 sym 실행 디렉터리(answers.jsonl). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 파싱하는 프로세스 수. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소: annot_import 실행 디렉터리 또는 records.jsonl(기본: 가장 최근 실행). |
+| `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
+| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수). |
+| `--actors` | `path` |  |  | 자유 입력 (path) | 수범자 비교에 쓰는 행위자 표를 지정합니다. |
+| `--codes` | `string` | `K1,P1,U1,F1,B1,N1,N2` |  | 자유 입력 (text) | 단위를 재실행 목록에 올리는 충돌 코드(기본: 전부). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -272,6 +331,9 @@ lawlean-cli quality transdefects-check --run <RUN>
 |---|---|---|---|---|---|
 | `--run` | `string` |  | 예 | `runs`에서 | 번역 결함 점검: 읽을 sym 실행. |
 | `--gate` | `string` |  |  | `runs`에서 | 점검을 실패로 만드는 결함 종류의 쉼표 목록(기본값은 없음, TD6은 포함하지 않음). |
+| `--labels` | `string` |  |  | 자유 입력 (path) | 주석 저장소(annot_import 실행 또는 records.jsonl): TD6 이 라벨 절의 읽기로 극성을 판단합니다. |
+| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | `--labels` 와 함께: 읽기 표의 초안 행에 있는 읽기도 사용합니다. |
+| `--table` | `string` |  |  | 자유 입력 (text) | `--labels` 와 함께: 읽기 표(기본 vocab/readings.tsv). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
