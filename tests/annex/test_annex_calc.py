@@ -17,6 +17,7 @@ from test_annex_stages import lines, rows_of, script  # noqa: E402
 
 TABLES_RUN, RULES_RUN = "20261226-061155-annex_tables-1478", "20261226-061206-annex-rules-aabc"
 MODEL_RULES_RUN = "20261226-070407-annex-rules-13ba"       # with the records read by a model
+CEILINGS_RUN = "20261226-083833-annex-ceilings-b45a"
 AT_LEAST = {(RULES_RUN, True): 26, (RULES_RUN, False): 19, (MODEL_RULES_RUN, True): 30, (MODEL_RULES_RUN, False): 21}
 
 
@@ -389,4 +390,15 @@ def test_the_benchmark_with_the_rules_read(tables_path, run, ceiling):
     bench, blind = got["bench"], got["blind"]
     assert not bench["wrong"] and not blind["wrong"]
     assert bench["right"] + bench["conditional_right"] >= AT_LEAST[run, ceiling]
+    assert blind["right"] >= 5
+
+
+def test_the_benchmark_with_the_ceilings_looked_up(tables_path):
+    path, looked = run_file(MODEL_RULES_RUN, "annex_rules.jsonl"), run_file(CEILINGS_RUN, "annex_ceilings.jsonl")
+    if path is None or looked is None:
+        pytest.skip("the rules or ceilings run is not here")
+    got = calc_bench.table(calc_bench.run(tables_path, path, False, looked))         # no ceiling is given
+    bench, blind = got["bench"], got["blind"]
+    assert not bench["wrong"] and not blind["wrong"]
+    assert bench["right"] + bench["conditional_right"] >= AT_LEAST[MODEL_RULES_RUN, True]
     assert blind["right"] >= 5
