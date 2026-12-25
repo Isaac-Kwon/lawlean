@@ -19,6 +19,14 @@ ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
+RE_NUMBERED_TITLE = re.compile(r"\s*(?:\d{1,2}|[가-하])\.")
+RE_UNIT_ONLY = re.compile(r"\(\s*단위\s*[:：][^)]*\)")
+MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, not a column name
+# how items of a list are numbered in Korean drafting, outermost first: 1. > 가. > 1) > 가) > (1) > (가)
+_LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허]"
+ITEM_LEVELS = tuple(re.compile(p) for p in (r"\d{1,2}\.(?!\s?\d)", _LETTER + r"\.", r"\d{1,2}\)", _LETTER + r"\)",
+                                            r"\(\d{1,2}\)", r"\(" + _LETTER + r"\)"))
+RE_REMARK = re.compile(r"^(?:비\s?고|참\s?고)$")
 # what a column must say before a unit declared by a caption is given to its bare numbers
 UNIT_WORDS = {"money": re.compile("금액|과태료|과징금|수수료|수당|액|요금|사용료|점용료|부담금|보상|급여|연금|가격|단가|비용|벌금|료$|료[ (（]"),
               "rate": re.compile("율|률|비율|퍼센트|백분"),
@@ -39,6 +47,11 @@ def tags_of(text: str) -> list[str]:
     return [t for t, p in TAGS if p.search(text)]
 
 
+def _title_and_unit(cells: list[str]) -> bool:
+    """"1. 여객자동차운송사업" beside "(단위: 만원)": the caption of a table, not its header."""
+    return len(cells) == 2 and bool(RE_NUMBERED_TITLE.match(cells[0])) and bool(RE_UNIT_ONLY.fullmatch(cells[1].strip()))
+
+
 def _rows(tbl: dict):
     """(row index, spanning text or None): a row with one text, merged over several columns (blank cells aside), a
     section label standing alone in the first column ("2. 개별기준", a "■ law [별표 n]" line), a blank row, or any row
@@ -51,6 +64,8 @@ def _rows(tbl: dict):
         elif len({r[j] for j in filled}) == 1 and (len(r) == 1 or sum(anchor[i][j] for j in filled) <= 1
                                                    and (len(filled) > 1 or SECTION.match(r[filled[0]]))):
             yield i, (r[filled[0]] if any(anchor[i]) else "")
+        elif _title_and_unit([c for j, c in enumerate(r) if c and anchor[i][j]]):
+            yield i, " ".join(_distinct(r))
         elif r[filled[0]].startswith("■"):
             yield i, " ".join(_distinct(r))
         else:
@@ -85,17 +100,36 @@ def _repeats(first: list[str], header: list[list[str]]) -> bool:
     return same_start or any(values.declared_unit(c) for c in first if "단위" in c)
 
 
+def _two_row_head(tbl: dict, idx: list[int]) -> bool:
+    """The first two rows are built as a header: the first column's cell spans both, a cell of the first row spans
+    several columns, and neither row holds a value."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    a, b = rows[idx[0]], rows[idx[1]]
+    return bool(a[0]) and not anchor[idx[1]][0] and b[0] == a[0] and any(x and x == y for x, y in zip(a[1:], a[2:])) \
+        and not any(_typed(c) or len(c) > MAX_HEAD_CELL for c in a + b)
+
+
+def _names_column(tbl: dict, idx: list[int], j: int, v: dict) -> bool:
+    """A first cell that reads as a suspension while everything below it is another kind of value."""
+    below = [values.parse(tbl["rows"][i][j]) for i in idx[1:] if tbl["rows"][i][j]]
+    return v["type"] == "suspension" and bool(below) and all(b and b["type"] == "money" for b in below)
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
         return 0
     first = rows[idx[0]]
+    if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
+        return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
     # the same first label again, or a declared unit)
-    if header and (any(_typed(c) for c in first) or any(len(c) > 15 for c in first) and not _repeats(first, header)):
+    if header and (any(_typed(c) for c in first) or any(len(c) > 15 for c in first) and not _repeats(first, header)
+                   and not _two_row_head(tbl, idx)):
         return 0
     # "총계 | 67" is a row of data, "대지전압 | 150V 미만" a header of conditions
-    if any(j and (v := values.parse(c)) and v["type"] != "range" for j, c in enumerate(first)):
+    if any(j and (v := values.parse(c)) and v["type"] != "range" and not _names_column(tbl, idx, j, v)
+           for j, c in enumerate(first)):
         return 0
     n = 1
     while n < min(len(idx), MAX_HEADER):
@@ -114,6 +148,14 @@ def _distinct(cells) -> list[str]:
     for c in cells:
         if c and (not out or out[-1] != c):
             out.append(c)
+    return out
+
+
+def _unique(paths) -> list[list[str]]:
+    out: list[list[str]] = []
+    for p in paths:
+        if p not in out:
+            out.append(p)
     return out
 
 
@@ -188,7 +230,7 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
             return None
         ends = {i: j for i, j in zip(at, at[1:] + [len(lines)])}
         return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
-    wrapped = any(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
+    wrapped = all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     return lines if len(lines) == n and not wrapped else None
 
 
@@ -241,10 +283,37 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     n = 1
     while n < width and head and all(n < len(h) and h[n] and h[n] == h[0] for h in head):
         n += 1
+    # "시설기준 | 시설기준 | 비고": with only remarks beside it, the cell heads the content itself
+    if n > 1 and n < width and all(RE_REMARK.match(head[-1][j].strip()) for j in range(n, width)):
+        return 1
     # one header row with a second group further right: these cells group values, the first is not a stub
     grouped = len(head) == 1 and any(head[0][j] and head[0][j] == head[0][j - 1] for j in range(n + 1, width))
     held = any((v := values.parse(r[j])) and v["type"] != "range" for r in body for j in range(1, n))
-    return n if n < width and not held and not grouped else 1
+    # "22㎡ 이상" running on past the cell's columns is content, not a second row key
+    runs_on = n < width and any(j and _typed(r[j]) and r[j] == r[n] for r in body for j in range(1, n))
+    return n if n < width and not held and not grouped and not runs_on else 1
+
+
+def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, list[str]]:
+    """Row -> the items above it in the list its own item belongs to: "1) ..." under "가. ..." in an earlier row."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    stack: list[tuple[int, int, str]] = []                     # (column, level, label)
+    out: dict[int, list[str]] = {}
+    for i in body:
+        k = next((j for j in range(n_key) if anchor[i][j] and rows[i][j]), None)
+        if k is None:
+            continue
+        label = rows[i][k]
+        level = next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
+        stack = [s for s in stack if s[0] < k or s[0] == k and level is not None and s[1] < level]
+        out[i] = [s[2] for s in stack if s[0] == k]
+        if level is not None:
+            stack.append((k, level, label))
+    # a row that only continues a merged label keeps that label's parents
+    for a, i in zip(body, body[1:]):
+        if i not in out and a in out:
+            out[i] = out[a]
+    return out
 
 
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
@@ -263,12 +332,23 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     value_col = next((j for j in range(span, width) if not ordinal[j]
                       and any(anchor[i][j] and _typed(rows[i][j]) for i in body)), None)
     n_key = value_col or span
+    # brackets under the same header cell as the key column before them ("구분": business | number of workers)
+    while value_col and n_key < width - 1 and head \
+            and all(n_key < len(h) and h[n_key] and h[n_key] == h[n_key - 1] for h in head) \
+            and any(any(h[j] != h[n_key] for h in head) for j in range(n_key + 1, width)):
+        got = [values.parse(rows[i][n_key]) for i in body if rows[i][n_key]]
+        # size brackets cut a scale at both ends ("10명 미만" ... "1,000명 이상"); limits ("21명 이내") run one way
+        if any(v and v["type"] != "range" for v in got) or not all(any(v and v.get(end) is not None for v in got)
+                                                                  for end in ("lower", "upper")):
+            break
+        n_key += 1
     value_cols = {j for j in range(n_key, width) if not ordinal[j]
                   and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
     # does a value column show the caption's unit, or the table declare another one? If not, the caption speaks for the
     # whole block of values
     shown = bool(caption_unit) and (any(_column_shows(col_head[k], caption_unit[0], False) for k in value_cols)
                                     or _declares_another(tbl, caption_unit[0]))
+    parents = _parents(tbl, body, n_key)
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -280,8 +360,15 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             rs, cs = _span(rows, anchor, i, j)
             cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
             if role != "header":
-                cell["row_key"] = _distinct(rows[i][k] for k in range(n_key))
+                cell["row_key"] = _distinct(parents.get(i, []) + [rows[i][k] for k in range(n_key)])
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
+            if role == "value" and (rs > 1 or cs > 1):          # a merged cell answers for all it covers
+                if cs > 1:
+                    cell["columns_covered"] = _unique(_distinct(h[k] for h in head if k < len(h))
+                                                      for k in range(j, j + cs))
+                if rs > 1:
+                    cell["row_keys_covered"] = _unique(_distinct(parents.get(k, []) + rows[k][:n_key])
+                                                       for k in range(i, i + rs) if k in idx)
             if not (ordinal[j] and role != "header"):
                 v = values.parse(literal)
                 unit, source = values.declared_unit(col_head[j]), "header"
@@ -305,8 +392,20 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                         v = dict(values.apply_to_range(v, unit[0]), unit_from={"source": source, "text": unit[1]})
                 cell["value"] = v
             cells.append(cell)
-    return {"header_rows": idx[:nh], "header_inherited": bool(header) and not own, "header": head,
+    found = [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2)
+    doubt = {"doubt": found} if found else {}
+    return {**doubt, "header_rows": idx[:nh], "header_inherited": bool(header) and not own, "header": head,
             "rows": [idx[0], idx[-1]], "width": width, "key_columns": list(range(n_key)), "cells": cells}
+
+
+DOUBT_SPARSE = "drawing_or_form"      # pictures or mostly blank cells: keys and values are not reliable
+DOUBT_KEYS = "keys_unproven"          # no typed column shows where the keys of a text table end
+DOUBT_JOINED = "lines_left_joined"    # a split row has a cell whose lines could not be paired
+
+
+def _sparse(tbl: dict, idx: list[int]) -> bool:
+    cells = [tbl["rows"][i][j] for i in idx for j in range(len(tbl["rows"][i])) if tbl["anchor"][i][j]]
+    return any("⟦picture" in c for c in cells) or len(cells) >= 4 and sum(not c.strip() for c in cells) * 2 >= len(cells)
 
 
 RE_GENERAL = re.compile(r"일반\s?기준")
@@ -337,6 +436,7 @@ def type_annex(blocks: list[dict]) -> dict:
     unit: tuple[str, str] | None = None
     unit_age = 0
     alone = False                                  # the unit was declared outside the header cells of a table
+    carried: list[list[str]] = []                  # header of the table just before, nothing but blanks since
 
     def text(block: int, row: int | None, s: str) -> None:
         nonlocal mode, unit, unit_age, alone
@@ -362,6 +462,8 @@ def type_annex(blocks: list[dict]) -> dict:
 
     for b, block in enumerate(blocks):
         if block["t"] == "p":
+            if block["text"].strip():
+                carried = []
             text(b, None, block["text"])
             unit_age += 1
             if unit_age > 3:
@@ -370,12 +472,17 @@ def type_annex(blocks: list[dict]) -> dict:
         block, origin, stacked = unstack(block)
         source = blocks[b]
         run: list[int] = []
-        header: list[list[str]] = []
+        header: list[list[str]] = carried if _continues(block, carried) else []
         section: str | None = None
 
-        def flush() -> None:
+        def flush(cut: bool = False) -> None:
             nonlocal run, header, mode
             if not run:
+                return
+            if cut and len(run) == 1 and _head_alone(block["rows"][run[0]]) \
+                    and (not header or _repeats(block["rows"][run[0]], header)):
+                header = [block["rows"][run[0]]]        # "용도 | 기준" above the first group label
+                run = []
                 return
             flat = " ".join(c for i in run for c in block["rows"][i])
             first = block["rows"][run[0]][0]
@@ -398,7 +505,7 @@ def type_annex(blocks: list[dict]) -> dict:
                 continue
             if _spacer_in_header(spanning, block, run):
                 continue
-            flush()
+            flush(cut=bool(spanning))
             if not spanning:
                 continue
             row = origin[i][0]
@@ -412,7 +519,15 @@ def type_annex(blocks: list[dict]) -> dict:
                 section = last
         flush()
         unit = None
+        carried = header
     return {"tables": parts, "general_rules": general, "notes": notes}
+
+
+def _continues(block: dict, header: list[list[str]]) -> bool:
+    """The first row is already data of the same columns: as wide as the header, with a value beside the first cell."""
+    rows = block["rows"]
+    return bool(header and rows) and len(rows[0]) == len(header[-1]) and len(rows[0]) > 1 \
+        and any((v := values.parse(c)) and v["type"] != "range" for c in rows[0][1:])
 
 
 def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], source: dict) -> None:
@@ -426,8 +541,22 @@ def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], s
     used = sorted({origin[i][0] for i in range(part["rows"][0], part["rows"][1] + 1) if origin[i][0] in stacked})
     if used:
         part["unstacked"] = [{"row": i, "parts": stacked[i], "original": _distinct(source["rows"][i])} for i in used]
+        paras = source.get("paras") or {}
+        joined = {i: [c["c"] for c in part["cells"] if c["r"] == i and c.get("part") == 0 and f"{i},{c['c']}" in paras
+                      and c["literal"] == source["rows"][i][c["c"]]] for i in used}
+        for u in part["unstacked"]:
+            if joined[u["row"]]:
+                u["joined"] = joined[u["row"]]
+                part["doubt"] = sorted(set(part.get("doubt", []) + [DOUBT_JOINED]))
     part["header_rows"] = [origin[i][0] for i in part["header_rows"]]
     part["rows"] = [origin[i][0] for i in part["rows"]]
+
+
+def _head_alone(row: list[str]) -> bool:
+    """A row of two or more short names and no value: the header of the groups below."""
+    cells = _distinct(row)
+    return len(cells) >= 2 and all(row) and not any(_typed(c) or len(c) > MAX_HEAD_CELL or RE_NOTE.match(c)
+                                                   for c in cells)
 
 
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:
