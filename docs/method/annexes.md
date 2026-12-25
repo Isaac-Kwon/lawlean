@@ -9,6 +9,7 @@ pinned annex readable and its tables usable in calculations. They are rule-based
 | `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
 | `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
 | `annex_rules` | `scripts/annex_rules.py` | `annex_rules.jsonl`: rules read from 일반기준 and 비고, and the sentences not read |
+| `annex_calc` | `scripts/annex_calc.py` | `calc_answers.jsonl`: each query answered with a value, a range or a refusal with its reason |
 | `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
 
 ## Identity and matching
@@ -160,3 +161,19 @@ Known structural limits (each seen in a read or a lookup; no general rule found)
 - Amounts inside sentences are not typed (`L006037.T2`).
 - Borders are not read: cells whose borders are hidden to look merged stay separate and empty (`L007079.T28`, the
   30 points printed beside items 8 to 12).
+
+## Lookups and calculations (`annex_calc`)
+
+`lawlean/annex/calc.py` turns typed cells into lookups; `calc_rules.py` applies the general rules that `annex_rules`
+read. It takes an `annex_tables` run, optionally an `annex_rules` run, and a file of queries (the format is in the two
+module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
+the query does not fix, a rule that is needed and was not read, or a sentence on the same subject that was only partly
+read. A rule's amount or fraction is taken from the annex record only; the one exception is `facts.ceiling`, the
+statutory maximum that annexes name by article and do not state. Answers that involve discretion are marked
+`review_candidate`. Without queries the stage counts the typed cells it can state.
+
+The lookup is the rule of `Lawlean.Effect.Table.lookup` (`lean/Lawlean/Effect.lean`) written again in Python; no
+proof connects the two.
+
+`python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl] [--no-ceiling]` runs the benchmark fixture
+(`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).

@@ -6,6 +6,7 @@
 |---|---|
 | [`adr-measure`](#analysis-adr-measure) | 설계 결정 기록(ADR)에 인용한 측정값 (Q3.2) |
 | [`analyses`](#analysis-analyses) | 그래프에 대한 규칙 기반 분석 |
+| [`annex-calc`](#analysis-annex-calc) | 별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기 |
 | [`annex-check`](#analysis-annex-check) | 타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조 |
 | [`annex-fetch`](#analysis-annex-fetch) | 고정 말뭉치 별표 가운데 수집본에 없는 파일만 고정 링크에서 받기 |
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | 조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함) |
@@ -204,6 +205,37 @@ lawlean-cli analysis analyses --job
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--note` | `string` |  |  | 자유 입력 (text) | 실행 매니페스트에 기록할 자유 형식 메모. |
 | `--supersedes` | `string` |  |  | 자유 입력 (text) | 이 실행이 대체하는 실행의 id입니다. 매니페스트에 기록합니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annex-calc` { #analysis-annex-calc }
+
+별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-calc">명령 흐름</a>
+
+별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기. 앞선 실행의 산출물을 읽습니다: `annex_tables` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_calc`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-calc
+lawlean-cli analysis annex-calc --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--queries` | `string` |  |  | 자유 입력 (text) | 별표의 표로 답할 질의 파일(JSON lines)입니다. 없으면 칸을 세기만 합니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

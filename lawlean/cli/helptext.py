@@ -1555,6 +1555,7 @@ SUMMARY_KO.update({
     "analysis.annex-text": "고정 말뭉치의 모든 별표를 원본 파일과 대응시켜 문단과 표를 읽기",
     "analysis.annex-tables": "별표의 표에 타입 붙이기: 머리행, 행 키, 금액·비율·기간·범위·처분, 일반기준과 비고",
     "analysis.annex-rules": "별표의 일반기준·비고를 정해진 패턴으로 규칙 기록으로 읽고, 읽지 못한 문장도 표시",
+    "analysis.annex-calc": "별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기",
     "analysis.annex-check": "타입 붙인 별표 칸의 시드 표본을 뽑아 원본 텍스트와 대조",
 })
 KO.update({
@@ -1562,6 +1563,8 @@ KO.update({
     "Annexes to sample (default 60).": "표본으로 뽑을 별표 수입니다(기본값 60).",
     "Typed value cells per sampled annex (default 5).": "표본 별표마다 뽑을 타입 붙은 값 칸 수입니다(기본값 5).",
     "Count the missing files only; no request.": "없는 파일 수만 세고 요청하지 않습니다.",
+    "Queries file (JSON lines) to answer from the annex tables; without it the cells are counted.":
+        "별표의 표로 답할 질의 파일(JSON lines)입니다. 없으면 칸을 세기만 합니다.",
     "Also fetch annexes the pinned title says are deleted.": "고정 제목이 삭제라고 하는 별표의 파일도 받습니다.",
     "Download workers, 1 or 2.": "내려받기 작업자 수(1 또는 2)입니다.",
     "Pause of each worker between downloads, 0.5 s or more.": "작업자마다 내려받기 사이에 쉬는 시간(0.5초 이상)입니다.",

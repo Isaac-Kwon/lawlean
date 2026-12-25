@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The annex_calc stage: the typed annex tables as lookups, and a file of queries answered from them.
+
+With `--queries` every query gets a value, a range or a refusal with its reason (calc_answers.jsonl). Without, the
+stage reports for every annex how many of its typed cells the converter can state."""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from lawlean.official_net.article_dates import C, Scope, emit
+from lawlean.official_net.common import Board, Cache, MissingData, Result
+from lawlean.platform import atomicio
+
+from . import calc, calc_rules
+from .build import TABLES_FILE, locate_input, read_records, unused
+from .rules_run import RULES_FILE
+
+ANSWERS_FILE = "calc_answers.jsonl"
+CLASSES = {"value": ("answered with one value", "값 하나로 답함"), "range": ("answered with a range", "범위로 답함"),
+           "refused": ("refused, with the reason", "거절(이유 기록)"),
+           "all_cells": ("every typed cell can be stated", "타입 붙은 칸을 모두 진술 가능"),
+           "some_cells": ("some typed cells can be stated", "일부 칸만 진술 가능"),
+           "no_cells": ("no typed cell can be stated", "진술할 수 있는 칸 없음")}
+
+
+def read_queries(path: Path) -> list[dict]:
+    """A JSON array, or one JSON object per line."""
+    if not Path(path).is_file():
+        raise MissingData(f"no queries file at {path}")
+    text = Path(path).read_text(encoding="utf-8").strip()
+    try:
+        got = json.loads(text) if text.startswith("[") else [json.loads(x) for x in text.splitlines() if x.strip()]
+    except ValueError as e:
+        raise MissingData(f"{path} is not JSON: {e}") from None
+    if any(not isinstance(q, dict) or "annex" not in q for q in got):
+        raise MissingData(f"{path}: every query is an object with an \"annex\"")
+    return got
+
+
+def records_of(path: Path, wanted: set) -> dict:
+    """{annex id: record} of a jsonl file, only the wanted ids."""
+    return {r["id"]: r for r in read_records(path) if r["id"] in wanted}
+
+
+def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rules_given: bool) -> dict:
+    """`calc_rules.answer`; a query or a record of an unexpected shape refuses that query and not the run."""
+    try:
+        return calc_rules.answer(query, record, rule_record, rules_given)
+    except Exception as e:      # noqa: BLE001
+        return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
+                "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
+                "applied": [], "unread_rules": 0, "doubts": []}
+
+
+def coverage(record: dict) -> Counter:
+    """Typed value cells of an annex and how many the converter can state (positions of merged cells counted once)."""
+    n: Counter = Counter()
+    for tb in record.get("tables", []):
+        for c in tb.get("cells", []):
+            v = c.get("value")
+            if c.get("role") != "value" or not v:
+                continue
+            t = v["type"]
+            if t == "suspension":
+                ok = calc.span(v.get("period"), "개월") is not None
+            elif t == "action" or t in calc.COMPUTED:
+                ok = True
+            else:
+                ok = t in calc.PLAIN and calc.cell_value(v, v.get("unit") or "num") is not None
+            n["cells"] += 1
+            n["stated"] += ok
+            n[f"refused.{t}"] += not ok
+    return n
+
+
+def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
+    unused(dest, ANSWERS_FILE)
+    scope = Scope(a.laws)
+    source = locate_input(a, TABLES_FILE, a.tables)
+    a.extra_inputs = [Path(source).as_posix()]
+    rule_path = None
+    if a.rules:
+        # a pipeline step names its own work directory; the optional input is then simply not in it
+        optional = Path(a.rules) == Path(a.units) and not (Path(a.rules) / RULES_FILE).is_file()
+        if not optional:
+            rule_path = locate_input(a, RULES_FILE, a.rules)
+            a.extra_inputs.append(Path(rule_path).as_posix())
+    queries = read_queries(a.queries) if a.queries else None
+    if queries is not None:
+        a.extra_inputs.append(Path(a.queries).as_posix())
+    stats: Counter = Counter()
+    rows: list[dict] = []
+    answers: list[dict] = []
+    if queries is None:
+        board.step("annexes")
+        for i, r in enumerate(read_records(source)):
+            if not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
+                continue
+            n = coverage(r)
+            if not n["cells"]:
+                continue
+            cls = "all_cells" if n["stated"] == n["cells"] else "some_cells" if n["stated"] else "no_cells"
+            rows.append({"class": cls, "id": r["id"], "law": r["law"], "title": r["title"], "cells": n["cells"],
+                         "stated": n["stated"]})
+            stats.update({k: v for k, v in n.items() if v})
+            board.tick(i + 1)
+    else:
+        board.step("annexes")
+        wanted = {q["annex"] for q in queries}
+        tables = records_of(source, wanted)
+        given = rule_path is not None
+        rule_records = records_of(rule_path, wanted) if given else {}
+        board.step("queries", len(queries))
+        for i, q in enumerate(queries):
+            r = tables.get(q["annex"])
+            if r is not None and not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
+                continue
+            got = safe_answer(q, r, rule_records.get(q["annex"]), given)
+            got["law"], got["title"] = (r or {}).get("law"), (r or {}).get("title")
+            answers.append(got)
+            rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
+                         "title": got["title"], "answer": got["value"], "unit": got["unit"], "reason": got["reason"],
+                         "review_candidate": got["review_candidate"]})
+            stats["queries"] += 1
+            stats["queries.review_candidate"] += got["review_candidate"]
+            board.tick(i + 1, len(queries))
+    Path(dest).mkdir(parents=True, exist_ok=True)
+    atomicio.write_jsonl(Path(dest) / ANSWERS_FILE, answers)
+    res = Result("annex_calc", "Annex table lookups and calculations", "별표 표의 조회와 계산", CLASSES, a, scope)
+    res.step("convert", "Turn typed cells into lookups and answer the queries", "타입 붙은 칸을 조회표로 바꾸고 질의에 답함", [],
+             dict(Counter(r["class"] for r in rows)))
+    columns = ([C("id", "Query", "text", "질의"), C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"),
+                C("class", "Status", "text", "상태"), C("answer", "Answer", "text", "답"), C("unit", "Unit", "text", "단위"),
+                C("reason", "Reason", "text", "이유")] if queries is not None else
+               [C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"), C("class", "Class", "text", "분류"),
+                C("cells", "Cells", "int", "칸"), C("stated", "Stated", "int", "진술 가능")])
+    emit(res, a, dest, cache, rows, columns, {k: v for k, v in sorted(stats.items()) if v},
+         ["A query is answered by the rows of the annex that its words and numbers fit; two values that fit refuse.",
+          "An unknown value type or unit refuses. Nothing is estimated and no model is called.",
+          "General rules are applied only as annex_rules records state them; one that is needed and not read, or only "
+          "partly read, refuses the query and is named.",
+          "An answer that involves discretion is marked review_candidate. Answers are review candidates, not decisions."],
+         {"inputs": a.extra_inputs, "general_rules": "given" if rule_path else "not given"}, scope=scope)

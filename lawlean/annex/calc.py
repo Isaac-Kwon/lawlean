@@ -1,0 +1,497 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Typed annex tables (annex_tables.jsonl) turned into lookups, and queries answered from them. No model is called.
+
+The rule is refuse rather than guess: a query gets a value, a range, or a refusal that says why.
+
+A query is a JSON object::
+
+    {"id": "q1", "annex": "L000001.T0", "unit": "원",
+     "row": [words], "column": [words], "section": [words], "num": {unit: number},
+     "of": amount or count a computed cell is taken of, "share": name of one share, "year": year of a period,
+     "b": {...},          # a second lookup: the keys above that differ
+     "compute": expr,     # case arithmetic over the looked-up values; default: "a"
+     "facts": {...}}      # which general rules of the annex apply (lawlean/annex/calc_rules.py)
+
+Words come from the source text; a word matches a label that starts with it (blanks ignored; digits must be the whole
+label). Consecutive row words may also match one label that joins them. A range label that the query gives no number
+for is matched as text. An all-range value column is a bracket key only when a column of other values stands to its
+right. A value that is a range gives both ends; a range with an open end or no upper end, a duration or rate in an
+unknown unit, an unknown value type or unit, and matching rows or tables that disagree are all refused.
+
+The lookup follows `Lawlean.Effect.Table.lookup` (lean/Lawlean/Effect.lean): a row stays while no key condition of it
+is false; a key that is left open refuses; exactly one row must be left; its unit must be the unit asked for. This is
+the same rule written twice, not a proved equivalence.
+"""
+from __future__ import annotations
+
+import calendar
+import json
+import re
+from fractions import Fraction
+
+from .values import DURATION, QUANTITY
+
+# units a query may ask in; anything else is refused
+UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY}
+# units a duration may be written in, as a multiple of the unit asked for
+SPANS = {"개월": {"개월": 1, "년": 12}, "일": {"일": 1, "주": 7}}
+RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
+PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
+COMPUTED = ("product", "linear", "shares", "period")
+
+
+class Refuse(Exception):
+    """The query cannot be answered; the message says why."""
+
+
+def sq(x) -> str:
+    return "".join(str(x).split())
+
+
+def number(x) -> Fraction:
+    try:
+        return Fraction(str(x).replace(",", ""))
+    except (ValueError, ZeroDivisionError):
+        raise Refuse(f"not a number: {x!r}") from None
+
+
+def show(q: Fraction) -> str:
+    return str(q.numerator) if q.denominator == 1 else f"{q.numerator}/{q.denominator}"
+
+
+def show_span(v: tuple) -> str:
+    return show(v[0]) if v[0] == v[1] else f"{show(v[0])}..{show(v[1])}"
+
+
+# ---- the converter: typed cells -> (keys, value) rows ----------------------------------------------------------
+def table_rows(tb: dict) -> list:
+    """[(keys, value, doubt)] for every typed value cell, merged positions included."""
+    cells = tb["cells"]
+    typed = {}
+    for c in cells:
+        v = c.get("value")
+        if v and v["type"] == "range" and c["role"] in ("key", "header"):
+            typed[c["literal"]] = {**v, "literal": c["literal"]}
+    cols: dict = {}
+    for c in cells:
+        if c["role"] == "value" and c.get("value"):
+            cols.setdefault(c["c"], []).append(c["value"]["type"])
+    others = [k for k, ts in cols.items() if not all(t == "range" for t in ts)]
+    bracket = {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
+    at = {}
+    for c in cells:
+        if c["role"] == "value" and c["c"] in bracket:
+            for r in range(c["r"], c["r"] + c["rs"]):
+                at[(r, c.get("part"), c["c"])] = c
+    out = []
+    for c in cells:
+        if c["role"] != "value" or c["c"] in bracket or not c.get("value"):
+            continue
+        rps = c.get("row_keys_covered") or [c["row_key"]]
+        cps = c.get("columns_covered") or [c["columns"]]
+        for n, rp in enumerate(rps):
+            r = c["r"] + (n if c["rs"] > 1 else 0)
+            for cp in cps:
+                keys = []
+                for i, lab in enumerate(rp):
+                    keys.append(("range", f"r{i}", typed[lab]) if lab in typed else ("is", f"r{i}", lab))
+                for b in sorted(bracket):
+                    bc = at.get((r, c.get("part"), b)) or at.get((r, None, b)) or at.get((c["r"], c.get("part"), b))
+                    if bc is not None:
+                        v = bc.get("value")
+                        keys.append(("range", f"b{b}", {**v, "literal": bc["literal"]}) if v
+                                    else ("is", f"b{b}", bc["literal"]))
+                words = [x for x in cp if x not in typed]
+                if words:
+                    keys.append(("is", "col", " / ".join(words)))
+                keys += [("range", "colr", typed[x]) for x in cp if x in typed]
+                out.append((keys, c["value"], tb.get("doubt")))
+    return out
+
+
+def inside(v: dict, x: Fraction) -> bool:
+    lo, hi = v.get("lower"), v.get("upper")
+    if lo is not None:
+        a = number(lo["value"])
+        if x < a or (x == a and lo["closed"] is False):
+            return False
+    if hi is not None:
+        b = number(hi["value"])
+        if x > b or (x == b and hi["closed"] is False):
+            return False
+    return True
+
+
+def _has(labels: list, word: str) -> bool:
+    w = sq(word)
+    return any((sq(x) == w) if w.isdigit() else sq(x).startswith(w) for x in labels)
+
+
+def _has_path(labels: list, words: list) -> bool:
+    """Every word starts a label; a run of consecutive words may together start one joined label."""
+    if not words:
+        return True
+    return any(_has(labels, "".join(words[:n])) and _has_path(labels, words[n:]) for n in range(1, len(words) + 1))
+
+
+def _as_text(keys: list, nums: dict) -> list:
+    """Range keys the query gives no number for become text keys."""
+    return [("is", k[1], k[2]["literal"]) if k[0] == "range" and k[2].get("unit") not in nums else k for k in keys]
+
+
+def _fits(keys: list, query: dict) -> bool:
+    rowlabels = [k[2] if k[0] == "is" else k[2]["literal"] for k in keys if k[1] not in ("col", "colr")]
+    col = [p for k in keys if k[1] == "col" for p in k[2].split(" / ")]
+    if not _has_path(rowlabels, query.get("row", [])):
+        return False
+    if not all(_has(col, w) for w in query.get("column", [])):
+        return False
+    nums = query.get("num", {})
+    return all(inside(v, number(nums[v.get("unit")])) for kind, _, v in keys
+               if kind == "range" and v.get("unit") in nums)
+
+
+def find(record: dict, query: dict) -> dict:
+    """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
+    hit = {}
+    for ti, tb in enumerate(record.get("tables", [])):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+            continue
+        rows = [(_as_text(k, query.get("num", {})), v, d) for k, v, d in table_rows(tb)]
+        match = [r for r in rows if _fits(r[0], query)]
+        if match:
+            hit[ti] = (rows, match)
+    return hit
+
+
+# ---- cell values ------------------------------------------------------------------------------------------------
+def span(periods, unit: str) -> Fraction | None:
+    """A suspension period in "개월" or "일"; None if there is no period or a unit is unknown."""
+    if not periods or any(p.get("unit") not in SPANS["개월"] and p.get("unit") not in SPANS["일"] for p in periods):
+        return None
+    return sum((number(p["value"]) * SPANS[unit][p["unit"]] for p in periods if p["unit"] in SPANS[unit]), Fraction(0))
+
+
+def _scalar(kind: str, x, u, unit: str):
+    """One number of a cell -> (number, unit of the cell); None for a unit that is not known."""
+    if kind == "money":
+        return number(x), "원"
+    if kind == "rate":
+        return (number(x) / RATES[u], "ratio") if u in RATES else None
+    if kind == "duration" and u in SPANS.get(unit, {}):
+        return number(x) * SPANS[unit][u], unit
+    return number(x), u or "num"
+
+
+def cell_value(v: dict, unit: str):
+    """(lower, upper, unit of the cell); lower == upper unless the cell is a range; None if it cannot be said."""
+    t = v["type"]
+    if t == "suspension":
+        x = span(v.get("period"), unit)
+        return None if x is None else (x, x, unit)
+    if t == "range":
+        lo, hi = v.get("lower"), v.get("upper")
+        # an open end would be shown as a closed one, and a missing upper end cannot be shown at all
+        if hi is None or hi["closed"] is False or (lo is not None and lo["closed"] is False):
+            return None
+        kind, u = v.get("of_kind"), v.get("unit")
+        a = _scalar(kind, lo["value"] if lo else 0, u, unit)
+        b = _scalar(kind, hi["value"], u, unit)
+        return None if a is None or b is None else (a[0], b[0], b[1])
+    if t in ("money", "rate", "duration", "quantity", "number"):
+        got = _scalar(t, v["value"], v.get("unit"), unit)
+        return None if got is None else (got[0], got[0], got[1])
+    return None
+
+
+# ---- the lookup (as Lawlean.Effect.Table.lookup) ---------------------------------------------------------------
+def _holds(key: tuple, facts: dict) -> bool | None:
+    kind, name, v = key
+    x = facts.get(name)
+    if kind == "is":
+        return x == v if isinstance(x, str) else None
+    return inside(v, x) if isinstance(x, Fraction) else None
+
+
+def lookup(rows: list, facts: dict, unit: str, ref: str) -> Fraction:
+    """rows [(keys, value, unit of the cell)] -> the one value left by the facts."""
+    live = [r for r in rows if all(_holds(k, facts) is not False for k in r[0])]
+    need = sorted({k[1] for r in live for k in r[0] if _holds(k, facts) is None})
+    if need:
+        raise Refuse(f"the query does not fix {', '.join(need)} of {ref}")
+    if not live:
+        raise Refuse(f"no row of {ref} applies")
+    if len(live) > 1:
+        raise Refuse(f"more than one row of {ref} applies")
+    if live[0][2] != unit:
+        raise Refuse(f"the cell of {ref} is in {live[0][2]}, not {unit}")
+    return live[0][1]
+
+
+# ---- computed cells ---------------------------------------------------------------------------------------------
+def _date_range(v: dict, year: int) -> str:
+    """The two days of a period that falls in the given year."""
+    def day(side, last):
+        y, m, d = year + side["year_after"], side["month"], side["day"]
+        if d == "end" or d is None and last:
+            d = calendar.monthrange(y, m)[1]
+        return f"{y:04d}-{m:02d}-{d or 1:02d}"
+    return day(v["from"], False) + ".." + day(v["to"], True)
+
+
+def _parts(v: dict, query: dict, unit: str) -> tuple:
+    """(shape, {name: number}) of a computed value."""
+    t = v["type"]
+    if t == "product":
+        cap, floor = v.get("cap"), v.get("floor")
+        if unit == "원":
+            if "of" not in query:
+                raise Refuse(f"product: needs the amount or count of '{v['of']}'")
+        elif unit != "ratio" or v.get("unit") or cap or floor:
+            raise Refuse(f"product of '{v['of']}': not a {unit}")
+        got = {"f": number(v["factor"]), **({"cap": number(cap)} if cap else {}),
+               **({"floor": number(floor)} if floor else {})}
+        return ("product", v["of"] if unit == "원" else None, bool(v.get("at_most")), tuple(sorted(got))), got
+    if t == "linear":
+        if unit != "원" or "of" not in query:
+            raise Refuse(f"linear: needs the amount of '{v['of']}' and gives money")
+        return ("linear", v["of"]), {"base": number(v["base"]), "over": number(v["over"]), "f": number(v["factor"])}
+    if t == "shares":
+        rate = {x["of"]: x["rate"] for x in v["shares"]}.get(query.get("share"))
+        if rate is None:
+            raise Refuse("shares: name one of " + ", ".join(x["of"] for x in v["shares"]))
+        if unit == "원" and "of" not in query or unit not in ("원", "ratio"):
+            raise Refuse("shares: needs the total for an amount")
+        return ("shares", unit), {"f": number(rate) / 100}
+    raise Refuse(f"period: asked as {unit}, only as words or with a year as 날짜")
+
+
+def _computed(rows: list, pool: list, query: dict, unit: str, facts: dict, pad, ref: str) -> tuple:
+    shapes = {_parts(r[1], query, unit)[0] for r in pool}
+    if len(shapes) != 1:
+        raise Refuse("rows of different formulas fit")
+    shape = shapes.pop()
+    same_kind = []
+    for keys, v, _ in rows:
+        try:
+            got = _parts(v, query, unit) if v["type"] == shape[0] else None
+        except Refuse:
+            got = None
+        if got is not None and got[0] == shape:
+            same_kind.append((pad(keys), got[1]))
+
+    def tab(name: str) -> Fraction:
+        return lookup([(k, p[name], unit) for k, p in same_kind], facts, unit, ref)
+    of = number(query["of"]) if "of" in query else None
+    if shape[0] == "linear":
+        over = tab("over")
+        if of < over:
+            raise Refuse("the amount is under the sum the formula starts from")
+        x = tab("base") + (of - over) * tab("f")
+        return x, x
+    x = of * tab("f") if unit == "원" else tab("f")
+    if shape[0] == "product":
+        if "floor" in shape[3]:
+            x = max(x, tab("floor"))
+        if "cap" in shape[3]:
+            x = min(x, tab("cap"))
+        if shape[2]:                                    # "… 이하": discretion from 0 up to the product
+            return Fraction(0), x
+    return x, x
+
+
+# ---- one lookup of a query --------------------------------------------------------------------------------------
+def _signature(v: dict, unit: str, units: tuple) -> str:
+    if unit == "action":
+        return json.dumps(v.get("value") if v["type"] in ("action", "shares", "period") else v.get("action"),
+                          ensure_ascii=False)
+    if v["type"] in COMPUTED or v["type"] not in PLAIN:
+        kept = {k: x for k, x in v.items() if k != "value"} if v["type"] in ("product", "linear") else v
+        return json.dumps(kept, ensure_ascii=False, sort_keys=True)
+    return str([cell_value(v, u) for u in units])
+
+
+def resolve(record: dict, query: dict) -> dict:
+    """One lookup: {"value": (lo, hi) | str | {"mo": …, "day": …}, "doubts": […], "table": index}; raises Refuse."""
+    unit = query.get("unit")
+    if unit not in UNITS:
+        raise Refuse(f"unknown unit {unit!r}")
+    if unit == "susp":
+        matched = [r for _, m in find(record, query).values() for r in m]
+        if matched and all(r[1]["type"] == "duration" for r in matched):     # a bare duration: months
+            got = resolve(record, {**query, "unit": "개월"})
+            return {**got, "value": {"mo": got["value"], "day": (Fraction(0), Fraction(0))}}
+    hit = find(record, query)
+    if not hit:
+        raise Refuse("no row fits")
+    every = [r for _, m in hit.values() for r in m]
+    units = ("개월", "일") if unit == "susp" else (unit,)
+    ti = next(iter(hit))
+    rows, match = hit[ti]
+    signatures = {_signature(r[1], unit, units) for r in every}
+    same = len(signatures) == 1
+    if not same:
+        raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else ""))
+    pool = match
+    for v in (r[1] for r in pool):
+        if v["type"] == "at_cost":
+            raise Refuse(f"at_cost: actual cost, capped at {v.get('cap')}; the amount is not in the annex")
+        if v["type"] not in PLAIN + COMPUTED:
+            raise Refuse(f"unknown value type {v['type']}")
+    calc = False
+    if unit not in ("action", "susp") and any(r[1]["type"] in COMPUTED for r in pool):
+        if unit == "날짜":
+            if any(r[1]["type"] != "period" for r in pool) or "year" not in query:
+                raise Refuse("period: needs a year")
+        elif any(r[1]["type"] not in COMPUTED for r in pool):
+            raise Refuse("plain and computed values both fit")
+        else:
+            calc = True
+    if unit == "날짜" and any(r[1]["type"] != "period" for r in pool):
+        raise Refuse("not a period")
+    if unit not in ("action", "날짜") and not calc:
+        asked = [r[1] for r in pool if unit != "susp" or r[1]["type"] == "suspension"]
+        bad = next((v for v in asked for u in units if cell_value(v, u) is None), None)
+        if bad is not None:
+            raise Refuse(f"value cannot be said: {bad['type']} {json.dumps(bad, ensure_ascii=False)[:90]}")
+        if unit == "susp" and not asked:
+            raise Refuse("no suspension period in the matching cells")
+    depth = max(sum(1 for k in r[0] if k[1].startswith("r")) for r in rows)
+
+    def pad(keys):
+        have = {k[1] for k in keys}
+        return keys + [("is", f"r{i}", "") for i in range(depth) if f"r{i}" not in have]
+    facts: dict = {}
+    nums = query.get("num", {})
+    for kind, name, v in pad(match[0][0]):
+        if kind == "range":
+            if v.get("unit") in nums:
+                facts[name] = number(nums[v.get("unit")])
+        elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
+            facts[name] = v
+    doubts = sorted({d for _, _, dd in match for d in (dd or [])})
+    out = {"doubts": doubts, "table": ti}
+    ref = f"{record['id']}#{ti}"
+
+    if unit in ("action", "날짜"):
+        out["value"] = _word(rows, match, query, unit, facts, pad, ref)
+        return out
+    if calc:
+        out["value"] = _computed(rows, pool, query, unit, facts, pad, ref)
+        return out
+    values = {}
+    for u in units:
+        two = unit != "susp" and any(r[1]["type"] == "range" for r in pool)
+        ends = []
+        for side in (0, 1) if two else (0,):
+            body = []
+            for keys, v, _ in rows:
+                if unit == "susp" and v["type"] != "suspension" or v["type"] not in PLAIN:
+                    continue
+                if v["type"] == "range" and not two:            # a range is never written as one number
+                    continue
+                got = cell_value(v, u)
+                if got is not None:
+                    body.append((pad(keys), got[side], got[2]))
+            ends.append(lookup(body, facts, u, ref))
+        values[u] = (ends[0], ends[-1])
+    out["value"] = {"mo": values["개월"], "day": values["일"]} if unit == "susp" else values[unit]
+    return out
+
+
+def _word(rows, match, query, unit, facts, pad, ref) -> str:
+    """An action or a period as words: every row that shares the first row label and is not excluded by the facts must
+    be decided, and those that hold must say the same."""
+    said, open_keys = set(), set()
+    first = match[0][0]
+    for keys, v, _ in rows:
+        if unit == "날짜":
+            word = _date_range(v, int(number(query["year"]))) if v["type"] == "period" else None
+        else:
+            word = (v.get("value") if v["type"] in ("action", "shares", "period")
+                    else v.get("action") if v["type"] == "suspension" else None)
+        if word is None or not (keys and first and keys[0][2] == first[0][2]):
+            continue
+        got = [(_holds(k, facts), k[1]) for k in pad(keys)]
+        if any(h is False for h, _ in got):
+            continue
+        if any(h is None for h, _ in got):
+            open_keys |= {name for h, name in got if h is None}
+            continue
+        said.add(word)
+    if open_keys:
+        raise Refuse(f"the query does not fix {', '.join(sorted(open_keys))} of {ref}")
+    if not said:
+        raise Refuse(f"no row of {ref} applies")
+    if len(said) > 1:
+        raise Refuse(f"rows of {ref} say different things")
+    return said.pop()
+
+
+# ---- expressions over the looked-up values ----------------------------------------------------------------------
+def evaluate(e, vals: dict, rule=None):
+    """(lo, hi) or a word. `rule(name)` gives a number a general rule of the annex states (["month_days"])."""
+    if isinstance(e, str):
+        if e in vals:
+            got = vals[e]
+            if isinstance(got, Refuse):
+                raise got
+            return got
+        x = number(e)
+        return x, x
+    op, *args = e
+    if op == "text":
+        return args[0]
+    if op == "missing":
+        raise Refuse(args[0])
+    if op == "month_days":
+        if rule is None:
+            raise Refuse("the days of a month are not given")
+        x = rule("month_days")
+        return x, x
+    if op == "ite":
+        return evaluate(args[1] if _condition(args[0], vals, rule) else args[2], vals, rule)
+
+    def num(x):
+        got = evaluate(x, vals, rule)
+        if isinstance(got, str):
+            raise Refuse("a number was expected, the cell is words")
+        return got
+    if op == "choose":
+        return num(args[0])[0], num(args[1])[1]
+    if op == "round_down":
+        u = number(args[0])
+        lo, hi = num(args[1])
+        return (lo // u) * u, (hi // u) * u
+    (al, ah), (bl, bh) = num(args[0]), num(args[1])
+    if op == "add":
+        return al + bl, ah + bh
+    if op == "sub":
+        return al - bh, ah - bl
+    if op == "min":
+        return min(al, bl), min(ah, bh)
+    if op == "max":
+        return max(al, bl), max(ah, bh)
+    if op == "div" and bl <= 0:
+        raise Refuse("division needs a positive divisor")
+    if op in ("mul", "div"):
+        ys = [a * b if op == "mul" else a / b for a in (al, ah) for b in (bl, bh)]
+        return min(ys), max(ys)
+    raise Refuse(f"unknown operation {op!r}")
+
+
+def _condition(c, vals: dict, rule) -> bool:
+    op, a, b = c
+    if op == "is":
+        got = evaluate(a, vals, rule)
+        if not isinstance(got, str):
+            raise Refuse("words were expected, the cell is a number")
+        return sq(got) == sq(b)
+    x, y = evaluate(a, vals, rule), evaluate(b, vals, rule)
+    if op not in ("lt", "le") or isinstance(x, str) or isinstance(y, str):
+        raise Refuse("values cannot be compared")
+    if (x[1] < y[0]) if op == "lt" else (x[1] <= y[0]):
+        return True
+    if (y[1] <= x[0]) if op == "lt" else (y[1] < x[0]):
+        return False
+    raise Refuse("the condition depends on a choice within discretion")
