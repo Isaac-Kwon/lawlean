@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 import importlib.util
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import annot_fake as fake
-from lawlean.annot import marks, rules, store
+from lawlean.annot import evidence, marks, rules, store
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -83,7 +84,33 @@ def test_script_writes_rules_with_their_origin(tmp_path, monkeypatch):
 def test_sanction_input_takes_evidence_rows_or_uids():
     rec = fake.rec("hs5:obligation_01:p1", "p1", "x", uid="L000001.A5.P2")
     key = {k: rec[k] for k in ("uid", "start", "end", "text_sha256")}
-    assert rules.Sanctions([{"uid": "L000001.A5"}]).of(rec) == "yes"
-    assert rules.Sanctions([{**key, "sanction": [{"category": "과태료"}]}]).of(rec) == "yes"
-    assert rules.Sanctions([{**key, "sanction": []}]).of(rec) == "no"
-    assert rules.Sanctions([{**key, "start": 1, "sanction": []}]).of(rec) is None
+
+    def row(links, **kw):
+        return {**key, "text_found": True, "flags": evidence.flags(links, []), "sanction": links, **kw}
+
+    def link(basis="direct", category="과태료", fit=None):
+        return {"category": category, "basis": basis, "qualifier_fit": fit, "cited_sentences": 1, "relation": "exact",
+                "level": "paragraph", "wording": "banned_act"}
+
+    def of(*rows):
+        return rules.Sanctions(list(rows)).of(rec)
+
+    assert of(row([link()])) == {"sanction": "yes", "sanction_direct": "yes"}
+    assert of(row([link("under")])) == {"sanction": "yes", "sanction_direct": "no"}
+    for links in ([], [link(category="과징금")], [link(fit=False)]):
+        assert of(row(links)) == {"sanction": "no", "sanction_direct": "no"}
+    assert of(row([], start=1)) == {} and of(row([link()], text_sha256="1" * 64)) == {}
+    assert of(row([], text_found=False)) == {}
+    assert of({"uid": "L000001.A5"}) == {"sanction": "yes"}
+
+
+def test_test_labels_choose_nothing():
+    rows = rows_of()
+    other = [replace(e, label="z") if e.split == "test" else e for e in rows]
+    a, b = rules.learn(rows), rules.learn(other)
+
+    def chosen(r):
+        return [(x["label"], x["terms"], x["accept"], x["takes"]) for x in r["rules"]]
+
+    assert chosen(a) == chosen(b) and a["residual"] == b["residual"]
+    assert a["list_on_test"]["precision"] == 1.0 and b["list_on_test"]["precision"] == 0.0

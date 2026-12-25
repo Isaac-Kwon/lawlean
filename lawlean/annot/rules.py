@@ -64,28 +64,31 @@ def bearer(before: str, subject: str, table: tuple[dict, list]) -> tuple[str, st
     return cls, noun
 
 
-PENAL = ("형벌", "과태료")
-
-
 class Sanctions:
-    """The sanction-link input: JSONL rows that are either the evidence rows of `annot_evidence` (one per span, with a
-    `sanction` list of links) or plain {uid} rows naming units that a penalty provision cites as breached."""
+    """The sanction-link input: the evidence rows of `annot_evidence` (docs/contracts/annot-evidence.md: one per span key, with
+    `flags`), or plain {uid} rows naming units that a penalty provision cites as breached."""
 
     def __init__(self, rows: list[dict]) -> None:
         self.spans, self.units = {}, set()
+        self.by_span = any("flags" in r for r in rows)
         for r in rows:
-            if "sanction" in r:
-                self.spans[record.key_of(r)] = any(x.get("category") in PENAL for x in r["sanction"])
+            if "flags" in r:
+                if r.get("text_found", True):
+                    self.spans[record.key_of(r)] = (bool(r["flags"]["sanction"]), bool(r["flags"]["sanction_direct"]))
             else:
                 self.units.add(r["uid"])
 
-    def of(self, rec: dict) -> str | None:
-        """"yes", "no", or None when the file says nothing about this span."""
-        if self.spans:
+    def of(self, rec: dict) -> dict:
+        """{"sanction": any 형벌 or 과태료 link, "sanction_direct": a link of the "…을 위반" form}, each "yes" or "no";
+        empty when the file says nothing about this span. Plain uid rows give only `sanction`."""
+        if self.by_span:
             got = self.spans.get(record.key_of(rec))
-            return None if got is None else "yes" if got else "no"
+            if got is None:
+                return {}
+            return {"sanction": "yes" if got[0] else "no", "sanction_direct": "yes" if got[1] else "no"}
         parts = rec["uid"].split(".")
-        return "yes" if any(".".join(parts[:n]) in self.units for n in range(2, len(parts) + 1)) else "no"
+        hit = any(".".join(parts[:n]) in self.units for n in range(2, len(parts) + 1))
+        return {"sanction": "yes" if hit else "no"}
 
 
 def features(line: study.Line, parts: tuple[str, str, str], table: tuple[dict, list], sanctions: Sanctions | None = None) -> dict:
@@ -109,7 +112,7 @@ def features(line: study.Line, parts: tuple[str, str, str], table: tuple[dict, l
         "bearer_noun": noun,
     }
     if sanctions is not None:
-        out["sanction"] = sanctions.of(line.rec)
+        out.update(sanctions.of(line.rec))
     return {k: v for k, v in out.items() if v}
 
 
