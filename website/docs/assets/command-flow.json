@@ -1138,7 +1138,14 @@
    "producers": [
     "analysis.adr-measure",
     "analysis.annex-refs",
+    "analysis.annot-evidence",
     "analysis.annot-import",
+    "analysis.annot-irscore",
+    "analysis.annot-merge",
+    "analysis.annot-packets",
+    "analysis.annot-readings",
+    "analysis.annot-report",
+    "analysis.annot-rules",
     "analysis.base-vocab-build",
     "analysis.cannot-study",
     "analysis.cc-status",
@@ -4485,6 +4492,17 @@
    "artifacts": [
     {
      "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.annot-irscore"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
      "option": "--answers",
      "required": true
     }
@@ -5444,7 +5462,13 @@
    "graph.visualize-ego",
    "graph.visualize-laws",
    "analysis.adr-measure",
+   "analysis.annot-evidence",
    "analysis.annot-import",
+   "analysis.annot-merge",
+   "analysis.annot-packets",
+   "analysis.annot-readings",
+   "analysis.annot-report",
+   "analysis.annot-rules",
    "analysis.base-vocab-build",
    "analysis.cannot-study",
    "analysis.clauses",
@@ -5518,7 +5542,14 @@
    "graph.visualize-ego",
    "graph.visualize-laws",
    "analysis.adr-measure",
+   "analysis.annot-evidence",
    "analysis.annot-import",
+   "analysis.annot-irscore",
+   "analysis.annot-merge",
+   "analysis.annot-packets",
+   "analysis.annot-readings",
+   "analysis.annot-report",
+   "analysis.annot-rules",
    "analysis.base-vocab-build",
    "analysis.cannot-study",
    "analysis.clauses",
@@ -7973,6 +8004,50 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.annot-evidence",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-evidence",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels",
+   "summary_ko": "주석 저장소의 술어 구간에 독립 증거(그 조문을 인용하는 벌칙ㆍ과태료 규정, 명시된 무효, 캐시가 있으면 영문 표현)를 달고 라벨과의 관계를 냅니다",
+   "target": "tool_analysis_annot_evidence"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.annot-import",
    "inputs": [],
    "kind": "tool",
@@ -7994,6 +8069,294 @@
    "summary": "Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1)",
    "summary_ko": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
    "target": "tool_analysis_annot_import"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-irscore",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "annot-irscore",
+   "options": {
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)",
+   "summary_ko": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
+   "target": "tool_analysis_annot_irscore"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-merge",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-merge",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Merge labels written for annotation packets: same-model and cross-model `kappa`, `tiers`, `control` drift alarm, minimal pairs; calls no model",
+   "summary_ko": "주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다.",
+   "target": "tool_analysis_annot_merge"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-packets",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-packets",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Blind labelling packets from the annotation store: random agreement sample, known-answer controls, a variant without script hints, minimal pairs, adjudication; calls no model",
+   "summary_ko": "주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다.",
+   "target": "tool_analysis_annot_packets"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-readings",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-readings",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Check the draft reading table against the annotation store: every label of the store has exactly one row",
+   "summary_ko": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+   "target": "tool_analysis_annot_readings"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-report",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-report",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Label shares of the annotation store, sample and weighted, with intervals, by text state and supplementary provisions, tier counts and agreement",
+   "summary_ko": "주석 저장소의 라벨 비율을 표본 비율과 가중 비율로, 구간 추정과 함께 냅니다. 시행 여부와 부칙별로 나누고, 등급별 개수와 일치도를 함께 적습니다.",
+   "target": "tool_analysis_annot_report"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annot-rules",
+   "inputs": [],
+   "kind": "tool",
+   "name": "annot-rules",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller",
+   "summary_ko": "주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다.",
+   "target": "tool_analysis_annot_rules"
   },
   {
    "env": [
@@ -15415,7 +15778,7 @@
    "options": {
     "sym": {
      "help": "sym run directory with answers.jsonl",
-     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "help_ko": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
      "multiple": false,
      "type": "path"
     }
@@ -15498,7 +15861,7 @@
     },
     "sym": {
      "help": "sym run directory with answers.jsonl",
-     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "help_ko": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
      "multiple": false,
      "type": "path"
     }
@@ -16244,7 +16607,7 @@
     },
     "sym": {
      "help": "sym run directory with answers.jsonl",
-     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "help_ko": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
      "multiple": false,
      "type": "path"
     }
@@ -18021,7 +18384,7 @@
     },
     "sym": {
      "help": "sym run directory with answers.jsonl",
-     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "help_ko": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
      "multiple": false,
      "type": "path"
     }
