@@ -127,6 +127,17 @@ A record whose `unparsed` is not empty is partial, although its own sentence was
 A skipped number in a list also makes the rule partial.
 So does a proviso (다만), or a limit (이 경우), on a sentence of the same item that was not read.
 
+Records carry `origin`: `pattern` or `model`. With `--reading` the stage takes finished model readings of the
+sentences the patterns left unread (`lawlean/annex/rules_model.py`; no model is called by the stage). A sentence read in
+full by the patterns keeps the pattern records only. A model record also names `run`, `sentence_id` and `quote`; its
+parameters are read from the Korean words of the quote, never from the model's English summary. It is refused when its
+kind is unknown, a number it lists is not in the sentence, or a phrase is not copied from the sentence. It is partial
+when the reading leaves words out (`left`), a 경우/때 or 제외 clause of the sentence is held by no condition, exception,
+limit or `left`, another record of the sentence was refused, a parameter cannot be read, the list of grounds is
+incomplete, or it qualifies a sentence that was not read. Kinds `replacement` (`from`, `to`, `value`) and `base_amount`
+(`of`, `basis`, `years`) come only from readings; `other` is quoted text (`params.text`) and is never computed. A model
+record has no `slot`.
+
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the

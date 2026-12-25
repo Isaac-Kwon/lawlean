@@ -667,10 +667,13 @@ def parse(lines: list[str]) -> dict:
         for r in owner[i]:
             r["unparsed"] = f"{r['unparsed']} / {note}" if r["unparsed"] else note
         at = announcer.get(i)
-        if at is not None and segments[at]["status"] == "full":
-            segments[at].update(status="partial", unparsed=note)
+        if at is not None:
+            segments[at]["lost"] = note
+            if segments[at]["status"] == "full":
+                segments[at].update(status="partial", unparsed=note)
     for r in rules:
         r.pop("grounds_announced", None)
+        r["origin"] = "pattern"
     return {"segments": segments, "rules": rules}
 
 

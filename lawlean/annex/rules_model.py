@@ -1,0 +1,542 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Imports a finished reading of general-rule sentences by a language model into the records of `rules`.
+
+No model is called here. A reading run holds `key.jsonl` (id, annex, text, and `where`: every place of the same
+sentence) and `out/*.jsonl` ({id, calc, rules, left, sure}; each rule {kind, number, of, conditions, except, limit,
+quote, ...}). The model says which rules a sentence holds and which of its words belong to them; every parameter is
+read again from the Korean words, and checks refuse a record or leave it partial. A sentence the patterns read in
+full keeps the pattern records only.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+from . import rules
+
+KINDS = ("reduction", "aggravation", "repeat_window", "repeat_count_basis", "heaviest", "sum_of_several", "cap", "floor",
+         "per_unit_addition", "unit_conversion", "rounding", "proportional_formula", "replacement", "base_amount",
+         "exclusion", "reference", "other")
+CONTEXT_NOTES = ("the sentence it qualifies was not read", "the rule it limits was not read")
+RE_CONTEXT = re.compile(r"^(?:다만|이 경우|그 |위 |이 )")          # a sentence that means little outside its place
+
+
+# ---- numbers --------------------------------------------------------------------------------------------------------
+_CITE = re.compile(r"「[^」]*」|별표 ?\d+(?:의 ?\d+)?|제 ?\d+(?:조의 ?\d+|조|항|호의 ?\d+|호|목|장|절|편)")
+_SCALE = {"억": 10**8, "천만": 10**7, "백만": 10**6, "십만": 10**5, "만": 10**4, "천": 10**3, "백": 100}
+_UNIT = r"(?:억|천만|백만|십만|만|천|백)"
+_DEN = r"\d[\d,]*(?: ?(?:백|천|만|억))?"
+_FRACTION = re.compile(r"(?<![\d,])(" + _DEN + r")분의 ?(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?) ?(?:%|퍼센트|프로(?![가-힣]))")
+_FRAC = r"(?<![\d,])(?:" + _DEN + r"분의 ?\d+(?:\.\d+)?|\d+(?:\.\d+)? ?(?:%|퍼센트))"
+_AMOUNT = re.compile(r"\d[\d,]*(?:\.\d+)?(?: ?" + _UNIT + r"(?: ?\d[\d,]*(?: ?" + _UNIT + r")?)*)?")
+_WORDS = (("절반", Fraction(1, 2)), ("무료", Fraction(0)), ("전액", Fraction(1)))
+_COUNT_WORDS = ((r"(?<![가-힣])(?:두|둘)(?= |배|가지|개|$)", 2), (r"(?<![가-힣])(?:세|셋)(?= |배|가지|개)", 3),
+                (r"(?<![가-힣])(?:네|넷)(?= |배|가지|개)", 4), (r"(?<![가-힣])(?:한 |하나)", 1))
+
+
+def _amount_value(text: str) -> Fraction:
+    total = Fraction(0)
+    for n, unit in re.findall(r"(\d[\d,]*(?:\.\d+)?) ?(" + _UNIT + r")?", text):
+        total += Fraction(n.replace(",", "")) * _SCALE.get(unit, 1)
+    return total
+
+
+def _fraction_value(m: re.Match) -> Fraction:
+    if m[3]:
+        return Fraction(m[3]) / 100
+    den = _amount_value(m[1])
+    return Fraction(m[2]) / den if den else Fraction(-1)
+
+
+def _fraction_text(text: str) -> str:
+    """"1/2", "50/100": as `rules` writes a fraction (not reduced)."""
+    m = _FRACTION.fullmatch(text)
+    num, den = (m[3], 100) if m[3] else (m[2], _amount_value(m[1]))
+    if "." in num:
+        v = Fraction(num) / int(den)
+        return f"{v.numerator}/{v.denominator}"
+    return f"{int(num)}/{int(den)}"
+
+
+def sentence_numbers(text: str) -> set[Fraction]:
+    """The values a sentence states; numbers of cited provisions are not among them."""
+    t = _CITE.sub(" ", text)
+    out: set[Fraction] = set()
+
+    def take(value):
+        def sub(m):
+            out.add(value(m))
+            return " "
+        return sub
+
+    t = _FRACTION.sub(take(_fraction_value), t)
+    out.update(_amount_value(m[0]) for m in _AMOUNT.finditer(t))
+    out.update(v for w, v in _WORDS if w in t)
+    out.update(Fraction(v) for p, v in _COUNT_WORDS if re.search(p, t))
+    return out
+
+
+def record_number(text: str) -> Fraction | None:
+    """One entry of a model record's `number` ("1/2", "50%", "6 months", "1000000 won"); None if not a number."""
+    t = text.strip().replace(",", "")
+    if t in ("무료", "free"):
+        return Fraction(0)
+    if (m := _FRACTION.match(t)) and not m[3]:
+        return _fraction_value(m)
+    if m := re.match(r"(\d+(?:\.\d+)?) ?/ ?(\d+)", t):
+        return Fraction(m[1]) / int(m[2]) if int(m[2]) else None
+    if m := re.match(r"(\d+(?:\.\d+)?) ?(?:%|percent|퍼센트)", t):
+        return Fraction(m[1]) / 100
+    if m := re.match(r"(\d+(?:\.\d+)?) ?(thousand|million|billion)\b", t):
+        return Fraction(m[1]) * {"thousand": 10**3, "million": 10**6, "billion": 10**9}[m[2]]
+    if re.match(r"\d[\d.]* ?" + _UNIT, t):
+        return _amount_value(_AMOUNT.match(t)[0])
+    if m := re.match(r"\d+(?:\.\d+)?", t):
+        return Fraction(m[0])
+    return None
+
+
+# ---- clauses that no record accounts for ----------------------------------------------------------------------------
+_MARKER = re.compile(r"(?<![이그각] )경우|(?<=[가-힣] )때(?=에|는|,| |\)|$)|제외(?=한다|하며|하고|하되|\)|함)")
+_ASIDE = re.compile(r"\((?:[^()]|\([^()]*\))*?(?:하나의 [^()]*(?:말한다|한다)|이하[^()]*(?:한다|같다)|높은 차수를 말한다)\)")
+_GAP = re.compile(r"(?:인|일|한|할|는|은|된|될|하는|되는|있는|없는|의)? ?")
+
+
+def uncovered(text: str, phrases: list[str]) -> list[str]:
+    """The "...경우/때" and "제외" clauses of the sentence that none of the phrases holds."""
+    spans = [(m.start(), m.end()) for p in phrases if p for m in re.finditer(re.escape(p), text)]
+    spans += [m.span() for m in _ASIDE.finditer(text)]
+    out = []
+    for m in _MARKER.finditer(text):
+        if not any(a <= m.start() < b or (b <= m.start() and _GAP.fullmatch(text[b:m.start()])) for a, b in spans):
+            out.append(text[max(0, m.start() - 30):m.end()])
+    return out
+
+
+# ---- parameters from the Korean words -------------------------------------------------------------------------------
+def _one(pattern: str, quote: str, text: str, group: int = 0) -> str | None:
+    """The single value of a pattern in the quote, else in the sentence; None when absent or not unique."""
+    for where in (quote, text):
+        got = {m.group(group) for m in re.finditer(pattern, where)}
+        if got:
+            return got.pop() if len(got) == 1 else None
+    return None
+
+
+_PERIOD = r"\d+ ?(?:개월|년|일)"
+_MONEY = r"\d[\d,]*(?: ?(?:억|천만|백만|만|천)(?: ?\d[\d,]*(?: ?(?:천만|백만|만|천))?)*)? ?원"
+
+
+def _bare(text: str) -> str:
+    """Without bracketed asides: what stands in one is not the factor, period or quantity of the rule."""
+    while True:
+        out = re.sub(r"\([^()]*\)", "", text)
+        if out == text:
+            return out
+        text = out
+
+
+_QUANTITY = r"(?:기간|일수|물량|수량|면적|가격|금액|횟수|중량|비율|지분율|요율|점수|액|수입|매출|양|량|수|율|\d배|퍼센트를 가산한 금액)"
+
+
+def _actor(text: str) -> str:
+    m = re.match(r"(?:다만,? |이 경우,? )?(" + rules.ACTOR + r") ", text)
+    return re.sub(r"(?:은|는)$", "", m[1]) if m else ""
+
+
+def _fraction_params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str]:
+    p: dict = {}
+    found = list(re.finditer(_FRAC, quote)) or list(re.finditer(_FRAC, text))
+    values = {_fraction_text(m[0]) for m in found}
+    heavy = bool(re.search(r"(?:무거운|중한) ?(?:행정)?(?:처분|부과)", quote))
+    obj = re.search(r"(" + rules.OBJ + r")(?:의|에서) ?" + rules.FRAC, quote) or \
+        re.search(rules.FRAC + r"[^.,]{0,12}?(" + rules.OBJ + r")(?:을|를)", quote)
+    of = str(raw.get("of") or "")
+    p["object"] = "heaviest standard" if heavy else obj[1] if obj else of if of and of in text else ""
+    p["actor"] = _actor(text)
+    if len(values) > 1:
+        return p, "several fractions"
+    if values:
+        m = found[0]
+        after = m.string[m.end():]
+        p["fraction"] = values.pop()
+        up_to = re.match(r"(?:의)? ?(?:범위|까지|이내|한도)|(?:을|를) (?:넘지|초과하지)", after)
+        p["mode"] = "up_to" if up_to else "exact"
+        if heavy:
+            may = "수 있" in quote
+            p["fraction_of"] = "each other standard" if "나머지" in quote else "heaviest standard"
+            p["mode"] = "up_to" if may else "add_within" if up_to else "add"
+        return p, ""
+    if d := _one(_PERIOD + "|" + _MONEY, quote, text):
+        p["value"] = d
+        p["mode"] = "up_to" if re.search(re.escape(d) + r"(?:의)? ?(?:범위|까지|이내)", text) else "exact"
+        return p, ""
+    return p, "" if not sentence_numbers(text) else "no fraction or amount"
+
+
+def _ref(text: str) -> str:
+    m = re.search(r"(" + rules.REF + r")(?:에 따른|의) [^.]{0,30}?(?:상한|한도)", text) or \
+        re.search(r"(" + rules.REF + r")", text)
+    return m[1] if m else ""
+
+
+def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str]:
+    """(params, scope, why they are not complete)."""
+    p: dict = {}
+    scope = ""
+    why = ""
+    if kind in ("reduction", "aggravation"):
+        p, why = _fraction_params(kind, raw, quote, text)
+    elif kind == "repeat_window":
+        m = re.search(r"최근 ?(\d+) ?(년|개월)", quote) or re.search(r"최근 ?(\d+) ?(년|개월)", text)
+        if m:
+            p = {"years" if m[2] == "년" else "months": m[1],
+                 "same": "same type of violation" if re.search(r"유형의 위반", text) else "same violation"}
+        why = "" if m else "no period"
+        if len(set(re.findall(r"(\d+ ?(?:년|개월))", text))) > 1:
+            why = "several periods"
+    elif kind == "repeat_count_basis":
+        if "다음 차수" in quote:
+            w = re.search(r"([가-하]목|(?:비고 )?제\d+호)에 따라", quote)
+            p = {"next": "highest_prior_in_window_plus_1" if "높은 차수" in quote else "prior_plus_1",
+                 "window_item": w[1] if w else ""}
+        elif "적발" in quote:
+            m = re.search(r"(?P<first>최초로 |처음으로 )?[^.,]{0,20}?(?P<v>받은 ?날|받은 ?일|한 ?날|처분일)(?:과|부터)", quote)
+            if m:
+                p = {"start": ("first_" if m["first"] else "") +
+                     ("disposition_received" if "받" in m["v"] else "disposition"), "end": "detected_again"}
+        why = "" if p else "no step or dates"
+    elif kind == "heaviest":
+        scope = "several violations"
+        big = re.search(r"(?:금액|과태료|과징금)[^.,]{0,10}?(?:큰|많은|높은)", quote)
+        heavy = re.search(r"무거운|중한|중(?:한|하)|높은", quote)
+        p = {"by": "largest amount" if big else "heaviest standard"}
+        why = "" if big or heavy else "which standard is not said"
+    elif kind == "sum_of_several":
+        scope = "several violations"
+        added_to_heaviest = bool(re.search(r"(?:무거운|중한)[^.]{0,40}(?:더하|가산)", _bare(quote)))
+        mode = "" if added_to_heaviest else "summed" if re.search(r"합산|합한|더한|더하", quote) else \
+            "imposed separately" if re.search(r"각각 ?(?:처분|부과)(?:한|하)|(?:행위|사항)마다|"
+                                              r"각각의 (?:처분|부과) ?기준에 따라", quote) else ""
+        p = {"mode": mode}
+        why = "" if mode else "neither summed nor separate"
+    elif kind == "cap":
+        obj = re.search(r"(" + rules.OBJ + r"|총 ?(?:금액|액|기간))(?:의 (?:총액|합))?(?:은|는|이)", quote)
+        p = {"object": obj[1] if obj else str(raw.get("of") or "") if str(raw.get("of") or "") in text else ""}
+        if re.search(r"(?:합산한|합한|더한) ?(?:기간|금액|범위)?(?:을|를)? ?(?:넘|초과)", quote):
+            p["value"] = "sum of the separate standards"
+        elif m := re.search(r"(" + _PERIOD + "|" + _MONEY + r")(?:을|를|의)? ?(?:넘|초과|이내|범위|한도|이하)", quote):
+            p["value"] = m[1]
+        elif "상한" in quote or "한도" in quote:
+            p["ref"] = _ref(quote) or _ref(text)
+        why = "" if p.get("value") or p.get("ref") else "no ceiling"
+    elif kind == "floor":
+        m = re.search(r"(" + _PERIOD + "|" + _MONEY + r")(?: 이상|보다|에 미달|미만)", quote)
+        p = {"value": m[1] if m else ""}
+        why = "" if m else "no floor"
+    elif kind == "per_unit_addition":
+        m = re.search(r"(\d[\d,]*(?:\.\d+)?) ?([가-힣㎡㎥㎞㎏a-zA-Z%]{1,8}?)(?:마다|당|을 초과할 때마다|을 초과하는 매 )"
+                      r"[^.]{0,30}?(" + _MONEY + r"|\d+점|" + rules.FRAC + r"|" + _PERIOD + r")(?:씩)?(?:을|를)? ?"
+                      r"(?:가산|추가|더)", quote)
+        p = {"per": m[1], "unit": m[2], "add": m[3]} if m else {}
+        why = "" if m else "no unit and addition"
+    elif kind == "unit_conversion":
+        m = re.search(r"1(?:개)?월[^.\d]{0,12}?(\d+)일", quote)
+        p = {"month_days": m[1]} if m else {}
+        why = "" if m else "not a month of days"
+    elif kind == "rounding":
+        unit = re.search(r"(" + _MONEY + r"|1일|1개월|1점|1년) 미만", quote)
+        below = unit[1] if unit else "decimal point" if "소수점" in quote else ""
+        mode = "half_up" if "반올림" in quote else "up" if re.search(r"올림|올려|절상|1(?:일|원)?로 (?:본|계산)", quote) else \
+            "down" if re.search(r"버리|버린|절사|산입하지", quote) else ""
+        pos = re.search(r"(첫째|둘째|셋째) ?자리", quote)
+        p = {"below": below, "mode": mode, "position": pos[1] if pos else ""}
+        why = "" if below and mode else "no unit or direction"
+    elif kind == "proportional_formula":
+        bare = _bare(quote)
+        m = re.search(r"(?:(?P<what>[^.,]*?)(?:은|는) )?(?P<a>[^.,]*?" + _QUANTITY + r")에 (?P<b>[^.,]*?" + _QUANTITY +
+                      r")(?:을|를) 곱", bare) if bare.count("곱") == 1 else None
+        if m:
+            p = {k: re.sub(r"^.*(?:경우|때)(?:에는|에)? ", "", m[g]).strip() for k, g in (("factor_a", "a"),
+                                                                                  ("factor_b", "b"))}
+            scope = m["what"] or ""
+        why = "" if m else "formula not read"
+    elif kind == "replacement":
+        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
+                       r"(?:으로|로) ", quote)
+        before = _bare(quote[:to.start()]) if to else ""
+        # the sanction replaced is the one the words name as the case or the object
+        was = re.findall(r"((?:등록|허가|지정|면허|인가|자격|승인|인증|인정) ?취소|(?:업무|영업|자격|사업|효력) ?정지|등록 ?말소|폐쇄|취소)"
+                         r"(?: ?처분)?(?=(?:인|일) ?(?:경우|때)|에 해당|(?:을|를) )", before)
+        p = {"from": was[-1] if was else "", "to": to[1] if to else ""}
+        value = to and re.search(r"(" + _PERIOD + r"|" + _MONEY + r"|\d+배)(?:의)?(?P<least> ?이상)?(?:의)? ?$",
+                                 before)
+        if value:
+            p["value"] = value[1]
+            p["mode"] = "at_least" if value["least"] else "exact"
+        why = "no replacement sanction" if not to else ""
+    elif kind == "base_amount":
+        m = re.search(r"(?P<of>[^.,]*?(?:금액|액|량|수입|매출|가격|면적|수))(?:은|는|이란) (?P<basis>[^.]+?)(?:을|를) "
+                      r"(?:기준으로|말한다|말하며)", _bare(quote))
+        if m:
+            p = {"of": m["of"], "basis": m["basis"]}
+            y = re.search(r"(?:직전|최근) ?(\d+) ?(?:개 ?)?(?:사업 ?연도|년)", m["basis"])
+            p["years"] = y[1] if y else ""
+            p["average"] = "yes" if "평균" in m["basis"] else ""
+        why = "" if m else "basis not read"
+    elif kind == "exclusion":
+        if re.search(r"(?:감경|경감|줄[이일여])[^.]{0,20}?수 없|그렇지 않|그러하지", quote) and re.search(r"체납|미납", text):
+            what = "no reduction"
+        elif re.search(r"대상에서 (?:제외|뺀)", quote):
+            what = "not subject to the table"
+        else:
+            what = "excluded"
+        p = {"what": what}
+        if not re.search(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|한정|에만|해서만", quote):
+            why = "no words that exclude"
+    elif kind == "reference":
+        ref = r"(" + rules.REF + r"(?: ?\[?별표(?: ?\d+)?(?:의 ?\d+)?\]?(?: 제\d+호)?)?)"
+        m = re.search(ref + r"(?:을|를)? ?(?:준용|에 따|의 예|에서 정)", quote) or re.search(ref, quote)
+        p = {"ref": m[1]} if m else {}
+        why = "" if m else "no provision named"
+    else:
+        p = {"text": quote}
+        why = "kept as text, not computed"
+    p = {k: v.strip() for k, v in p.items() if v and v.strip()}
+    return p, scope.strip(), why
+
+
+# ---- one sentence ---------------------------------------------------------------------------------------------------
+def _phrases(raw: dict) -> list[str]:
+    return [*(raw.get("conditions") or []), *(raw.get("except") or []), raw.get("limit") or ""]
+
+
+def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[dict]]:
+    """(records, reasons the sentence is not wholly read, refused records) of one model reading of `text`."""
+    records, refused = [], []
+    stated = sentence_numbers(text)
+    left = (reading.get("left") or "").strip()
+    for raw in reading.get("rules") or []:
+        kind, quote = raw.get("kind"), raw.get("quote") or ""
+        numbers = [(n, record_number(str(n))) for n in raw.get("number") or []]
+        absent = [n for n, v in numbers if v is None or v not in stated]
+        if kind not in KINDS:
+            refused.append({"check": "unknown_kind", "kind": kind, "detail": str(kind)})
+        elif absent:
+            refused.append({"check": "number", "kind": kind, "detail": ", ".join(map(str, absent))})
+        elif not quote or any(x not in text for x in [quote, *_phrases(raw)]):
+            refused.append({"check": "not_copied", "kind": kind, "detail": quote[:80]})
+        else:
+            params, scope, why = _params(kind, raw, quote, text)
+            limit, note = None, []
+            if why:
+                note.append(("other" if kind == "other" else "params", why))
+            conditions = [{"mark": "", "text": c, "of": "inline"} for c in raw.get("conditions") or [] if c]
+            ceiling = raw.get("limit") or ""
+            if kind == "cap":
+                if params.get("value") == "sum of the separate standards":
+                    limit = {"kind": "sum_of_parts"}
+                elif params.get("ref"):
+                    limit = {"kind": "statutory_maximum", "ref": params["ref"]}
+                elif params.get("value") and all("경우에도" in c["text"] for c in conditions):
+                    limit = {"kind": "fixed", "value": params["value"]}       # a conditional ceiling binds no one else
+            elif ceiling and "상한" in ceiling and _ref(ceiling):
+                limit = {"kind": "statutory_maximum", "ref": _ref(ceiling)}
+            elif ceiling and kind not in ("other", "replacement", "floor"):
+                note.append(("params", "the limit is not expressed"))
+            where = quote if "수 " in quote else text
+            may = "수 있" in where if kind in ("reduction", "aggravation", "replacement") else \
+                bool(re.search(r"수 있(?:다|으며|고|되)\.?$", quote))
+            rec = rules._rec(kind, "may" if may else "must", scope=scope,
+                             conditions=conditions, limit=limit)
+            rec["params"] = params
+            rec.update(source=text, quote=quote, unless=[{"mark": "", "text": c, "of": "inline"}
+                                                         for c in raw.get("except") or [] if c], _note=note)
+            if not rec["unless"]:
+                del rec["unless"]
+            records.append(rec)
+    reasons: list[tuple[str, str]] = []
+    if left:
+        reasons.append(("left", left))
+    if records or refused:
+        held = [x for raw in reading.get("rules") or [] for x in _phrases(raw)] + [left]
+        reasons += [("clause", c) for c in uncovered(text, held)]
+    if refused:
+        reasons.append(("refused", "a record of the sentence was refused"))
+    return records, reasons, refused
+
+
+# ---- reading runs ---------------------------------------------------------------------------------------------------
+def _jsonl(path: Path):
+    with open(path, encoding="utf-8") as f:
+        yield from (json.loads(line) for line in f if line.strip())
+
+
+class Readings:
+    """The sentences of one or more reading runs, looked up by annex and text. The first run given wins."""
+
+    def __init__(self, dirs: list[Path]) -> None:
+        self.here: dict[tuple[str, str], dict] = {}
+        self.anywhere: dict[str, dict] = {}
+        self.entries: dict[tuple[str, str], str] = {}       # (run, sentence id) -> group
+        self.used: set[tuple[str, str]] = set()
+        self.files: list[Path] = []
+        self.controls: list[dict] = []
+        for d in dirs:
+            d = Path(d)
+            run, key = d.name, d / "key.jsonl"
+            parts = sorted((d / "out").glob("*.jsonl"))
+            if not key.is_file() or not parts:
+                raise SystemExit(f"{d}: not a reading run (key.jsonl and out/*.jsonl)")
+            self.files += [key, *parts]
+            got = {r["id"]: r for p in parts for r in _jsonl(p)}
+            for k in _jsonl(key):
+                if k["id"] not in got:
+                    continue
+                entry = {"run": run, "id": k["id"], "reading": got[k["id"]]}
+                self.entries[run, k["id"]] = k.get("group", "")
+                text = k["text"].strip()
+                if k.get("group") == "control":
+                    self.controls.append({**entry, "key": k})
+                for annex in {w[0] for w in k.get("where") or [[k["annex"]]]}:
+                    self.here.setdefault((annex, text), entry)
+                if not k.get("where") and not RE_CONTEXT.match(text):
+                    self.anywhere.setdefault(text, entry)
+
+    def get(self, annex: str, text: str) -> dict | None:
+        entry = self.here.get((annex, text.strip())) or self.anywhere.get(text.strip())
+        if entry:
+            self.used.add((entry["run"], entry["id"]))
+        return entry
+
+
+def _note(rec: dict, text: str) -> None:
+    rec["unparsed"] = f"{rec['unparsed']} / {text}" if rec["unparsed"] else text
+
+
+def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[dict]) -> None:
+    """Adds the model records of the unread and partly read sentences of one annex to `got` (of `parse_annex`)."""
+    segments = got["segments"]
+    added: dict[int, list[dict]] = {}
+    whys: dict[int, list[tuple[str, str]]] = {}
+    for i, s in enumerate(segments):
+        if s["status"] not in ("none", "partial", "full"):
+            continue
+        entry = readings.get(annex, s["text"])
+        if not entry:
+            continue
+        if s["status"] == "full":
+            stats["model.sentences.kept_pattern"] += 1
+            continue
+        records, reasons, refused = map_sentence(s["text"], entry["reading"])
+        stats["model.sentences.read"] += 1
+        for r in refused:
+            stats[f"model.refused.{r['check']}"] += 1
+            log.append({"annex": annex, "run": entry["run"], "sentence_id": entry["id"], "outcome": "refused", **r,
+                        "text": s["text"]})
+        if not records:
+            stats["model.sentences.no_record"] += 1
+            s["model"] = {"run": entry["run"], "id": entry["id"], "records": 0}
+            continue
+        for r in records:
+            r.update(origin="model", run=entry["run"], sentence_id=entry["id"], sure=entry["reading"].get("sure"),
+                     path=s["path"], where=s["where"], slot=None)
+        added[i], whys[i] = records, reasons
+        s["model"] = {"run": entry["run"], "id": entry["id"], "records": len(records)}
+
+    def same_item(j: int, i: int) -> bool:
+        return segments[j]["path"] == segments[i]["path"] and segments[j]["where"] == segments[i]["where"]
+
+    # the listed grounds under a sentence that announces them
+    for i, records in added.items():
+        s = segments[i]
+        if not rules.RE_ANNOUNCE.search(s["text"]):
+            continue
+        under = [j for j, x in enumerate(segments) if x["where"] == s["where"] and len(x["path"]) > len(s["path"])
+                 and x["path"][:len(s["path"])] == s["path"] and x["status"] in ("none", "ground")
+                 and rules._is_ground(x["text"])]
+        direct = [x for x in segments if x["where"] == s["where"] and len(x["path"]) == len(s["path"]) + 1
+                  and x["path"][:len(s["path"])] == s["path"]]
+        if not under:
+            whys[i].append(("list", "the listed grounds were not found"))
+        elif rules.missing_marks(list(dict.fromkeys(x["path"][-1] for x in direct))):
+            whys[i].append(("list", "listed item missing"))
+        elif any(not rules._is_ground(x["text"]) and x["status"] != "full" for x in direct):
+            whys[i].append(("list", "a listed item was not read"))
+        for r in records:
+            r["conditions"] += [{"mark": segments[j]["path"][-1], "text": segments[j]["text"], "of": "listed"}
+                                for j in under]
+
+    # in order, so a proviso sees what became of the sentence before it
+    for i, s in enumerate(segments):
+        before = i - 1 if i and same_item(i - 1, i) else None
+        unread_before = before is not None and segments[before]["status"] == "none" and not added.get(before)
+        if i not in added:
+            # a pattern sentence that was partial only for want of the sentence before it
+            if s["status"] == "partial" and s["unparsed"] == CONTEXT_NOTES[0] and before is not None \
+                    and segments[before]["status"] == "full":
+                s.update(status="full", unparsed="")
+                for r in got["rules"]:
+                    if r["source"] == s["text"] and r["path"] == s["path"] and r["unparsed"] == CONTEXT_NOTES[0]:
+                        r["unparsed"] = ""
+                stats["model.sentences.pattern_proviso_resolved"] += 1
+            continue
+        records, reasons = added[i], whys[i]
+        if unread_before and (s["text"].startswith("다만") or (s["text"].startswith("이 경우") and
+                              any(r["kind"] in ("cap", "exclusion") for r in records))):
+            reasons.append(("proviso", CONTEXT_NOTES[0]))
+        if s.get("lost"):
+            reasons.append(("list", s["lost"]))
+        shared = [(c, t) for c, t in reasons]
+        clean = not shared
+        for r in records:
+            own = r.pop("_note")
+            for _, t in own + shared:
+                _note(r, t)
+            stats[f"model.records.{'partial' if r['unparsed'] else 'full'}"] += 1
+            stats[f"model.rules.{r['kind']}"] += 1
+            clean = clean and not own
+            log.append({"annex": annex, "run": r["run"], "sentence_id": r["sentence_id"], "kind": r["kind"],
+                        "outcome": "partial" if r["unparsed"] else "added",
+                        "check": ",".join(sorted({c for c, _ in own + shared})), "detail": r["unparsed"],
+                        "text": s["text"]})
+        for check in {c for c, _ in shared}:
+            stats[f"model.partial_sentences.{check}"] += 1
+        stats[f"model.sentences.{'full' if clean else 'partial'}"] += 1
+        s["rules"] = s["rules"] + [r["kind"] for r in records]
+        s["status"] = "full" if clean else "partial"
+        s["unparsed"] = "" if clean else " / ".join(t for _, t in shared) or s["text"]
+        s["read_by"] = "model"
+        got["rules"] += records
+    for i, s in enumerate(segments):              # listed grounds under an announcing sentence that is now read
+        if s["status"] == "full" and s.get("read_by") == "model" and rules.RE_ANNOUNCE.search(s["text"]):
+            for x in segments:
+                if x["status"] == "none" and x["where"] == s["where"] and len(x["path"]) > len(s["path"]) \
+                        and x["path"][:len(s["path"])] == s["path"] and rules._is_ground(x["text"]):
+                    x.update(status="ground", unparsed="")
+
+
+# ---- the control sentences ------------------------------------------------------------------------------------------
+def _signature(r: dict) -> tuple:
+    return (r["kind"], json.dumps(r["params"], ensure_ascii=False, sort_keys=True), r["modality"])
+
+
+def compare_controls(readings: Readings) -> list[dict]:
+    """One row per control sentence: its mapped model records against the pattern records of the same text."""
+    rows = []
+    for c in readings.controls:
+        text = c["key"]["text"]
+        _, pattern, _ = rules.parse_sentence(text)
+        mapped, reasons, refused = map_sentence(text, c["reading"])
+        a, b = Counter(map(_signature, pattern)), Counter(map(_signature, mapped))
+        for r in mapped:
+            r.pop("_note")
+        rows.append({"run": c["run"], "sentence_id": c["id"], "text": text, "equal": sum((a & b).values()),
+                     "pattern": len(pattern), "model": len(mapped),
+                     "pattern_only": [list(x) for x in (a - b).elements()],
+                     "model_only": [list(x) for x in (b - a).elements()],
+                     "reasons": [t for _, t in reasons], "refused": [r["check"] for r in refused]})
+    return rows

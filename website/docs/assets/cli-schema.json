@@ -8859,6 +8859,27 @@
      "type": "integer"
     },
     {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--reading"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "Run ids of model readings of unread annex sentences whose records are added.",
+     "help_ko": "읽지 못한 별표 문장을 모델이 읽은 실행의 ID이며, 그 기록을 함께 넣습니다.",
+     "multiple": true,
+     "name": "reading",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
      "accepts_file": false,
      "aliases": [],
      "choices": null,

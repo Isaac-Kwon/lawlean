@@ -1561,6 +1561,8 @@ KO.update({
     "Reader processes (default: up to 8).": "파일을 읽는 프로세스 수입니다(기본값: 최대 8).",
     "Annexes to sample (default 60).": "표본으로 뽑을 별표 수입니다(기본값 60).",
     "Typed value cells per sampled annex (default 5).": "표본 별표마다 뽑을 타입 붙은 값 칸 수입니다(기본값 5).",
+    "Run ids of model readings of unread annex sentences whose records are added.":
+        "읽지 못한 별표 문장을 모델이 읽은 실행의 ID이며, 그 기록을 함께 넣습니다.",
     "Count the missing files only; no request.": "없는 파일 수만 세고 요청하지 않습니다.",
     "Also fetch annexes the pinned title says are deleted.": "고정 제목이 삭제라고 하는 별표의 파일도 받습니다.",
     "Download workers, 1 or 2.": "내려받기 작업자 수(1 또는 2)입니다.",

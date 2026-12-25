@@ -366,6 +366,7 @@ lawlean-cli analysis annex-rules --job
 |---|---|---|---|---|---|
 | `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
 | `--sample` | `integer` |  |  | free number | Rows per class written to sample.jsonl for hand judgement (default 30). |
+| `--reading` (repeatable) | `string` |  |  | free text; accepts `@file` | Run ids of model readings of unread annex sentences whose records are added. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
