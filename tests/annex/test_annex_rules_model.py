@@ -156,3 +156,51 @@ def test_listed_grounds_are_joined_and_a_gap_is_partial(tmp_path):
     assert [s["status"] for s in got["segments"]] == ["full", "ground", "ground"]
     got, _, _ = merged(tmp_path / "gap", ["가. " + lead, "1) 실수인 경우", "3) 고친 경우"], entries)
     assert got["rules"][0]["unparsed"] and got["segments"][0]["status"] == "partial"
+
+
+# ---- faults found by reading fully read records ----------------------------------------------------------------------
+def test_a_fraction_of_the_increase_is_not_the_reductions():
+    text = "그 금액을 감경 또는 면제하거나 2분의 1의 범위에서 늘릴 수 있다."
+    for quote in ("그 금액을 감경 또는 면제하거나", text):
+        records, _, _ = one(text, raw("reduction", quote), raw("aggravation", "2분의 1의 범위에서 늘릴 수 있다", ["1/2"]))
+        assert "fraction" not in records[0]["params"] and records[0]["_note"]
+        assert records[1]["params"]["fraction"] == "1/2" and not records[1]["_note"]
+
+
+def test_a_coordinated_fraction_is_shared():
+    text = "2분의 1 범위에서 가중하거나 감경할 수 있다."
+    records, _, _ = one(text, raw("aggravation", "2분의 1 범위에서 가중", ["1/2"]), raw("reduction", "감경할 수 있다"))
+    assert [r["params"]["fraction"] for r in records] == ["1/2", "1/2"] and not any(r["_note"] for r in records)
+
+
+@pytest.mark.parametrize("bound", ["이하의 범위에서", "이내에서", "범위에서"])
+def test_a_bounded_amount_is_up_to(bound):
+    text = f"과징금의 100분의 50 {bound} 감액할 수 있다."
+    assert one(text, raw("reduction", text, ["50/100"]))[0][0]["params"]["mode"] == "up_to"
+
+
+def test_an_exact_amount_beside_a_bound_is_partial():
+    text = "정한 범위를 보아 과징금의 100분의 50을 감액한다."
+    records, _, _ = one(text, raw("reduction", text, ["50/100"]))
+    assert records[0]["params"]["mode"] == "exact" and records[0]["_note"]
+
+
+def test_a_replacement_by_a_range():
+    text = "지정취소인 경우에는 3개월 이상 1년 이하의 업무정지로 감경할 수 있다."
+    record = one(text, raw("replacement", text, ["3 months", "1 year"], ["지정취소인 경우"]))[0][0]
+    assert (record["params"]["min"], record["params"]["max"], record["params"]["mode"]) == ("3개월", "1년", "range")
+    assert not record["_note"]
+
+
+@pytest.mark.parametrize("kind,text", [
+    ("replacement", "허가취소는 3개월을 더한 뒤의 영업정지로 감경할 수 있다."),
+    ("reduction", "처분을 감경할 수 있고, 따로 3개월의 기간을 더할 수 있다."),
+])
+def test_a_number_that_reaches_no_parameter_is_partial(kind, text):
+    assert one(text, raw(kind, text, ["3 months"]))[0][0]["_note"]
+
+
+def test_setting_a_provision_aside_is_not_a_reference():
+    text = "제1호에도 불구하고 따로 계산한다."
+    records, reasons, refused = one(text, raw("reference", "제1호에도 불구하고"))
+    assert not records and refused[0]["check"] == "derogation" and reasons

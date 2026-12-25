@@ -138,6 +138,12 @@ incomplete, or it qualifies a sentence that was not read. Kinds `replacement` (`
 (`of`, `basis`, `years`) come only from readings; `other` is quoted text (`params.text`) and is never computed. A model
 record has no `slot`.
 
+A number parameter has to stand in the record's own `quote`; a fraction shared by one coordination (2분의 1 범위에서
+가중하거나 감경) belongs to both. An amount followed by 이하, 이내, 범위 or 까지 is `up_to`; an `exact` amount in words
+that have one of these elsewhere is partial. A replacement by a range has `min`, `max` and `mode: range`. A reduction,
+aggravation or replacement with a number that reaches no parameter is partial. "X에도 불구하고" sets X aside and is
+never a `reference`.
+
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the
