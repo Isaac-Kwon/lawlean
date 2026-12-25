@@ -18,6 +18,19 @@
    },
    "applies": [
     {
+     "uid": "L001706.A374",
+     "start": 0,
+     "end": 61,
+     "law": "민법",
+     "article": "제374조",
+     "quote": "특정물의 인도가 채권의 목적인 때에는 채무자는 그 물건을 인도하기까지 선량한 관리자의 주의로 보존하여야 한다.",
+     "mark": "보존하여야 한다",
+     "why": {
+      "en": "A debtor who must hand over a particular thing has to look after it carefully until then.",
+      "ko": "특정한 물건을 넘겨야 하는 채무자는 넘길 때까지 주의를 다해 보관해야 한다."
+     }
+    },
+    {
      "uid": "L004787.A21.P4",
      "start": 0,
      "end": 47,
@@ -95,7 +108,7 @@
     "violable": "yes",
     "text": {
      "en": "Formal kind: obligation. It can be violated by the person or body named: the conditions hold and the act is not done. Where a sentence only fixes what counts as valid (\"a representative must be a member\"), the formal version may record it as a constitutive rule instead.",
-     "ko": "형식 종류는 의무(obligation)다. 요건이 갖춰졌는데 행위를 하지 않으면 지목된 사람이나 기관이 위반한 것이 된다. \"대의원은 조합원이어야 한다\"처럼 유효 요건만 정하는 문장은 구성 규칙(constitutive)으로 적을 수도 있다."
+     "ko": "형식 종류는 의무(obligation)다. 요건이 갖춰졌는데 행위를 하지 않으면 지목된 사람이나 기관이 위반한 것이 된다. \"대의원은 조합원이어야 한다\"처럼 유효 요건만 정하는 문장은 효력·지위 규정(constitutive)으로 적을 수도 있다."
     },
     "otherwise": [
      {
@@ -169,6 +182,32 @@
     "ko": "그래도 해 버리면 의무를 어긴 것인가, 아니면 그 행위에 효력이 없을 뿐인가?"
    },
    "applies": [
+    {
+     "uid": "L001444.A37.P2",
+     "start": 0,
+     "end": 104,
+     "law": "대한민국헌법",
+     "article": "제37조제2항",
+     "quote": "국민의 모든 자유와 권리는 국가안전보장ㆍ질서유지 또는 공공복리를 위하여 필요한 경우에 한하여 법률로써 제한할 수 있으며, 제한하는 경우에도 자유와 권리의 본질적인 내용을 침해할 수 없다.",
+     "mark": "침해할 수 없다",
+     "why": {
+      "en": "A limit on the State: even a law that restricts rights must not touch their essence. It was decided that going past this limit must count as a breach.",
+      "ko": "국가에 대한 한계다. 법률로 권리를 제한하더라도 본질적인 내용은 건드려서는 안 된다. 이 선을 넘는 것은 위반으로 말할 수 있게 하기로 정했다."
+     }
+    },
+    {
+     "uid": "L001872.A7",
+     "start": 0,
+     "end": 83,
+     "law": "근로기준법",
+     "article": "제7조",
+     "quote": "사용자는 폭행, 협박, 감금, 그 밖에 정신상 또는 신체상의 자유를 부당하게 구속하는 수단으로써 근로자의 자유의사에 어긋나는 근로를 강요하지 못한다.",
+     "mark": "강요하지 못한다",
+     "why": {
+      "en": "An employer must not force anyone to work by violence or threats. The wording is 못한다, with the same force here.",
+      "ko": "사용자는 폭행이나 협박 따위로 일을 강요해서는 안 된다. \"못한다\"라는 표현이지만 여기서는 금지다."
+     }
+    },
     {
      "uid": "L001721.A2.P1",
      "start": 0,
@@ -327,14 +366,40 @@
    },
    "status": "provisional",
    "meaning": {
-    "en": "A person is allowed to do something, or may do a required thing in another way. They may also leave it.",
-    "ko": "어떤 일을 해도 된다. 해야 하는 일을 다른 방식으로 해도 된다는 뜻도 있다. 하지 않아도 된다."
+    "en": "A person is allowed to do something, including changing a legal relation by their own declaration (cancel, rescind, ratify, set off), or may do a required thing in another way. They may also leave it.",
+    "ko": "어떤 일을 해도 된다. 스스로의 의사표시로 법률관계를 바꾸는 것(취소, 해제, 추인, 상계)도 여기에 든다. 해야 하는 일을 다른 방식으로 해도 된다는 뜻도 있다. 하지 않아도 된다."
    },
    "test": {
-    "en": "If the person does not do it, is anything wrong? If nothing is wrong either way and no official power over others is created, it is a permission.",
-    "ko": "하지 않아도 잘못이 없고, 남에게 영향을 미치는 공적 권한을 주는 것도 아닌가?"
+    "en": "Is nothing wrong either way, and is no official authority being exercised? It stays a permission even when a private person's own act changes the other side's legal position.",
+    "ko": "하든 안 하든 잘못이 없고, 공적 권한을 쓰는 것도 아닌가? 개인의 행위로 상대방의 법적 지위가 달라지더라도 허용이다."
    },
    "applies": [
+    {
+     "uid": "L001706.A5.P2",
+     "start": 0,
+     "end": 25,
+     "law": "민법",
+     "article": "제5조제2항",
+     "quote": "전항의 규정에 위반한 행위는 취소할 수 있다.",
+     "mark": "취소할 수 있다",
+     "why": {
+      "en": "The person entitled may cancel by their own declaration. This changes the other side's position, yet no official authority is involved, so it is classed as permission.",
+      "ko": "취소할 수 있는 사람이 스스로 의사표시를 해서 취소한다. 상대방의 법적 지위가 달라지지만 공적 권한을 쓰는 것이 아니므로 허용으로 분류한다."
+     }
+    },
+    {
+     "uid": "L001706.A6",
+     "start": 0,
+     "end": 46,
+     "law": "민법",
+     "article": "제6조",
+     "quote": "법정대리인이 범위를 정하여 처분을 허락한 재산은 미성년자가 임의로 처분할 수 있다.",
+     "mark": "처분할 수 있다",
+     "why": {
+      "en": "A minor may freely dispose of property the guardian has released for a stated scope.",
+      "ko": "미성년자는 법정대리인이 범위를 정해 맡긴 재산을 마음대로 처분할 수 있다."
+     }
+    },
     {
      "uid": "L001730.A8",
      "start": 0,
@@ -412,8 +477,8 @@
     ],
     "violable": "no",
     "text": {
-     "en": "Formal kind: permission. Using it or not using it violates nothing. Someone who blocks it may break a different rule.",
-     "ko": "형식 종류는 허용(permission)이다. 쓰든 안 쓰든 위반이 생기지 않는다. 남이 막으면 다른 규칙의 위반이 될 수는 있다."
+     "en": "Formal kind: permission. Using it or not using it violates nothing. Someone who blocks it may break a different rule. Where it changes a legal relation (cancelling a contract), the formal kind does not say so; the effect is written by other rules.",
+     "ko": "형식 종류는 허용(permission)이다. 쓰든 안 쓰든 위반이 생기지 않는다. 남이 막으면 다른 규칙의 위반이 될 수는 있다. 계약 취소처럼 법률관계를 바꾸는 경우에도 형식 종류는 그 점을 나타내지 않으며, 효과는 다른 규칙이 정한다."
     },
     "otherwise": [
      {
@@ -486,8 +551,8 @@
    },
    "status": "provisional",
    "meaning": {
-    "en": "A person concerned may start or use a procedure: apply, claim, appeal, object, inspect a file, be heard.",
-    "ko": "당사자가 어떤 절차를 시작하거나 이용할 수 있다. 신청, 청구, 불복, 이의, 열람, 의견 진술 등이 여기에 든다."
+    "en": "A person may demand something from another person, or start or use a procedure: claim, apply, appeal, object, inspect a file, be heard.",
+    "ko": "상대방에게 무언가를 요구하거나, 어떤 절차를 시작하고 이용할 수 있다. 청구, 신청, 불복, 이의, 열람, 의견 진술 등이 여기에 든다."
    },
    "test": {
     "en": "Does the clause let somebody demand a response from an authority, a court or the other party?",
@@ -508,16 +573,29 @@
      }
     },
     {
-     "uid": "L001706.A627.P1",
+     "uid": "L001706.A214",
      "start": 0,
-     "end": 85,
+     "end": 93,
      "law": "민법",
-     "article": "제627조제1항",
-     "quote": "임차물의 일부가 임차인의 과실없이 멸실 기타 사유로 인하여 사용, 수익할 수 없는 때에는 임차인은 그 부분의 비율에 의한 차임의 감액을 청구할 수 있다.",
+     "article": "제214조",
+     "quote": "소유자는 소유권을 방해하는 자에 대하여 방해의 제거를 청구할 수 있고 소유권을 방해할 염려있는 행위를 하는 자에 대하여 그 예방이나 손해배상의 담보를 청구할 수 있다.",
+     "mark": "청구할 수 있고",
+     "why": {
+      "en": "An owner may demand that whoever interferes with the ownership stop doing so.",
+      "ko": "소유자는 소유권을 방해하는 사람에게 방해를 없애라고 청구할 수 있다."
+     }
+    },
+    {
+     "uid": "L001706.A390",
+     "start": 0,
+     "end": 51,
+     "law": "민법",
+     "article": "제390조",
+     "quote": "채무자가 채무의 내용에 좇은 이행을 하지 아니한 때에는 채권자는 손해배상을 청구할 수 있다.",
      "mark": "청구할 수 있다",
      "why": {
-      "en": "A tenant may claim a reduced rent.",
-      "ko": "임차인은 차임을 줄여 달라고 청구할 수 있다."
+      "en": "A creditor may claim damages from a debtor who has not performed.",
+      "ko": "채권자는 이행하지 않은 채무자에게 손해배상을 청구할 수 있다."
      }
     },
     {
@@ -572,8 +650,8 @@
     ],
     "violable": "no",
     "text": {
-     "en": "Formal kind: right (or a permission). The holder violates nothing by not using it. What happens when the other side ignores it is set by other rules.",
-     "ko": "형식 종류는 권리(right) 또는 허용이다. 행사하지 않는다고 위반이 되지 않는다. 상대가 무시했을 때 누가 위반한 것인지는 다른 규칙이 정한다."
+     "en": "Formal kind: right (or a permission). The holder violates nothing by not using it. What happens when the other side ignores it is set by other rules. The instructions for translating into the formal version keep right for \"has a right to\" wording and write many \"may claim\" clauses as permission; both are accepted.",
+     "ko": "형식 종류는 권리(right) 또는 허용이다. 행사하지 않는다고 위반이 되지 않는다. 상대가 무시했을 때 누가 위반한 것인지는 다른 규칙이 정한다. 형식화 지침은 \"권리를 가진다\"는 표현을 권리로 적고 \"청구할 수 있다\"는 조문은 허용으로 적는 경우가 많으며, 둘 다 인정한다."
     },
     "otherwise": [
      {
@@ -603,16 +681,16 @@
     },
     "pair": [
      {
-      "uid": "L001706.A627.P1",
+      "uid": "L001706.A214",
       "start": 0,
-      "end": 85,
+      "end": 93,
       "law": "민법",
-      "article": "제627조제1항",
-      "quote": "임차물의 일부가 임차인의 과실없이 멸실 기타 사유로 인하여 사용, 수익할 수 없는 때에는 임차인은 그 부분의 비율에 의한 차임의 감액을 청구할 수 있다.",
-      "mark": "청구할 수 있다",
+      "article": "제214조",
+      "quote": "소유자는 소유권을 방해하는 자에 대하여 방해의 제거를 청구할 수 있고 소유권을 방해할 염려있는 행위를 하는 자에 대하여 그 예방이나 손해배상의 담보를 청구할 수 있다.",
+      "mark": "청구할 수 있고",
       "why": {
-       "en": "A tenant may claim a reduced rent.",
-       "ko": "임차인은 차임을 줄여 달라고 청구할 수 있다."
+       "en": "An owner may demand that whoever interferes with the ownership stop doing so.",
+       "ko": "소유자는 소유권을 방해하는 사람에게 방해를 없애라고 청구할 수 있다."
       }
      },
      {
@@ -639,14 +717,27 @@
    },
    "status": "provisional",
    "meaning": {
-    "en": "A public body, court or office-holder may act so that someone else's position changes, or may set rules.",
-    "ko": "행정기관, 법원, 직위를 가진 사람이 남의 지위를 바꾸거나 기준을 정할 수 있다."
+    "en": "A public body, a court, an office-holder, or a body given a public function by law may use that authority to change what others may or must do or get, or to set rules. A private person's own power to change a legal relation (cancel, rescind, ratify, set off) is not counted here but under permission.",
+    "ko": "행정기관, 법원, 직위를 가진 사람, 법률로 공적 기능을 맡은 단체가 그 권한으로 남의 권리·의무나 받는 것을 바꾸거나 기준을 정할 수 있다. 개인이 스스로 법률관계를 바꾸는 힘(취소, 해제, 추인, 상계)은 여기가 아니라 허용으로 분류한다."
    },
    "test": {
-    "en": "Would doing it change what someone else may or must do or gets, or create a rule?",
-    "ko": "그 행위로 다른 사람의 권리·의무나 받는 것이 달라지거나, 기준이 생기는가?"
+    "en": "Is it an official authority, and would using it change what others may or must do or get, or create a rule?",
+    "ko": "공적 권한을 쓰는 것이고, 그 행사로 남의 권리·의무나 받는 것이 달라지거나 기준이 생기는가?"
    },
    "applies": [
+    {
+     "uid": "L001444.A79.P1",
+     "start": 0,
+     "end": 41,
+     "law": "대한민국헌법",
+     "article": "제79조제1항",
+     "quote": "대통령은 법률이 정하는 바에 의하여 사면ㆍ감형 또는 복권을 명할 수 있다.",
+     "mark": "명할 수 있다",
+     "why": {
+      "en": "The President may grant pardons and reductions of sentence.",
+      "ko": "대통령은 사면·감형·복권을 명할 수 있다."
+     }
+    },
     {
      "uid": "L010512.A22",
      "start": 0,
@@ -688,6 +779,20 @@
     }
    ],
    "not_applies": [
+    {
+     "uid": "L001706.A5.P2",
+     "start": 0,
+     "end": 25,
+     "law": "민법",
+     "article": "제5조제2항",
+     "quote": "전항의 규정에 위반한 행위는 취소할 수 있다.",
+     "mark": "취소할 수 있다",
+     "why": {
+      "en": "A private person's cancellation changes the legal position, but it is not an exercise of official authority.",
+      "ko": "개인이 취소해서 법률관계가 달라지지만 공적 권한의 행사는 아니다."
+     },
+     "instead": "permission"
+    },
     {
      "uid": "L001730.A8",
      "start": 0,
@@ -737,8 +842,8 @@
      },
      {
       "when": {
-       "en": "It is a private person's own conduct.",
-       "ko": "개인이 자기 일을 하는 것이라면"
+       "en": "It is a private person's own act, even one that changes the other side's position.",
+       "ko": "개인의 행위라면(상대방의 지위가 달라지더라도)"
       },
       "label": "permission"
      }
@@ -799,6 +904,19 @@
     "ko": "그래도 해 버리면 그냥 없던 일이 되는가?"
    },
    "applies": [
+    {
+     "uid": "L001444.A70",
+     "start": 0,
+     "end": 27,
+     "law": "대한민국헌법",
+     "article": "제70조",
+     "quote": "대통령의 임기는 5년으로 하며, 중임할 수 없다.",
+     "mark": "중임할 수 없다",
+     "why": {
+      "en": "The President cannot serve a second term: a second term cannot legally come about.",
+      "ko": "대통령은 다시 그 자리를 맡을 수 없다. 두 번째 임기는 법적으로 생길 수 없다."
+     }
+    },
     {
      "uid": "L000851.A24.P3",
      "start": 0,
@@ -877,7 +995,7 @@
     "violable": "no",
     "text": {
      "en": "Formal kind: constitutive (no dedicated form yet). It cannot be violated. Some provisions, however, limit a public body so that going past the limit must count as a breach. Those are on a review list, and where that is the decision they are written as a prohibition instead.",
-     "ko": "형식 종류는 구성 규칙(constitutive)이며 전용 형식은 아직 없다. 위반할 수 없다. 다만 국가나 행정기관의 권한을 제한하여 그 선을 넘는 것 자체가 위반이 되어야 하는 조문이 있다. 이런 조문은 검토 목록에 올리고, 그렇게 결정하면 금지(prohibition)로 적는다."
+     "ko": "형식 종류는 효력·지위 규정(constitutive)이며 전용 형식은 아직 없다. 위반할 수 없다. 다만 국가나 행정기관의 권한을 제한하여 그 선을 넘는 것 자체가 위반이 되어야 하는 조문이 있다. 이런 조문은 검토 목록에 올리고, 그렇게 결정하면 금지(prohibition)로 적는다."
     },
     "otherwise": [
      {
@@ -952,6 +1070,19 @@
    },
    "applies": [
     {
+     "uid": "L001706.A746",
+     "start": 0,
+     "end": 54,
+     "law": "민법",
+     "article": "제746조",
+     "quote": "불법의 원인으로 인하여 재산을 급여하거나 노무를 제공한 때에는 그 이익의 반환을 청구하지 못한다.",
+     "mark": "청구하지 못한다",
+     "why": {
+      "en": "What was given for an unlawful cause cannot be claimed back. The wording is 청구하지 못한다.",
+      "ko": "불법한 원인으로 준 것은 돌려 달라고 청구할 수 없다. \"청구하지 못한다\"라는 표현이다."
+     }
+    },
+    {
      "uid": "L013622.A47.P3",
      "start": 0,
      "end": 60,
@@ -1007,16 +1138,16 @@
      "instead": "no_power"
     },
     {
-     "uid": "L001706.A627.P1",
+     "uid": "L001706.A214",
      "start": 0,
-     "end": 85,
+     "end": 93,
      "law": "민법",
-     "article": "제627조제1항",
-     "quote": "임차물의 일부가 임차인의 과실없이 멸실 기타 사유로 인하여 사용, 수익할 수 없는 때에는 임차인은 그 부분의 비율에 의한 차임의 감액을 청구할 수 있다.",
-     "mark": "청구할 수 있다",
+     "article": "제214조",
+     "quote": "소유자는 소유권을 방해하는 자에 대하여 방해의 제거를 청구할 수 있고 소유권을 방해할 염려있는 행위를 하는 자에 대하여 그 예방이나 손해배상의 담보를 청구할 수 있다.",
+     "mark": "청구할 수 있고",
      "why": {
-      "en": "It gives a claim.",
-      "ko": "청구권을 준다."
+      "en": "It gives a claim against another person.",
+      "ko": "다른 사람에 대한 청구권을 준다."
      },
      "instead": "claim"
     }
@@ -1029,7 +1160,7 @@
     "violable": "no",
     "text": {
      "en": "Formal kind: constitutive (no dedicated form yet). It cannot be violated: a barred claim is simply not accepted.",
-     "ko": "형식 종류는 구성 규칙(constitutive)이며 전용 형식은 아직 없다. 위반할 수 없다. 막힌 청구는 받아들여지지 않을 뿐이다."
+     "ko": "형식 종류는 효력·지위 규정(constitutive)이며 전용 형식은 아직 없다. 위반할 수 없다. 막힌 청구는 받아들여지지 않을 뿐이다."
     },
     "otherwise": [
      {
@@ -1091,7 +1222,7 @@
    "id": "constitutive",
    "name": {
     "en": "Constitutive (says what counts as what in law)",
-    "ko": "구성 규정(법적으로 무엇이 무엇인지 정함)"
+    "ko": "효력·지위 규정(법적으로 무엇이 무엇인지 정함)"
    },
    "status": "provisional",
    "meaning": {
@@ -1100,9 +1231,22 @@
    },
    "test": {
     "en": "Is there anything a person could disobey? If not, and something is being set up or counted, it is constitutive.",
-    "ko": "어기려 해도 어길 거리가 있는가? 없고 무언가를 만들거나 인정하는 문장이면 구성 규정이다."
+    "ko": "어기려 해도 어길 거리가 있는가? 없고 무언가를 만들거나 인정하는 문장이면 효력·지위 규정이다."
    },
    "applies": [
+    {
+     "uid": "L001706.A4",
+     "start": 0,
+     "end": 20,
+     "law": "민법",
+     "article": "제4조",
+     "quote": "사람은 19세로 성년에 이르게 된다.",
+     "mark": "이르게 된다",
+     "why": {
+      "en": "A person becomes an adult at nineteen: the law fixes a status.",
+      "ko": "19세가 되면 성년이 된다. 법이 지위를 정한다."
+     }
+    },
     {
      "uid": "L000944.A2.P2",
      "start": 0,
@@ -1140,6 +1284,32 @@
      "why": {
       "en": "The headquarters has one chief.",
       "ko": "정보본부에 본부장 1명을 둔다."
+     }
+    },
+    {
+     "uid": "L001706.A28",
+     "start": 0,
+     "end": 38,
+     "law": "민법",
+     "article": "제28조",
+     "quote": "실종선고를 받은 자는 전조의 기간이 만료한 때에 사망한 것으로 본다.",
+     "mark": "사망한 것으로 본다",
+     "why": {
+      "en": "Deeming (본다): a person declared missing is treated as dead. Proving they are alive does not by itself undo it; the declaration has to be revoked. IR kind: deeming.",
+      "ko": "\"본다\"(간주): 실종선고를 받은 사람은 사망한 것으로 다룬다. 살아 있다는 증명만으로는 뒤집히지 않고 실종선고를 취소해야 한다. 형식 종류는 간주(deeming)다."
+     }
+    },
+    {
+     "uid": "L001706.A30",
+     "start": 0,
+     "end": 42,
+     "law": "민법",
+     "article": "제30조",
+     "quote": "2인 이상이 동일한 위난으로 사망한 경우에는 동시에 사망한 것으로 추정한다.",
+     "mark": "사망한 것으로 추정한다",
+     "why": {
+      "en": "Presumption (추정한다): victims of one accident are presumed to have died at the same time. Evidence that one died first overturns it. IR kind: presumption.",
+      "ko": "\"추정한다\"(추정): 같은 사고로 죽은 사람은 동시에 죽은 것으로 추정한다. 누가 먼저 죽었다는 증거가 있으면 깨진다. 형식 종류는 추정(presumption)이다."
      }
     }
    ],
@@ -1183,8 +1353,8 @@
     ],
     "violable": "no",
     "text": {
-     "en": "Formal kind: constitutive; deeming, presumption or declaration where the wording asks for it (본다, 추정한다, a statement of purpose). It cannot be violated.",
-     "ko": "형식 종류는 구성 규칙(constitutive)이고, 문장에 따라 간주(deeming), 추정(presumption), 선언(declaration)이 된다. 위반할 수 없다."
+     "en": "Formal kind: constitutive; deeming for \"is deemed\" (본다), which counter-evidence does not undo; presumption for \"is presumed\" (추정한다), a presumption that counter-evidence overturns; declaration for a statement of purpose. None of them can be violated.",
+     "ko": "형식 종류는 효력·지위 규정(constitutive)이고, \"본다\"는 간주(deeming)로 반대 증거가 있어도 뒤집히지 않으며, \"추정한다\"는 추정(presumption)으로 반대 증거가 있으면 깨지고, 목적을 밝히는 문장은 선언(declaration)이 된다. 모두 위반할 수 없다."
     },
     "otherwise": [
      {
@@ -1257,14 +1427,27 @@
    },
    "status": "decided",
    "meaning": {
-    "en": "An amount, period, ratio or count must not exceed a limit.",
-    "ko": "금액, 기간, 비율, 개수가 정해진 한도를 넘어서는 안 된다."
+    "en": "An amount, period, ratio or count must not exceed a limit. Only upper limits are covered: a lower limit or minimum (\"… or more\") is not a bound but a duty or prohibition that carries the number.",
+    "ko": "금액, 기간, 비율, 개수가 정해진 한도를 넘어서는 안 된다. 상한만 여기에 든다. \"…일 이상\", \"…분 이상\" 같은 하한이나 최소 기간은 상한이 아니라 숫자를 담은 의무나 금지로 읽는다."
    },
    "test": {
     "en": "Is the point of the sentence the number that must not be passed?",
     "ko": "문장의 핵심이 넘어서는 안 되는 숫자인가?"
    },
    "applies": [
+    {
+     "uid": "L001872.A50.P1",
+     "start": 0,
+     "end": 38,
+     "law": "근로기준법",
+     "article": "제50조제1항",
+     "quote": "1주 간의 근로시간은 휴게시간을 제외하고 40시간을 초과할 수 없다.",
+     "mark": "초과할 수 없다",
+     "why": {
+      "en": "Working time may not exceed forty hours a week.",
+      "ko": "1주 근로시간은 40시간을 넘을 수 없다."
+     }
+    },
     {
      "uid": "L000603.A46.P2",
      "start": 85,
@@ -1307,6 +1490,20 @@
    ],
    "not_applies": [
     {
+     "uid": "L001872.A54.P1",
+     "start": 0,
+     "end": 69,
+     "law": "근로기준법",
+     "article": "제54조제1항",
+     "quote": "사용자는 근로시간이 4시간인 경우에는 30분 이상, 8시간인 경우에는 1시간 이상의 휴게시간을 근로시간 도중에 주어야 한다.",
+     "mark": "주어야 한다",
+     "why": {
+      "en": "A minimum (\"30 minutes or more\") is not a bound here. The employer must give at least that much, so it is read as a duty that keeps the number.",
+      "ko": "\"30분 이상\" 같은 하한은 여기서 말하는 상한이 아니다. 사용자가 그만큼은 주어야 하므로 숫자를 담은 의무로 읽는다."
+     },
+     "instead": "duty"
+    },
+    {
      "uid": "L001638.A98.P2",
      "start": 0,
      "end": 40,
@@ -1346,6 +1543,13 @@
      "ko": "형식 종류는 그 값을 넘는 것의 금지(prohibition)이며 숫자는 규칙 안에 담는다. 전용 형식은 아직 없다. 한도를 넘긴 쪽이 위반한 것이 된다."
     },
     "otherwise": [
+     {
+      "when": {
+       "en": "The number is a minimum that must be met.",
+       "ko": "지켜야 하는 최소치라면"
+      },
+      "label": "duty"
+     },
      {
       "when": {
        "en": "The number only says what something is, not a ceiling.",
@@ -1417,6 +1621,19 @@
     "ko": "\"그런 일이 생기면\"으로 바꿔 읽어도 뜻이 그대로인가?"
    },
    "applies": [
+    {
+     "uid": "L001444.A71",
+     "start": 0,
+     "end": 70,
+     "law": "대한민국헌법",
+     "article": "제71조",
+     "quote": "대통령이 궐위되거나 사고로 인하여 직무를 수행할 수 없을 때에는 국무총리, 법률이 정한 국무위원의 순서로 그 권한을 대행한다.",
+     "mark": "직무를 수행할 수 없을",
+     "why": {
+      "en": "When the President cannot perform the duties, others act in their place: the words only describe when the substitution applies.",
+      "ko": "대통령이 직무를 수행할 수 없을 때 다른 사람이 대행한다. 이 말은 대행이 시작되는 상황을 가리킬 뿐이다."
+     }
+    },
     {
      "uid": "L001656.A59",
      "start": 0,
@@ -1606,22 +1823,22 @@
     },
     {
      "question": {
-      "en": "May a person concerned apply, appeal, object or inspect before an authority or court?",
-      "ko": "당사자가 기관이나 법원에 신청, 청구, 이의, 열람을 할 수 있다는 것인가?"
+      "en": "May a person demand something from another person, or apply, appeal, object or inspect before an authority or court?",
+      "ko": "상대방에게 무언가를 청구하거나, 기관·법원에 신청, 이의, 열람 등을 할 수 있다는 것인가?"
      },
      "yes": "claim"
     },
     {
      "question": {
-      "en": "May a public body or court set rules, order, grant, pay or otherwise act on others?",
-      "ko": "행정기관이나 법원이 기준을 정하거나, 명하거나, 허가하거나, 지원하는 등 남에게 영향을 주는 일을 할 수 있다는 것인가?"
+      "en": "Does a public body, court or office-holder use official authority to set rules, order, grant, pay or otherwise change others' position?",
+      "ko": "행정기관, 법원, 직위를 가진 사람이 공적 권한으로 기준을 정하거나, 명하거나, 허가·지원하는 등 남의 지위를 바꾸는 것인가?"
      },
      "yes": "power"
     },
     {
      "question": {
-      "en": "Is a person or business allowed to do something, or may another method be used?",
-      "ko": "개인이나 사업자에게 어떤 행위를 허용하거나, 다른 방법을 써도 된다는 것인가?"
+      "en": "Is a person or business allowed to do something (including cancelling, rescinding or ratifying by their own declaration), or may another method be used?",
+      "ko": "개인이나 사업자에게 어떤 행위를 허용하거나(스스로의 의사표시로 취소·해제·추인하는 것 포함), 다른 방법을 써도 된다는 것인가?"
      },
      "yes": "permission"
     }
@@ -1784,8 +2001,8 @@
     "ko": "알려진 빈틈"
    },
    "text": {
-    "en": "\"Deemed\" and \"presumed\". The deeming labels have no place for the difference between 간주 (본다: the law fixes it, and proof to the contrary does not undo it) and 추정 (추정한다: it stands until someone proves otherwise). The difference is carried only by which family of labels a line was sent to, according to its wording.\n\nDraft rows. Only a few rows of the reading table are decided. Every other mapping from a finer label to a reading is provisional and is marked so.\n\nNo dedicated formal form yet for \"no power\", \"no right\" and \"bound\". They are written with the existing kinds (a constitutive rule, or a prohibition of going over the value).\n\nLabels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so the table leaves them without one. The lines were also picked by a script, so the labelled set is not the whole body of statutes.",
-    "ko": "\"본다\"와 \"추정한다\". 간주(본다) 라벨 묶음에는 간주와 추정의 차이를 적을 자리가 없다. 간주는 법이 그렇게 정한 것이어서 반대 사실을 증명해도 뒤집히지 않고, 추정은 반대 증명이 있으면 깨진다. 이 차이는 문장의 표현에 따라 어느 라벨 묶음으로 보냈느냐에만 담겨 있다.\n\n초안 행. 읽기 표에서 결정된 행은 일부뿐이다. 나머지 세부 라벨과 읽기의 대응은 잠정안이며 그렇게 표시했다.\n\n전용 형식이 아직 없는 읽기. 권한 없음(no_power), 청구권 없음(no_right), 상한(bound)은 지금 있는 종류(구성 규칙, 또는 값을 넘는 것의 금지)로 적는다.\n\n읽기를 정하지 않는 라벨. mixed, other, unclear, 기관의 단순 현재형 행위처럼 문장에 따라 의무도 권한도 될 수 있는 라벨은 읽기를 비워 둔다. 또 라벨을 붙인 문장은 스크립트로 골랐으므로 전체 법령을 대표하지 않는다."
+    "en": "\"Deemed\" and \"presumed\". The deeming labels have no place for the difference between 간주 (본다: the law fixes it, and proof to the contrary does not undo it) and 추정 (추정한다: it stands until someone proves otherwise). The difference is carried only by which family of labels a line was sent to, according to its wording.\n\nDraft rows. Only a few rows of the reading table are decided. Every other mapping from a finer label to a reading is provisional and is marked so.\n\nA private person's power to change a legal relation by their own declaration (cancel, rescind, ratify, set off) is classed as permission. The formal kind permission does not say that using it changes the other side's legal position.\n\nNo dedicated formal form yet for \"no power\", \"no right\" and \"bound\". They are written with the existing kinds (a constitutive rule, or a prohibition of going over the value).\n\nLabels that give no reading. Some labels (mixed, other, unclear, a plain act of an office) can be a duty or a power depending on the sentence, so the table leaves them without one. The lines were also picked by a script, so the labelled set is not the whole body of statutes.",
+    "ko": "\"본다\"와 \"추정한다\". 간주(본다) 라벨 묶음에는 간주와 추정의 차이를 적을 자리가 없다. 간주는 법이 그렇게 정한 것이어서 반대 사실을 증명해도 뒤집히지 않고, 추정은 반대 증명이 있으면 깨진다. 이 차이는 문장의 표현에 따라 어느 라벨 묶음으로 보냈느냐에만 담겨 있다.\n\n초안 행. 읽기 표에서 결정된 행은 일부뿐이다. 나머지 세부 라벨과 읽기의 대응은 잠정안이며 그렇게 표시했다.\n\n개인이 스스로의 의사표시로 법률관계를 바꾸는 힘(취소, 해제, 추인, 상계 같은 형성권)은 허용으로 분류한다. 형식 종류인 허용은 그 행사로 상대방의 법적 지위가 달라진다는 점을 나타내지 않는다.\n\n전용 형식이 아직 없는 읽기. 권한 없음(no_power), 청구권 없음(no_right), 상한(bound)은 지금 있는 종류(효력·지위 규정, 또는 값을 넘는 것의 금지)로 적는다.\n\n읽기를 정하지 않는 라벨. mixed, other, unclear, 기관의 단순 현재형 행위처럼 문장에 따라 의무도 권한도 될 수 있는 라벨은 읽기를 비워 둔다. 또 라벨을 붙인 문장은 스크립트로 골랐으므로 전체 법령을 대표하지 않는다."
    }
   }
  ]
