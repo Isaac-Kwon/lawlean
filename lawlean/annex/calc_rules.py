@@ -11,7 +11,8 @@ annex_rules record, never from the query (except `ceiling`, a ceiling the statut
     combine            "heaviest" or "sum" of the lookups "a" and "b"; combine_extra: the case asks for the addition
                        to the heaviest standard, so that rule has to be read
     as                 "day" or "month": the unit of a suspension in the answer (needs the days of a month)
-    ceiling            the statute's maximum, in the unit of the answer
+    ceiling            the statute's maximum, in the unit of the answer; it wins over a looked-up one, and a
+                       difference is reported in `ceilings`
     round              true: cut as the rounding rule says
     unsupported        words: the case needs a rule this calculator does not apply, so it is refused
     holds, not_holds   conditions or exceptions that are true / false in the case: the whole phrase, the id the
@@ -23,7 +24,9 @@ violations, `applies_to` or `sets_aside` (a sentence that begins "…에도 불�
 Where the only obstacle is a condition the query neither states nor answers, the answer is `conditional`: `cases`
 holds the answer under each outcome (at most 4, else refused) and none is a default; if all agree, the value is given
 and the conditions are listed in `not_material`. A ceiling or floor that would not change the answer is listed in
-`open_caps`. A statutory ceiling without `ceiling` refuses and names the article in `needs_ceiling`. Every applied
+`open_caps`. A statutory ceiling is taken from `facts.ceiling`, else from the annex_ceilings rows of the annex
+(lawlean/annex/ceilings.py; of several maxima only the one the looked-up row's legal basis picks); without either the
+query is refused and the article is named in `needs_ceiling`. Each ceiling used is listed in `ceilings`. Every applied
 record is named in `applied` with its sentence and origin (pattern / model).
 
 A rule that is needed and was not read, or a sentence on the same subject that was only partly read, refuses the
@@ -35,6 +38,7 @@ import hashlib
 import re
 from fractions import Fraction
 
+from . import ceilings as statute
 from . import values
 from .calc import Refuse, evaluate, number, resolve, show, show_span, sq
 
@@ -74,8 +78,9 @@ class Branch(Exception):
 
 
 class NeedsCeiling(Refuse):
-    def __init__(self, ref: str) -> None:
-        super().__init__(f"the cap of {ref} is needed and the annex does not state its amount (give facts.ceiling)")
+    def __init__(self, ref: str, why: str = "") -> None:
+        super().__init__(f"the cap of {ref} is needed and the annex does not state its amount (give facts.ceiling)"
+                         + (f"; not looked up: {why}" if why else ""))
         self.ref = ref
 
 
@@ -96,7 +101,7 @@ class Rules:
     """The annex_rules record of one annex (None: there is none, or no annex_rules run was given)."""
 
     def __init__(self, record: dict | None, given: bool, facts: dict | None = None,
-                 assume: dict | None = None) -> None:
+                 assume: dict | None = None, ceilings: dict | None = None) -> None:
         self.record, self.given, self.facts = record, given, facts if isinstance(facts, dict) else {}
         self.applied: list[dict] = []
         self.money = False          # the answer is an amount of money
@@ -104,7 +109,61 @@ class Rules:
         self.open_caps: list[dict] = []     # ceilings and floors left undecided because they change nothing
         self.assume = assume or {}          # {key: bool}: the outcome being computed
         self.words = ""                     # the looked-up words, when the answer is a disposition
+        self.ceilings = ceilings            # {(ref, kind): annex_ceilings row} of the annex; None: not given
+        self.basis: list | None = []        # the legal-basis texts of the looked-up rows; None: one shows none
+        self.used_ceilings: list[dict] = []
+        self.doubts: list[str] = []         # of the ceilings used
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
+
+    def looked_up(self, ref: str, unit: str) -> tuple:
+        """(maximum in `unit` or None, the annex_ceilings row, its candidate, why there is none)."""
+        if self.ceilings is None:
+            return None, None, None, ""
+        period = unit in ("개월", "일")
+        if not period and unit != "원":
+            return None, None, None, f"no ceiling is compared with a value in {unit}"
+        rows = [r for (x, kind), r in self.ceilings.items() if x == ref and (kind == statute.PERIOD) == period]
+        if len(rows) != 1:
+            return None, None, None, "no ceiling row of this kind" if not rows else "maxima of two kinds of penalty"
+        row = rows[0]
+        if row["status"] == "refused":
+            return None, row, None, row["reason"]
+        for (x, kind), other in self.ceilings.items():
+            if x != ref and (kind == statute.PERIOD) == period and other["status"] != "refused" \
+                    and statute.maxima_of(other) != statute.maxima_of(row):
+                return None, row, None, f"the annex also names {x}, with other maxima; which one binds the row is not read"
+        if row["status"] == "per_provision":
+            uids: list[str] = []
+            for text in self.basis or []:
+                got = row.get("basis", {}).get(statute.text_key(text))
+                if not got:
+                    uids = []
+                    break
+                uids += got
+            found = statute.choose(row, uids) if self.basis else None
+            if found is None:
+                listed = ", ".join(f"{c['provision']} {_stated(c)}" for c in row["candidates"][:8])
+                return None, row, None, f"several maxima and the row's legal basis does not pick one: {listed}"
+        else:
+            found = row["candidates"][0]
+        if found.get("formula"):
+            return None, row, found, f"the maximum is relative ({_stated(found)}), not an amount"
+        if not period:
+            return Fraction(found["value"]), row, found, ""
+        got = _amount(found["value"] + found["unit"], unit, self)
+        return got, row, found, "" if got is not None else f"a period in {found['unit']} is not one in {unit}"
+
+    def note_ceiling(self, ref: str, unit: str, given: Fraction | None, got: tuple) -> None:
+        looked, row, found, _ = got
+        top = given if given is not None else looked
+        entry = {"ref": ref, "value": show(top), "unit": unit, "source": "facts" if given is not None else "looked_up",
+                 "looked_up": None if looked is None else show(looked),
+                 "differs": given is not None and looked is not None and given != looked,
+                 "uid": found["uid"] if found else None, "sentence": found["sentence"] if found else None}
+        if entry not in self.used_ceilings:
+            self.used_ceilings.append(entry)
+        if given is None:
+            self.doubts += [d for d in row["doubts"] if d not in self.doubts]
 
     def unread(self) -> list[str]:
         return [s["text"] for s in (self.record or {}).get("segments", []) if s["status"] in ("partial", "none")]
@@ -423,6 +482,12 @@ def _floor(x: tuple, unit: str, before: tuple, rules: Rules) -> tuple:
     return x
 
 
+def _stated(c: dict) -> str:
+    """A candidate maximum of an annex_ceilings row in words."""
+    f = c.get("formula")
+    return f"{f['factor']} of {f['of'] or 'an amount the sentence names'}" if f else f"{c['value']}{c['unit']}"
+
+
 def _left_open(r: dict, open_: list) -> dict:
     return {"kind": r["kind"], "origin": r.get("origin", "pattern"), "source": r.get("source", ""),
             "open": [o[1] if isinstance(o, tuple) else o for o in open_]}
@@ -511,12 +576,14 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         else:
             if not raised:
                 continue
-            if "ceiling" in facts:
-                top = number(facts["ceiling"])
-            elif open_:
-                raise rules.undecided({**r, "kind": "cap"}, open_)
-            else:
-                raise NeedsCeiling(limit["ref"])
+            given = number(facts["ceiling"]) if "ceiling" in facts else None
+            got = rules.looked_up(limit["ref"], unit)
+            top = given if given is not None else got[0]
+            if top is None:
+                if open_:
+                    raise rules.undecided({**r, "kind": "cap"}, open_)
+                raise NeedsCeiling(limit["ref"], got[3])
+            rules.note_ceiling(limit["ref"], unit, given, got)
         if x[1] <= top:                                       # it changes nothing
             if open_:
                 rules.open_caps.append(_left_open(r, open_))
@@ -567,17 +634,20 @@ def _scalar_duration(v: dict):
     return Refuse("the period has months and days; say how many days a month counts"), None
 
 
-def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False) -> dict:
-    """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one."""
+def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
+           ceilings: dict | None = None) -> dict:
+    """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one,
+    `ceilings` the annex_ceilings rows of the annex by (ref, kind)."""
     leaves: list[tuple] = []
 
     def explore(assume: dict, asked: list) -> None:
         out = {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
                "review_candidate": False, "reason": None, "applied": [], "open_caps": [], "unread_rules": 0,
-               "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None}
+               "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
+               "ceilings": []}
         rules = Rules(rule_record, rules_given)
         try:
-            rules = Rules(rule_record, rules_given, query.get("facts"), assume)
+            rules = Rules(rule_record, rules_given, query.get("facts"), assume, ceilings)
             out["unread_rules"] = len(rules.unread())
             if record is None:
                 raise Refuse("annex not in the tables")
@@ -596,6 +666,10 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
         if out["status"] != "refused":
             out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
+            out["ceilings"] = rules.used_ceilings
+            out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts))
+            out["review_candidate"] = out["review_candidate"] or bool(rules.doubts) \
+                or any(c["differs"] for c in rules.used_ceilings)
         leaves.append((asked, out))
 
     try:
@@ -608,7 +682,8 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
 
 def _empty(query: dict) -> dict:
     return {"id": query.get("id"), "annex": query.get("annex"), "review_candidate": False, "unread_rules": 0,
-            "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None}
+            "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None,
+            "ceilings": []}
 
 
 def _together(leaves: list[tuple]) -> dict:
@@ -620,7 +695,7 @@ def _together(leaves: list[tuple]) -> dict:
         if leaf["status"] == "refused":
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
-    gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts")}
+    gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings")}
     for _, leaf in leaves:
         for k, seen in gather.items():
             seen += [x for x in leaf[k] if x not in seen]
@@ -646,6 +721,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         q = {**query, **query["b"]} if name == "b" else query
         got = resolve(record, q)
         rules.actions.append(got["actions"])
+        if rules.ceilings is not None and rules.basis is not None:
+            named = statute.basis_of(record, got["matched"])
+            rules.basis = None if named is None else [*rules.basis, *named]
         out["doubts"] = sorted(set(out["doubts"]) | set(got["doubts"]))
         v, units[name] = got["value"], q.get("unit")
         if q.get("unit") == "susp":
