@@ -83,11 +83,16 @@ def pmap(fn: Callable[[Any], Any], items: Sequence, workers: int = 0, *, initial
         yield from results() if quiet else log.track(results(), total=len(items), desc=f"{desc} ({n} proc)", unit=unit)
         done = True
     finally:
-        procs = list(getattr(ex, "_processes", {}).values())
+        procs = list((getattr(ex, "_processes", None) or {}).values())
+        manager = getattr(ex, "_executor_manager_thread", None)
         ex.shutdown(wait=done, cancel_futures=True)
         if not done:
             for p in procs:
                 if p.is_alive():
                     p.terminate()
+            # The executor's manager thread reaps the workers too. Joining a worker while that thread is between waitpid
+            # and storing the exit code reports a dead worker as running, so let the thread finish first.
+            if manager is not None:
+                manager.join(5)
             for p in procs:
                 p.join(5)
