@@ -258,3 +258,19 @@ def test_up_to_a_period_of_that_share():
 def test_the_whole_name_of_the_new_sanction(name):
     text = f"위반이 되풀이되면 {name}로 한다."
     assert one(text, raw("replacement", text))[0][0]["params"]["to"] == name
+
+
+def test_a_cap_keeps_its_limit_and_its_condition():
+    text = "업무정지인 경우에는 그 기간은 1년을 초과할 수 없다."
+    reading = {"rules": [{"kind": "cap", "number": [], "quote": text, "conditions": ["업무정지인 경우에는"]}]}
+    (got,), _, _ = rules_model.map_sentence(text, reading)
+    assert got["limit"] == {"kind": "fixed", "value": "1년"} and got["conditions"][0]["text"] == "업무정지인 경우에는"
+
+
+@pytest.mark.parametrize("text, what", [
+    ("특정지역의 경우에는 감경할 수 없다.", "no reduction"), ("이 경우에는 줄일 수 없다.", "no reduction"),
+    ("2분의 1 미만으로 줄일 수 없다.", "excluded")])
+def test_no_reduction_is_read_from_the_words(text, what):
+    reading = {"rules": [{"kind": "exclusion", "number": [], "quote": text}]}
+    (got,), _, _ = rules_model.map_sentence(text, reading)
+    assert got["params"]["what"] == what

@@ -351,7 +351,10 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             p["average"] = "yes" if "평균" in m["basis"] else ""
         why = "" if m else "basis not read"
     elif kind == "exclusion":
-        if re.search(r"(?:감경|경감|줄[이일여])[^.]{0,20}?수 없|그렇지 않|그러하지", quote) and re.search(r"체납|미납", text):
+        # "줄일 수 없다" bars the reduction; "…미만으로 줄일 수 없다" is a floor, not a bar
+        barred = re.search(r"(?:(?:감경|경감)(?:할|하여 (?:부과|처분)할)?|줄일|줄여 (?:부과|처분)할) ?수(?:는)? ?없", quote) \
+            and not re.search(r"(?:미만|이하)(?:으?로)", quote)
+        if barred or re.search(r"그렇지 않|그러하지", quote) and re.search(r"체납|미납", text):
             what = "no reduction"
         elif re.search(r"대상에서 (?:제외|뺀)", quote):
             what = "not subject to the table"
@@ -436,8 +439,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
                     limit = {"kind": "sum_of_parts"}
                 elif params.get("ref"):
                     limit = {"kind": "statutory_maximum", "ref": params["ref"]}
-                elif params.get("value") and all("경우에도" in c["text"] for c in conditions):
-                    limit = {"kind": "fixed", "value": params["value"]}       # a conditional ceiling binds no one else
+                elif params.get("value"):
+                    limit = {"kind": "fixed", "value": params["value"]}       # the conditions say whom it binds
             elif ceiling and "상한" in ceiling and _ref(ceiling):
                 limit = {"kind": "statutory_maximum", "ref": _ref(ceiling)}
             elif ceiling and kind not in ("other", "replacement", "floor"):

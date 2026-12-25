@@ -208,6 +208,41 @@ def test_a_clause_read_on_a_sibling_record_holds_for_the_sentence():
     assert with_rules([cap, twice], facts={"not_holds": ["네온사인"]})["value"] == "2000000"
 
 
+def test_a_rule_that_sets_another_aside_needs_its_case():
+    special = rec("reduction", "제3호에도 불구하고 소상공인은 줄일 수 있다.", params=HALF, sets_aside="제3호에도 불구하고")
+    got = with_rules([special], facts={"reduce": True})
+    assert got["status"] == "refused" and "sets aside" in got["reason"]
+    assert with_rules([special], facts={"reduce": True, "holds": ["소상공인"]})["status"] == "range"
+    assert with_rules([special], facts={"reduce": True, "not_holds": ["소상공인"]})["status"] == "refused"
+    assert with_rules([special])["value"] == "2000000"                               # not on the subject
+
+
+def test_a_conditional_cap_is_applied_asked_or_mentioned():
+    def cap(value):
+        return rec("cap", "네온사인의 경우 상한 문장.", params={"value": value}, limit={"kind": "fixed", "value": value},
+                   conditions=[cond("네온사인의 경우")])
+    assert "네온사인" in with_rules([cap("150만원")])["reason"]                          # it could change the answer
+    got = with_rules([cap("500만원")])
+    assert got["value"] == "2000000" and got["open_caps"][0]["open"] == ["네온사인의 경우"]
+    got = with_rules([cap("150만원")], facts={"holds": ["네온사인"]})
+    assert got["value"] == "1500000" and [r["kind"] for r in got["applied"]] == ["cap"]
+    got = with_rules([cap("150만원")], facts={"not_holds": ["네온사인"]})
+    assert got["value"] == "2000000" and not got["open_caps"]
+
+
+@pytest.mark.parametrize("params", [{}, {"value": "정하는 금액"}])
+def test_a_cap_without_a_usable_limit_refuses(params):
+    got = with_rules([rec("cap", "상한을 정한 문장.", params=params)])
+    assert got["status"] == "refused" and "상한을 정한 문장." in got["reason"]
+
+
+def test_a_no_reduction_rule_keeps_the_amount():
+    bar = rec("exclusion", "특정지역은 감경할 수 없다.", params={"what": "no reduction"}, conditions=[cond("특정지역의 경우에는")])
+    less = rec("reduction", params=HALF)
+    got = with_rules([less, bar], facts={"reduce": True, "holds": ["특정지역"]})
+    assert (got["status"], got["value"]) == ("value", "2000000")
+
+
 def test_a_qualifying_record_follows_its_rule():
     less = rec("reduction", params=HALF)
     bar = rec("exclusion", "감경하지 않는 지역 문장 감경할 수 없다.", params={"what": "excluded"}, applies_to=0,

@@ -195,7 +195,9 @@ A rule record with `unparsed` words is never applied; on the subject of a query 
 restates what the query states (several violations, raising, a listed ground of a reduction the query asks for, the
 kind of suspension the looked-up cells state) is recognised by fixed patterns; any other has to be answered in
 `facts.holds` / `facts.not_holds`, or the query refuses and names it. A model record without conditions takes those of
-the other records of its sentence. A ceiling that changes nothing is not asked about. Every applied record is listed in
+the other records of its sentence. A record with `sets_aside` applies only when `facts.holds` names words of its sentence.
+A ceiling with an open condition refuses when it could change the answer and is otherwise listed in `open_caps`; a
+ceiling with no usable limit refuses where the query is on its subject. Every applied record is listed in
 the answer with its sentence and origin (`pattern` / `model`).
 
 Without queries the stage counts the typed cells it can state.

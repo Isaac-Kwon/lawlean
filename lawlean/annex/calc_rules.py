@@ -17,6 +17,10 @@ annex_rules record, never from the query (except `ceiling`, a ceiling the statut
     holds, not_holds   words of a condition or exception of a rule that are true / false in the case
     disposition        the kind of suspension asked about ("업무정지"), where a rule is only for one kind
 
+A record with `sets_aside` (a sentence that begins "…에도 불구하고") is a special rule: it applies only when
+`holds` names words of its sentence. A ceiling whose condition is open and that would not change the answer is listed
+in `open_caps`.
+
 A record with `unparsed` words is never applied. A record with `conditions`, `unless`, a `scope` of several
 violations or `applies_to` applies only when they are met; a condition the query neither states nor answers refuses
 the query and is named. Every applied record is named in `applied` with its sentence and origin (pattern / model).
@@ -60,6 +64,7 @@ class Rules:
         self.applied: list[dict] = []
         self.money = False          # the answer is an amount of money
         self.actions: list = []     # per lookup, the kinds of suspension its cells state
+        self.open_caps: list[dict] = []     # ceilings left undecided because they change nothing
 
     def unread(self) -> list[str]:
         return [s["text"] for s in (self.record or {}).get("segments", []) if s["status"] in ("partial", "none")]
@@ -120,6 +125,13 @@ class Rules:
         return [c for x in (self.record or {}).get("rules", [])
                 if x.get("origin") == "model" and x.get("source") == r.get("source") for c in x.get(key) or []]
 
+    def said(self, text: str) -> bool | None:
+        """Do `holds` / `not_holds` name words of the text?"""
+        flat = sq(text)
+        yes = any(len(sq(w)) > 1 and sq(w) in flat for w in self.facts.get("holds", []))
+        no = any(len(sq(w)) > 1 and sq(w) in flat for w in self.facts.get("not_holds", []))
+        return None if yes == no else yes
+
     def state(self, r: dict, seen: frozenset = frozenset()) -> list[str] | None:
         """None: the record is not about this case. Else its conditions and exceptions the query leaves open."""
         open_: list[str] = []
@@ -135,6 +147,12 @@ class Rules:
                 return None
             if at not in seen and self.state(target, seen | {at}) is None:
                 return None
+        if r.get("sets_aside"):
+            got = self.said(r.get("source", ""))
+            if got is False:
+                return None
+            if got is None:
+                open_.append(f"the case of the rule that sets aside {r['sets_aside']}")
         scope = r.get("scope") or ""
         if scope.startswith("several violations"):
             every_one = scope.removeprefix("several violations").removeprefix(" all ").strip()
@@ -289,30 +307,43 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         if open_ is None:
             continue
         fixed = bool(limit) and limit["kind"] == "fixed"
-        top = _amount(limit["value"], unit, rules) if fixed and (unit == "원" or raised) else None
-        if r.get("unparsed") or not limit:
-            if raised or unit == "원" and (x[1] > top if top is not None else
-                                          bool(re.search(r"\d ?[천백만억]* ?원", r.get("source", "")))):
-                raise rules.partial({**r, "unparsed": r.get("unparsed") or "no ceiling"})
+        kind_known = fixed and values.atom(limit["value"]) is not None
+        top = _amount(limit["value"], unit, rules) if kind_known and (unit == "원" or raised) else None
+        on_subject = raised or unit == "원"
+        if not limit or fixed and not kind_known:             # no usable limit: never skipped
+            if on_subject:
+                raise rules.partial({**r, "unparsed": r.get("unparsed") or "no usable limit"})
+            continue
+        if r.get("unparsed"):
+            if raised or unit == "원" and top is not None and x[1] > top:
+                raise rules.partial(r)
             continue
         if fixed:
-            if not (unit == "원" or raised):
+            if not on_subject:
                 continue
-            if top is None:
+            if top is None:                                   # a ceiling on another kind of quantity
                 if raised:
                     raise Refuse(f"the cap '{limit['value']}' cannot be read in {unit}")
                 continue
-            if x[1] <= top:
-                continue                             # it changes nothing, so its conditions do not matter
-        elif not raised:
+        else:
+            if not raised:
+                continue
+            if "ceiling" in facts:
+                top = number(facts["ceiling"])
+            elif open_:
+                raise rules.undecided({**r, "kind": "cap"}, open_)
+            else:
+                raise Refuse(f"the cap of {limit['ref']} is needed and the annex does not state its amount "
+                             "(give facts.ceiling)")
+        if x[1] <= top:                                       # it changes nothing
+            if open_:
+                rules.open_caps.append({"origin": r.get("origin", "pattern"), "source": r.get("source", ""),
+                                        "open": open_})
+            elif not fixed:
+                rules.use(r)
             continue
         if open_:
             raise rules.undecided({**r, "kind": "cap"}, open_)
-        if not fixed:
-            if "ceiling" not in facts:
-                raise Refuse(f"the cap of {limit['ref']} is needed and the annex does not state its amount "
-                             "(give facts.ceiling)")
-            top = number(facts["ceiling"])
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
     return x
@@ -358,7 +389,8 @@ def _scalar_duration(v: dict):
 def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False) -> dict:
     """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one."""
     out = {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
-           "review_candidate": False, "reason": None, "applied": [], "unread_rules": 0, "doubts": []}
+           "review_candidate": False, "reason": None, "applied": [], "open_caps": [], "unread_rules": 0,
+           "doubts": []}
     rules = Rules(rule_record, rules_given)
     try:
         rules = Rules(rule_record, rules_given, query.get("facts"))
@@ -368,6 +400,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         _answer(query, record, rules, out)
     except Refuse as e:
         out.update(status="refused", value=None, reason=str(e))
+    out["open_caps"] = rules.open_caps if out["status"] != "refused" else []
     out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
     return out
 
@@ -426,13 +459,13 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     if reduce:
         barred = rules.excluded(r"감경|줄[이여일]")
         for r in barred:
-            if r["params"].get("what") != "no reduction" or not facts.get("arrears"):
+            stated = rules.clauses(r, "conditions") or r.get("sets_aside")
+            if r["params"].get("what") != "no reduction" or not stated:
                 raise Refuse(f"an exclusion of the reduction applies: \"{r.get('source', '')[:120]}\"")
             rules.use(r)
-        if facts.get("arrears"):
-            if not barred:
-                raise Refuse("whether arrears block the reduction is not read")
-            reduce = False
+            reduce = False                     # the case it names holds: the table's amount stays
+        if facts.get("arrears") and not barred:
+            raise Refuse("whether arrears block the reduction is not read")
     if reduce:
         rules.check_read("reduction")
         f = rules.fraction("reduction", rules.usable("reduction", _states_fraction), ground)

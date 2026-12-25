@@ -51,7 +51,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
     except Exception as e:      # noqa: BLE001
         return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
-                "applied": [], "unread_rules": 0, "doubts": []}
+                "applied": [], "open_caps": [], "unread_rules": 0, "doubts": []}
 
 
 def coverage(record: dict) -> Counter:
