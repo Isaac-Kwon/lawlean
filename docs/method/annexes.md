@@ -9,6 +9,7 @@ pinned annex readable and its tables usable in calculations. They are rule-based
 | `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
 | `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
 | `annex_rules` | `scripts/annex_rules.py` | `annex_rules.jsonl`: rules read from 일반기준 and 비고, and the sentences not read |
+| `annex_calc` | `scripts/annex_calc.py` | `calc_answers.jsonl`: each query answered with a value, a range or a refusal with its reason |
 | `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
 
 ## Identity and matching
@@ -127,6 +128,24 @@ A record whose `unparsed` is not empty is partial, although its own sentence was
 A skipped number in a list also makes the rule partial.
 So does a proviso (다만), or a limit (이 경우), on a sentence of the same item that was not read.
 
+Records carry `origin`: `pattern` or `model`. With `--reading` the stage takes finished model readings of the
+sentences the patterns left unread (`lawlean/annex/rules_model.py`; no model is called by the stage). A sentence read in
+full by the patterns keeps the pattern records only. A model record also names `run`, `sentence_id` and `quote`; its
+parameters are read from the Korean words of the quote, never from the model's English summary. It is refused when its
+kind is unknown, a number it lists is not in the sentence, or a phrase is not copied from the sentence. It is partial
+when the reading leaves words out (`left`), a 경우/때 or 제외 clause of the sentence is held by no condition, exception,
+limit or `left`, another record of the sentence was refused, a parameter cannot be read, the list of grounds is
+incomplete, or it qualifies a sentence that was not read. Kinds `replacement` (`from`, `to`, `value`) and `base_amount`
+(`of`, `basis`, `years`) come only from readings; `other` is quoted text (`params.text`) and is never computed. A model
+record has no `slot`.
+
+A number parameter has to stand in the record's own `quote`; a fraction shared by one coordination (2분의 1 범위에서
+가중하거나 감경) belongs to both. An amount followed by 이하, 이내, 범위 or 까지 is `up_to`; an `exact` amount in words
+that have one of these elsewhere is partial. A replacement by a range has `min`, `max` and `mode: range`. A reduction,
+aggravation or replacement with a number that reaches no parameter is partial. "X에도 불구하고" sets X aside and is
+never a `reference`; the other records of
+that sentence name it in `sets_aside`.
+
 `slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the
@@ -160,3 +179,31 @@ Known structural limits (each seen in a read or a lookup; no general rule found)
 - Amounts inside sentences are not typed (`L006037.T2`).
 - Borders are not read: cells whose borders are hidden to look merged stay separate and empty (`L007079.T28`, the
   30 points printed beside items 8 to 12).
+
+## Lookups and calculations (`annex_calc`)
+
+`lawlean/annex/calc.py` turns typed cells into lookups; `calc_rules.py` applies the general rules that `annex_rules`
+read. It takes an `annex_tables` run, optionally an `annex_rules` run, and a file of queries (the format is in the two
+module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
+the query does not fix, a rule that is needed and was not read, or a sentence on the same subject that was only partly
+read. A rule's amount or fraction is taken from the annex record only; the one exception is `facts.ceiling`, the
+statutory maximum that annexes name by article and do not state. Answers that involve discretion are marked
+`review_candidate`.
+
+A rule record with `unparsed` words is never applied; on the subject of a query it refuses and is quoted. A record with
+`conditions`, `unless`, a scope of several violations or `applies_to` applies only when they are met. A condition that
+restates what the query states (several violations, raising, a listed ground of a reduction the query asks for, the
+kind of suspension the looked-up cells state) is recognised by fixed patterns; any other has to be answered in
+`facts.holds` / `facts.not_holds`, or the query refuses and names it. A model record without conditions takes those of
+the other records of its sentence. A record with `sets_aside` applies only when `facts.holds` names words of its sentence.
+A ceiling with an open condition refuses when it could change the answer and is otherwise listed in `open_caps`; a
+ceiling with no usable limit refuses where the query is on its subject. Every applied record is listed in
+the answer with its sentence and origin (`pattern` / `model`).
+
+Without queries the stage counts the typed cells it can state.
+
+The lookup is the rule of `Lawlean.Effect.Table.lookup` (`lean/Lawlean/Effect.lean`) written again in Python; no
+proof connects the two.
+
+`python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl] [--no-ceiling]` runs the benchmark fixture
+(`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).

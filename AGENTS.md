@@ -8,7 +8,7 @@ Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sy
 |---|---|
 | `lawlean/` | python package, by subpackage: `corpus/` (`parse.py` markdown parser, `ids.py`, `corpora.py`, `slots.py` deterministic norm segmentation, `history.py` git version chain, `precedent_refs.py`), `graph/` (`refs.py` references/definitions, `order.py`, `closure.py`, `citations.py`, `legal.py`), `llm/` (`claude.py` / `ollama.py` / `pool.py` backends, `store.py` LLM packets, `irfmt.py`, `categories.py`, `runlog.py`), `lean/` (`symir.py` sym formula parser/validator → Lean, `defects.py` + `checklean.py` defect catalogue and Python↔Lean cross-check, `propfm.py`), `nlp/` (`actions.py`, `decompose.py`, clause split), `quality/`, `platform/` (config, runs, stages, catalog; `log.py`, `tui.py`, `interrupt.py`, `watchdog.py`), `leangen/`, `llmops/`, `export/`, `cli/`, `daemon/` |
 | `scripts/` | numbered stages. Rule-based: 01–03g, 06, 07, 09–12. Current LLM path: `13_sym_run.py` → 14 → 15 → 16, checks `17_check.py`, closure `18_closure.py`, batch tools `17_batch_fetch.py`, `18_batch_stats.py`. Legacy LLM path: `04_llm_batch.py`, `05_lean_check.py`. Numbers 17/18 are duplicated (known; a stage registry will replace numbering). |
-| `lean/` | Lake project, Lean **v4.36.0**. `Lawlean/{Core,Legal,Sym,Check,Base}.lean`, `Base/` (six base codes), `Examples/` |
+| `lean/` | Lake project, Lean **v4.36.0**. `Lawlean/{Core,Legal,Sym,Effect,Check,Base}.lean` (`Effect/`: effect slot proofs and agreement with Sym), `Base/` (six base codes), `Examples/` |
 | `prompts/` | Korean prompts (the model reads Korean statutes) + JSON schemas |
 | `gold/` | human-labelled answers for evaluation |
 | `vocab/` | base vocabulary lists |

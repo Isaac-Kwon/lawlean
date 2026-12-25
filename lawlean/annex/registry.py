@@ -47,7 +47,8 @@ RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "steps/")
 L02 = "02_build_graph"
 ART.update({"annex_fetch": ("annex_fetch.json",), "annex_text": ("annexes.jsonl",) + RESULT,
             "annex_tables": ("annex_tables.jsonl",) + RESULT,
-            "annex_rules": ("annex_rules.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
+            "annex_rules": ("annex_rules.jsonl", "model_checks.jsonl", "model_controls.jsonl") + RESULT,
+            "annex_calc": ("calc_answers.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
 _TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the pinned links.",
                          "고정 말뭉치 별표 가운데 수집본에 없는 파일을 고정 링크에서 받은 결과."),
          "annex_text": ("Every pinned annex with its article, source file, paragraphs and tables.",
@@ -56,6 +57,8 @@ _TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the 
                           "별표의 표: 머리행, 행 키, 정확한 값, 단위, 범위, 일반기준·비고."),
          "annex_rules": ("Rules read from the general rules and remarks of the annexes by fixed patterns, unread text kept.",
                          "별표의 일반기준·비고에서 정해진 패턴으로 읽은 규칙과 읽지 못한 문장."),
+         "annex_calc": ("Queries answered from the annex tables and general rules: a value, a range or a refusal with its reason.",
+                        "별표의 표와 일반기준으로 질의에 답한 결과: 값, 범위, 또는 이유를 적은 거절."),
          "annex_check": ("A seeded sample of typed annex cells to check against the files.",
                          "원본과 대조할 타입 붙인 별표 칸의 시드 표본.")}
 DOC.update(_TEXT)
@@ -64,6 +67,7 @@ STAGE_COMMANDS.update({sid: ("analysis", sid.replace("_", "-")) for sid in _TEXT
 RUN_DIR_PARAMS.update({"annex_text": ("snapshot",)})
 FILES_PARAM = PARAMS["files"]
 AX_PARAMS = {
+    "queries": {"type": "string", "description": "Queries file (JSON lines) to answer from the annex tables; without it the cells are counted."},
     "workers": {"type": "integer", "minimum": 1, "description": "Reader processes (default: up to 8)."},
     "annexes": {"type": "integer", "minimum": 1, "description": "Annexes to sample (default 60)."},
     "cells": {"type": "integer", "minimum": 1, "description": "Typed value cells per sampled annex (default 5)."},
@@ -74,6 +78,8 @@ AX_PARAMS = {
     "limit": {"type": "integer", "minimum": 0, "description": "Stop after this many requests (0: all)."},
     "retries": {"type": "integer", "minimum": 0, "description": "How many times a failed request is tried again."},
     "retry_failed": {"type": "boolean", "description": "Ask again for items that failed for a permanent cause."},
+    "reading": {"type": "array", "items": {"type": "string"},
+                "description": "Run ids of model readings of unread annex sentences whose records are added."},
 }
 
 # script options the stages fill or do not use, with the reason (read by lawlean/platform/parity.py)
@@ -82,6 +88,7 @@ MANAGED = {
                     "--no-tui": "runs never draw a TUI (--plain is passed by the stage)"},
     "annex_tables": {"--snapshot": "reads annexes.jsonl only, no cache file"},
     "annex_rules": {"--snapshot": "reads annex_tables.jsonl and annexes.jsonl only, no cache file"},
+    "annex_calc": {"--snapshot": "reads annex_tables.jsonl, annex_rules.jsonl and the queries file, no cache answer"},
     "annex_check": {"--snapshot": "reads the annex files the input rows name, no cache answer",
                     "--laws": "the sample is drawn from the input rows; narrow the annex_tables run instead",
                     "--sample": "the sample size is set with annexes and cells"},
@@ -96,6 +103,7 @@ def _ax_stages(Stage, In, Out) -> list:
     common = ["--cache", "{data_dir}/collection/lawgo-api", "--dest", "{work_dir}", "--runs", "{runs_dir}", "--plain"]
     scope = {p: PARAMS[p] for p in ("laws", "sample")}
     text = {"files": FILES_PARAM, "workers": AX_PARAMS["workers"], **scope, "snapshot": PARAMS["snapshot"]}
+    calc = {"queries": AX_PARAMS["queries"], **scope}
     check = {"files": FILES_PARAM, "annexes": AX_PARAMS["annexes"], "cells": AX_PARAMS["cells"]}
     fetch = {"workers": AX_PARAMS["fetch_workers"], "gap": AX_PARAMS["gap"], "limit": AX_PARAMS["limit"],
              "retries": AX_PARAMS["retries"]}
@@ -116,9 +124,15 @@ def _ax_stages(Stage, In, Out) -> list:
               inputs=[In("annex_text", "annex_text")], outputs=[Out("annex_tables"), Out("view", optional=True)],
               params=scope),
         Stage("annex_rules", "Rules of the annexes' general rules and remarks", "annex_rules.py",
-              ["--tables", "{work_dir}", "--text", "{work_dir}", "--units", "{work_dir}", *common, *_opt(scope)],
+              ["--tables", "{work_dir}", "--text", "{work_dir}", "--units", "{work_dir}", *common,
+               *_opt({**scope, "reading": AX_PARAMS["reading"]})],
               inputs=[In("annex_tables", "annex_tables"), In("annex_text", "annex_text")],
-              outputs=[Out("annex_rules"), Out("view", optional=True)], params=scope),
+              outputs=[Out("annex_rules"), Out("view", optional=True)],
+              params={**scope, "reading": AX_PARAMS["reading"]}),
+        Stage("annex_calc", "Lookups and calculations on the annex tables", "annex_calc.py",
+              ["--tables", "{work_dir}", "--rules", "{work_dir}", "--units", "{work_dir}", *common, *_opt(calc)],
+              inputs=[In("annex_tables", "annex_tables"), In("annex_rules", "annex_rules", False)],
+              outputs=[Out("annex_calc"), Out("view", optional=True)], params=calc),
         Stage("annex_check", "Sampled annex cells for checking", "annex_check.py",
               ["--tables", "{work_dir}", "--units", "{work_dir}", *common, *_opt(check)],
               inputs=[In("annex_tables", "annex_tables")], outputs=[Out("annex_check"), Out("view", optional=True)],
