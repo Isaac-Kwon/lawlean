@@ -78,6 +78,11 @@ def test_a_rewritten_connective_takes_the_shared_class(sentence, cls):
     assert decompose(sentence)[0]["mod"] == cls
 
 
+def test_final_negation_survives_noun_expansion():
+    cs = decompose("장구를 지급ㆍ착용하게 하는 등으로 조치를 한 경우에는 그렇지 않다.")
+    assert [c["mod"] for c in cs] == ["negation"] * len(cs)
+
+
 def test_own_negation_stays():
     assert decompose("그 경우에는 그렇지 않다.")[-1]["mod"] == "negation"
     assert decompose("장관은 수당을 지급하지 않으며 여비를 지급할 수 있다.")[0]["mod"] == "negation"

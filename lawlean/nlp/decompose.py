@@ -291,11 +291,13 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
             cur += 1
     raw.append((body[cur:].strip(" ,"), "last"))
     parts: list[tuple[str, str]] = []
+    rewritten: list[bool] = []      # per part: its ending was written by _finalize, the sentence has a connective there
     for txt, conj in raw:
         fin = _finalize(txt) if conj != "last" else txt
         ex = _expand_nouns(fin)
         for k, (t, cj) in enumerate(ex):
             parts.append((t, cj if cj != "last" else conj))
+            rewritten.append(conj != "last")
     out = []
     last_mod = None
     lem_last = lemma(parts[-1][0]) if parts else None
@@ -310,7 +312,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         r = lemma(t)
         shared = []
         mod = r[2] if r else "?"
-        if conj != "last" and t.rstrip(" .").endswith("않다"):
+        if rewritten[i] and t.rstrip(" .").endswith("않다"):
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
         if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq"):
             mod = last_mod
