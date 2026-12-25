@@ -200,10 +200,11 @@ def test_a_number_that_reaches_no_parameter_is_partial(kind, text):
     assert one(text, raw(kind, text, ["3 months"]))[0][0]["_note"]
 
 
-def test_setting_a_provision_aside_is_not_a_reference():
-    text = "제1호에도 불구하고 따로 계산한다."
-    records, _, refused = one(text, raw("reference", "제1호에도 불구하고"), raw("other", "따로 계산한다"))
-    assert [r["kind"] for r in records] == ["other"] and records[0]["sets_aside"] == "제1호에도 불구하고"
+@pytest.mark.parametrize("named", ["제1호", "제1호와 제2호", "제1호 및 제3호"])
+def test_setting_a_provision_aside_is_not_a_reference(named):
+    text = f"{named}에도 불구하고 따로 계산한다."
+    records, _, refused = one(text, raw("reference", f"{named}에도 불구하고"), raw("other", "따로 계산한다"))
+    assert [r["kind"] for r in records] == ["other"] and records[0]["sets_aside"] == f"{named}에도 불구하고"
     assert refused[0]["check"] == "derogation"
 
 

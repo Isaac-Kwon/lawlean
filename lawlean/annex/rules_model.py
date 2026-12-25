@@ -149,7 +149,8 @@ _HEAVIEST = (r"(?<!가)(?:무거운|중한|높은|큰|많은|긴) ?(?:[가-힣]{
 
 
 # "X에도 불구하고" sets X aside: the opposite of a reference to it
-_DEROGATION = re.compile(r"(?:" + rules.REF + r")(?:\([^()]*\))?(?:의 규정)?(?:에도|에) ?불구하고")
+_DEROGATION = re.compile(r"(?:" + rules.REF + r")(?:(?:와|과) ?(?:" + rules.REF + r"))*(?:\([^()]*\))?(?:의 규정)?"
+                         r"(?:에도|에) ?불구하고")
 
 
 def _actor(text: str) -> str:
