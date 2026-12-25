@@ -36,8 +36,8 @@ class Plan:
 
 # (name, ending of the labelled words, its replacement). The first that matches the end of the span is used.
 ENDING_SWAPS = (
-    ("cannot>may", r"수 없다", "수 있다"),
-    ("may>cannot", r"수 있다", "수 없다"),
+    ("cannot>may", r"수 없([가-힣]{0,3})", r"수 있\1"),
+    ("may>cannot", r"수 있([가-힣]{0,3})", r"수 없\1"),
     ("prohibition>may", r"(?:하여|해)서는\s*아니\s*된다", "할 수 있다"),
     ("obligation>may", r"(?:하여|해)야\s*한다", "할 수 있다"),
     ("presumption>deeming", r"것으로 추정한다", "것으로 본다"),
@@ -54,7 +54,7 @@ def swap_ending(span: str) -> tuple[str, str] | None:
     for name, pattern, repl in ENDING_SWAPS:
         m = re.search(f"(?:{pattern})$", span)
         if m:
-            return name, span[:m.start()] + repl
+            return name, span[:m.start()] + m.expand(repl)
     return None
 
 

@@ -67,6 +67,7 @@ def test_copies_are_not_sampled(tmp_path):
 def test_minimal_pairs():
     assert packets.swap_ending("신고하여야 한다") == ("obligation>may", "신고할 수 있다")
     assert packets.swap_ending("할 수 없다") == ("cannot>may", "할 수 있다")
+    assert packets.swap_ending("할 수 없는") == ("cannot>may", "할 수 있는")
     assert packets.swap_ending("그러하다") is None
     m = packets.mutate(("누구든지 ", "할 수 없다", "."), {"clause": "누구든지 할 수 없다.", "subject": "누구든지"}, "sense", "bearer")
     assert m["field"] == "actor" and m["parts"][0] == "국토교통부장관은 " and "subject" not in m["fields"]

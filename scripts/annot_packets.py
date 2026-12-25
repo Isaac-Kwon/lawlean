@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mutants", type=int, default=d.mutants, help="minimal pairs per codebook (ending or bearer swapped)")
     ap.add_argument("--seed", type=int, default=d.seed, help="seed of the sample")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="corpus parsing processes (1 = in this process)")
+    ap.add_argument("--replaces", help="run id of an earlier packet run this one replaces (recorded in the manifest)")
     a = ap.parse_args(argv)
     if not 0 <= a.control_share < 1:
         raise SystemExit("--control-share must be in [0, 1)")
@@ -80,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             out_packets, keys, summary = packets.build(lines, sentences, plan)
         params = {"command": cli.command("annot_packets.py", argv), "store": path.name, "seed": a.seed,
                   "adjudicate": a.adjudicate or "", "per_class": a.per_class, "ablate": a.ablate, "mutants": a.mutants,
-                  "control_share": a.control_share, "packet_size": a.packet_size}
+                  "control_share": a.control_share, "packet_size": a.packet_size, "replaces": a.replaces or ""}
         with cli.output(ws, STAGE, a.out_dir, params, set(st.files) | set(files) | set(extra)) as out:
             for n, (name, rows) in enumerate(sorted(out_packets.items()), 1):
                 atomicio.write_jsonl(out.path(f"packets/{name}.jsonl"), rows)

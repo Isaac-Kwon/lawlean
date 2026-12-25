@@ -1680,6 +1680,7 @@ KO.update({
     'sample lines repeated without the script hints, over all codebooks': '스크립트 힌트 없이 다시 내는 표본 줄 수(모든 코드북 합계).',
     'minimal pairs per codebook (ending or bearer swapped)': '코드북마다 만드는 최소 대립쌍 수(어미나 주체를 바꿈).',
     'seed of the sample': '표본의 시드.',
+    'run id of an earlier packet run this one replaces (recorded in the manifest)': '이 실행이 대체하는 이전 묶음 실행의 id. 매니페스트에 기록됩니다.',
     'an annot_packets run (repeatable)': 'annot_packets 실행을 지정합니다(여러 번 가능).',
     'a directory of label files (repeatable)': '라벨 파일 디렉터리를 지정합니다(여러 번 가능).',
     'model of label files that have no meta file': '메타 파일이 없는 라벨 파일의 모델 이름.',
