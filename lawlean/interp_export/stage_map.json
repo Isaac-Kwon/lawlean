@@ -483,6 +483,10 @@
       "scope": "out",
       "reason": "deterministic or other analysis"
     },
+    "annex_ceilings": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
     "annex_calc": {
       "scope": "out",
       "reason": "deterministic or other analysis"

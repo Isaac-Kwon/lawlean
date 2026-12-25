@@ -41,6 +41,21 @@
     "analysis.annex-calc"
    ]
   },
+  "annex_ceilings": {
+   "desc": "The statutory maximum behind every article reference of the annex general rules, with its sentence, or why not.",
+   "desc_ko": "별표의 일반기준이 조문으로만 가리키는 법정 상한과 근거 문장, 또는 확정하지 못한 이유.",
+   "paths": [
+    "annex_ceilings.jsonl",
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-ceilings"
+   ]
+  },
   "annex_check": {
    "desc": "A seeded sample of typed annex cells to check against the files.",
    "desc_ko": "원본과 대조할 타입 붙인 별표 칸의 시드 표본.",
@@ -1422,6 +1437,7 @@
    ],
    "producers": [
     "analysis.annex-calc",
+    "analysis.annex-ceilings",
     "analysis.annex-check",
     "analysis.annex-ordinance-fines",
     "analysis.annex-rules",
@@ -1561,6 +1577,17 @@
   {
    "artifacts": [
     {
+     "artifact": "annex_ceilings",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.annex-ceilings",
+   "to": "analysis.annex-calc"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": null,
      "option": "--findings",
      "required": false
@@ -1583,6 +1610,17 @@
   {
    "artifacts": [
     {
+     "artifact": "annex_rules",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-rules",
+   "to": "analysis.annex-ceilings"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "annex_tables",
      "option": "--input-run",
      "required": true
@@ -1590,6 +1628,17 @@
    ],
    "from": "analysis.annex-tables",
    "to": "analysis.annex-calc"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_tables",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-tables",
+   "to": "analysis.annex-ceilings"
   },
   {
    "artifacts": [
@@ -1969,6 +2018,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.annex-ceilings"
   },
   {
    "artifacts": [
@@ -7942,6 +8007,15 @@
      "option": "--input-run",
      "required": false,
      "self": false
+    },
+    {
+     "artifact": "annex_ceilings",
+     "from": [
+      "analysis.annex-ceilings"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
     }
    ],
    "kind": "stage",
@@ -7981,6 +8055,105 @@
    "summary": "Lookups and calculations on the annex tables",
    "summary_ko": "별표의 표와 일반기준으로 질의에 값, 범위 또는 거절 이유를 답하기",
    "target": "annex_calc"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-ceilings",
+   "inputs": [
+    {
+     "artifact": "annex_rules",
+     "from": [
+      "analysis.annex-rules"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "annex_tables",
+     "from": [
+      "analysis.annex-tables"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-ceilings",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_ceilings",
+     "optional": false,
+     "paths": [
+      "annex_ceilings.jsonl",
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Statutory maxima named by the annexes",
+   "summary_ko": "별표의 일반기준이 조문으로만 가리키는 법정 상한을 근거 문장과 함께 조문에서 읽기",
+   "target": "annex_ceilings"
   },
   {
    "env": [

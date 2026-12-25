@@ -370,7 +370,7 @@ def resolve(record: dict, query: dict) -> dict:
         elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
             facts[name] = v
     doubts = sorted({d for _, _, dd in match for d in (dd or [])})
-    out = {"doubts": doubts, "table": ti,
+    out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every],
            "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"})}
     ref = f"{record['id']}#{ti}"
 
