@@ -2136,6 +2136,1375 @@
      ]
     }
    ]
+  },
+  {
+   "id": "hs2c-other",
+   "title": {
+    "en": "Kinds of other \"할 수 없다\"",
+    "ko": "그 밖의 \"할 수 없다\"의 갈래"
+   },
+   "intro": {
+    "en": "The \"cannot\" phrases that are not a plain ban or denial, sorted by what they do: trigger another rule, set a ceiling, describe a class, quote text.",
+    "ko": "금지나 부정이 아니라고 본 \"할 수 없다\"를 하는 일에 따라 나눈 것이다. 다른 규칙을 작동시키는 조건, 상한, 부류의 설명, 인용 등이 있다."
+   },
+   "labels": [
+    {
+     "id": "hs2c-other/fallback_inability",
+     "name": {
+      "en": "Substitute when the normal way fails",
+      "ko": "원래 방법이 안 될 때의 대체"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The normal route is impossible, so a substitute applies.",
+      "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+     },
+     "test": {
+      "en": "Does something else happen instead?",
+      "ko": "못 하는 대신 다른 일이 일어나는가?"
+     },
+     "applies": [
+      {
+       "uid": "L012437.A21.P5",
+       "start": 48,
+       "end": 92,
+       "law": "방위산업기술 보호법",
+       "article": "제21조제5항",
+       "quote": "다만, 그 재산의 전부 또는 일부를 몰수할 수 없는 때에는 그 가액을 추징한다.",
+       "mark": "몰수할 수 없는",
+       "why": {
+        "en": "If property cannot be confiscated, its value is collected instead.",
+        "ko": "몰수할 수 없으면 그 값을 추징한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001623.A238_2.P2",
+       "start": 108,
+       "end": 153,
+       "law": "군사법원법",
+       "article": "제238조의2제2항",
+       "quote": "다만, 피의자가 도주하는 등의 사유로 심문할 수 없는 경우에는 그러하지 아니하다.",
+       "mark": "심문할 수 없는",
+       "why": {
+        "en": "Here the duty simply drops and nothing replaces it.",
+        "ko": "여기서는 대신하는 것 없이 적용이 빠진다."
+       },
+       "instead": "hs2c-other/excuse_for_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A fact in another rule's condition; no rule of its own.",
+       "ko": "다른 규칙의 조건이 되는 사실이며 독립한 규범이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Inability removes a duty, sanction or time bar, and nothing is put in its place.",
+         "ko": "할 수 없었다는 사정으로 의무, 제재, 기간 제한이 빠지고 대신하는 것이 없다."
+        },
+        "label": "hs2c-other/excuse_for_inability"
+       },
+       {
+        "when": {
+         "en": "A fact, person, address or value cannot be found out or computed.",
+         "ko": "사실, 사람, 주소, 값을 알거나 계산할 수 없다."
+        },
+        "label": "hs2c-other/unknown_or_unascertainable"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/excuse_for_inability",
+      "hs2c-other/unknown_or_unascertainable"
+     ]
+    },
+    {
+     "id": "hs2c-other/officeholder_incapacity",
+     "name": {
+      "en": "Office-holder cannot act",
+      "ko": "직위자의 직무수행 불가"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A person holding an office cannot do the job, so a deputy acts or the person is replaced.",
+      "ko": "직위를 가진 사람이 직무를 할 수 없어 다른 사람이 대행하거나 교체한다."
+     },
+     "test": {
+      "en": "Is it an office's duties that cannot be done?",
+      "ko": "못 하는 것이 직위의 직무인가?"
+     },
+     "applies": [
+      {
+       "uid": "L003238.A3_3.P5",
+       "start": 0,
+       "end": 52,
+       "law": "농업기계화 촉진법 시행령",
+       "article": "제3조의3제5항",
+       "quote": "심의회 위원장이 부득이한 사유로 직무를 수행할 수 없을 때에는 부위원장이 그 직무를 대행한다.",
+       "mark": "수행할 수 없을",
+       "why": {
+        "en": "The vice-chair acts when the chair cannot.",
+        "ko": "위원장이 직무를 수행할 수 없으면 부위원장이 대행한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000183.A14.P3",
+       "start": 0,
+       "end": 104,
+       "law": "모자보건법",
+       "article": "제14조제3항",
+       "quote": "제1항의 경우 본인이나 배우자가 심신장애로 의사표시를 할 수 없을 때에는 그 친권자나 후견인의 동의로, 친권자나 후견인이 없을 때에는 부양의무자의 동의로 각각 그 동의를 갈음할 수 있다.",
+       "mark": "할 수 없을",
+       "why": {
+        "en": "A private person cannot express intent; no office is involved.",
+        "ko": "개인이 의사표시를 못 하는 경우이고 직위와 관계없다."
+       },
+       "instead": "hs2c-other/personal_incapacity"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition, not a rule; that the deputy acts is a separate clause.",
+       "ko": "조건일 뿐이며, 대행한다는 규칙은 다른 부분에 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person cannot act because of something in the person: illness, disability, death, age.",
+         "ko": "질병, 장애, 사망, 연령처럼 그 사람의 사정으로 할 수 없다."
+        },
+        "label": "hs2c-other/personal_incapacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/personal_incapacity"
+     ]
+    },
+    {
+     "id": "hs2c-other/personal_incapacity",
+     "name": {
+      "en": "Cause in the person",
+      "ko": "개인 사정에 의한 불가"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A person cannot act because of something in the person: illness, disability, death, age.",
+      "ko": "질병, 장애, 사망, 연령처럼 그 사람의 사정으로 할 수 없다."
+     },
+     "test": {
+      "en": "Is the reason something about the person?",
+      "ko": "못 하는 까닭이 그 사람 자신의 사정인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000183.A14.P3",
+       "start": 0,
+       "end": 104,
+       "law": "모자보건법",
+       "article": "제14조제3항",
+       "quote": "제1항의 경우 본인이나 배우자가 심신장애로 의사표시를 할 수 없을 때에는 그 친권자나 후견인의 동의로, 친권자나 후견인이 없을 때에는 부양의무자의 동의로 각각 그 동의를 갈음할 수 있다.",
+       "mark": "할 수 없을",
+       "why": {
+        "en": "A mental or physical disability prevents giving consent.",
+        "ko": "심신장애로 의사표시를 할 수 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010951.A4.P2",
+       "start": 0,
+       "end": 54,
+       "law": "헌법재판소 정보화심의위원회 규칙",
+       "article": "제4조제2항",
+       "quote": "위원장이 부득이한 사유로 직무를 수행할 수 없을 때에는 사무처장이 지정한 위원이 직무를 대행한다.",
+       "mark": "수행할 수 없을",
+       "why": {
+        "en": "What cannot be done is the work of an office.",
+        "ko": "못 하는 것이 직위의 직무다."
+       },
+       "instead": "hs2c-other/officeholder_incapacity"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition; the rule is that someone else may consent in their place.",
+       "ko": "조건이며, 규칙은 다른 사람이 갈음해 동의할 수 있다는 부분이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person holding an office cannot do the job, so a deputy acts or the person is replaced.",
+         "ko": "직위를 가진 사람이 직무를 할 수 없어 다른 사람이 대행하거나 교체한다."
+        },
+        "label": "hs2c-other/officeholder_incapacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/officeholder_incapacity"
+     ]
+    },
+    {
+     "id": "hs2c-other/unknown_or_unascertainable",
+     "name": {
+      "en": "Cannot be known",
+      "ko": "알 수 없음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A fact, person, address or value cannot be found out or computed.",
+      "ko": "사실, 사람, 주소, 값을 알거나 계산할 수 없다."
+     },
+     "test": {
+      "en": "Is the trouble that something is not known?",
+      "ko": "모른다는 것이 문제인가?"
+     },
+     "applies": [
+      {
+       "uid": "L004680.A21.P1",
+       "start": 78,
+       "end": 133,
+       "law": "저작권법 시행령",
+       "article": "제21조제1항",
+       "quote": "이 경우 저작재산권자나 그의 거소를 알 수 없는 경우에는 권리자 찾기 정보시스템에 공고하여야 한다.",
+       "mark": "알 수 없는",
+       "why": {
+        "en": "The owner or address is unknown, so a notice is posted.",
+        "ko": "저작재산권자를 알 수 없으면 공고한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L009939.A23.P1",
+       "start": 38,
+       "end": 80,
+       "law": "진실ㆍ화해를 위한 과거사정리 기본법",
+       "article": "제23조제1항",
+       "quote": "다만, 문서로 할 수 없는 특별한 사정이 있는 경우에는 구술로 할 수 있다.",
+       "mark": "할 수 없는",
+       "why": {
+        "en": "Nothing is unknown; the act cannot be done in writing.",
+        "ko": "모르는 것이 아니라 문서로 할 수 없는 사정이다."
+       },
+       "instead": "hs2c-other/fallback_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition, often followed by a default value or a notice.",
+       "ko": "조건이며 흔히 대체 값이나 공고가 뒤따른다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/time_bound_inability",
+     "name": {
+      "en": "Cannot be done in time",
+      "ko": "기한 안에 할 수 없음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Something cannot be done within a period, so the period is extended or moved.",
+      "ko": "정해진 기간 안에 할 수 없어 기간을 늘리거나 옮긴다."
+     },
+     "test": {
+      "en": "Is a period or deadline what is at stake?",
+      "ko": "문제 되는 것이 기간이나 기한인가?"
+     },
+     "applies": [
+      {
+       "uid": "L005615.A13_4.P3",
+       "start": 70,
+       "end": 144,
+       "law": "행정규제기본법 시행령",
+       "article": "제13조의4제3항",
+       "quote": "다만, 부득이한 사유로 그 기간 내에 상정할 수 없는 때에는 1회에 한정하여 30일을 넘지 않는 범위에서 그 기간을 연장할 수 있다.",
+       "mark": "상정할 수 없는",
+       "why": {
+        "en": "If an item cannot be tabled in time, the period may be extended by 30 days.",
+        "ko": "기간 안에 상정할 수 없으면 30일까지 연장할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001359.A30.P3",
+       "start": 118,
+       "end": 182,
+       "law": "민원 처리에 관한 법률",
+       "article": "제30조제3항",
+       "quote": "다만, 민원인의 귀책사유 또는 불가항력이나 그 밖의 정당한 사유로 이를 이행할 수 없는 경우에는 그러하지 아니하다.",
+       "mark": "이행할 수 없는",
+       "why": {
+        "en": "The provision simply drops for a justified reason; no period is extended.",
+        "ko": "기간 연장 없이 규정의 적용이 빠진다."
+       },
+       "instead": "hs2c-other/excuse_for_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition; the extension itself is a power or permission in the same sentence.",
+       "ko": "조건이며, 연장할 수 있다는 부분은 같은 문장의 권한이나 허용이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Inability removes a duty, sanction or time bar, and nothing is put in its place.",
+         "ko": "할 수 없었다는 사정으로 의무, 제재, 기간 제한이 빠지고 대신하는 것이 없다."
+        },
+        "label": "hs2c-other/excuse_for_inability"
+       },
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/excuse_for_inability",
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/payment_or_performance_default",
+     "name": {
+      "en": "Cannot pay or collect",
+      "ko": "지급·이행·회수 불능"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Someone cannot pay, perform or collect, which leads to write-off, deferral or a guarantee.",
+      "ko": "돈을 내거나 이행하거나 받아 낼 수 없어 상각, 유예, 보증 이행 등이 따른다."
+     },
+     "test": {
+      "en": "Is money or performance what fails?",
+      "ko": "안 되는 것이 돈이나 이행인가?"
+     },
+     "applies": [
+      {
+       "uid": "L012226.A15.P1",
+       "start": 0,
+       "end": 89,
+       "law": "주택도시기금법",
+       "article": "제15조제1항",
+       "quote": "공사 및 기금재수탁자 등은 채무자의 무자력 등으로 인하여 기금의 대출금을 회수할 수 없는 경우에는 국토교통부령으로 정하는 바에 따라 대출채권을 상각할 수 있다.",
+       "mark": "회수할 수 없는",
+       "why": {
+        "en": "A loan that cannot be recovered may be written off.",
+        "ko": "대출금을 회수할 수 없으면 상각할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L005615.A13_4.P3",
+       "start": 70,
+       "end": 144,
+       "law": "행정규제기본법 시행령",
+       "article": "제13조의4제3항",
+       "quote": "다만, 부득이한 사유로 그 기간 내에 상정할 수 없는 때에는 1회에 한정하여 30일을 넘지 않는 범위에서 그 기간을 연장할 수 있다.",
+       "mark": "상정할 수 없는",
+       "why": {
+        "en": "It is about a deadline, not money.",
+        "ko": "돈이 아니라 기간의 문제다."
+       },
+       "instead": "hs2c-other/time_bound_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition; the write-off or deferral is a separate power.",
+       "ko": "조건이며 상각이나 유예는 별도의 권한이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something cannot be done within a period, so the period is extended or moved.",
+         "ko": "정해진 기간 안에 할 수 없어 기간을 늘리거나 옮긴다."
+        },
+        "label": "hs2c-other/time_bound_inability"
+       },
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/time_bound_inability",
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/undertaking_failure",
+     "name": {
+      "en": "A business cannot go on",
+      "ko": "사업·지정 목적 달성 불가"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A business, facility operation or designation cannot continue or reach its purpose; often a ground for cancellation.",
+      "ko": "사업, 시설 운영, 지정의 목적을 이어 갈 수 없어 흔히 취소 사유가 된다."
+     },
+     "test": {
+      "en": "Is it an activity or designation that cannot go on?",
+      "ko": "이어 갈 수 없는 것이 사업이나 지정인가?"
+     },
+     "applies": [
+      {
+       "uid": "L012810.A11.P3",
+       "start": 0,
+       "end": 109,
+       "law": "발명교육의 활성화 및 지원에 관한 법률",
+       "article": "제11조제3항",
+       "quote": "지식재산처장은 발명교육개발원이 거짓이나 그 밖의 부정한 방법으로 지정을 받았거나 지정목적을 달성할 수 없다고 인정되는 경우에는 대통령령으로 정하는 바에 따라 발명교육개발원 지정을 취소할 수 있다.",
+       "mark": "달성할 수 없다고",
+       "why": {
+        "en": "If the institute can no longer achieve its purpose, the designation may be cancelled.",
+        "ko": "지정 목적을 달성할 수 없으면 지정을 취소할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000917.A17.P1",
+       "start": 0,
+       "end": 108,
+       "law": "징발재산 정리에 관한 특별조치법",
+       "article": "제17조제1항",
+       "quote": "동일한 피징발자의 소유에 속하는 토지의 일부를 매수하므로 인하여 그 잔여지가 종전의 목적에 사용할 수 없게 되거나 그 가치가 현저하게 저하된 때에는 피징발자는 그 전부의 매수를 청구할 수 있다.",
+       "mark": "사용할 수 없게",
+       "why": {
+        "en": "What fails is a piece of land, not a business.",
+        "ko": "사업이 아니라 토지의 상태다."
+       },
+       "instead": "hs2c-other/object_or_system_failure"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition for a power to cancel; no rule of its own.",
+       "ko": "취소 권한의 조건이며 독립한 규범이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A thing, facility, network or land is unusable or broken.",
+         "ko": "물건, 시설, 전산망, 토지를 쓸 수 없게 된 상태다."
+        },
+        "label": "hs2c-other/object_or_system_failure"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/object_or_system_failure"
+     ]
+    },
+    {
+     "id": "hs2c-other/object_or_system_failure",
+     "name": {
+      "en": "A thing cannot be used",
+      "ko": "물건·시설 사용 불가"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A thing, facility, network or land is unusable or broken.",
+      "ko": "물건, 시설, 전산망, 토지를 쓸 수 없게 된 상태다."
+     },
+     "test": {
+      "en": "Is the subject a thing rather than a person?",
+      "ko": "주어가 사람이 아니라 물건인가?"
+     },
+     "applies": [
+      {
+       "uid": "L013978.A30.P3",
+       "start": 0,
+       "end": 105,
+       "law": "검사와 특별사법경찰관의 상호협력에 관한 규칙",
+       "article": "제30조제3항",
+       "quote": "특별사법경찰관은 제1항의 영상녹화물이 손상 또는 분실 등으로 인하여 사용될 수 없게 된 경우에는 데이터베이스 서버에 저장되어 있는 영상녹화파일을 이용하여 다시 영상녹화물을 제작할 수 있다.",
+       "mark": "사용될 수 없게",
+       "why": {
+        "en": "A damaged video recording triggers making a new copy.",
+        "ko": "영상녹화물이 손상되어 쓸 수 없으면 다시 제작할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001486.A49.P3",
+       "start": 0,
+       "end": 96,
+       "law": "수산업법",
+       "article": "제49조제3항",
+       "quote": "제40조ㆍ제43조 또는 제48조에 따라 해당 어업의 허가를 받은 자나 신고를 한 자가 그 어업을 폐업하거나 어업을 할 수 없게 된 경우에는 해당 행정관청에 신고하여야 한다.",
+       "mark": "할 수 없게",
+       "why": {
+        "en": "The fishing business itself cannot go on.",
+        "ko": "어업을 계속할 수 없게 된 경우다."
+       },
+       "instead": "hs2c-other/undertaking_failure"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition; the report or re-making that follows is another rule.",
+       "ko": "조건이며 그 뒤의 보고나 재제작이 규칙이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A business, facility operation or designation cannot continue or reach its purpose; often a ground for cancellation.",
+         "ko": "사업, 시설 운영, 지정의 목적을 이어 갈 수 없어 흔히 취소 사유가 된다."
+        },
+        "label": "hs2c-other/undertaking_failure"
+       },
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/undertaking_failure",
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/necessity_or_futility_test",
+     "name": {
+      "en": "Test of necessity",
+      "ko": "하지 않고는 안 된다는 판단"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A test of the form \"without X, the purpose cannot be reached\".",
+      "ko": "\"X를 하지 않으면(또는 하면) 목적을 이룰 수 없다\"는 판단 기준이다."
+     },
+     "test": {
+      "en": "Is it a \"what if\" used to decide whether an exception applies?",
+      "ko": "예외를 쓸지 정하는 가정적 판단인가?"
+     },
+     "applies": [
+      {
+       "uid": "L010639.A7.P2",
+       "start": 70,
+       "end": 127,
+       "law": "산림조합의 구조개선에 관한 법률 시행령",
+       "article": "제7조제2항",
+       "quote": "다만, 미리 알리면 증거인멸 등의 우려가 있어 조사 목적을 달성할 수 없는 경우에는 그러하지 아니하다.",
+       "mark": "달성할 수 없는",
+       "why": {
+        "en": "Advance notice would defeat the inspection.",
+        "ko": "미리 알리면 조사 목적을 달성할 수 없는 경우를 말한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L012810.A11.P3",
+       "start": 0,
+       "end": 109,
+       "law": "발명교육의 활성화 및 지원에 관한 법률",
+       "article": "제11조제3항",
+       "quote": "지식재산처장은 발명교육개발원이 거짓이나 그 밖의 부정한 방법으로 지정을 받았거나 지정목적을 달성할 수 없다고 인정되는 경우에는 대통령령으로 정하는 바에 따라 발명교육개발원 지정을 취소할 수 있다.",
+       "mark": "달성할 수 없다고",
+       "why": {
+        "en": "It reports the institute's real state, not a \"what if\".",
+        "ko": "가정이 아니라 기관의 실제 상태다."
+       },
+       "instead": "hs2c-other/undertaking_failure"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition that decides whether an exception applies.",
+       "ko": "예외를 적용할지 정하는 조건이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A business, facility operation or designation cannot continue or reach its purpose; often a ground for cancellation.",
+         "ko": "사업, 시설 운영, 지정의 목적을 이어 갈 수 없어 흔히 취소 사유가 된다."
+        },
+        "label": "hs2c-other/undertaking_failure"
+       },
+       {
+        "when": {
+         "en": "It describes a class of persons, things or amounts, often inside a definition.",
+         "ko": "사람, 물건, 금액의 부류를 설명하며 흔히 정의 속에 있다."
+        },
+        "label": "hs2c-other/class_or_definition_descriptor"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/undertaking_failure",
+      "hs2c-other/class_or_definition_descriptor"
+     ]
+    },
+    {
+     "id": "hs2c-other/excuse_for_inability",
+     "name": {
+      "en": "Inability as an excuse",
+      "ko": "불가피한 사유에 의한 면제"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Inability removes a duty, sanction or time bar, and nothing is put in its place.",
+      "ko": "할 수 없었다는 사정으로 의무, 제재, 기간 제한이 빠지고 대신하는 것이 없다."
+     },
+     "test": {
+      "en": "Does the obligation just fall away?",
+      "ko": "의무가 그냥 빠지기만 하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L005770.A73_3.P5",
+       "start": 62,
+       "end": 108,
+       "law": "민사소송규칙",
+       "article": "제73조의3제5항",
+       "quote": "다만, 당사자가 책임질 수 없는 사유로 접속할 수 없었던 때에는 그러하지 아니하다.",
+       "mark": "접속할 수 없었던",
+       "why": {
+        "en": "A party who could not connect for reasons beyond their control is excused.",
+        "ko": "책임질 수 없는 사유로 접속할 수 없었으면 적용하지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010005.A75.P2",
+       "start": 0,
+       "end": 39,
+       "law": "산림자원의 조성 및 관리에 관한 법률",
+       "article": "제75조제2항",
+       "quote": "제1항의 임산물을 몰수할 수 없는 경우에는 그 가액을 추징(追徵)한다.",
+       "mark": "몰수할 수 없는",
+       "why": {
+        "en": "Collecting the value replaces the confiscation.",
+        "ko": "몰수 대신 값을 추징한다."
+       },
+       "instead": "hs2c-other/fallback_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A condition of an exception; no rule of its own.",
+       "ko": "예외의 조건이며 독립한 규범이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/numeric_ceiling",
+     "name": {
+      "en": "Numeric ceiling",
+      "ko": "숫자 상한"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "An upper limit on an amount, period, ratio or count.",
+      "ko": "금액, 기간, 비율, 개수의 상한이다."
+     },
+     "test": {
+      "en": "Is there a figure that must not be passed?",
+      "ko": "넘으면 안 되는 수치가 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L003683.A3_8.P1",
+       "start": 0,
+       "end": 48,
+       "law": "부정경쟁방지 및 영업비밀보호에 관한 법률 시행령",
+       "article": "제3조의8제1항",
+       "quote": "법 제16조제1항에 따라 지급받는 포상금은 한 사람이 1년간 1천만원을 넘을 수 없다.",
+       "mark": "넘을 수 없다",
+       "why": {
+        "en": "A reward may not exceed ten million won a year.",
+        "ko": "포상금은 1년에 1천만원을 넘을 수 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006846.A10",
+       "start": 0,
+       "end": 25,
+       "law": "군혈액관리규칙",
+       "article": "제10조",
+       "quote": "채혈할 수 없는 자의 범위는 별표 2와 같다.",
+       "mark": "채혈할 수 없는",
+       "why": {
+        "en": "It points at people who may not give blood; no number.",
+        "ko": "숫자가 아니라 채혈할 수 없는 사람을 가리킨다."
+       },
+       "instead": "hs2c-other/not_other:prohibition"
+      }
+     ],
+     "result": {
+      "reading": "bound",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Written as a prohibition of going over the value; violated by whoever exceeds it, public or private.",
+       "ko": "값을 넘는 것의 금지로 적으며, 넘긴 쪽(기관이든 개인이든)이 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
+         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+        },
+        "label": "hs2c-other/not_other:prohibition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/not_other:prohibition"
+     ]
+    },
+    {
+     "id": "hs2c-other/engineered_impossibility",
+     "name": {
+      "en": "Make something impossible",
+      "ko": "할 수 없게 만들기"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A measure or term must make something impossible (…할 수 없도록).",
+      "ko": "장치나 조치로 어떤 일이 불가능하게 만들어야 한다."
+     },
+     "test": {
+      "en": "Is someone to arrange that a thing cannot happen?",
+      "ko": "누군가 그 일이 불가능해지게 만들어야 하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L005305.A29.P4",
+       "start": 0,
+       "end": 82,
+       "law": "통합방위법 시행령",
+       "article": "제29조제4항",
+       "quote": "대피구역 안의 주민 및 체류자는 물자와 장비를 적이 침투ㆍ도발 행위에 이용할 수 없도록 조치한 후 작전지휘관의 지시에 따라 신속히 대피하여야 한다.",
+       "mark": "이용할 수 없도록",
+       "why": {
+        "en": "Residents must act so that the enemy cannot use goods.",
+        "ko": "물자와 장비를 적이 이용할 수 없도록 조치해야 한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L008606.A11.P4",
+       "start": 0,
+       "end": 75,
+       "law": "학원의 설립ㆍ운영 및 과외교습에 관한 법률 시행규칙",
+       "article": "제11조제4항",
+       "quote": "법 제14조제10항에 따라 신고를 할 수 없는 같은 종류의 교습소란 폐지처분을 받은 때에 교습하던 교습과목을 교습하는 교습소를 말한다.",
+       "mark": "할 수 없는",
+       "why": {
+        "en": "It points to people already barred by another rule.",
+        "ko": "다른 조항이 이미 금지한 경우를 가리킨다."
+       },
+       "instead": "hs2c-other/legal_bar_reference"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "The inability is the goal of another duty; here it is recorded only as a fact.",
+       "ko": "불가능은 다른 의무의 목표이며 여기서는 사실로만 적는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It refers to a bar set by another provision, to pick out a class or case.",
+         "ko": "다른 조항이 정한 금지나 결격을 가리켜 대상을 특정한다."
+        },
+        "label": "hs2c-other/legal_bar_reference"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/legal_bar_reference"
+     ]
+    },
+    {
+     "id": "hs2c-other/class_or_definition_descriptor",
+     "name": {
+      "en": "Describes a class",
+      "ko": "부류를 설명하는 말"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "It describes a class of persons, things or amounts, often inside a definition.",
+      "ko": "사람, 물건, 금액의 부류를 설명하며 흔히 정의 속에 있다."
+     },
+     "test": {
+      "en": "Does it only say which things are meant?",
+      "ko": "어떤 것을 말하는지 가려 줄 뿐인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001702.A916.P1",
+       "start": 87,
+       "end": 152,
+       "law": "상법",
+       "article": "제916조제1항",
+       "quote": "다만, 그 멸실 또는 훼손이 즉시 발견할 수 없는 것일 경우에는 수령일부터 14일 이내에 그 통지를 발송하여야 한다.",
+       "mark": "발견할 수 없는",
+       "why": {
+        "en": "Damage that cannot be noticed at once has a longer deadline.",
+        "ko": "즉시 발견할 수 없는 훼손은 통지 기한이 다르다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L003727.A27_2.P3",
+       "start": 0,
+       "end": 59,
+       "law": "사립학교법 시행령",
+       "article": "제27조의2제3항",
+       "quote": "법 제70조의3제3항에 따라 사무직원으로 임용될 수 없는 사람은 제1항에 따른 공개전형에 응시할 수 없다.",
+       "mark": "임용될 수 없는",
+       "why": {
+        "en": "The attribute exists only because a law forbids it.",
+        "ko": "그 속성이 법의 금지에서 나온다."
+       },
+       "instead": "hs2c-other/legal_bar_reference"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A property used in a condition; no rule.",
+       "ko": "조건에 쓰이는 속성이며 규범이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It refers to a bar set by another provision, to pick out a class or case.",
+         "ko": "다른 조항이 정한 금지나 결격을 가리켜 대상을 특정한다."
+        },
+        "label": "hs2c-other/legal_bar_reference"
+       },
+       {
+        "when": {
+         "en": "The normal route is impossible, so a substitute applies.",
+         "ko": "원래 방법을 쓸 수 없어서 대신하는 방법이 적용된다."
+        },
+        "label": "hs2c-other/fallback_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/legal_bar_reference",
+      "hs2c-other/fallback_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/legal_bar_reference",
+     "name": {
+      "en": "Points to a bar elsewhere",
+      "ko": "다른 조항의 금지·결격 가리킴"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "It refers to a bar set by another provision, to pick out a class or case.",
+      "ko": "다른 조항이 정한 금지나 결격을 가리켜 대상을 특정한다."
+     },
+     "test": {
+      "en": "Is the ban made somewhere else?",
+      "ko": "금지 자체는 다른 곳에서 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L003727.A27_2.P3",
+       "start": 0,
+       "end": 59,
+       "law": "사립학교법 시행령",
+       "article": "제27조의2제3항",
+       "quote": "법 제70조의3제3항에 따라 사무직원으로 임용될 수 없는 사람은 제1항에 따른 공개전형에 응시할 수 없다.",
+       "mark": "임용될 수 없는",
+       "why": {
+        "en": "It picks out those who cannot be appointed under another article.",
+        "ko": "다른 조에 따라 임용될 수 없는 사람을 가리킨다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001708.A31.P4",
+       "start": 0,
+       "end": 31,
+       "law": "변호사법",
+       "article": "제31조제4항",
+       "quote": "제3항의 수임할 수 없는 경우는 다음 각 호를 포함한다.",
+       "mark": "수임할 수 없는",
+       "why": {
+        "en": "The sentence itself sets the scope of the ban.",
+        "ko": "이 문장이 금지의 범위를 직접 정한다."
+       },
+       "instead": "hs2c-other/not_other:prohibition"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "The ban lives in the other provision; here it is a condition.",
+       "ko": "금지는 다른 조항에 있고 여기서는 조건이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
+         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+        },
+        "label": "hs2c-other/not_other:prohibition"
+       },
+       {
+        "when": {
+         "en": "It describes a class of persons, things or amounts, often inside a definition.",
+         "ko": "사람, 물건, 금액의 부류를 설명하며 흔히 정의 속에 있다."
+        },
+        "label": "hs2c-other/class_or_definition_descriptor"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/not_other:prohibition",
+      "hs2c-other/class_or_definition_descriptor"
+     ]
+    },
+    {
+     "id": "hs2c-other/quoted_or_record_content",
+     "name": {
+      "en": "Quoted or recorded wording",
+      "ko": "인용·기재된 문구"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The words are quoted wording or the content of a notice or record, not a rule of this unit.",
+      "ko": "인용한 문구나 통지·기재의 내용일 뿐 이 조문의 규칙이 아니다."
+     },
+     "test": {
+      "en": "Is the sentence reporting what some text says?",
+      "ko": "어떤 글의 내용을 옮기는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L001125.A73.P2",
+       "start": 110,
+       "end": 163,
+       "law": "마약류 불법거래 방지에 관한 특례법",
+       "article": "제73조제2항",
+       "quote": "부득이한 사유로 갱신된 기간에 공소를 제기할 수 없다는 취지의 통지가 있는 경우에도 또한 같다.",
+       "mark": "제기할 수 없다는",
+       "why": {
+        "en": "It reports what a notice says.",
+        "ko": "공소를 제기할 수 없다는 통지의 취지를 옮긴 것이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L005770.A73_3.P5",
+       "start": 62,
+       "end": 108,
+       "law": "민사소송규칙",
+       "article": "제73조의3제5항",
+       "quote": "다만, 당사자가 책임질 수 없는 사유로 접속할 수 없었던 때에는 그러하지 아니하다.",
+       "mark": "접속할 수 없었던",
+       "why": {
+        "en": "It is a real exception, not a quotation.",
+        "ko": "인용이 아니라 실제 예외 사유다."
+       },
+       "instead": "hs2c-other/excuse_for_inability"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "No rule is stated here.",
+       "ko": "여기서 규칙을 만들지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Inability removes a duty, sanction or time bar, and nothing is put in its place.",
+         "ko": "할 수 없었다는 사정으로 의무, 제재, 기간 제한이 빠지고 대신하는 것이 없다."
+        },
+        "label": "hs2c-other/excuse_for_inability"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/excuse_for_inability"
+     ]
+    },
+    {
+     "id": "hs2c-other/not_other:prohibition",
+     "name": {
+      "en": "In fact a prohibition",
+      "ko": "다시 보면 금지"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
+      "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+     },
+     "test": {
+      "en": "Does the sentence itself fix what is forbidden?",
+      "ko": "이 문장이 무엇이 금지되는지를 직접 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L000639.A14_3.P2",
+       "start": 0,
+       "end": 36,
+       "law": "세무사법",
+       "article": "제14조의3제2항",
+       "quote": "제1항의 수임할 수 없는 경우에는 다음 각 호의 경우를 포함한다.",
+       "mark": "수임할 수 없는",
+       "why": {
+        "en": "It settles which cases a tax agent must not take on.",
+        "ko": "세무사가 맡아서는 안 되는 경우의 범위를 정한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L003683.A3_8.P1",
+       "start": 0,
+       "end": 48,
+       "law": "부정경쟁방지 및 영업비밀보호에 관한 법률 시행령",
+       "article": "제3조의8제1항",
+       "quote": "법 제16조제1항에 따라 지급받는 포상금은 한 사람이 1년간 1천만원을 넘을 수 없다.",
+       "mark": "넘을 수 없다",
+       "why": {
+        "en": "It is a number limit.",
+        "ko": "숫자 한도다."
+       },
+       "instead": "hs2c-other/numeric_ceiling"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Read as a prohibition: violated by the addressee who does the act.",
+       "ko": "금지로 읽으며, 그 행위를 하면 수범자가 위반한 것이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An upper limit on an amount, period, ratio or count.",
+         "ko": "금액, 기간, 비율, 개수의 상한이다."
+        },
+        "label": "hs2c-other/numeric_ceiling"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/numeric_ceiling"
+     ]
+    },
+    {
+     "id": "hs2c-other/not_other:no_power",
+     "name": {
+      "en": "In fact a lack of power",
+      "ko": "다시 보면 권한 없음"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "The sentence does state a lack of power or effect.",
+      "ko": "실제로는 권한이나 효력이 없음을 정한다."
+     },
+     "test": {
+      "en": "Does it fix that an act has no legal basis?",
+      "ko": "어떤 행위를 할 법적 근거가 없다고 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L005631.A3",
+       "start": 0,
+       "end": 47,
+       "law": "향교재산법 시행령",
+       "article": "제3조",
+       "quote": "법 제10조에 따라 압류할 수 없는 향교재단 소유의 향교건물 및 대지는 다음과 같다.",
+       "mark": "압류할 수 없는",
+       "why": {
+        "en": "It lists the church-school property that cannot be seized.",
+        "ko": "압류할 수 없는 향교재단 재산을 정한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L003549.A12.I4.S1",
+       "start": 214,
+       "end": 257,
+       "law": "민주화운동관련자 명예회복 및 보상 등에 관한 법률 시행령",
+       "article": "제12조제4호가목",
+       "quote": "다만, 가목 및 나목 산정액의 일부 또는 전체금액을 합산하여 산정할 수 없다.",
+       "mark": "산정할 수 없다",
+       "why": {
+        "en": "It forbids adding the amounts up.",
+        "ko": "금액을 합산하는 것을 금한다."
+       },
+       "instead": "hs2c-other/not_other:prohibition"
+      }
+     ],
+     "result": {
+      "reading": "no_power",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: nobody violates it; the seizure simply has no basis.",
+       "ko": "효력·지위 규정이며, 압류가 허용되지 않을 뿐 위반을 따로 정하지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
+         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+        },
+        "label": "hs2c-other/not_other:prohibition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/not_other:prohibition"
+     ]
+    },
+    {
+     "id": "hs2c-other/not_other:no_right",
+     "name": {
+      "en": "In fact a lack of right",
+      "ko": "다시 보면 청구권 없음"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "The sentence does state that a right or claim is lacking.",
+      "ko": "실제로는 권리나 청구권이 없음을 정한다."
+     },
+     "test": {
+      "en": "Does it fix who lacks a right?",
+      "ko": "누가 그 권리를 갖지 못하는지를 정하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010123.A3",
+       "start": 0,
+       "end": 54,
+       "law": "공무원의 노동조합 설립 및 운영 등에 관한 법률 시행령",
+       "article": "제3조",
+       "quote": "법 제6조제2항 및 제4항에 따라 노동조합에 가입할 수 없는 공무원의 범위는 다음 각 호와 같다.",
+       "mark": "가입할 수 없는",
+       "why": {
+        "en": "It fixes which officials cannot join the union.",
+        "ko": "노동조합에 가입할 수 없는 공무원의 범위를 정한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001725.A117",
+       "start": 0,
+       "end": 88,
+       "law": "공직선거법",
+       "article": "제117조",
+       "quote": "누구든지 선거에 관하여 「정치자금법」 제31조(기부의 제한)의 규정에 따라 정치자금을 기부할 수 없는 자에게 기부를 요구하거나 그로부터 기부를 받을 수 없다.",
+       "mark": "기부할 수 없는",
+       "why": {
+        "en": "It points to a ban set elsewhere.",
+        "ko": "다른 법의 금지를 가리킨다."
+       },
+       "instead": "hs2c-other/legal_bar_reference"
+      }
+     ],
+     "result": {
+      "reading": "no_right",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: the right simply does not exist.",
+       "ko": "효력·지위 규정이며 그 권리가 생기지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It refers to a bar set by another provision, to pick out a class or case.",
+         "ko": "다른 조항이 정한 금지나 결격을 가리켜 대상을 특정한다."
+        },
+        "label": "hs2c-other/legal_bar_reference"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/legal_bar_reference"
+     ]
+    },
+    {
+     "id": "hs2c-other/unreadable",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽을 수 없음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A fragment or table cell that cannot be read.",
+      "ko": "표의 칸이나 토막글이어서 읽을 수 없다."
+     },
+     "test": {
+      "en": "Is part of the sentence missing?",
+      "ko": "문장의 일부가 빠져 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001509.A42_3.P4",
+       "start": 99,
+       "end": 121,
+       "law": "축산법",
+       "article": "제42조의3제4항",
+       "quote": "이하 이 항에서 같다)을 받을 수 없다.",
+       "mark": "받을 수 없다",
+       "why": {
+        "en": "The sentence starts in the middle and what cannot be received is missing.",
+        "ko": "앞부분이 빠져 무엇을 받을 수 없는지 알 수 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006846.A10",
+       "start": 0,
+       "end": 25,
+       "law": "군혈액관리규칙",
+       "article": "제10조",
+       "quote": "채혈할 수 없는 자의 범위는 별표 2와 같다.",
+       "mark": "채혈할 수 없는",
+       "why": {
+        "en": "A whole, readable sentence.",
+        "ko": "온전하게 읽히는 문장이다."
+       },
+       "instead": "hs2c-other/not_other:prohibition"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading; the full text is needed.",
+       "ko": "읽기를 두지 않으며 원문 전체를 봐야 한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "It was put under \"other\" first, but the sentence does state a prohibition.",
+         "ko": "처음에는 other로 넣었지만 실제로는 금지를 정하는 문장이다."
+        },
+        "label": "hs2c-other/not_other:prohibition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs2c-other/not_other:prohibition"
+     ]
+    }
+   ]
   }
  ],
  "paths": [
