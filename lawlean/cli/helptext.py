@@ -1682,6 +1682,10 @@ KO.update({
     "annotation store: an annot_import run directory or a records.jsonl file": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다.",
     "reading table (default vocab/readings.tsv)": "읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
     "print the whole result as JSON": "전체 결과를 JSON으로 출력합니다.",
+    "write docs/labels.md and docs/labels.ko.md from the label guide": "라벨 해설 데이터에서 docs/labels.md와 docs/labels.ko.md를 만듭니다.",
+    "with --guide: write nothing, fail when a document is stale": "--guide와 함께 씁니다. 아무것도 쓰지 않고, 문서가 최신이 아니면 실패합니다.",
+    "print one entry of the label guide (a reading, a label or codebook/label)": "라벨 해설에서 항목 하나를 출력합니다(읽기, 라벨 또는 코드북/라벨).",
+    "language of --label": "--label의 출력 언어를 고릅니다.",
 })
 SUMMARY_KO.update({
     "analysis.annot-readings": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
