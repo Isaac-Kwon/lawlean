@@ -5,7 +5,11 @@ is still pending, write every thread's stack (faulthandler), the pool state and 
 요청이 하나도 나가지 않는 상태가 이어지면 스레드 스택과 풀 상태를 파일로 남긴다 (멈춤 원인 진단용).
 
   phases = watchdog.Phases()                   # with phases.on("req"): ... around each step of a worker
-  watchdog.start(out_dir, client, phases, pending=lambda: n_not_done)
+  wd = watchdog.start(out_dir, client, phases, pending=lambda: n_not_done)
+  ...                                          # the thread ends by itself when pending() is 0
+  wd.stop()                                    # and here, however the run ended
+
+  watchdog.arm(out_dir, 300); watchdog.kick(); watchdog.disarm()      # C-level dumps, see below
 """
 from __future__ import annotations
 
@@ -77,19 +81,37 @@ def inflight(client: Any) -> int:
     return int(getattr(client, "inflight", 0) or 0)
 
 
+class Watch(threading.Thread):
+    """The stall watchdog thread. It ends on stop() or when pending() says that no work is left."""
+
+    def __init__(self, loop: Callable[[threading.Event], None]) -> None:
+        super().__init__(daemon=True, name="watchdog")
+        self.halt = threading.Event()
+        self._loop = loop
+
+    def run(self) -> None:
+        self._loop(self.halt)
+
+    def stop(self) -> None:
+        self.halt.set()
+        if self.is_alive():
+            self.join(timeout=30)                # a dump in progress is finished first
+
+
 def start(d: Path, client: Any, phases: Phases | None = None, pending: Callable[[], int] | None = None,
-          idle: float = 90, every: float = 300) -> threading.Thread:
+          idle: float = 90, every: float = 300, tick: float = 10) -> Watch:
     d = Path(d)
 
-    def loop() -> None:
+    def loop(halt: threading.Event) -> None:
         since, last_dump = None, 0.0
-        while True:
-            time.sleep(10)
+        while not halt.wait(tick):
             try:
                 busy = inflight(client) > 0
                 left = pending() if pending else 1
                 now = time.time()
-                if busy or not left:
+                if not left:
+                    return
+                if busy:
                     since = None
                     continue
                 since = since or now
@@ -111,7 +133,7 @@ def start(d: Path, client: Any, phases: Phases | None = None, pending: Callable[
             except Exception as e:  # noqa: BLE001
                 print(f"[watchdog] {e!r}", file=sys.stderr)
 
-    th = threading.Thread(target=loop, daemon=True, name="watchdog")
+    th = Watch(loop)
     th.start()
     return th
 
@@ -129,6 +151,8 @@ def arm(d: Path, seconds: int = 300) -> Path:
     global _fh, _secs
     import os
     import signal
+    disarm()
+    old = _fh
     p = Path(d) / "stall_traces.txt"
     _fh = p.open("a", encoding="utf-8")
     _fh.write(f"\n===== pid {os.getpid()} 시작 {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n")
@@ -137,15 +161,26 @@ def arm(d: Path, seconds: int = 300) -> Path:
     if hasattr(signal, "SIGUSR1"):
         faulthandler.register(signal.SIGUSR1, file=_fh, all_threads=True)
     faulthandler.dump_traceback_later(seconds, repeat=True, file=_fh)
+    if old is not None:
+        old.close()                              # only now: SIGUSR1 has moved to the new file
     return p
 
 
 def kick() -> None:
-    """Progress was made: restart the countdown."""
-    if _fh is not None:
+    """Progress was made: restart the countdown (nothing when not armed)."""
+    if _secs:
         faulthandler.dump_traceback_later(_secs, repeat=True, file=_fh)
 
 
 def disarm() -> None:
-    if _fh is not None:
-        faulthandler.cancel_dump_traceback_later()
+    """End the countdown; a later kick() does not start it again. Where SIGUSR1 exists it keeps dumping into the
+    file until the process ends (without the handler the signal would kill it); elsewhere the file is closed."""
+    global _fh, _secs
+    if not _secs:
+        return
+    import signal
+    faulthandler.cancel_dump_traceback_later()
+    _secs = 0
+    if not hasattr(signal, "SIGUSR1"):
+        _fh.close()
+        _fh = None
