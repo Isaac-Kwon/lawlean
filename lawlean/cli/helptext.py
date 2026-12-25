@@ -1652,7 +1652,7 @@ KO.update({
     "snapshot run directory before the change": "변경 전 기록의 실행 디렉터리를 지정합니다.",
     "snapshot run directory after the change": "변경 후 기록의 실행 디렉터리를 지정합니다.",
     "distinct clauses sampled per changed class pair": "바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다.",
-    "label store: a .jsonl file or a directory of them, inside the workspace": "라벨 저장소(.jsonl 파일 또는 그 디렉터리, 작업 공간 안)를 지정합니다.",
+    "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다.",
 })
 
 KO.update({

@@ -68,18 +68,27 @@ def test_score_against_a_small_store(tmp_path):
     from lawlean.nlp import modality_score as S
     texts = {"L1.A1": ["사업자는 신고하여야 한다."], "L1.A2": ["위원회는 결정을 취소할 수 없다."], "L1.A3": ["대금은 지급하지 않는다."]}
 
-    def rec(uid, reading, tier="silver", function="rule", sha=None):
+    def rec(uid, codebook, labels, function="rule", sha=None, source="hs5", copied=None):
         t = texts[uid][0]
         return {"uid": uid, "start": 0, "end": len(t) - 1, "text_sha256": sha or hashlib.sha256(t.encode()).hexdigest(),
-                "facets": {"reading": reading, "function": function}, "tier": tier, "original_label": "x"}
+                "codebook": codebook, "labels": labels, "facets": {"reading": None, "function": function}, "tier": "silver",
+                "lineage": {"source": source, "copied_from": copied}}
 
-    recs = [rec("L1.A1", "duty"), rec("L1.A2", "no_power"), rec("L1.A2", "permission", tier="consensus"),
-            rec("L1.A3", "constitutive"), rec("L1.A1", "duty", function="condition"), rec("L1.A1", "duty", sha="0" * 64)]
-    store = tmp_path / "store.jsonl"
-    store.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
-    res = S.score(list(S.records(store)), texts)
-    assert res["skipped"] == {"function_not_rule": 1, "text_not_found": 1} and res["scored"] == 4
-    got = {(r["tier"], r["measure"], r["name"]): (r["agree"], r["n"]) for r in res["rows"]}
-    assert got[("silver", "precision", "obligation")] == (1, 1) and got[("silver", "precision", "cannot")] == (1, 1)
-    assert got[("consensus", "recall", "permission")] == (0, 1)
-    assert got[("silver", "recall", "constitutive")] == (0, 1) and ("silver", "precision", "negation") not in got
+    ok = {"sense": "other", "script_error": ["none"]}
+    recs = [rec("L1.A1", "hs5-obligation", ok),
+            rec("L1.A3", "hs5-may", {"sense": "not_this_modality", "script_error": ["wrong_modality"]}),
+            rec("L1.A3", "hs5-obligation", ok),                                   # detected negation: a recall miss
+            rec("L1.A1", "hs5-obligation", {"sense": "other", "script_error": ["wrong_modality"]}),
+            rec("L1.A1", "hs5-obligation", ok, function="condition"),
+            rec("L1.A1", "hs5-obligation", ok, sha="0" * 64),
+            rec("L1.A1", "hs5-obligation", {"sense": "unclear", "script_error": ["none"]}),
+            rec("L1.A2", "hs2-cannot", {"label": "no_power"}, source="hs2"),
+            rec("L1.A2", "hs2-cannot", {"label": "no_power"}, source="hs2", copied="p1")]
+    (tmp_path / "records.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    res = S.score(S.records(tmp_path), texts)
+    assert res["scored"] == 4
+    assert res["not_scorable"] == {"own": {"function_not_rule": 1, "reading_labels:hs2-cannot": 1, "text_not_found": 1,
+                                           "unclear_label": 1},
+                                   "copied": {"reading_labels:hs2-cannot": 1}}
+    got = {(r["measure"], r["name"]): (r["agree"], r["n"]) for r in res["rows"]}
+    assert got == {("precision", "obligation"): (1, 2), ("precision", "negation"): (0, 1), ("recall", "obligation"): (1, 2)}
