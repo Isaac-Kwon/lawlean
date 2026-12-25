@@ -66,6 +66,21 @@
     "analysis.annex-ordinance-fines"
    ]
   },
+  "annex_rules": {
+   "desc": "Rules read from the general rules and remarks of the annexes by fixed patterns, unread text kept.",
+   "desc_ko": "별표의 일반기준·비고에서 정해진 패턴으로 읽은 규칙과 읽지 못한 문장.",
+   "paths": [
+    "annex_rules.jsonl",
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-rules"
+   ]
+  },
   "annex_sanction_tables": {
    "desc": "Violation rows of the 과태료·과징금 부과기준 and 행정처분기준 annexes, with amounts, cited articles and the statute's ceiling; extraction success per file format.",
    "desc_ko": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행, 금액, 인용 조문, 법률상 상한과 파일 형식별 추출 성공.",
@@ -1391,6 +1406,7 @@
    "producers": [
     "analysis.annex-check",
     "analysis.annex-ordinance-fines",
+    "analysis.annex-rules",
     "analysis.annex-sanction-tables",
     "analysis.annex-tables",
     "analysis.annex-text",
@@ -1545,6 +1561,28 @@
    ],
    "from": "analysis.annex-tables",
    "to": "analysis.annex-check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_tables",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-tables",
+   "to": "analysis.annex-rules"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_text",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.annex-text",
+   "to": "analysis.annex-rules"
   },
   {
    "artifacts": [
@@ -8148,6 +8186,87 @@
    "summary": "References to annex numbers that are not listed (F1)",
    "summary_ko": "공식 목록에 없는 별표와 서식 번호 인용 (F1)",
    "target": "official_annex_refs"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-rules",
+   "inputs": [
+    {
+     "artifact": "annex_tables",
+     "from": [
+      "analysis.annex-tables"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "annex_text",
+     "from": [
+      "analysis.annex-text"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-rules",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_rules",
+     "optional": false,
+     "paths": [
+      "annex_rules.jsonl",
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Rules of the annexes' general rules and remarks",
+   "summary_ko": "별표의 일반기준·비고를 정해진 패턴으로 규칙 기록으로 읽고, 읽지 못한 문장도 표시",
+   "target": "annex_rules"
   },
   {
    "env": [

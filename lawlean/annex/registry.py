@@ -46,13 +46,16 @@ RUN_DIR_PARAMS = {"annex_sanction_tables": ("snapshot", "sanctions"), "annex_ord
 RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "steps/")      # sample.jsonl: only with --sample
 L02 = "02_build_graph"
 ART.update({"annex_fetch": ("annex_fetch.json",), "annex_text": ("annexes.jsonl",) + RESULT,
-            "annex_tables": ("annex_tables.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
+            "annex_tables": ("annex_tables.jsonl",) + RESULT,
+            "annex_rules": ("annex_rules.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
 _TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the pinned links.",
                          "고정 말뭉치 별표 가운데 수집본에 없는 파일을 고정 링크에서 받은 결과."),
          "annex_text": ("Every pinned annex with its article, source file, paragraphs and tables.",
                         "고정 말뭉치의 모든 별표: 소속 조문, 원본 파일, 문단과 표."),
          "annex_tables": ("Annex tables with header rows, row keys, exact values, units, ranges and rules.",
                           "별표의 표: 머리행, 행 키, 정확한 값, 단위, 범위, 일반기준·비고."),
+         "annex_rules": ("Rules read from the general rules and remarks of the annexes by fixed patterns, unread text kept.",
+                         "별표의 일반기준·비고에서 정해진 패턴으로 읽은 규칙과 읽지 못한 문장."),
          "annex_check": ("A seeded sample of typed annex cells to check against the files.",
                          "원본과 대조할 타입 붙인 별표 칸의 시드 표본.")}
 DOC.update(_TEXT)
@@ -78,6 +81,7 @@ MANAGED = {
     "annex_fetch": {"--runs": "the outputs go to the run directory (--dest)",
                     "--no-tui": "runs never draw a TUI (--plain is passed by the stage)"},
     "annex_tables": {"--snapshot": "reads annexes.jsonl only, no cache file"},
+    "annex_rules": {"--snapshot": "reads annex_tables.jsonl and annexes.jsonl only, no cache file"},
     "annex_check": {"--snapshot": "reads the annex files the input rows name, no cache answer",
                     "--laws": "the sample is drawn from the input rows; narrow the annex_tables run instead",
                     "--sample": "the sample size is set with annexes and cells"},
@@ -111,6 +115,10 @@ def _ax_stages(Stage, In, Out) -> list:
               ["--text", "{work_dir}", "--units", "{work_dir}", *common, *_opt(scope)],
               inputs=[In("annex_text", "annex_text")], outputs=[Out("annex_tables"), Out("view", optional=True)],
               params=scope),
+        Stage("annex_rules", "Rules of the annexes' general rules and remarks", "annex_rules.py",
+              ["--tables", "{work_dir}", "--text", "{work_dir}", "--units", "{work_dir}", *common, *_opt(scope)],
+              inputs=[In("annex_tables", "annex_tables"), In("annex_text", "annex_text")],
+              outputs=[Out("annex_rules"), Out("view", optional=True)], params=scope),
         Stage("annex_check", "Sampled annex cells for checking", "annex_check.py",
               ["--tables", "{work_dir}", "--units", "{work_dir}", *common, *_opt(check)],
               inputs=[In("annex_tables", "annex_tables")], outputs=[Out("annex_check"), Out("view", optional=True)],

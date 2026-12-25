@@ -479,6 +479,10 @@
       "scope": "out",
       "reason": "deterministic or other analysis"
     },
+    "annex_rules": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
     "annex_check": {
       "scope": "out",
       "reason": "deterministic or other analysis"

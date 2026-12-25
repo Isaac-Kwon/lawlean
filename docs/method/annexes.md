@@ -8,6 +8,7 @@ pinned annex readable and its tables usable in calculations. They are rule-based
 | `annex_fetch` | `scripts/annex_fetch.py` | the files the collected official list lacks, into `collection/lawgo-api/files/` |
 | `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
 | `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
+| `annex_rules` | `scripts/annex_rules.py` | `annex_rules.jsonl`: rules read from 일반기준 and 비고, and the sentences not read |
 | `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
 
 ## Identity and matching
@@ -83,6 +84,29 @@ have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which
 whole text is one value: formulas, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
+
+## General rules
+
+`lawlean/annex/rules.py` reads the prose of 일반기준 and 비고 by fixed patterns. Text is cut into list items (by the
+paragraph lines of `annex_text`) and sentences; a sentence is one clause or joined clauses, and each pattern has to
+match its whole clause. A segment is `full`, `partial` (the rest in `unparsed`), `none`, or `ground`: a listed item
+under a `full` sentence that announces it, kept as quoted text and not interpreted. An annex is `full` only when
+every segment is read.
+
+A record has `kind` (reduction, aggravation, repeat_window, repeat_count_basis, heaviest, sum_of_several, cap, floor,
+per_unit_addition, unit_conversion, rounding, proportional_formula, exclusion, reference), `params` (strings;
+fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
+exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
+
+`slot` states the record as a table rule of the effect language (`GenRule.mitigate`, `aggravate`, `cap` with an amount
+in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
+(heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the
+count is a fact the caller supplies), per-unit additions and formulas (expressions), a floor, an exception to another
+rule (a rule's `unless_`), a ceiling given only by reference to an article, and replacement of one sanction by another.
+
+`python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
+Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
+standards is mostly not read. A record says what a sentence states, not that it applies to a case.
 
 ## Limits
 

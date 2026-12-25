@@ -1,0 +1,17 @@
+[
+ {"id": "L014679.T0", "kind": "repeat_window", "params": {"years": "1"}},
+ {"id": "L014679.T0", "kind": "repeat_count_basis", "params": {"next": "highest_prior_in_window_plus_1"}},
+ {"id": "L014679.T0", "kind": "reduction", "params": {"fraction": "1/2"}},
+ {"id": "L014679.T0", "kind": "exclusion", "params": {"what": "no reduction"}},
+ {"id": "L014109.T0", "kind": "repeat_window", "params": {"years": "3"}},
+ {"id": "L004717.T6", "kind": "reduction", "params": {"fraction": "70/100"}},
+ {"id": "L010532.T7", "kind": "heaviest", "params": {"by": "heaviest standard"}},
+ {"id": "L010532.T7", "kind": "aggravation", "params": {"fraction": "1/2", "fraction_of": "heaviest standard"}},
+ {"id": "L004242.T7", "kind": "aggravation", "params": {"fraction": "1/3", "fraction_of": "each other standard"}},
+ {"id": "L003204.T1", "kind": "unit_conversion", "params": {"month_days": "30"}},
+ {"id": "L012448.T2", "kind": "aggravation", "params": {"fraction": "1/2"}},
+ {"id": "L009705.T1", "kind": "cap", "params": {"value": "10억원"}},
+ {"id": "L012179.T2", "kind": "cap", "params": {"value": "5천만원"}},
+ {"id": "L002109.T1_2", "kind": "reduction", "params": {"replace_with": "6개월의 사업정지 처분"}},
+ {"id": "L006175.T1", "kind": "heaviest", "params": {"by": "heaviest standard"}}
+]
