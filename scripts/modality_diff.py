@@ -246,6 +246,8 @@ def score(a, ws: Path) -> int:
     files = corpus.law_files(repo, {u.split(".", 1)[0] for u in wanted})
     params = {"command": f"scripts/modality_diff.py score --store {a.store.name}", "store": a.store.name, "records": len(recs),
               "pin_date": pin_date}
+    if a.replaces:
+        params["replaces"] = a.replaces          # that run is superseded by this one; it is not edited
 
     def work(out: Path) -> dict:
         with Board("score: corpus", len(files), a.plain) as board:
@@ -293,6 +295,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--store", type=Path, required=True, help="annotation store: an annot_import run directory or a records.jsonl file, inside the workspace")
     c.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="scan processes")
     d.add_argument("--replaces", metavar="RUN_ID", help="run id of an earlier diff this run supersedes (recorded in the manifest params)")
+    c.add_argument("--replaces", metavar="RUN_ID", help="run id of an earlier score this run supersedes (recorded in the manifest params)")
     for p in (s, d, c):
         p.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (trial, no manifest)")
         p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the progress screen")

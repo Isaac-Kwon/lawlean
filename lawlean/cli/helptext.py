@@ -1650,6 +1650,7 @@ KO.update({
 KO.update({
     "scan processes": "읽기 프로세스 수를 지정합니다.",
     "run id of an earlier diff this run supersedes (recorded in the manifest params)": "이 실행이 대체하는 이전 비교 실행의 id입니다. manifest의 params에 기록합니다.",
+    "run id of an earlier score this run supersedes (recorded in the manifest params)": "이 실행이 대체하는 이전 채점 실행의 id입니다. manifest의 params에 기록합니다.",
     "snapshot run directory before the change": "변경 전 기록의 실행 디렉터리를 지정합니다.",
     "snapshot run directory after the change": "변경 후 기록의 실행 디렉터리를 지정합니다.",
     "distinct clauses sampled per changed class pair": "바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다.",
