@@ -9,6 +9,7 @@ decompose(sentence) → list of Clause dicts:
   pred       action key via lawlean.nlp.actions.lemma (신고, 승인받다, 정하다 …)
   mod        modality (obligation/may/prohibition/cannot/negation/deeming/declarative …); a clause without its
              own modality ending takes the one of the last clause it is coordinated with, unless that one is negated
+             or the clause stands inside a condition or a modifier (_in_condition)
   conj       how it joins the NEXT clause: and | or | seq (한 후/하여) | last
   shared     which slots were inherited from the sentence or a neighbour (actor, cond, obj, mod)
   frame      rule-based slots (see slot_frame): actor, target, recipient, means, cond, exc, deadline, threshold,
@@ -269,6 +270,43 @@ def residual(text: str) -> bool:
     return n > 0
 
 
+# ---------- which earlier clauses must not take the last predicate's modality ----------
+# A condition (…한 경우, …할 때, …하면, …더라도) or a relative subject (…한 자는) that opens in the sentence
+_BOUNDARY = re.compile(r"[한은는인된될할을던]\s(?:(?:경우|때)(?:에는|에도|에|는|로서)?|시(?:에는|에|는)|자(?:는|가))(?=[\s,.])"
+                       r"|(?:하|되|으|라|니|리|르|치|키|우|주|두|나|내|[가-힣]이)면(?=[\s,])"
+                       r"|(?:더라도|하여도|되어도|않아도|없어도|있어도|아니어도)(?=[\s,])")
+_OWN_CONDITION = re.compile(r"^(?:(?:특히\s)?(?:필요한|부득이한)\s(?:경우|때)|필요하면)")     # opens a condition of its own after the clause
+_AUX_ADNOMINAL = re.compile(r"^있(?:는|던|었던|다는|다고|음을)(?=[\s,.])")      # "보유하고 있는 …": the auxiliary of a modifier
+_PAST_OR_STATE = re.compile(r"(?:[였았었했됐렸쳤겼켰왔]으?다|[가-힣](?:이|가)\s아니다)\.?$")      # a fact or a state, not an act
+
+
+def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int) -> bool:
+    """True when clause i belongs to a condition or a modifier and not to the last predicate's scope. Only three signs count:
+    it is joined by -거나 and a condition or a relative subject opens before the next predicate that has a modality of its
+    own; it is the "-고" of "-고 있는"; or it reports a past fact or "…이 아니다" (the "-고 / -며" of a ground)."""
+    while i + 1 < len(parts) and chunk[i + 1] == chunk[i]:     # the nouns of one "A 또는 B하고" join as the last one does
+        i += 1
+    text, conj = parts[i]
+    if conj == "and":
+        if _PAST_OR_STATE.search(text):
+            return True
+        return i + 1 < len(parts) and bool(_AUX_ADNOMINAL.match(parts[i + 1][0]))
+    if conj != "or":
+        return False
+    first = True
+    for j in range(i + 1, len(parts)):
+        later = parts[j][0]
+        if first and _OWN_CONDITION.match(later):
+            return False                # "해임하거나, 필요한 경우에는 …": the alternative is stated before the condition
+        first = False
+        if _BOUNDARY.search(later):
+            return True
+        r = lemma(later)
+        if r and r[2] != "declarative":
+            return False
+    return False
+
+
 def decompose(sentence: str) -> list[dict[str, Any]]:
     s = sentence.strip()
     if s.startswith("다만"):
@@ -292,12 +330,14 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
     raw.append((body[cur:].strip(" ,"), "last"))
     parts: list[tuple[str, str]] = []
     rewritten: list[bool] = []      # per part: its ending was written by _finalize, the sentence has a connective there
-    for txt, conj in raw:
+    chunk: list[int] = []           # per part: the split piece it comes from
+    for n_raw, (txt, conj) in enumerate(raw):
         fin = _finalize(txt) if conj != "last" else txt
         ex = _expand_nouns(fin)
         for k, (t, cj) in enumerate(ex):
             parts.append((t, cj if cj != "last" else conj))
             rewritten.append(conj != "last")
+            chunk.append(n_raw)
     out = []
     last_mod = None
     lem_last = lemma(parts[-1][0]) if parts else None
@@ -314,7 +354,8 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         mod = r[2] if r else "?"
         if rewritten[i] and t.rstrip(" .").endswith("않다"):
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
-        if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq"):
+        if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq") \
+                and not _in_condition(parts, chunk, i):
             mod = last_mod
             shared.append("mod")
         fr = slot_frame(t)
