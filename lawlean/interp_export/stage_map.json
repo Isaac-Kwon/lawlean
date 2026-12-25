@@ -132,6 +132,10 @@
       "scope": "out",
       "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
     },
+    "annot_irscore": {
+      "scope": "out",
+      "reason": "review candidates from draft readings and single-model labels; not published"
+    },
     "modality_diff": {
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"

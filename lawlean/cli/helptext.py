@@ -1678,3 +1678,12 @@ KO.update({
 SUMMARY_KO.update({
     "analysis.annot-readings": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
 })
+
+KO.update({
+    "sym run directory with answers.jsonl": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
+    "use draft rows of the reading table (required while any row is a draft)": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+    "actor table for the bearer comparison": "수범자 비교에 쓰는 행위자 표를 지정합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-irscore": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
+})

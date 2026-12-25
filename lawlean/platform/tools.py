@@ -132,6 +132,8 @@ TOOLS: list[Tool] = [
     T("analysis", "annot-import", "scripts/annot_import.py", "Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1)",
       out_flag="out_dir", corpora=("legalize-kr",)),
     T("analysis", "annot-readings", "scripts/annot_readings.py", "Check the draft reading table against the annotation store: every label of the store has exactly one row"),
+    T("analysis", "annot-irscore", "scripts/annot_irscore.py", "Score the norms of an existing sym run against the annotation store: kind, polarity, bearer and numbers per labelled clause, with a rerun list (draft reading table, no model call)",
+      out_flag="out_dir", corpora=("legalize-kr",)),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
     T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
       sub="impact", out_flag="dest"),
