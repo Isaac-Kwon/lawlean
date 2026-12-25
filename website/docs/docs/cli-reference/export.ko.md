@@ -38,7 +38,7 @@ lawlean-cli export analyses --to <TO>
 | `--out-root` | `path` |  |  | 자유 입력 (path) | 실행 id를 찾는 디렉터리 |
 | `--workers` | `integer` | `0` |  | 자유 입력 (number) | 독자용 파일을 처리하는 프로세스 수 (기본값은 모든 코어) |
 | `--allow-dirty` | `boolean` | `false` |  | 켜고 끄는 스위치 | 커밋하지 않은 코드로도 내보냅니다 (매니페스트에 기록됩니다) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

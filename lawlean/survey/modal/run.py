@@ -250,7 +250,7 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
         "packets": packets_meta, "packet_target": packet_size, "opencode_prompt": "prompts/modal/opencode.md", "opencode_prompt_sha256": prompt_sha(),
         "opencode": {"lines_per_modality": sample.OPENCODE_N, "top_groups": sample.OPENCODE_TOP_GROUPS, "per_top_group": sample.OPENCODE_PER_TOP_GROUP,
                      "rest": "random tail from the other sample lines", "biggest": "most distinct sentences in the corpus (reps per group), file in seeded random order"},
-        "note": ("modality and lemma come from lawlean.nlp.actions (MODAL_TAILS, lemma) on the clauses of lawlean.nlp.decompose; declarative = last clause of a "
+        "note": ("modality and lemma come from lawlean.nlp.actions (lemma, rows of lawlean.nlp.modality) on the clauses of lawlean.nlp.decompose; declarative = last clause of a "
                  "sentence with no modal tail; heuristic fields (object, subject, condition) are review aids; law-level in force by frontmatter 시행일자 <= pin date"),
         "seconds": round(time.monotonic() - t0, 1),
     }

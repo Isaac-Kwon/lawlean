@@ -8,7 +8,7 @@ decompose(sentence) → list of Clause dicts:
   text       the clause alone, rewritten to end in a plain verb (수집하거나 → 수집한다)
   pred       action key via lawlean.nlp.actions.lemma (신고, 승인받다, 정하다 …)
   mod        modality (obligation/may/prohibition/cannot/negation/deeming/declarative …); a clause without its
-             own modality ending takes the one of the last clause it is coordinated with
+             own modality ending takes the one of the last clause it is coordinated with, unless that one is negated
   conj       how it joins the NEXT clause: and | or | seq (한 후/하여) | last
   shared     which slots were inherited from the sentence or a neighbour (actor, cond, obj, mod)
   frame      rule-based slots (see slot_frame): actor, target, recipient, means, cond, exc, deadline, threshold,
@@ -291,21 +291,29 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
             cur += 1
     raw.append((body[cur:].strip(" ,"), "last"))
     parts: list[tuple[str, str]] = []
+    rewritten: list[bool] = []      # per part: its ending was written by _finalize, the sentence has a connective there
     for txt, conj in raw:
         fin = _finalize(txt) if conj != "last" else txt
         ex = _expand_nouns(fin)
         for k, (t, cj) in enumerate(ex):
             parts.append((t, cj if cj != "last" else conj))
+            rewritten.append(conj != "last")
     out = []
     last_mod = None
     lem_last = lemma(parts[-1][0]) if parts else None
     if lem_last:
         last_mod = lem_last[2]
+    # a negated ending is never shared backwards: it negates its own verb, and the earlier clauses are mostly conditions or
+    # other acts ("감액하거나 지급하지 아니할 수 있다", "익명으로 기부하거나 ... 발급하지 않을 수 있다")
+    if last_mod and (last_mod == "negation" or last_mod.endswith("+not")):
+        last_mod = None
     prev_obj = ""
     for i, (t, conj) in enumerate(parts):
         r = lemma(t)
         shared = []
         mod = r[2] if r else "?"
+        if rewritten[i] and t.rstrip(" .").endswith("않다"):
+            mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
         if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq"):
             mod = last_mod
             shared.append("mod")

@@ -1,13 +1,24 @@
 # SPDX-License-Identifier: Apache-2.0
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 
-from lawlean.codes.judge import (make_mutants, make_packets, mutant_report, read_verdicts, sample_units, summarize,
-                                 unit_stratum)
-from lawlean.codes.judge.verdicts import kappa
+import pytest
+
+from lawlean.codes.judge import (OPERATORS, blind_record, check_mutant, make_mutants, make_packets, mutant_report,
+                                 read_verdicts, sample_units, summarize, unit_stratum, wilson)
+from lawlean.codes.judge.notes import strip_notes
+from lawlean.codes.judge.packets import make_packet, split_files
+from lawlean.codes.judge.seeded import BadMutant
+from lawlean.codes.judge.verdicts import UnsupportedVerdicts, format_mutants, kappa
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def read_packets(run):
+    return [json.loads(x) for f in sorted((run / "judge").glob("packets_*.jsonl"))
+            for x in f.read_text(encoding="utf-8").splitlines()]
 
 
 def recs():
@@ -52,16 +63,103 @@ def test_missing_text_skipped():
     assert packets == [] and ki["warnings"]
 
 
-def test_mutants_and_report():
-    sample, _ = sample_units(recs(), 0.2, 3)
-    mp, mk = make_mutants(sample, 3, None, 6)
-    assert 0 < len(mp) <= 6
-    assert all(v["operator"] for v in mk.values())
-    pids = list(mk)
-    rows = [{"packet_id": pids[0], "judge": "j", "scores": {"modality": 0}, "errors": [], "review_candidate": False}]
-    rows += [{"packet_id": p, "judge": "j", "scores": {}, "errors": [], "review_candidate": False} for p in pids[1:]]
-    rep = mutant_report(rows, mk)
-    assert rep["mutants_judged"] == len(pids) and rep["found"] == 1
+def mrecs(n=40):
+    """Records with a site for every operator."""
+    out = []
+    for i in range(1, n + 1):
+        out.append({"unit_id": f"L001444.A{i}", "code": "c", "text": f"제{i}조 모든 국민은 권리를 가진다.",
+                    "reading": ["First sentence (right, holder national): every national has the right to vote.",
+                                f"Second clause (prohibition): no one is arrested within {i + 1} days except under a "
+                                f"statute, as 제{i + 2}조 says.",
+                                "The State must promote lifelong education."],
+                    "assumptions": ["a"], "xrefs": [{"kind": "k", "note": "n", "target": "L001444.A7.P2"}]})
+    return out
+
+
+def test_notes_are_removed_from_every_record():
+    r = blind_record(mrecs(1)[0])["reading"]
+    assert r[0] == "Every national has the right to vote." and not r[1].startswith("Second")
+    assert strip_notes("Second clause (stateDuty, as statute provides): the State runs it.") \
+        == "The State runs it (as statute provides)."
+    assert strip_notes("A rule. Hand-written: Lawlean.Constitution.A13.P1.prosecutable.") == "A rule."
+
+
+def test_thirty_mutants_per_operator_distinct_and_in_one_field_only():
+    mp, mk, counts = make_mutants(mrecs(), 11, None, 30)
+    assert [c["made"] for c in counts.values()] == [30] * len(OPERATORS)
+    assert list(counts)[0] == "polarity"
+    assert len(mp) == len({p["packet_id"] for p in mp}) == len(mk) == 30 * len(OPERATORS)
+    base = {r["unit_id"]: make_packet(blind_record(r), r["text"], 11) for r in mrecs()}
+    seen = set()
+    for p in mp:
+        k = mk[p["packet_id"]]
+        check_mutant(base[k["unit_id"]], p, k["edit"], k["operator"])
+        body = json.dumps({n: v for n, v in p.items() if n != "packet_id"}, ensure_ascii=False, sort_keys=True)
+        assert (k["operator"], body) not in seen
+        seen.add((k["operator"], body))
+    again, _, _ = make_mutants(mrecs(), 11, None, 30)
+    assert again == mp and make_mutants(mrecs(), 12, None, 30)[0] != mp
+
+
+def test_check_mutant_rejects_a_second_change():
+    mp, mk, _ = make_mutants(mrecs(), 1, None, 2)
+    p = mp[0]
+    k = mk[p["packet_id"]]
+    base = make_packet(blind_record(next(r for r in mrecs() if r["unit_id"] == k["unit_id"])),
+                       p["statute_text"], 1)
+    for bad in (dict(p, assumptions=["b"]), dict(p, reading=p["reading"] + ["x."]), dict(base)):
+        with pytest.raises(BadMutant):
+            check_mutant(base, bad, k["edit"], k["operator"])
+
+
+def test_a_short_operator_reports_its_real_number():
+    _, _, counts = make_mutants([{"unit_id": "U", "text": "t", "reading": ["Every national is free to move."]}], 1)
+    assert counts["numbers"]["made"] == 0 and counts["polarity"]["made"] == 1
+
+
+def test_packet_files_never_hold_two_variants_of_a_unit():
+    mp, mk, _ = make_mutants(mrecs(), 5, None, 30)
+    orig, ki = make_packets([blind_record(r) for r in mrecs()], 5)
+    key = {**ki["key"], **mk}
+    files = split_files(orig + mp, key, 5)
+    assert sum(map(len, files)) == len(key)
+    for f in files:
+        units = [key[p["packet_id"]]["unit_id"] for p in f]
+        assert len(units) == len(set(units))
+        assert any(key[p["packet_id"]]["variant"] == "orig" for p in f)
+
+
+def test_report_separates_altered_and_unaltered_with_intervals():
+    mp, mk, _ = make_mutants(mrecs(), 3, None, 30)
+    orig, ki = make_packets([blind_record(r) for r in mrecs()], 3)
+    key = {**ki["key"], **mk}
+    clean = {"schema": "lawlean.judge-verdict/v2", "judge": "j", "scores": {}, "errors": [], "review_candidate": False}
+    rows = [dict(clean, packet_id=p["packet_id"]) for p in orig + mp]
+    rows[0] = dict(rows[0], review_candidate=True)
+    pol = [p for p, k in mk.items() if k["operator"] == "polarity"]
+    e = mk[pol[0]]["edit"]
+    for r in rows:
+        if r["packet_id"] == pol[0]:
+            r["errors"] = [{"type": "polarity", "item": "modality", "field": e["field"], "index": e["index"]}]
+        if r["packet_id"] == pol[1]:
+            r["scores"] = {"modality": 0}
+    rep = mutant_report(rows, key)
+    d = rep["altered"]["per_operator"]["polarity"]
+    assert (d["n"], d["found"], d["located"], d["locatable"]) == (30, 2, 1, 30)
+    assert d["wilson95"] == wilson(2, 30) == [0.018, 0.213]
+    assert rep["unaltered"]["n"] == 40 and rep["unaltered"]["flagged"] == 1
+    assert "overall" not in json.dumps(rep) and "false alarms" in format_mutants(rep)
+    assert wilson(0, 0) is None and wilson(30, 30)[1] == 1.0
+
+
+def test_old_verdicts_are_read_and_unknown_formats_refused(tmp_path):
+    old = {"packet_id": "J1", "scores": {"modality": 2}, "errors": [], "overall": 2, "review_candidate": False}
+    (tmp_path / "judgeA_01.jsonl").write_text(json.dumps(old), encoding="utf-8")
+    rows, problems = read_verdicts([tmp_path / "judgeA_01.jsonl"])
+    assert rows[0]["judge"] == "judgeA" and not problems
+    (tmp_path / "n.jsonl").write_text(json.dumps(dict(old, schema="lawlean.judge-verdict/v9")), encoding="utf-8")
+    with pytest.raises(UnsupportedVerdicts, match="not supported"):
+        read_verdicts([tmp_path / "n.jsonl"])
 
 
 def test_read_verdicts_and_summary(tmp_path):
@@ -94,8 +192,12 @@ def test_cli_roundtrip(tmp_path):
     units = tmp_path / "u.jsonl"
     units.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in recs()), encoding="utf-8")
     out = tmp_path / "run"
-    assert m.main(["packets", "--units", str(units), "--out", str(out), "--seed", "5", "--mutants", "4"]) == 0
-    pk = [json.loads(x) for x in (out / "judge" / "packets.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert m.main(["packets", "--units", str(units), "--out", str(out), "--seed", "5", "--mutants-per-op", "4"]) == 0
+    pk = read_packets(out)
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["seed"] == 5 and man["inputs"][0]["sha256"] and man["packets"] == len(pk)
+    for o in man["outputs"]:
+        assert o["sha256"] == hashlib.sha256((out / o["path"]).read_bytes()).hexdigest()
     assert (out / "judge" / "rubric.md").exists() and len(pk) > 4
     v = out / "v.jsonl"
     v.write_text("\n".join(json.dumps({"packet_id": p["packet_id"], "scores": {"modality": 2}, "errors": [],
@@ -113,7 +215,6 @@ def _listing():
             row("L1.A1.P2", "paragraph", "②", "다음과 같다.", ["L1.A1.P2.I1"], "L1.A1"),
             row("L1.A1.P2.I1", "item", "1", "첫째", [], "L1.A1.P2"),
             row("L1.A2", "article", "제2조", "본문", [])]
-    import hashlib
     rows[0]["subtree_sha256"] = hashlib.sha256("\n".join(["", "국가는 보호한다.", "다음과 같다.", "첫째"]).encode()).hexdigest()
     return rows
 
@@ -144,7 +245,6 @@ def test_unit_text_hash_uses_subtree_normalisation(tmp_path):
 
 
 def test_empty_statute_text_is_an_error():
-    import pytest
     from lawlean.codes.judge.articletext import EmptyStatuteText
     with pytest.raises(EmptyStatuteText):
         make_packets([{"unit_id": "L1.A1", "reading": ["r"]}], 1, {"L1.A1": ""})
@@ -157,7 +257,7 @@ def test_unique_packet_ids_with_duplicate_records():
     r2 = dict(r, reading=["국가는 하여야 한다.", "x", "y"])
     pk, ki = make_packets([r, r2], 1)
     assert len(pk) == 1 and any("duplicate" in w for w in ki["warnings"])
-    mp, mk = make_mutants([r, r2, r, r2], 1, None, 8)
+    mp, mk, _ = make_mutants([r, r2, r, r2], 1, None, 8)
     assert len(mp) == len({p["packet_id"] for p in mp}) == len(mk)
     from lawlean.codes.judge.packets import unique_ids
     a = [{"packet_id": "Jaaaaaaaa"}, {"packet_id": "Jaaaaaaaa"}]
@@ -176,8 +276,8 @@ def test_cli_dedupes_and_assembles(tmp_path):
     units.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rr + rr[:1]), encoding="utf-8")
     out = tmp_path / "run"
     assert m.main(["packets", "--units", str(units), "--texts", str(_units_file(tmp_path)), "--out", str(out),
-                   "--fraction", "1.0", "--mutants", "8"]) == 0
-    pk = [json.loads(x) for x in (out / "judge" / "packets.jsonl").read_text(encoding="utf-8").splitlines()]
+                   "--fraction", "1.0", "--mutants-per-op", "8"]) == 0
+    pk = read_packets(out)
     assert all(p["statute_text"].strip() for p in pk)
     assert len({p["packet_id"] for p in pk}) == len(pk)
     assert sum(1 for p in pk if p["statute_text"].startswith("① ")) >= 1

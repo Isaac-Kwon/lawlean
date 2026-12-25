@@ -8,7 +8,7 @@ analyze(text) → one dict per clause:
   conj            how it joins the next clause: and | or | seq | if | last
   proviso         the sentence starts with 다만
   predicate       {lemma, noun, start, end} of the clause's main verb, or None
-  modality        obligation | prohibition | may | may+not | cannot | negation | deeming | presumption | declarative
+  modality        the class of the modal ending nearest the clause end (`lawlean.nlp.modality`)
   mod_shared      modality taken over from the following coordinated clause
   candidates      [{role, particle, start, head_start, end, text}], role = subject (은/는/이/가), object (을/를),
                   target (에게/에/으로/로/한테/께). Candidates, not parses: a later step chooses among them.
@@ -21,6 +21,7 @@ from functools import lru_cache
 from typing import Any
 
 from lawlean.corpus.slots import sentences
+from lawlean.nlp.modality import modality
 
 _OPEN, _CLOSE = "(「“[", ")」”]"
 _PREDICATE_TAGS = ("VV", "VA", "VX", "XSV", "XSA", "VCN")
@@ -31,17 +32,6 @@ _FIXED = ("위하", "대하", "관하", "의하", "인하", "통하", "따르", 
 _SKIP_HEAD = {"경우", "때", "바", "수", "것", "후", "뒤", "다음", "시", "각", "등"}
 _BOUNDARY = {"후", "뒤", "다음", "때", "경우"}       # a phrase never starts before these
 _TARGET_JKB = {"에게", "에", "으로", "로", "한테", "께", "에게서"}
-_MODALITY = [
-    ("prohibition", re.compile(r"(아니|안)\s*(된다|되며|되고|됨|되나|되는|됩니다)")),
-    ("may+not", re.compile(r"(아니|않)(할|을)\s*수\s*있")),
-    ("cannot", re.compile(r"수\s*없|못\s?(한다|하며|하고|함)")),
-    ("may", re.compile(r"수\s*있")),
-    ("obligation", re.compile(r"(야|어야|여야)\s*(한다|하며|하고|함|하나|하되|할|된다|되며|합니다)")),
-    ("negation", re.compile(r"지\s*(아니|않)")),
-    ("deeming", re.compile(r"(으로|로)\s*(본다|보며|보고|보되)|간주")),
-    ("presumption", re.compile(r"추정(한다|하며|하고|된다)")),
-]
-
 
 @lru_cache(maxsize=1)
 def kiwi():
@@ -251,12 +241,6 @@ def candidates(sent: str, toks, dep: list[int], lo: int, hi: int) -> list[dict[s
         out.append({"role": role, "particle": particle, "start": toks[ext].start, "head_start": toks[head].start,
                     "end": end, "text": sent[toks[ext].start:end].strip()})
     return out
-
-
-def modality(clause: str) -> str:
-    c = re.sub(r"\([^()]*\)", "", clause)
-    found = [(m.end(), -i, name) for i, (name, rx) in enumerate(_MODALITY) for m in rx.finditer(c)]
-    return max(found)[2] if found else "declarative"      # the ending nearest the clause end decides
 
 
 def analyze_sentence(sent: str, tokens=None) -> list[dict[str, Any]]:

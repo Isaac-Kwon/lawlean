@@ -1,0 +1,365 @@
+{
+ "hs2-cannot": {
+  "modality": "cannot",
+  "label_field": "label",
+  "values": [
+   "prohibition",
+   "no_power",
+   "no_right",
+   "mixed",
+   "other"
+  ]
+ },
+ "hs2c-other": {
+  "modality": "cannot",
+  "label_field": "kind",
+  "values": [
+   "fallback_inability",
+   "officeholder_incapacity",
+   "personal_incapacity",
+   "unknown_or_unascertainable",
+   "time_bound_inability",
+   "payment_or_performance_default",
+   "undertaking_failure",
+   "object_or_system_failure",
+   "necessity_or_futility_test",
+   "excuse_for_inability",
+   "numeric_ceiling",
+   "engineered_impossibility",
+   "class_or_definition_descriptor",
+   "legal_bar_reference",
+   "quoted_or_record_content",
+   "not_other:prohibition",
+   "not_other:no_power",
+   "not_other:no_right",
+   "unreadable"
+  ],
+  "fields": {
+   "actor": [
+    "party",
+    "authority",
+    ""
+   ],
+   "bound_on": [
+    "authority_act",
+    "private_conduct",
+    "quantity",
+    ""
+   ]
+  }
+ },
+ "hs5-declarative": {
+  "modality": "declarative",
+  "label_field": "sense",
+  "values": [
+   "purpose_clause",
+   "amending_text",
+   "actor_act_rule",
+   "legal_effect_or_status",
+   "content_by_list_or_annex",
+   "fixed_value_or_attribute",
+   "computation_or_method_rule",
+   "organ_establishment_and_composition",
+   "penalty_clause",
+   "delegation_to_lower_rule",
+   "term_definition_or_scope",
+   "reference_application",
+   "commencement_or_transitional",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-deeming": {
+  "modality": "deeming",
+  "label_field": "sense",
+  "values": [
+   "term_substitution",
+   "cross_reference_update",
+   "transitional_carryover",
+   "staffing_quota_fiction",
+   "counting_or_amount_fiction",
+   "penal_public_official_fiction",
+   "permit_concentration",
+   "deemed_by_silence_or_default",
+   "substitute_compliance",
+   "time_point_fixing",
+   "category_assimilation",
+   "legal_effect_fiction",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-may": {
+  "modality": "may",
+  "label_field": "sense",
+  "values": [
+   "manner_alternative_or_relaxation",
+   "rule_setting",
+   "delegation_or_assignment",
+   "information_or_cooperation_request",
+   "supervisory_or_coercive_power",
+   "support_or_payment_grant",
+   "individual_case_disposition",
+   "own_task_or_programme_discretion",
+   "application_or_remedy_right",
+   "permission_or_legal_capacity",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-negation": {
+  "modality": "negation",
+  "label_field": "sense",
+  "values": [
+   "breach_ground",
+   "negative_fact_condition",
+   "non_application",
+   "negative_deeming",
+   "computation_exclusion",
+   "dispensation",
+   "personal_guarantee",
+   "no_legal_effect",
+   "burden_not_imposed",
+   "benefit_withheld",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-obligation": {
+  "modality": "obligation",
+  "label_field": "sense",
+  "values": [
+   "required_contents",
+   "status_or_standard_requirement",
+   "form_or_manner_of_act",
+   "prerequisite_or_clearance",
+   "report_or_filing_to_authority",
+   "regulated_party_duty",
+   "inter_agency_duty",
+   "policy_or_plan_mandate",
+   "authority_bound_act",
+   "authority_procedure_step",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-presumption": {
+  "modality": "presumption",
+  "label_field": "sense",
+  "values": [
+   "estimate_quantity",
+   "damages_amount",
+   "fiscal_and_forfeiture_attribution",
+   "exculpation_safe_harbor",
+   "adverse_mental_state_or_participation",
+   "liability_or_causation_fact",
+   "document_and_title_evidence",
+   "party_intent_default",
+   "legal_qualification_threshold",
+   "default_fact_when_unknown",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ },
+ "hs5-prohibition": {
+  "modality": "prohibition",
+  "label_field": "sense",
+  "values": [
+   "numeric_cap",
+   "standard_for_thing_or_norm",
+   "confidentiality_and_purpose_limit",
+   "name_or_licence_lending_ban",
+   "reserved_title_mark_or_activity",
+   "anti_retaliation_or_discrimination",
+   "must_not_refuse_or_obstruct",
+   "ban_on_letting_another_act",
+   "limit_on_public_power",
+   "status_holder_conduct_ban",
+   "universal_conduct_ban",
+   "other",
+   "not_this_modality",
+   "unclear"
+  ],
+  "fields": {
+   "actor": [
+    "state_or_public_body",
+    "official_or_office_holder",
+    "court",
+    "regulated_status_holder",
+    "private_person_or_business",
+    "none_or_thing",
+    "mixed"
+   ],
+   "clause_function": [
+    "rule",
+    "condition",
+    "adverbial",
+    "embedded"
+   ],
+   "script_error": [
+    "none",
+    "wrong_modality",
+    "wrong_role",
+    "bad_attached",
+    "bad_cut",
+    "bad_proviso"
+   ]
+  }
+ }
+}

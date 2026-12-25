@@ -189,6 +189,18 @@ def test_judge_and_compare_signals(tmp_path):
     assert [(x["article"], x["text"]) for x in c] == [("A2", "harness issue")]
 
 
+def test_judge_signals_skip_altered_records(tmp_path):
+    (tmp_path / "key").mkdir()
+    (tmp_path / "verdicts").mkdir()
+    key = {"J1": {"unit_id": "L001444.A6", "variant": "orig"}, "J2": {"unit_id": "L001444.A7", "variant": "mut:polarity"},
+           "J3": {"unit_id": "L001444.A8"}}                      # J3: a key file written before `variant`
+    (tmp_path / "key" / "key.json").write_text(json.dumps(key), encoding="utf-8")
+    rows = [{"packet_id": p, "errors": [{"type": "polarity", "item": "modality", "note": "n"}], "review_candidate": True, "comment": "c"}
+            for p in key]
+    (tmp_path / "verdicts" / "a.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    assert {x["article"] for x in join.judge_signals(tmp_path, "j")} == {"A6", "A8"}
+
+
 # ---------------------------------------------------------------- FN8
 
 def test_vocab_candidates(tmp_path):

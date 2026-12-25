@@ -32,14 +32,21 @@ Scores: 2 = faithful; 1 = minor deviation or imprecision that does not change wh
 An assumption that is listed in `assumptions` and is a reasonable reading of an ambiguous text is not an
 over-claim. A silent assumption is.
 
+## Where the record differs
+For every entry of `errors`, say where in the record it is: `field` is one of `reading`, `assumptions`, `questions`,
+`xrefs`, `lean`, and `index` is the 0-based position of the item in that list (`null` for something that is absent
+from the record, or for `lean`). `item` stays the rubric item above. Point at the one place; do not list every item.
+
 ## Output
 One JSON object per packet, one per line, no other text:
 ```
-{"packet_id": "J1a2b3c4d", "judge": "<your label>",
+{"schema": "lawlean.judge-verdict/v2", "packet_id": "J1a2b3c4d", "judge": "<your label>",
  "scores": {"conditions": 2, "exception": null, "modality": 2, "actors": 2, "numbers": 2, "references": 1, "over_claim": 2},
- "errors": [{"type": "missing", "item": "references", "note": "review candidate: 제5항 not cited"}],
- "overall": 0-2, "review_candidate": true|false, "comment": "one or two sentences"}
+ "errors": [{"type": "missing", "item": "references", "field": "reading", "index": null, "note": "review candidate: 제5항 not cited"}],
+ "review_candidate": true|false, "comment": "one or two sentences"}
 ```
-`review_candidate` is true when any score is 0, or the errors list is not empty and one of them changes who must, may
-or must not do what. `overall` is the lowest item score you gave (null if all items are null).
-Judge every packet in the file. Do not skip, merge or reorder.
+There is no overall score. `review_candidate` is true when any score is 0, or the errors list is not empty and one of
+them changes who must, may or must not do what.
+
+Work on one packet file at a time, in a fresh context that has not seen the other files. Judge every packet in the
+file, each on its own. Do not skip, merge or reorder.

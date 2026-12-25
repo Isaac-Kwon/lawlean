@@ -1271,6 +1271,9 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.quantities": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
     "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
     "analysis.structure-baseline": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
+    "analysis.modality-snapshot": "고정한 legalize-kr 본문의 모든 절에 양태 판정기가 붙이는 분류를 기록함 (NM3)",
+    "analysis.modality-diff": "두 기록 사이에서 달라진 양태 분류를 건수, 예시, 시드 표본과 함께 냄 (NM3)",
+    "analysis.modality-score": "글자 범위로 식별한 라벨 저장소에 대해 분류별 양태 판정기의 정밀도와 재현율을 라벨 등급별로 냄 (NM3)",
     "analysis.numeric-ranges": "대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13)",
     "analysis.codes-units": "여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1)",
     "analysis.codes-build-brief": "기본법 한 묶음의 실행 디렉터리와 모델에 줄 지시문(시스템·과제 프롬프트, 어휘, 계보)을 만듦 (F6.4)",
@@ -1593,7 +1596,7 @@ KO.update({
     "units records jsonl (PLAN_F6 section 5)": "단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절).",
     "jsonl of {unit_id, text}; else each record's `text` field": "단위 id와 본문을 담은 jsonl 파일입니다. 없으면 각 기록의 본문 필드를 씁니다.",
     "share of the units to sample, per stratum (default 0.10)": "층마다 뽑을 단위의 비율을 지정합니다(기본 0.10).",
-    "add N seeded altered copies as extra packets": "시드로 만든 변형본 N개를 묶음에 더합니다.",
+    "add up to N seeded altered copies per mutation operator (30 or more for calibration)": "변형 연산마다 시드로 만든 변형본을 최대 N개 더합니다(보정에는 30개 이상).",
     "verdict files written by the judge": "판정자가 쓴 판정 파일을 지정합니다.",
     "print only the result line of each file, not each problem": "문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다.",
     "interpretation record files (units.jsonl) to validate": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
@@ -1643,4 +1646,26 @@ KO.update({
     "Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from.": "Lean 모듈을 만들 원본인 treaty_ext 실행입니다. extension.jsonl, treaties.tsv, rights.tsv를 읽습니다.",
     "Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen).": "생성한 파일을 Lean 프로젝트(lean/Lawlean/Treaty/Gen)에도 씁니다.",
     "Run `lake build Lawlean.Treaty` in the Lean project and record the result.": "Lean 프로젝트에서 `lake build Lawlean.Treaty`를 실행하고 결과를 기록합니다.",
+})
+KO.update({
+    "scan processes": "읽기 프로세스 수를 지정합니다.",
+    "run id of an earlier diff this run supersedes (recorded in the manifest params)": "이 실행이 대체하는 이전 비교 실행의 id입니다. manifest의 params에 기록합니다.",
+    "run id of an earlier score this run supersedes (recorded in the manifest params)": "이 실행이 대체하는 이전 채점 실행의 id입니다. manifest의 params에 기록합니다.",
+    "snapshot run directory before the change": "변경 전 기록의 실행 디렉터리를 지정합니다.",
+    "snapshot run directory after the change": "변경 후 기록의 실행 디렉터리를 지정합니다.",
+    "distinct clauses sampled per changed class pair": "바뀐 분류 쌍마다 뽑을 서로 다른 절의 수를 지정합니다.",
+    "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다.",
+})
+
+KO.update({
+    "the cannot-form study run (hits, packets, labels)": "'수 없다' 연구 실행(발견 목록, 묶음, 라벨)을 지정합니다.",
+    "the second labelling run of that study": "그 연구의 두 번째 라벨링 실행을 지정합니다.",
+    "the run that sub-classified the label 'other'": "'other' 라벨을 세분류한 실행을 지정합니다.",
+    "the sense labelling run of the modal study": "양태 연구의 의미 라벨링 실행을 지정합니다.",
+    "corpus parsing processes (1 = in this process)": "말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리).",
+    "write the files here instead of a new run (no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(매니페스트 없음).",
+    "status lines instead of the screen": "화면 대신 상태 줄을 출력합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-import": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
 })
