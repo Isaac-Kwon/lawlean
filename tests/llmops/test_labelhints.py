@@ -6,11 +6,14 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from lawlean.annot import corpus, readings
+from lawlean.export import provenance
 from lawlean.llmops import labelhints
+from lawlean.platform import partial, stages
 from tests.llmops.test_perlaw import pipeline_out, run13
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,3 +114,23 @@ def test_sym_run_refuses_draft_hints_without_opt_in(records, tmp_path):
                         str(tmp_path / "rd"), "--label-hints", str(records), "--dump-requests", str(tmp_path / "r.jsonl")],
                        capture_output=True, text=True, encoding="utf-8", timeout=300)
     assert r.returncode != 0 and "--label-drafts" in r.stderr
+
+
+def test_a_run_with_hints_records_the_fragment_hash(tmp_path):
+    """The stage manifest and the export lineage list the hint fragment only for a run made with hints."""
+    def names(params):
+        run = SimpleNamespace(stage="13_sym_run", m={"params": params})
+        return {f["path"].rsplit("/", 1)[1]: f["sha256"] for f in partial.model_record(run, tmp_path, {})["prompt_files"]}
+
+    plain, hinted = names({}), names({"label_hints": "some-run"})
+    assert set(hinted) - set(plain) == {labelhints.FRAGMENT}
+    assert hinted[labelhints.FRAGMENT] == hashlib.sha256((PROMPTS / labelhints.FRAGMENT).read_bytes()).hexdigest()
+    assert provenance._sym_prompts(tmp_path) == ["prompts/system_base.md", "prompts/task_sym.md"]
+    (tmp_path / labelhints.STATE).write_text("{}", encoding="utf-8")
+    assert provenance._sym_prompts(tmp_path)[-1] == f"prompts/{labelhints.FRAGMENT}"
+
+
+def test_a_stage_run_reaches_the_hint_options():
+    stage = stages.get("13_sym_run")
+    assert {"label_hints", "label_table", "label_drafts"} <= set(stage.params)
+    assert "{bool:label_drafts:--label-drafts}" in stage.args and "--label-hints" in stage.args

@@ -90,7 +90,7 @@ EXPOSE: dict[str, dict[str, Opt]] = {
                    "per_base": Opt(INT), "per_hub": Opt(INT), "exclude_kinds": Opt(STR), "seed_from": Opt(STR),
                    "batch_chunk": Opt(POS), "judge_workers": Opt(INT), "think": Opt(THINK), "plan_only": Opt(BOOL),
                    **LLM_SERVER, "batch_min": Opt(POS), "candidates": Opt(BOOL), "plan_file": Opt(STR),
-                   "dump_requests": Opt(STR)},
+                   "dump_requests": Opt(STR), "label_hints": Opt(STR), "label_table": Opt(STR), "label_drafts": Opt(BOOL)},
     "14_sym_axes": {**LLM_SERVER},
     "q6_coverage": {"mismatches": Opt(STR), "compare": Opt(STR)},
     "lawmap": {"audited_cross_law_refs": Opt(INT)},
@@ -104,6 +104,7 @@ EXPOSE: dict[str, dict[str, Opt]] = {
 }
 # parameters that name a run and reach the script as that run's directory
 RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",), "inforce_fetch": ("list_run",),
+                                              "13_sym_run": ("label_hints",),
                                               "inforce_convert": ("list_run",),
                                               **{i.stage: ("snapshot", *i.extra) for i in _officialcheck.ITEMS},
                                               **{i.stage: ("snapshot",) for i in __import__("lawlean.official_parse.registry", fromlist=["ITEMS"]).ITEMS}}
@@ -146,8 +147,6 @@ def extend(stage) -> None:
 # ---------- managed ----------
 
 FROM_RUN = "filled from the run directory"
-SCRIPT_ONLY_HINT = ("a different prompt version whose labels are draft readings: run the script itself; a stage run "
-                    "uses the default prompt")
 ELSEWHERE_LAWGO = "belongs to another mode of the script (collect, fetch, compare, reconcile); the whole command line is collection.lawgo-api"
 NO_TUI = "runs never draw a TUI (the executor sets LAWLEAN_TUI=0)"
 SCOPE = "set from the scope of the command (--law, --article) by lawlean/platform/partial.py"
@@ -161,9 +160,7 @@ MANAGED: dict[str, dict[str, Managed]] = {
     "04_llm_batch": {"--law": Managed(SCOPE), "--articles": Managed(SCOPE),
                      "--all": Managed("added when the command has no scope (the whole corpus)")},
     "13_sym_run": {"--run-dir": Managed("the output directory is OUT/sym_run/run, inside the run directory (--out, --name run)"),
-                   "--resume": Managed("a run continues its own answers when it is started again (--name is fixed to run)"),
-                   "--label-hints": Managed(SCRIPT_ONLY_HINT), "--label-table": Managed(SCRIPT_ONLY_HINT),
-                   "--label-drafts": Managed(SCRIPT_ONLY_HINT)},
+                   "--resume": Managed("a run continues its own answers when it is started again (--name is fixed to run)")},
     "17_batch_fetch": {"--run-dir": Managed("the output directory is OUT/sym_run/run, inside the run directory (--out, --name run)")},
     "18_batch_stats": {"--run-dir": Managed("the directory is OUT/sym_run/run, inside the run directory (--out, --name run)")},
     "q7_rule_checks": {"--analyses": Managed("added by the executor when the analyses input (stage 03) is present")},

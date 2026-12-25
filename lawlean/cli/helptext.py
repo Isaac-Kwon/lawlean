@@ -350,6 +350,9 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("13_sym_run", "candidates"): "Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids.",
     ("13_sym_run", "plan_file"): "Use this plan.tsv (article, law, group) instead of making a plan.",
     ("13_sym_run", "dump_requests"): "Write the first round of requests to this JSONL file and stop; no network, no key.",
+    ("13_sym_run", "label_hints"): "Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default.",
+    ("13_sym_run", "label_table"): "With label hints: reading table (default vocab/readings.tsv).",
+    ("13_sym_run", "label_drafts"): "With label hints: also use draft rows of the reading table.",
     ("q6_coverage", "mismatches"): "mismatches.tsv of the recovery run (default: next to the sym run).",
     ("q6_coverage", "compare"): "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.",
     ("lawmap", "audited_cross_law_refs"): "Audited number of cross-law references, shown beside the reconciliation.",
@@ -1745,4 +1748,10 @@ KO.update({
 })
 SUMMARY_KO.update({
     "analysis.annot-rules": "주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다.",
+})
+
+KO.update({
+    "Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default.": "주석 저장소(annot_import 실행 또는 records.jsonl)를 지정합니다. 조문의 절 라벨을 프롬프트에 더하며, 모델이 달리 답할 수 있는 새 프롬프트 판입니다. 기본은 꺼짐.",
+    "With label hints: reading table (default vocab/readings.tsv).": "라벨 힌트에 쓰는 읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
+    "With label hints: also use draft rows of the reading table.": "라벨 힌트에서 읽기 표의 초안 행도 사용합니다.",
 })

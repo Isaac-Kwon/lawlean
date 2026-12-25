@@ -275,6 +275,8 @@ def model_record(run: runs.Run, work: Path, env: dict) -> dict | None:
         log, names = work / stages.SYM / "runlog" / "sym_summary.json", ["system_base.md", "task_sym.md"]
         if params.get("candidates"):
             names.append("task_sym_candidates.md")
+        if params.get("label_hints"):
+            names.append("task_sym_labels.md")
     elif run.stage == "14_sym_axes":
         log, names = work / stages.SYM / "runlog" / "sym_axes_summary.json", ["system_base.md"]
     elif run.stage == "04_llm_batch":
