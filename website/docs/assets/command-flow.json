@@ -86,6 +86,8 @@
    "desc_ko": "별표의 일반기준·비고에서 정해진 패턴으로 읽은 규칙과 읽지 못한 문장.",
    "paths": [
     "annex_rules.jsonl",
+    "model_checks.jsonl",
+    "model_controls.jsonl",
     "rows.jsonl",
     "summary.json",
     "README.md",
@@ -8365,6 +8367,8 @@
      "optional": false,
      "paths": [
       "annex_rules.jsonl",
+      "model_checks.jsonl",
+      "model_controls.jsonl",
       "rows.jsonl",
       "summary.json",
       "README.md",

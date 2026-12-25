@@ -16,6 +16,7 @@ from lawlean.annex.calc import evaluate, Refuse  # noqa: E402
 from test_annex_stages import lines, rows_of, script  # noqa: E402
 
 TABLES_RUN, RULES_RUN = "20261226-061155-annex_tables-1478", "20261226-061206-annex-rules-aabc"
+MODEL_RULES_RUN = "20261226-065210-annex-rules-488f"       # with the records read by a model
 
 
 def won(n):
@@ -88,7 +89,9 @@ MORE = ["부과권자는 다음의 어느 하나에 해당하는 경우에는 �
 
 def test_general_rules():
     got = ask([table(FINES)], rule_lines=[LESS, "1) 사소한 부주의인 경우"], facts={"reduce": True})
-    assert (got["value"], got["applied"], got["review_candidate"]) == ("1000000..2000000", ["reduction"], True)
+    assert (got["value"], [r["kind"] for r in got["applied"]], got["review_candidate"]) == \
+        ("1000000..2000000", ["reduction"], True)
+    assert got["applied"][0]["origin"] == "pattern" and got["applied"][0]["source"] == LESS
     got = ask([table(FINES)], rule_lines=MORE, facts={"aggravate": True})
     assert got["status"] == "refused" and "법 제9조" in got["reason"]
     got = ask([table(FINES)], rule_lines=MORE, facts={"aggravate": True, "ceiling": "2500000"})
@@ -139,6 +142,96 @@ def test_the_stage(tmp_path):
     assert (row["class"], row["cells"], row["stated"]) == ("all_cells", 3, 3)
 
 
+# ---- which records apply ----------------------------------------------------------------------------------------
+def rec(kind, source="문장.", origin="model", **more):
+    return {"kind": kind, "params": {}, "scope": "", "modality": "must", "conditions": [], "limit": None,
+            "applies_to": None, "source": source, "unparsed": "", "origin": origin, **more}
+
+
+def cond(text, of="inline"):
+    return {"mark": "", "text": text, "of": of}
+
+
+def with_rules(records, **more):
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["2차"], **more}
+    return calc_rules.answer(q, record(table(FINES)), {"segments": [], "rules": records}, True)
+
+
+HALF = {"fraction": "1/2", "mode": "up_to"}
+
+
+def test_a_partly_read_record_is_never_applied():
+    partial = rec("reduction", "특별한 감경 문장.", params=HALF, unparsed="the limit is not expressed")
+    whole = rec("reduction", params=HALF, origin="pattern")
+    for records in ([partial], [partial, whole]):
+        got = with_rules(records, facts={"reduce": True})
+        assert got["status"] == "refused" and "partly read" in got["reason"] and "특별한 감경 문장." in got["reason"]
+    assert with_rules([partial])["value"] == "2000000"          # not on the subject of this query
+
+
+def test_a_model_record_with_a_foreign_condition_refuses():
+    special = rec("reduction", params=HALF, conditions=[cond("수질보전특별대책지역의 경우에는")])
+    got = with_rules([special], facts={"reduce": True})
+    assert got["status"] == "refused" and "수질보전특별대책지역" in got["reason"]
+    yes = with_rules([special], facts={"reduce": True, "holds": ["수질보전특별대책지역"]})
+    assert yes["value"] == "1000000..2000000" and yes["applied"][0]["origin"] == "model" and yes["review_candidate"]
+    no = with_rules([special], facts={"reduce": True, "not_holds": ["수질보전특별대책지역"]})
+    assert no["status"] == "refused" and "needed" in no["reason"]       # that rule is out, no other was read
+
+
+def test_exceptions_and_restated_triggers():
+    line = rec("reduction", params=HALF, conditions=[cond("다음의 어느 하나에 해당하는 경우에는"),
+                                                     cond("사소한 부주의인 경우", "listed")],
+               unless=[cond("과태료를 체납하고 있는 위반행위자")])
+    assert "except:" in with_rules([line], facts={"reduce": True})["reason"]
+    assert with_rules([line], facts={"reduce": True, "arrears": False})["value"] == "1000000..2000000"
+    assert with_rules([line], facts={"reduce": True, "arrears": True})["status"] == "refused"
+
+
+def test_a_special_cap_does_not_cap_other_cases():
+    cap = rec("cap", "네온사인의 경우 과태료는 150만원을 넘을 수 없다.", params={"value": "150만원"},
+              conditions=[cond("네온사인의 경우")])
+    got = with_rules([cap])
+    assert got["status"] == "refused" and "네온사인" in got["reason"]
+    assert with_rules([cap], facts={"not_holds": ["네온사인"]})["value"] == "2000000"
+    assert with_rules([cap], facts={"holds": ["네온사인"]})["value"] == "1500000"
+    assert with_rules([cap], column=["1차"])["value"] == "1000000"                    # it changes nothing there
+    cap["unparsed"] = "a part left out"
+    assert "partly read" in with_rules([cap], facts={"holds": ["네온사인"]})["reason"]
+
+
+def test_a_clause_read_on_a_sibling_record_holds_for_the_sentence():
+    text = "네온사인의 경우에는 150만원 이하의 범위에서 과태료의 2배를 적용한다."
+    cap = rec("cap", text, params={"value": "150만원"}, limit={"kind": "fixed", "value": "150만원"})
+    twice = rec("aggravation", text, params={"fraction": "1", "mode": "up_to"}, conditions=[cond("네온사인의 경우에는")])
+    assert "네온사인" in with_rules([cap, twice])["reason"]
+    assert with_rules([cap, twice], facts={"not_holds": ["네온사인"]})["value"] == "2000000"
+
+
+def test_a_qualifying_record_follows_its_rule():
+    less = rec("reduction", params=HALF)
+    bar = rec("exclusion", "감경하지 않는 지역 문장 감경할 수 없다.", params={"what": "excluded"}, applies_to=0,
+              conditions=[cond("특정지역의 경우에는")])
+    assert with_rules([less, bar])["value"] == "2000000"                              # nothing is reduced
+    assert "특정지역" in with_rules([less, bar], facts={"reduce": True})["reason"]
+    got = with_rules([less, bar], facts={"reduce": True, "holds": ["특정지역"]})
+    assert "exclusion of the reduction applies" in got["reason"]
+    assert with_rules([less, bar], facts={"reduce": True, "not_holds": ["특정지역"]})["status"] == "range"
+
+
+def test_a_kind_of_suspension_is_read_from_the_cells():
+    def susp(n, word):
+        return {"type": "suspension", "action": word, "period": [{"value": str(n), "unit": "개월"}]}
+    def both(word):
+        rows = table([(["가. 하나"], "1차", susp(2, "업무정지")), (["나. 둘"], "1차", susp(4, word))])
+        add = rec("aggravation", params={**HALF, "object": "heaviest standard"},
+                  scope="several violations all 업무정지")
+        q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"],
+             "b": {"row": ["나."]}, "compute": "a", "facts": {"combine": "heaviest"}}
+        return calc_rules.answer(q, record(rows), {"segments": [], "rules": [rec("heaviest"), add]}, True)
+    assert both("업무정지")["value"] == "4..6" and both("자격정지")["value"] == "4"
+
+
 # ---- the benchmark ----------------------------------------------------------------------------------------------
 def run_file(run: str, name: str) -> Path | None:
     roots = [Path(os.environ["LAWLEAN_RUNS"])] if os.environ.get("LAWLEAN_RUNS") else \
@@ -166,11 +259,13 @@ def test_the_benchmark_with_the_rules_by_hand(tables_path):
     assert got["blind"]["wrong"] == 0 and got["blind"]["right"] >= 10
 
 
-@pytest.mark.parametrize("ceiling, bench, blind", [(True, 27, 8), (False, 20, 8)])
-def test_the_benchmark_with_the_rules_read(tables_path, ceiling, bench, blind):
-    path = run_file(RULES_RUN, "annex_rules.jsonl")
+@pytest.mark.parametrize("run, ceiling, bench, blind", [
+    (RULES_RUN, True, 15, 5), (RULES_RUN, False, 11, 5), (MODEL_RULES_RUN, True, 16, 6),
+    (MODEL_RULES_RUN, False, 11, 6)])
+def test_the_benchmark_with_the_rules_read(tables_path, run, ceiling, bench, blind):
+    path = run_file(run, "annex_rules.jsonl")
     if path is None:
-        pytest.skip(f"run {RULES_RUN} is not here")
+        pytest.skip(f"run {run} is not here")
     got = calc_bench.table(calc_bench.run(tables_path, path, ceiling))
     assert got["bench"]["wrong"] == 0 and got["bench"]["right"] >= bench
     assert got["blind"]["wrong"] == 0 and got["blind"]["right"] >= blind

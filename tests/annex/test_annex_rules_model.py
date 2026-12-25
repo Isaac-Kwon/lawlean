@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The importer of model readings, on constructed sentences and records."""
+import json
+import sys
+from collections import Counter
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from lawlean.annex import rules, rules_model  # noqa: E402
+
+
+def raw(kind, quote, number=(), conditions=(), except_=(), limit="", of=""):
+    return {"kind": kind, "effect": "x", "number": list(number), "of": of, "conditions": list(conditions),
+            "except": list(except_), "limit": limit, "modality": "must", "quote": quote}
+
+
+def one(text, *records, left=""):
+    return rules_model.map_sentence(text, {"rules": list(records), "left": left})
+
+
+@pytest.mark.parametrize("text,number", [("100분의 50을 감경한다.", "1/2"), ("50퍼센트를 감경한다.", "50%"),
+                                         ("2분의 1을 감경한다.", "50/100"), ("3천만원을 넘을 수 없다.", "30000000 won"),
+                                         ("수수료는 무료로 한다.", "0 won"), ("1천분의 12를 곱한다.", "12/1000"),
+                                         ("두 배로 한다.", "2 times")])
+def test_the_same_number_in_other_words(text, number):
+    assert rules_model.record_number(number) in rules_model.sentence_numbers(text)
+
+
+def test_a_number_of_a_citation_is_not_stated():
+    assert Fraction(2) not in rules_model.sentence_numbers("법 제2조 및 별표 2에 따라 늘릴 수 있다.")
+
+
+def test_a_wrong_number_refuses_the_record():
+    text = "다만, 늘리는 경우에도 법 제9조에 따른 과태료의 상한을 넘을 수 없다."
+    records, reasons, refused = one(text, raw("cap", text, ["2 times"], ["늘리는 경우에도"]))
+    assert not records and refused[0]["check"] == "number" and reasons
+
+
+def test_unknown_kind_and_uncopied_words_are_refused():
+    text = "사정에 따라 줄일 수 있다."
+    assert one(text, raw("bonus", text))[2][0]["check"] == "unknown_kind"
+    assert one(text, raw("reduction", "늘릴 수 있다."))[2][0]["check"] == "not_copied"
+
+
+def test_a_clause_no_record_holds_is_reported():
+    text = ("그 처분이 정지일 때에는 2분의 1 범위에서 줄일 수 있고, 취소(가목의 경우는 제외한다)인 경우에는 "
+            "전 처분이 정지일 경우 감경할 수 있다.")
+    records, reasons, _ = one(text, raw("reduction", text, ["1/2"], ["그 처분이 정지일 때"],
+                                        ["가목의 경우는 제외한다"]))
+    assert records and [c for c, _ in reasons] == ["clause", "clause"]
+
+
+def test_left_makes_the_sentence_partial():
+    text = "2분의 1 범위에서 줄일 수 있으며 따로 정한다."
+    assert one(text, raw("reduction", text, ["1/2"]), left="따로 정한다")[1] == [("left", "따로 정한다")]
+
+
+@pytest.mark.parametrize("kind,text,want", [
+    ("reduction", "그 금액의 2분의 1 범위에서 줄일 수 있다.", {"object": "그 금액", "fraction": "1/2", "mode": "up_to"}),
+    ("reduction", "과태료를 100분의 50을 감경한다.", {"fraction": "50/100", "mode": "exact"}),
+    ("repeat_window", "최근 3년간 같은 위반행위에 적용한다.", {"years": "3", "same": "same violation"}),
+    ("repeat_count_basis", "가목에 따라 처분하는 경우 그 전 차수의 다음 차수로 한다.",
+     {"next": "prior_plus_1", "window_item": "가목"}),
+    ("unit_conversion", "1개월은 30일로 본다.", {"month_days": "30"}),
+    ("rounding", "100원 미만은 버린다.", {"below": "100원", "mode": "down"}),
+    ("cap", "가중한 기간은 6개월을 초과할 수 없다.", {"object": "기간", "value": "6개월"}),
+    ("replacement", "허가취소인 경우에는 3개월 이상의 영업정지 처분으로 감경할 수 있다.",
+     {"from": "허가취소", "to": "영업정지 처분", "value": "3개월", "mode": "at_least"}),
+    ("base_amount", "1일당 과징금의 금액은 직전 3개 사업연도의 평균 매출액을 기준으로 정한다.",
+     {"of": "1일당 과징금의 금액", "basis": "직전 3개 사업연도의 평균 매출액", "years": "3", "average": "yes"}),
+    ("per_unit_addition", "초과하는 매 1장당 100원을 가산한다.", {"per": "1", "unit": "장", "add": "100원"}),
+    ("proportional_formula", "과징금은 1일당 금액에 정지 일수를 곱하여 산정한다.",
+     {"factor_a": "1일당 금액", "factor_b": "정지 일수"}),
+])
+def test_parameters_come_from_the_korean_words(kind, text, want):
+    records, _, refused = one(text, raw(kind, text))
+    assert not refused and records[0]["params"] == want and not records[0]["_note"]
+
+
+@pytest.mark.parametrize("kind,text", [
+    ("repeat_window", "최근 1년(가목의 것은 5년)간의 것에 적용한다."),
+    ("sum_of_several", "무거운 처분기준에 나머지 각각의 처분기준의 2분의 1을 더하여 처분한다."),
+    ("exclusion", "지정취소를 할 수 있다."),
+    ("other", "따로 계산한다."),
+])
+def test_what_cannot_be_mapped_is_partial(kind, text):
+    records, _, _ = one(text, raw(kind, text))
+    assert records[0]["_note"]
+
+
+@pytest.mark.parametrize("thing", ["처분기준", "과태료 금액", "영업정지 기간", "기간"])
+def test_an_addition_to_the_heaviest_is_marked_so(thing):
+    head = "긴" if thing == "기간" else "무거운"
+    text = f"가장 {head} {thing}의 2분의 1까지 늘릴 수 있다."
+    assert one(text, raw("aggravation", text, ["1/2"]))[0][0]["params"]["object"] == "heaviest standard"
+
+
+def test_must_and_may_from_the_korean():
+    text = "가장 중한 처분기준에 따르며, 2분의 1 범위에서 가중할 수 있다."
+    records, _, _ = one(text, raw("heaviest", "가장 중한 처분기준에 따르며"),
+                        raw("aggravation", "2분의 1 범위에서 가중할 수 있다.", ["1/2"]))
+    assert [r["modality"] for r in records] == ["must", "may"]
+
+
+# ---- reading runs and the merge --------------------------------------------------------------------------------------
+READ = "처분권자는 사정을 보아 그 기간의 2분의 1까지만 덜어 줄 수 있다."
+PATTERN = "1개월은 30일로 본다."
+UNREAD = "처분권자는 형편에 맞추어 알맞게 정한다."
+PROVISO = "다만, 늘리는 경우에도 법 제9조에 따른 과태료의 상한을 넘을 수 없다."
+
+
+def reading_run(tmp_path, entries):
+    (tmp_path / "out").mkdir(parents=True)
+    keys = [{"id": i, "annex": "A", "text": t} for i, (t, _) in enumerate(entries)]
+    outs = [{"id": i, "calc": True, "rules": r, "left": "", "sure": 0.9} for i, (_, r) in enumerate(entries)]
+    for path, rows in ((tmp_path / "key.jsonl", keys), (tmp_path / "out" / "part1.jsonl", outs)):
+        path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+    return rules_model.Readings([tmp_path])
+
+
+def merged(tmp_path, lines, entries):
+    got = rules.parse(lines)
+    for x in got["segments"] + got["rules"]:
+        x["where"] = "general_rules"
+    stats, log = Counter(), []
+    rules_model.merge("A", got, reading_run(tmp_path, entries), stats, log)
+    return got, stats, log
+
+
+def test_model_records_are_added_and_pattern_sentences_kept(tmp_path):
+    got, stats, _ = merged(tmp_path, ["가. " + READ, "나. " + PATTERN],
+                           [(READ, [raw("reduction", READ, ["1/2"])]), (PATTERN, [raw("reduction", PATTERN)])])
+    assert [(r["kind"], r["origin"]) for r in got["rules"]] == [("unit_conversion", "pattern"), ("reduction", "model")]
+    model = got["rules"][1]
+    assert model["source"] == READ and model["sentence_id"] == 0 and not model["unparsed"]
+    assert got["segments"][0]["status"] == "full" and stats["model.sentences.kept_pattern"] == 1
+
+
+def test_a_proviso_needs_the_sentence_before_it(tmp_path):
+    entries = [(READ, [raw("reduction", READ, ["1/2"])])]
+    got, _, _ = merged(tmp_path / "read", ["가. " + READ + " " + PROVISO], entries)
+    assert [s["status"] for s in got["segments"]] == ["full", "full"] and not any(r["unparsed"] for r in got["rules"])
+    got, _, _ = merged(tmp_path / "unread", ["가. " + UNREAD + " " + PROVISO], entries)
+    assert got["segments"][1]["status"] == "partial"
+
+
+def test_listed_grounds_are_joined_and_a_gap_is_partial(tmp_path):
+    lead = "처분권자는 다음 각 목의 어느 하나에 해당하면 그 기간의 2분의 1까지만 덜어 줄 수 있다."
+    entries = [(lead, [raw("reduction", lead, ["1/2"])])]
+    got, _, _ = merged(tmp_path / "all", ["가. " + lead, "1) 실수인 경우", "2) 고친 경우"], entries)
+    assert [c["of"] for c in got["rules"][0]["conditions"]] == ["listed", "listed"]
+    assert [s["status"] for s in got["segments"]] == ["full", "ground", "ground"]
+    got, _, _ = merged(tmp_path / "gap", ["가. " + lead, "1) 실수인 경우", "3) 고친 경우"], entries)
+    assert got["rules"][0]["unparsed"] and got["segments"][0]["status"] == "partial"

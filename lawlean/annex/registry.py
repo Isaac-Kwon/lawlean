@@ -47,7 +47,7 @@ RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "steps/")
 L02 = "02_build_graph"
 ART.update({"annex_fetch": ("annex_fetch.json",), "annex_text": ("annexes.jsonl",) + RESULT,
             "annex_tables": ("annex_tables.jsonl",) + RESULT,
-            "annex_rules": ("annex_rules.jsonl",) + RESULT,
+            "annex_rules": ("annex_rules.jsonl", "model_checks.jsonl", "model_controls.jsonl") + RESULT,
             "annex_calc": ("calc_answers.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})
 _TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the pinned links.",
                          "고정 말뭉치 별표 가운데 수집본에 없는 파일을 고정 링크에서 받은 결과."),
@@ -78,6 +78,8 @@ AX_PARAMS = {
     "limit": {"type": "integer", "minimum": 0, "description": "Stop after this many requests (0: all)."},
     "retries": {"type": "integer", "minimum": 0, "description": "How many times a failed request is tried again."},
     "retry_failed": {"type": "boolean", "description": "Ask again for items that failed for a permanent cause."},
+    "reading": {"type": "array", "items": {"type": "string"},
+                "description": "Run ids of model readings of unread annex sentences whose records are added."},
 }
 
 # script options the stages fill or do not use, with the reason (read by lawlean/platform/parity.py)
@@ -122,9 +124,11 @@ def _ax_stages(Stage, In, Out) -> list:
               inputs=[In("annex_text", "annex_text")], outputs=[Out("annex_tables"), Out("view", optional=True)],
               params=scope),
         Stage("annex_rules", "Rules of the annexes' general rules and remarks", "annex_rules.py",
-              ["--tables", "{work_dir}", "--text", "{work_dir}", "--units", "{work_dir}", *common, *_opt(scope)],
+              ["--tables", "{work_dir}", "--text", "{work_dir}", "--units", "{work_dir}", *common,
+               *_opt({**scope, "reading": AX_PARAMS["reading"]})],
               inputs=[In("annex_tables", "annex_tables"), In("annex_text", "annex_text")],
-              outputs=[Out("annex_rules"), Out("view", optional=True)], params=scope),
+              outputs=[Out("annex_rules"), Out("view", optional=True)],
+              params={**scope, "reading": AX_PARAMS["reading"]}),
         Stage("annex_calc", "Lookups and calculations on the annex tables", "annex_calc.py",
               ["--tables", "{work_dir}", "--rules", "{work_dir}", "--units", "{work_dir}", *common, *_opt(calc)],
               inputs=[In("annex_tables", "annex_tables"), In("annex_rules", "annex_rules", False)],

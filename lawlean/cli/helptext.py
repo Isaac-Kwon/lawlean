@@ -1562,6 +1562,8 @@ KO.update({
     "Reader processes (default: up to 8).": "파일을 읽는 프로세스 수입니다(기본값: 최대 8).",
     "Annexes to sample (default 60).": "표본으로 뽑을 별표 수입니다(기본값 60).",
     "Typed value cells per sampled annex (default 5).": "표본 별표마다 뽑을 타입 붙은 값 칸 수입니다(기본값 5).",
+    "Run ids of model readings of unread annex sentences whose records are added.":
+        "읽지 못한 별표 문장을 모델이 읽은 실행의 ID이며, 그 기록을 함께 넣습니다.",
     "Count the missing files only; no request.": "없는 파일 수만 세고 요청하지 않습니다.",
     "Queries file (JSON lines) to answer from the annex tables; without it the cells are counted.":
         "별표의 표로 답할 질의 파일(JSON lines)입니다. 없으면 칸을 세기만 합니다.",
