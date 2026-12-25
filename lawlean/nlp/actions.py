@@ -64,7 +64,7 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     if not words:
         return None
     # "통지하지 아니할 수 있다": negation inside the modality → verb is the word before, mod gets "+not"
-    if len(words) >= 2 and re.fullmatch(r"아니(할|하|한|하여|하도록|하게)?", words[-1]) and words[-2].endswith("지"):
+    if len(words) >= 2 and re.fullmatch(r"(?:아니(?:할|하|한|하여|하도록|하게)?|않(?:을|아|게|도록)?)", words[-1]) and words[-2].endswith("지"):
         words = words[:-2] + [words[-2][:-1] + "다"]
         mod = mod + "+not" if mod != "declarative" else "negation"
     w = words[-1]
