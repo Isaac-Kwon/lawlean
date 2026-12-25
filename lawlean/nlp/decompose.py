@@ -118,6 +118,9 @@ def split_actor(actor: str) -> tuple[list[str], str]:
     return [core], "one"
 
 
+_REPORT_NEXT = re.compile(r"\s+(?:의무|및|또는|의\s|대상|절차|방법|체계|사항|기한)")
+
+
 def _split_points(s: str) -> list[tuple[int, int, str]]:
     """(start, end, conj) of depth-0 split points inside s (end = where the next clause starts)."""
     dep = _depths(s)
@@ -147,6 +150,9 @@ def _split_points(s: str) -> list[tuple[int, int, str]]:
             conj, end = "seq", b + _SEQ_NEXT.match(s[b:]).end()
         if conj == "and" and wc.endswith("고") and not re.search(r"(하|되|받|있|없|않|니|두|리|추|르|치|보|내|정하)고$", wc):
             continue  # nouns ending in 고 (보고, 신고, 공고, 경고 …)
+        # "보고" is the verb only after what something is seen as ("…로 보고", "…다고 보고"); else it is the report
+        if wc == "보고" and not (i and re.search(r"(로|고|게|로서)[,)」]?$", ws[i - 1][2]) and not _REPORT_NEXT.match(s[b:])):
+            continue
         if conj == "seq" and wc.endswith(("하여", "받아", "두어", "알려", "갖추어")):
             if s[b:].lstrip().startswith(("야", "서는")):
                 continue

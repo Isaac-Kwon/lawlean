@@ -92,3 +92,9 @@ def test_the_same_verb_done_through_another_is_a_choice_not_a_purpose():
 ])
 def test_a_provision_of_its_own_takes_no_later_modality(sentence):
     assert first(sentence) == "declarative"
+
+
+def test_the_noun_report_is_not_a_connective():
+    texts = [c["text"] for c in decompose("주식등의 대량보유 등의 보고 의무 위반에 대하여 조사한 결과를 제출할 수 있다.")]
+    assert len(texts) == 1
+    assert len(decompose("이를 승인한 것으로 보고 처리할 수 있다.")) == 2
