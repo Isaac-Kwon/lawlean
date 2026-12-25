@@ -118,8 +118,11 @@ def scrub(text: str, key: str) -> str:
     return text.replace(key, "") if len(key) >= 3 else text
 
 
+USER_AGENT = "fetch-client/1.0"      # generic: no project or personal name goes into a request
+
+
 def http_get(url: str, timeout: float = 60) -> str:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lawlean"}), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=timeout) as r:
         return r.read().decode("utf-8")
 
 

@@ -66,7 +66,6 @@ GAPS = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0)
 BACKOFF = (3.0, 15.0, 45.0)
 FILE_HOST = "https://www.law.go.kr"
 EXTS = (".json", ".html", ".xml", ".pdf", ".hwp", ".hwpx", ".bin")
-USER_AGENT = "fetch-client/1.0"      # generic: no project or personal name goes into a request
 KEY_REFUSED = re.compile("검증에 실패|인증")
 QUOTA = re.compile(r"한도|초과|일일.*(횟수|건수)|quota|too many", re.I)
 FILE_LINK = re.compile(r"(/(?:LSW/)?)flDownload\.do\?([^\"' <>]*)")
@@ -90,7 +89,7 @@ def find_workspace() -> Path:
 
 
 def http_get(url: str, timeout: float = 90) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=timeout) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": lawgo.USER_AGENT}), timeout=timeout) as r:
         return r.read()
 
 
