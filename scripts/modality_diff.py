@@ -203,6 +203,8 @@ def changed_rows(before: Path, after: Path):
 def diff(a, ws: Path) -> int:
     params = {"command": f"scripts/modality_diff.py diff --before {a.before.name} --after {a.after.name} --seed {a.seed} --per-change {a.per_change}",
               "seed": a.seed, "before": a.before.name, "after": a.after.name}
+    if a.replaces:
+        params["replaces"] = a.replaces          # that run is superseded by this one; it is not edited
     inputs = [d / n for d in (a.before, a.after) for n in ("decompose.jsonl.gz", "kiwi.jsonl.gz")]
 
     def work(out: Path) -> dict:
@@ -305,6 +307,7 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("score", help="precision and recall of the detector against span-keyed labels, per tier")
     c.add_argument("--store", type=Path, required=True, help="label store: a .jsonl file or a directory of them, inside the workspace")
     c.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="scan processes")
+    d.add_argument("--replaces", metavar="RUN_ID", help="run id of an earlier diff this run supersedes (recorded in the manifest params)")
     for p in (s, d, c):
         p.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (trial, no manifest)")
         p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the progress screen")

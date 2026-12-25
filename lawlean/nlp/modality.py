@@ -59,7 +59,7 @@ RULES: tuple[Rule, ...] = (
     _rule("deeming.ganju.tail", "deeming", tail=r"간주(?:한다|된다|함|됨|합니다|됩니다)", keep=True),
     # 보고 is also the noun "report" (거짓으로 보고한, 서면으로 보고 또는 ...): those contexts are excluded, "A로 보고," stays
     _rule("deeming.bonda", "deeming",
-          within=r"(으로|로)\s*(본다|보며|보되)|(?<!거짓)(?<!허위)(?<!서면)(?<!문서)(?<!구두)(?<!방법)(?<!수시)(?<!최초)(?<!기적)(?<!보고서)(?<!따)(?<!별)"
+          within=r"(으로|로)\s*(본다|보며|보되)|(?<!거짓)(?<!허위)(?<!서면)(?<!구두)(?<!수시)(?<!최초)(?<!기적)(?<!보고서)(?<!따)(?<!별)"
                  r"(으로|로)\s*보고(?!\s*(?:[하한할함해된되받를서ㆍ]|또는|나\s|의무|사항|사유))",
           tail=r"(?<=[가-힣])로\s*본다"),
     # "A"는 "B"로 본다: the quoted term stands before 로
