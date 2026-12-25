@@ -146,6 +146,8 @@ def extend(stage) -> None:
 # ---------- managed ----------
 
 FROM_RUN = "filled from the run directory"
+SCRIPT_ONLY_HINT = ("a different prompt version whose labels are draft readings: run the script itself; a stage run "
+                    "uses the default prompt")
 ELSEWHERE_LAWGO = "belongs to another mode of the script (collect, fetch, compare, reconcile); the whole command line is collection.lawgo-api"
 NO_TUI = "runs never draw a TUI (the executor sets LAWLEAN_TUI=0)"
 SCOPE = "set from the scope of the command (--law, --article) by lawlean/platform/partial.py"
@@ -159,7 +161,9 @@ MANAGED: dict[str, dict[str, Managed]] = {
     "04_llm_batch": {"--law": Managed(SCOPE), "--articles": Managed(SCOPE),
                      "--all": Managed("added when the command has no scope (the whole corpus)")},
     "13_sym_run": {"--run-dir": Managed("the output directory is OUT/sym_run/run, inside the run directory (--out, --name run)"),
-                   "--resume": Managed("a run continues its own answers when it is started again (--name is fixed to run)")},
+                   "--resume": Managed("a run continues its own answers when it is started again (--name is fixed to run)"),
+                   "--label-hints": Managed(SCRIPT_ONLY_HINT), "--label-table": Managed(SCRIPT_ONLY_HINT),
+                   "--label-drafts": Managed(SCRIPT_ONLY_HINT)},
     "17_batch_fetch": {"--run-dir": Managed("the output directory is OUT/sym_run/run, inside the run directory (--out, --name run)")},
     "18_batch_stats": {"--run-dir": Managed("the directory is OUT/sym_run/run, inside the run directory (--out, --name run)")},
     "q7_rule_checks": {"--analyses": Managed("added by the executor when the analyses input (stage 03) is present")},
