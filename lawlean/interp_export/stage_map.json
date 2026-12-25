@@ -132,6 +132,10 @@
       "scope": "out",
       "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
     },
+    "annot_readings": {
+      "scope": "out",
+      "reason": "review list drawn from single-model labels; not published"
+    },
     "annot_irscore": {
       "scope": "out",
       "reason": "review candidates from draft readings and single-model labels; not published"
