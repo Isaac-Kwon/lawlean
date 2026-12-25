@@ -116,3 +116,6 @@ Columns: the span key (`uid`, `start`, `end`, `text_sha256`), `law`, `reading`, 
 kind (`irscore` status `needs_owner`), with or without `--drafts`. To decide a row, set `status` to `decided`, `ir_kind`
 to `constitutive` (the default holds) or `prohibition` (a breach is expressible: the clause is then compared as a
 prohibition, its reading unchanged) and `decided` to the date. A new run of the command keeps the decided rows.
+
+Owner decision 2026-12-25 on the 17 listed rows: 7 are `prohibition` (헌법 제11조제2항, 제12조제7항, 제20조제2항, 제37조제2항,
+제116조제2항, 제126조; 행정규제기본법 제4조제3항), 10 are `constitutive`.

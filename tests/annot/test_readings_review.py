@@ -54,7 +54,11 @@ def test_file_round_trip_keeps_decisions(tmp_path):
         review.read(p)
 
 
-def test_shipped_list_starts_with_the_constitution_and_is_open_or_dated():
+def test_shipped_list_is_decided_and_starts_with_the_constitution():
     rows = review.read()
     assert rows and rows[0]["criterion"] == "constitution" and not review.problems(rows)
-    assert ("L001444.A37.P2", "no_power") in {(r["uid"], r["reading"]) for r in rows}
+    assert {r["status"] for r in rows} == {"decided"} and {r["decided"] for r in rows} == {"2026-12-25"}
+    kinds = [r["ir_kind"] for r in rows]
+    assert (kinds.count("prohibition"), kinds.count("constitutive")) == (7, 10)
+    by = {r["uid"]: r["ir_kind"] for r in rows}
+    assert by["L001444.A37.P2"] == "prohibition" and by["L001444.A70"] == "constitutive"
