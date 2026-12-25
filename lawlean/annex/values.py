@@ -29,8 +29,10 @@ RE_PARTS = re.compile(r"^(?P<whole>1,000|1000|100|1천|백|천|[1-9]\d*(?:만|�
 ATOM = rf"(?:(?:100|1천|1,000|\d+(?:만|억)?)\s?분의\s?\d[\d,.]*|(?:\d[\d,.]*|[십백천만억])(?:\s?[십백천만억조]|(?:\s|(?<![\d,.]))\d[\d,.]*)*\s?(?:{UNIT})?)"
 BW = "이상|초과|이하|미만|이내"
 RE_RANGE = re.compile(rf"^(?P<of>[^\d]{{0,30}}?)\s*(?P<a>{ATOM})\s*(?P<aw>{BW})"
-                      rf"(?:\s*(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
+                      rf"(?:\s*(?:[~∼～]\s*)?(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
 RE_SPAN = re.compile(rf"^(?P<a>{ATOM})\s*[~∼～]\s*(?P<b>{ATOM})$")
+# "40년 (30년∼50년)": a value with the span it may be chosen from
+RE_ALLOWED = re.compile(rf"^(?P<a>{ATOM})\s?\(\s?(?P<lo>{ATOM})\s?[~∼～]\s?(?P<hi>{ATOM})\s?\)$")
 RE_ACTION = re.compile(r"^(?:(?:등록|허가|지정|인가|면허|승인|자격|신고|인증)(?:의)?\s?(?:취소|말소)|경고|주의|시정\s?명령|개선\s?명령|"
                        r"시정\s?권고|(?:영업소?\s?|시설\s?)?폐쇄(?:\s?명령)?|견책|감봉|정직|강등|해임|파면)$")
 RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
@@ -120,6 +122,13 @@ def parse(text: str) -> dict | None:
         return a
     if RE_ACTION.match(s) or RE_WITHDRAW.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
+    m = RE_ALLOWED.match(s)
+    if m:
+        a, lo, hi = atom(m["a"]), atom(m["lo"]), atom(m["hi"])
+        if a and lo and hi and a.get("unit") == lo.get("unit") == hi.get("unit") \
+                and Fraction(lo["value"]) <= Fraction(a["value"]) <= Fraction(hi["value"]):
+            return dict(a, allowed={"lower": lo["value"], "upper": hi["value"]})
+        return None
     m = RE_SUSPEND.match(s)
     if m:
         parts = [{"value": m["a"], "unit": m["au"]}] + ([{"value": m["b"], "unit": m["bu"]}] if m["b"] else [])

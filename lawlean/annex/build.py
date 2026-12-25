@@ -62,6 +62,15 @@ def _one(annex: pinned.Annex) -> dict:
 RE_OTHER = re.compile(r"(?:「(?P<title>[^」]{1,80})」|(?<![가-힣])(?P<pre>법|영|규칙|시행령|시행규칙))\s*$")
 
 
+# "별표와 같다": a law with one annex does not number it
+RE_UNNUMBERED = re.compile(r"(?<![가-힣])(?<!별지 )별표(?=\s*(?:와|과|에\s*따|의\s|를|에서|에\s|[.)]|$))")
+
+
+def names_the_only_annex(body: str) -> bool:
+    """Whether the text names "별표" with no number and no other law in front of it."""
+    return any(not RE_OTHER.search(body[:m.start()]) for m in RE_UNNUMBERED.finditer(body))
+
+
 def linked(a, annexes: dict[str, str], board: Board) -> tuple[dict[str, list[str]], Counter]:
     """annex id -> citing unit uids. The graph files an annex mention under the citing law; a mention written with
     「another law」, 법 or 영 in front of it is moved to that law, or dropped when it cannot be named."""
@@ -79,12 +88,18 @@ def linked(a, annexes: dict[str, str], board: Board) -> tuple[dict[str, list[str
     units = Path(a.units) / "units.jsonl"
     wanted = {e["src"] for e in edges}
     bodies: dict[str, str] = {}
+    held = Counter(annexes.values())
+    solo = {uid: aid for aid, uid in annexes.items() if held[uid] == 1 and aid.endswith(".T0")}
+    unnumbered: dict[str, set[str]] = {}
     if units.is_file():
         with units.open(encoding="utf-8") as fh:
             for line in fh:
                 u = json.loads(line)
                 if u.get("uid") in wanted:
                     bodies[u["uid"]] = u.get("text") or ""
+                aid = solo.get(str(u.get("uid")).split(".")[0])
+                if aid and names_the_only_annex(u.get("text") or ""):
+                    unnumbered.setdefault(aid, set()).add(u["uid"])
     laws = lawgo.laws_of(a.units) if (Path(a.units) / "laws.jsonl").is_file() else {}
     by_title = {pinned.norm(d.get("title", "")): u for u, d in laws.items()}
     moved = []
@@ -114,7 +129,11 @@ def linked(a, annexes: dict[str, str], board: Board) -> tuple[dict[str, list[str
         for law in targets if body else {e["dst_law"]}:
             moved.append(dict(e, dst_law=law))
     stats["links.edges"] = len(edges)
-    return text.references(moved, set(annexes)), stats
+    out = text.references(moved, set(annexes))
+    for aid, srcs in unnumbered.items():
+        stats["links.unnumbered"] += len(srcs - set(out.get(aid, [])))
+        out[aid] = sorted(srcs | set(out.get(aid, [])))
+    return out, stats
 
 
 def annex_text(a, cache: Cache, board: Board, dest: Path) -> None:

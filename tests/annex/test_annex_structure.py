@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(Path(__file__).parent)]
 
-from lawlean.annex import readers, tables  # noqa: E402
+from lawlean.annex import build, readers, tables, values  # noqa: E402
 
 
 def grid(cells, paras=None):
@@ -169,3 +169,28 @@ def test_a_merged_value_cell_covers_every_row_and_column_under_it():
 def test_a_header_naming_a_suspension_over_amounts_is_a_header():
     typed = tables.type_annex([merged([["구분", "운용정지 1일"], ["방송국", "167,000원"], ["그 밖", "67,000원"]])])
     assert typed["tables"][0]["header_rows"] == [0]
+
+
+def test_ranges_joined_by_a_tilde_and_a_value_with_its_allowed_span():
+    r = values.parse("5억원 초과 ∼ 10억원 이하")
+    assert r["type"] == "range" and r["lower"]["value"] == "500000000" and r["upper"]["value"] == "1000000000"
+    d = values.parse("40년 (30년∼50년)")
+    assert (d["type"], d["value"], d["allowed"]) == ("duration", "40", {"lower": "30", "upper": "50"})
+    assert values.parse("40년 (30개월∼50년)") is None
+
+
+def test_a_title_beside_a_unit_is_a_caption_and_a_cut_table_keeps_its_header():
+    first = merged([["1. 개별기준", None, "(단위: 만원)"], ["위반행위", "근거", "과징금"], ["가. 갑", "법 제1조", "180"]])
+    second = merged([["나. 을", "법 제2조", "360"]])
+    typed = tables.type_annex([first, {"t": "p", "text": ""}, second])
+    a, b = typed["tables"]
+    assert a["header"] == [["위반행위", "근거", "과징금"]] and b["header"] == a["header"] and b["header_inherited"]
+    assert [c["value"]["value"] for c in a["cells"] if c["role"] == "value"] == ["1800000"]
+    after_text = tables.type_annex([first, {"t": "p", "text": "2. 다른 표"}, second])
+    assert after_text["tables"][1]["header"] == []
+
+
+def test_an_unnumbered_mention_is_the_laws_only_annex():
+    assert build.names_the_only_annex("과태료의 부과기준은 별표와 같다.")
+    assert not build.names_the_only_annex("부담비율은 「보조금법 시행령」 별표 1에서 정한다.")
+    assert not build.names_the_only_annex("별지 서식 및 「건축법」 별표에 따른다.")

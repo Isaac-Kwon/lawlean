@@ -22,7 +22,8 @@ empty, deleted and missing ones are counted, never dropped. A failure on one ann
 by name. It creates files and never replaces one. No stage overwrites an earlier output: the analyses refuse a result
 directory that holds one, and `annex_fetch` renames its earlier report.
 
-`referred_by` lists the units whose text names the annex (stage 02 attachment edges), so an article leads to the annex
+`referred_by` lists the units whose text names the annex (stage 02 attachment edges, and unnumbered "별표" where a law
+has one annex), so an article leads to the annex
 and from there to a cell. A mention written as "「another law」 별표 1" or "법 별표 1" is moved to that law.
 
 `annexes.jsonl` records carry `version` (now 2). Version 2 adds `paras` to a table block: `{"r,c": [lines]}` for the
@@ -48,6 +49,9 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   and `row_key` name only the first position.
 - **Size brackets** under the same header cell as a key column are keys when they are bounded from both sides; limits
   that run one way are values.
+
+A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A table cut into two
+blocks keeps its header when only blank paragraphs lie between and the first row already holds values.
 
 A part may carry `doubt`: `drawing_or_form` (pictures or mostly blank cells), `keys_unproven` (no typed column shows
 where the keys of a text table end), `lines_left_joined` (a split row has a cell whose lines could not be paired; the
@@ -97,3 +101,7 @@ Known structural limits (each seen in a read or a lookup; no general rule found)
 - Some forms and drawings carry no `doubt` on every part (`L006128.T13`).
 - A transposed table (quantities down the first column) can be read with its first row as keys (`L008578.T7`).
 - A wrapped action name can leave one column of a split row joined (`L009889.T9`, marked by `doubt`).
+- A sanction stated only in the title of a table (licence revocation) is not a cell value (`L007079.T29`).
+- Amounts inside sentences are not typed (`L006037.T2`).
+- Borders are not read: cells whose borders are hidden to look merged stay separate and empty (`L007079.T28`, the
+  30 points printed beside items 8 to 12).

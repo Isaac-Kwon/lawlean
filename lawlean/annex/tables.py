@@ -19,6 +19,8 @@ ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
+RE_NUMBERED_TITLE = re.compile(r"\s*(?:\d{1,2}|[가-하])\.")
+RE_UNIT_ONLY = re.compile(r"\(\s*단위\s*[:：][^)]*\)")
 MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, not a column name
 # how items of a list are numbered in Korean drafting, outermost first: 1. > 가. > 1) > 가) > (1) > (가)
 _LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허]"
@@ -45,6 +47,11 @@ def tags_of(text: str) -> list[str]:
     return [t for t, p in TAGS if p.search(text)]
 
 
+def _title_and_unit(cells: list[str]) -> bool:
+    """"1. 여객자동차운송사업" beside "(단위: 만원)": the caption of a table, not its header."""
+    return len(cells) == 2 and bool(RE_NUMBERED_TITLE.match(cells[0])) and bool(RE_UNIT_ONLY.fullmatch(cells[1].strip()))
+
+
 def _rows(tbl: dict):
     """(row index, spanning text or None): a row with one text, merged over several columns (blank cells aside), a
     section label standing alone in the first column ("2. 개별기준", a "■ law [별표 n]" line), a blank row, or any row
@@ -57,6 +64,8 @@ def _rows(tbl: dict):
         elif len({r[j] for j in filled}) == 1 and (len(r) == 1 or sum(anchor[i][j] for j in filled) <= 1
                                                    and (len(filled) > 1 or SECTION.match(r[filled[0]]))):
             yield i, (r[filled[0]] if any(anchor[i]) else "")
+        elif _title_and_unit([c for j, c in enumerate(r) if c and anchor[i][j]]):
+            yield i, " ".join(_distinct(r))
         elif r[filled[0]].startswith("■"):
             yield i, " ".join(_distinct(r))
         else:
@@ -427,6 +436,7 @@ def type_annex(blocks: list[dict]) -> dict:
     unit: tuple[str, str] | None = None
     unit_age = 0
     alone = False                                  # the unit was declared outside the header cells of a table
+    carried: list[list[str]] = []                  # header of the table just before, nothing but blanks since
 
     def text(block: int, row: int | None, s: str) -> None:
         nonlocal mode, unit, unit_age, alone
@@ -452,6 +462,8 @@ def type_annex(blocks: list[dict]) -> dict:
 
     for b, block in enumerate(blocks):
         if block["t"] == "p":
+            if block["text"].strip():
+                carried = []
             text(b, None, block["text"])
             unit_age += 1
             if unit_age > 3:
@@ -460,7 +472,7 @@ def type_annex(blocks: list[dict]) -> dict:
         block, origin, stacked = unstack(block)
         source = blocks[b]
         run: list[int] = []
-        header: list[list[str]] = []
+        header: list[list[str]] = carried if _continues(block, carried) else []
         section: str | None = None
 
         def flush(cut: bool = False) -> None:
@@ -507,7 +519,15 @@ def type_annex(blocks: list[dict]) -> dict:
                 section = last
         flush()
         unit = None
+        carried = header
     return {"tables": parts, "general_rules": general, "notes": notes}
+
+
+def _continues(block: dict, header: list[list[str]]) -> bool:
+    """The first row is already data of the same columns: as wide as the header, with a value beside the first cell."""
+    rows = block["rows"]
+    return bool(header and rows) and len(rows[0]) == len(header[-1]) and len(rows[0]) > 1 \
+        and any((v := values.parse(c)) and v["type"] != "range" for c in rows[0][1:])
 
 
 def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], source: dict) -> None:
