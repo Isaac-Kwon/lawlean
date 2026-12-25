@@ -103,7 +103,44 @@ def _span(grid: list[list[str]], anchor: list[list[bool]], i: int, j: int) -> tu
     return rs, cs
 
 
-def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None) -> dict:
+# a number that states a condition or an order ("5년 이상", "1일당", "2차", "1등급"): it does not say what the cell measures
+RE_CONDITION = re.compile(r"\d[\d,.]*\s?(?:[가-힣㎡㎥㎏㎞A-Za-z%]{0,4}?\s?(?:이상|초과|이하|미만|이내|부터|까지|당|[~∼～])"
+                          r"|차|회(?!수)|등급|급|종|호|류|단계)")
+OTHER_KIND = re.compile(r"인원|정원|사람|수량|개수|건수|대수|횟수|회수|점수|배점|평점|면적|넓이|중량|무게|거리|길이|높이|용량|부피|용적"
+                        r"|연도|년도|기간|일수|개월수|연수|시간|연령|나이|번호|순위|등급|호수|세대수|학점|마력|출력|전압|㎡|㎥|㎏|㎞"
+                        r"|[가-힣]\s수$|^수$|^\(?(?:명|점|회|개|대|건|세|년|개월|월|일|호|층)\)?$"
+                        r"|\((?:명|점|회|개|대|건|세|년|개월|일|톤|kg|km|m)\)")
+NOT_AN_AMOUNT = re.compile("율|률|비율|퍼센트|%|계수|지수|배수|배율")
+MAX_LABEL = 25                      # a longer row key is prose about the case, not the name of a quantity
+
+
+def _names_other(labels: list[str], unit: str) -> bool:
+    """Whether a header or row key of a cell names another unit or another kind of quantity than the caption's."""
+    kind = "money" if unit in values.MONEY_SCALE else values.unit_kind(values.RATE_WORDS.get(unit, unit))
+    other = NOT_AN_AMOUNT if kind == "money" else UNIT_WORDS["money"]
+    for label in labels:
+        s = " ".join(RE_CONDITION.sub(" ", label).split())
+        declared = values.declared_unit(s)
+        if declared and declared[0] != unit:
+            return True
+        if len(s) > MAX_LABEL:
+            continue
+        if kind in UNIT_WORDS:
+            s = UNIT_WORDS[kind].sub(" ", s).strip()
+        if OTHER_KIND.search(s) or other.search(s):
+            return True
+    return False
+
+
+def _declares_another(tbl: dict, unit: str) -> bool:
+    """Whether a cell of the table declares another unit ("(단위: 원)" beside a "(단위: 백만원)"): the caption then does
+    not speak for the whole table, and which column it speaks for is not known."""
+    return any(m[1].strip() != unit for c in {c for r in tbl["rows"] for c in r if "단위" in c}
+               for m in values.RE_DECLARED.finditer(c))
+
+
+def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
+              standalone: bool = False) -> dict:
     """One run of ordinary rows. `header` is the header inherited from the run before, and is replaced when the run has
     its own header rows."""
     rows, anchor = tbl["rows"], tbl["anchor"]
@@ -119,6 +156,10 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     n_key = value_col or 1
     value_cols = {j for j in range(n_key, width) if not ordinal[j]
                   and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
+    # does a value column show the caption's unit, or the table declare another one? If not, the caption speaks for the
+    # whole block of values
+    shown = bool(caption_unit) and (any(_column_shows(col_head[k], caption_unit[0], False) for k in value_cols)
+                                    or _declares_another(tbl, caption_unit[0]))
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -140,7 +181,12 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                 if unit is None:
                     unit, source = caption_unit, "caption"
                     if unit and not _column_shows(col_head[j], unit[0], value_cols == {j}):
-                        unit = None
+                        labels = [h[j] for h in head if j < len(h)] + cell.get("row_key", [])
+                        if role == "value" and standalone and not shown and not _names_other(labels, unit[0]) \
+                                and not (v or {}).get("of"):            # "시력 0.7 미만인 사람" is prose, not a value
+                            source = "caption_uniform"                  # weaker evidence than "caption"
+                        else:
+                            unit = None
                 if v and role != "header" and unit:
                     if v["type"] == "number":
                         got = values.apply_unit(v, unit[0], col_head[j])
@@ -167,15 +213,16 @@ def type_annex(blocks: list[dict]) -> dict:
     mode = None                                    # None | "general" | "note"
     unit: tuple[str, str] | None = None
     unit_age = 0
+    alone = False                                  # the unit was declared outside the header cells of a table
 
     def text(block: int, row: int | None, s: str) -> None:
-        nonlocal mode, unit, unit_age
+        nonlocal mode, unit, unit_age, alone
         if not s:
             return
         # a long cell of general rules ends with the unit of the table below it: "... 2. 개별기준 (단위: 만원)"
         got = values.declared_unit(s if len(s) < 200 else s[-30:]) if "단위" in s else None
         if got:
-            unit, unit_age = got, 0
+            unit, unit_age, alone = got, 0, " | " not in s
         if RE_NOTE.match(s):
             mode = "note"
         elif RE_GENERAL.search(s[:30]):
@@ -211,7 +258,8 @@ def type_annex(blocks: list[dict]) -> dict:
                     text(b, i, " | ".join(_distinct(block["rows"][i])))
             else:
                 mode = None
-                part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""))
+                part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""),
+                                 standalone=bool(unit) and alone)
                 part.update(block=b, part=len(parts))
                 header = part["header"]
                 parts.append(part)

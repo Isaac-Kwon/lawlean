@@ -41,8 +41,10 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `suspension` | `영업정지 1개월 15일` | action and period |
 
 `unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A caption unit reaches a
-column only when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
-column. A cell is typed only when its
+column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
+column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
+column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no\nsecond unit, and the cell is not a sentence. Those cells
+have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
 whole text is one value: formulas, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.

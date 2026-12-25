@@ -247,12 +247,59 @@ def test_an_earlier_output_is_not_overwritten(world):
     assert (world / "f/annex_fetch.1.json").read_text() == "kept"
 
 
-@pytest.mark.parametrize("head, typed", [(["위반행위", "과태료", "비고란"], {"300"}), (["위반행위", "인원", "면적"], set()),
-                                         (["위반행위", "1차", "2차"], set())])
-def test_caption_unit_needs_a_column_that_shows_it(head, typed):
-    blocks = [{"t": "p", "text": "(단위: 만원)"}, table([head, ["가. 미신고", "300", "20"]])]
-    cells = [c for t in tables.type_annex(blocks)["tables"] for c in t["cells"] if c["role"] == "value"]
-    assert {c["literal"] for c in cells if c["value"] and c["value"]["type"] == "money"} == typed
+def sources(unit, rows):
+    blocks = [{"t": "p", "text": f"(단위: {unit})"}, table(rows)]
+    return {c["literal"]: c["value"]["unit_from"]["source"] for t in tables.type_annex(blocks)["tables"] for c in t["cells"]
+            if c["role"] == "value" and c["value"] and c["value"].get("unit_from")}
+
+
+@pytest.mark.parametrize("head, expect", [
+    (["위반행위", "과태료", "비고란"], {"300": "caption"}),          # one column shows it: the others get nothing
+    (["위반행위", "인원", "면적"], {}),                              # other kinds of quantity
+    (["위반행위", "1차", "2차"], {"300": "caption_uniform", "20": "caption_uniform"}),   # no column shows it
+    (["위반행위", "1차", "점수"], {"300": "caption_uniform"})])
+def test_caption_unit_by_column(head, expect):
+    assert sources("만원", [head, ["가. 미신고", "300", "20"]]) == expect
+
+
+def test_caption_unit_covers_a_matrix_of_conditions_but_not_a_row_of_another_kind():
+    head = ["종전 기간", "19년 이상", "20년 이상"]
+    assert sources("%", [head, ["11년 이상", "74.61", "75.02"]]) == {"74.61": "caption_uniform", "75.02": "caption_uniform"}
+    assert sources("만원", [["구분", "갑", "을"], ["인원", "300", "20"]]) == {}
+
+
+def test_a_second_declared_unit_stops_the_uniform_caption():
+    # the header row is cut off from the data by a blank row, and declares two units
+    rows = [["총수입금액 (단위: 백만원)", "1일당 과징금 (단위: 원)", "비고"], ["", "", ""], ["1", "3,300", "2"], ["2", "13,100", "3"]]
+    got = [c["value"] for t in tables.type_annex([table(rows)])["tables"] for c in t["cells"]
+           if c["value"] and (c["value"].get("unit_from") or {}).get("source") == "caption_uniform"]
+    assert got == []
+
+
+def test_the_uniform_caption_must_stand_alone_and_reads_no_prose():
+    def uniform(blocks):
+        return [c["literal"] for t in tables.type_annex(blocks)["tables"] for c in t["cells"]
+                if c["value"] and (c["value"].get("unit_from") or {}).get("source") == "caption_uniform"]
+
+    # a unit inside the header cell of one column declares that column's dimension
+    assert uniform([table([["부류", "도시인구별 (단위: 명)", "청과"], ["시설", "주차장", "500"]])]) == []
+    blocks = [{"t": "p", "text": "(단위: 급)"}, table([["과", "갑", "을"], ["내과", "시력 0.7 미만인 사람", "9"]])]
+    assert uniform(blocks) == ["9"]
+
+
+def test_both_clients_send_the_same_generic_name(monkeypatch):
+    import io
+
+    from lawlean.llmops import lawgo
+    sent = []
+
+    def opened(request, timeout=None):
+        sent.append(request.get_header("User-agent"))
+        return io.BytesIO(b"x")
+
+    monkeypatch.setattr(lawgo.urllib.request, "urlopen", opened)
+    lawgo.http_get("https://example.invalid/")
+    assert sent == ["fetch-client/1.0"]
 
 
 def test_caption_unit_reaches_the_only_value_column():
