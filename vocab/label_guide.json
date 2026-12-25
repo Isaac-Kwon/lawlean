@@ -6685,6 +6685,919 @@
      ]
     }
    ]
+  },
+  {
+   "id": "hs5-negation",
+   "title": {
+    "en": "Negated sentences (…아니한다)",
+    "ko": "부정문(…아니한다)"
+   },
+   "intro": {
+    "en": "Sentences with \"does not\" or \"not\". The label separates a fact used in a condition from a rule that excludes, exempts, protects or refuses.",
+    "ko": "\"…하지 아니한다\", \"…하지 아니하고\"처럼 부정이 들어간 문장이다. 조건 속의 사실인지, 제외·면제·보장·거부를 정하는 규칙인지를 나눈다."
+   },
+   "labels": [
+    {
+     "id": "hs5-negation/breach_ground",
+     "name": {
+      "en": "Omission that is a wrong",
+      "ko": "잘못이 되는 부작위"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Failing to do something that the law treats as wrong: the ground of a penalty or order.",
+      "ko": "해야 할 일을 하지 않은 것이 잘못이 되어 벌칙이나 처분의 근거가 된다."
+     },
+     "test": {
+      "en": "Is the omission itself blamed?",
+      "ko": "하지 않은 것 자체를 탓하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L011349.A29_2",
+       "start": 0,
+       "end": 59,
+       "law": "119구조ㆍ구급에 관한 법률",
+       "article": "제29조의2",
+       "quote": "제23조의3제1항을 위반하여 통보를 하지 아니하거나 거짓으로 통보한 자는 200만원 이하의 벌금에 처한다.",
+       "mark": "하지 아니하거나",
+       "why": {
+        "en": "A person who fails to report is fined.",
+        "ko": "통보를 하지 않은 사람은 벌금에 처한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001455.A36.P2",
+       "start": 90,
+       "end": 157,
+       "law": "특허법",
+       "article": "제36조제2항",
+       "quote": "다만, 협의가 성립하지 아니하거나 협의를 할 수 없는 경우에는 어느 특허출원인도 그 발명에 대하여 특허를 받을 수 없다.",
+       "mark": "성립하지 아니하거나",
+       "why": {
+        "en": "No agreement was reached: a fact, not a wrong.",
+        "ko": "협의가 안 된 것은 잘못이 아니라 사정이다."
+       },
+       "instead": "hs5-negation/negative_fact_condition"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "A fact inside the penalty rule; the duty that was breached is in the provision that requires the act.",
+       "ko": "벌칙 규칙 속의 사실이며, 어긴 의무는 그 행위를 요구한 조항에 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something is not the case, used as a trigger or qualifier; no duty is broken.",
+         "ko": "어떤 일이 아닌 상태를 조건이나 수식으로 쓴다. 의무 위반이 아니다."
+        },
+        "label": "hs5-negation/negative_fact_condition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/negative_fact_condition"
+     ]
+    },
+    {
+     "id": "hs5-negation/negative_fact_condition",
+     "name": {
+      "en": "Something not so",
+      "ko": "부정 상태 조건"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Something is not the case, used as a trigger or qualifier; no duty is broken.",
+      "ko": "어떤 일이 아닌 상태를 조건이나 수식으로 쓴다. 의무 위반이 아니다."
+     },
+     "test": {
+      "en": "Could it simply be the way things are?",
+      "ko": "누구의 잘못도 아닌 사정일 수 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010444.A29",
+       "start": 0,
+       "end": 62,
+       "law": "가족관계의 등록 등에 관한 법률",
+       "article": "제29조",
+       "quote": "신고서에 기재하여야 할 사항으로서 존재하지 아니하거나 알지 못하는 것이 있을 때에는 그 취지를 기재하여야 한다.",
+       "mark": "존재하지 아니하거나",
+       "why": {
+        "en": "Items that do not exist or are unknown are to be noted as such.",
+        "ko": "없거나 알지 못하는 사항이 있으면 그 뜻을 적는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001742.A29.P3",
+       "start": 0,
+       "end": 59,
+       "law": "선박안전법",
+       "article": "제29조제3항",
+       "quote": "누구든지 제1항 및 제2항의 규정에 따른 무선설비를 갖추지 아니하고 선박을 항해에 사용하여서는 아니 된다.",
+       "mark": "갖추지 아니하고",
+       "why": {
+        "en": "Using a ship without the radio is forbidden conduct.",
+        "ko": "설비 없이 선박을 쓰는 것은 금지된 행위다."
+       },
+       "instead": "hs5-negation/breach_ground"
+      }
+     ],
+     "result": {
+      "reading": "factual",
+      "ir_kinds": [],
+      "violable": "no",
+      "text": {
+       "en": "Factual: part of another rule's condition.",
+       "ko": "사실 상태이며 다른 규칙의 조건이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Failing to do something that the law treats as wrong: the ground of a penalty or order.",
+         "ko": "해야 할 일을 하지 않은 것이 잘못이 되어 벌칙이나 처분의 근거가 된다."
+        },
+        "label": "hs5-negation/breach_ground"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/breach_ground"
+     ]
+    },
+    {
+     "id": "hs5-negation/non_application",
+     "name": {
+      "en": "Does not apply",
+      "ko": "적용 제외"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A provision or limit does not apply to a case.",
+      "ko": "어떤 규정이나 제한을 그 경우에는 적용하지 않는다."
+     },
+     "test": {
+      "en": "Is an article or statute switched off?",
+      "ko": "조문이나 법률의 적용을 끄는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001556.A277.P1",
+       "start": 131,
+       "end": 153,
+       "law": "관세법",
+       "article": "제277조제1항",
+       "quote": "이 경우 제276조는 적용되지 아니한다.",
+       "mark": "적용되지 아니한다",
+       "why": {
+        "en": "Article 276 does not apply.",
+        "ko": "제276조는 적용되지 아니한다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001706.A1060",
+       "start": 0,
+       "end": 37,
+       "law": "민법",
+       "article": "제1060조",
+       "quote": "유언은 본법의 정한 방식에 의하지 아니하면 효력이 생하지 아니한다.",
+       "mark": "생하지 아니한다",
+       "why": {
+        "en": "A will lacks effect; no provision is switched off.",
+        "ko": "규정의 적용이 아니라 유언의 효력이 없다는 것이다."
+       },
+       "instead": "hs5-negation/no_legal_effect"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it narrows another rule.",
+       "ko": "다른 규칙의 적용 범위를 좁히는 효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An effect or right does not arise, lapse or get touched.",
+         "ko": "효력이 생기지 않거나 기존의 것에 영향을 주지 않는다."
+        },
+        "label": "hs5-negation/no_legal_effect"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/no_legal_effect"
+     ]
+    },
+    {
+     "id": "hs5-negation/negative_deeming",
+     "name": {
+      "en": "Does not count as",
+      "ko": "그렇게 보지 않음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "Something does not count as belonging to a legal category.",
+      "ko": "어떤 것을 그 부류로 보지 않는다."
+     },
+     "test": {
+      "en": "Is something refused a label?",
+      "ko": "어떤 이름이나 부류를 붙이지 않는다는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L012268.A8.P3",
+       "start": 0,
+       "end": 90,
+       "law": "부정청탁 및 금품등 수수의 금지에 관한 법률",
+       "article": "제8조제3항",
+       "quote": "제10조의 외부강의등에 관한 사례금 또는 다음 각 호의 어느 하나에 해당하는 금품등의 경우에는 제1항 또는 제2항에서 수수를 금지하는 금품등에 해당하지 아니한다.",
+       "mark": "해당하지 아니한다",
+       "why": {
+        "en": "Listed gifts do not count as prohibited ones.",
+        "ko": "열거한 금품은 수수가 금지되는 금품에 해당하지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001616.A29_2.P3",
+       "start": 22,
+       "end": 67,
+       "law": "교육공무원법",
+       "article": "제29조의2제3항",
+       "quote": "다만, 제29조의3에 따라 교장ㆍ원장으로 재직하는 횟수는 이에 포함하지 아니한다.",
+       "mark": "포함하지 아니한다",
+       "why": {
+        "en": "A count is left out of a total.",
+        "ko": "부류가 아니라 횟수를 합산에서 빼는 것이다."
+       },
+       "instead": "hs5-negation/computation_exclusion"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive.",
+       "ko": "효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An item is not counted into a period, amount or total.",
+         "ko": "기간, 금액, 합계를 셈할 때 넣지 않는다."
+        },
+        "label": "hs5-negation/computation_exclusion"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/computation_exclusion"
+     ]
+    },
+    {
+     "id": "hs5-negation/computation_exclusion",
+     "name": {
+      "en": "Left out of a calculation",
+      "ko": "계산에서 제외"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An item is not counted into a period, amount or total.",
+      "ko": "기간, 금액, 합계를 셈할 때 넣지 않는다."
+     },
+     "test": {
+      "en": "Is it about adding up?",
+      "ko": "셈에 관한 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L005050.A33.P2",
+       "start": 0,
+       "end": 63,
+       "law": "지방공무원 임용령",
+       "article": "제33조제2항",
+       "quote": "제1항의 기간에는 휴직기간, 직위해제기간, 징계처분기간과 제34조에 따른 승진임용 제한기간은 포함시키지 아니한다.",
+       "mark": "포함시키지 아니한다",
+       "why": {
+        "en": "Periods of leave are not counted.",
+        "ko": "휴직기간 등은 그 기간에 넣지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000008.A2_2.P1",
+       "start": 134,
+       "end": 200,
+       "law": "외무공무원법",
+       "article": "제2조의2제1항",
+       "quote": "다만, 그 직무의 중요도 및 특수성 등으로 인하여 대통령령으로 정하는 일부 직위는 고위공무원단 직위에 속하지 아니한다.",
+       "mark": "속하지 아니한다",
+       "why": {
+        "en": "Some posts are not in a category.",
+        "ko": "계산이 아니라 직위가 어느 부류에 속하지 않는다는 것이다."
+       },
+       "instead": "hs5-negation/negative_deeming"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it changes the calculation.",
+       "ko": "계산 방식을 정하는 효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "Something does not count as belonging to a legal category.",
+         "ko": "어떤 것을 그 부류로 보지 않는다."
+        },
+        "label": "hs5-negation/negative_deeming"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/negative_deeming"
+     ]
+    },
+    {
+     "id": "hs5-negation/dispensation",
+     "name": {
+      "en": "Not needed",
+      "ko": "면제·생략"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A step, document or requirement is not needed.",
+      "ko": "절차, 서류, 요건이 필요 없다."
+     },
+     "test": {
+      "en": "Does the procedure get lighter, with nobody refused anything?",
+      "ko": "누구에게 불이익 없이 절차가 가벼워지는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001702.A149.P2",
+       "start": 64,
+       "end": 111,
+       "law": "상법",
+       "article": "제149조제2항",
+       "quote": "그러나 주소 또는 거소를 알지 못하는 여객에 대하여는 최고와 통지를 요하지 아니한다.",
+       "mark": "요하지 아니한다",
+       "why": {
+        "en": "No notice is needed for passengers whose address is unknown.",
+        "ko": "주소를 모르는 여객에게는 최고와 통지를 할 필요가 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010604.A45.P2",
+       "start": 0,
+       "end": 54,
+       "law": "상업등기규칙",
+       "article": "제45조제2항",
+       "quote": "다음 각 호의 어느 하나에 해당하는 사유가 있는 경우에는 전자증명서 발급신청을 수리하지 아니한다.",
+       "mark": "수리하지 아니한다",
+       "why": {
+        "en": "Not accepting an application refuses something.",
+        "ko": "신청을 받아들이지 않는 것은 생략이 아니라 거부다."
+       },
+       "instead": "hs5-negation/benefit_withheld"
+      }
+     ],
+     "result": {
+      "reading": "permission",
+      "ir_kinds": [
+       "permission",
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Permission or constitutive: skipping the step breaks nothing.",
+       "ko": "허용 또는 효력·지위 규정이며 생략해도 위반이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body does not pay, grant or accept what would otherwise be given.",
+         "ko": "그렇지 않았으면 주거나 받아 줄 것을 주지 않거나 받지 않는다."
+        },
+        "label": "hs5-negation/benefit_withheld"
+       },
+       {
+        "when": {
+         "en": "A plain negative rule of conduct or handling, or a description.",
+         "ko": "단순히 하지 않는다는 행동 규칙이거나 사물의 설명이다."
+        },
+        "label": "hs5-negation/other"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/benefit_withheld",
+      "hs5-negation/other"
+     ]
+    },
+    {
+     "id": "hs5-negation/personal_guarantee",
+     "name": {
+      "en": "Protection of a person",
+      "ko": "신분·인권 보장"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A person is protected from an adverse act by others.",
+      "ko": "사람이 남에게서 불리한 조치를 당하지 않도록 보장한다."
+     },
+     "test": {
+      "en": "Is the protected person the subject, with \"is not (done to)\"?",
+      "ko": "보호받는 사람이 주어이고 \"…받지 아니한다\"인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000921.A13.P1",
+       "start": 0,
+       "end": 46,
+       "law": "계엄법",
+       "article": "제13조제1항",
+       "quote": "계엄 시행 중 국회의원은 현행범인인 경우를 제외하고는 체포 또는 구금되지 아니한다.",
+       "mark": "구금되지 아니한다",
+       "why": {
+        "en": "A member of the Assembly is not arrested during martial law.",
+        "ko": "계엄 중에도 국회의원은 현행범이 아니면 체포·구금되지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000355.A35.P5",
+       "start": 0,
+       "end": 100,
+       "law": "할부거래에 관한 법률",
+       "article": "제35조제5항",
+       "quote": "공정거래위원회는 선불식 할부거래업자의 이 법 위반행위가 끝난 날부터 5년이 지난 경우 그 위반행위에 대하여는 이 법에 따른 시정조치를 명하지 아니하거나 과징금을 부과하지 아니한다.",
+       "mark": "부과하지 아니한다",
+       "why": {
+        "en": "It is said from the body's side: the commission imposes nothing.",
+        "ko": "기관 쪽에서 과징금을 부과하지 않는다고 말한다."
+       },
+       "instead": "hs5-negation/burden_not_imposed"
+      }
+     ],
+     "result": {
+      "reading": "prohibition",
+      "ir_kinds": [
+       "prohibition",
+       "right"
+      ],
+      "violable": "yes",
+      "text": {
+       "en": "Read as a prohibition (formal kind: prohibition or right): whoever does the adverse act violates it.",
+       "ko": "금지로 읽으며(금지 또는 권리), 불리한 조치를 하는 쪽이 위반한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A charge, fine or sanction is not imposed, said from the side of the body.",
+         "ko": "과태료, 세금, 처분을 지우지 않는다고 기관 쪽에서 말한다."
+        },
+        "label": "hs5-negation/burden_not_imposed"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/burden_not_imposed"
+     ]
+    },
+    {
+     "id": "hs5-negation/no_legal_effect",
+     "name": {
+      "en": "No effect",
+      "ko": "효력 없음·영향 없음"
+     },
+     "status": "decided",
+     "meaning": {
+      "en": "An effect or right does not arise, lapse or get touched.",
+      "ko": "효력이 생기지 않거나 기존의 것에 영향을 주지 않는다."
+     },
+     "test": {
+      "en": "Is it about whether something takes effect or is affected?",
+      "ko": "효력이 생기는지, 영향을 받는지의 문제인가?"
+     },
+     "applies": [
+      {
+       "uid": "L009410.A84.P2",
+       "start": 0,
+       "end": 38,
+       "law": "도시 및 주거환경정비법",
+       "article": "제84조제2항",
+       "quote": "제1항에 따른 정비구역의 해제는 조합의 존속에 영향을 주지 아니한다.",
+       "mark": "주지 아니한다",
+       "why": {
+        "en": "Lifting a zone does not affect the association's existence.",
+        "ko": "구역을 해제해도 조합의 존속에는 영향이 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011431.A8.P2",
+       "start": 0,
+       "end": 36,
+       "law": "원자력안전위원회의 설치 및 운영에 관한 법률",
+       "article": "제8조제2항",
+       "quote": "위원은 직무를 집행함에 있어 부당한 지시나 간섭을 받지 아니한다.",
+       "mark": "받지 아니한다",
+       "why": {
+        "en": "A member is protected from instructions.",
+        "ko": "위원이 부당한 지시를 받지 않도록 보장한다."
+       },
+       "instead": "hs5-negation/personal_guarantee"
+      }
+     ],
+     "result": {
+      "reading": "no_power",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "No power, written as a constitutive rule: nobody violates it.",
+       "ko": "권한 없음으로 읽고 효력·지위 규정으로 적는다. 위반할 수 없다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A person is protected from an adverse act by others.",
+         "ko": "사람이 남에게서 불리한 조치를 당하지 않도록 보장한다."
+        },
+        "label": "hs5-negation/personal_guarantee"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/personal_guarantee"
+     ]
+    },
+    {
+     "id": "hs5-negation/burden_not_imposed",
+     "name": {
+      "en": "No charge or sanction",
+      "ko": "부담을 지우지 않음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A charge, fine or sanction is not imposed, said from the side of the body.",
+      "ko": "과태료, 세금, 처분을 지우지 않는다고 기관 쪽에서 말한다."
+     },
+     "test": {
+      "en": "Is the thing left out bad for the person?",
+      "ko": "하지 않는 일이 그 사람에게 불리한 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000603.A90.P2",
+       "start": 112,
+       "end": 166,
+       "law": "국제조세조정에 관한 법률",
+       "article": "제90조제2항",
+       "quote": "다만, 천재지변 등 대통령령으로 정하는 부득이한 사유가 있는 경우에는 과태료를 부과하지 아니한다.",
+       "mark": "부과하지 아니한다",
+       "why": {
+        "en": "No fine where there is an unavoidable reason.",
+        "ko": "부득이한 사유가 있으면 과태료를 부과하지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L011277.A42.P3",
+       "start": 0,
+       "end": 54,
+       "law": "지방세기본법 시행령",
+       "article": "제42조제3항",
+       "quote": "물납재산의 수납 이후 발생한 과실(법정과실 및 천연과실을 말한다)은 납세자에게 환급하지 아니한다.",
+       "mark": "환급하지 아니한다",
+       "why": {
+        "en": "Something that would be good for the person is kept back.",
+        "ko": "납세자에게 돌려줄 것을 돌려주지 않는다."
+       },
+       "instead": "hs5-negation/benefit_withheld"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it limits the charging rule.",
+       "ko": "부과 규정이 미치는 범위를 줄이는 효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body does not pay, grant or accept what would otherwise be given.",
+         "ko": "그렇지 않았으면 주거나 받아 줄 것을 주지 않거나 받지 않는다."
+        },
+        "label": "hs5-negation/benefit_withheld"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/benefit_withheld"
+     ]
+    },
+    {
+     "id": "hs5-negation/benefit_withheld",
+     "name": {
+      "en": "No benefit given",
+      "ko": "이익을 주지 않음"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body does not pay, grant or accept what would otherwise be given.",
+      "ko": "그렇지 않았으면 주거나 받아 줄 것을 주지 않거나 받지 않는다."
+     },
+     "test": {
+      "en": "Is the thing left out good for the person?",
+      "ko": "하지 않는 일이 그 사람에게 이로운 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L008226.A30.P1",
+       "start": 0,
+       "end": 49,
+       "law": "식물신품종 보호법 제52조에 따른 품종보호 등록에 관한 규칙",
+       "article": "제30조제1항",
+       "quote": "등록관청은 다음 각 호의 어느 하나에 해당하는 경우에는 등록의 신청을 수리하지 아니한다.",
+       "mark": "수리하지 아니한다",
+       "why": {
+        "en": "The registry does not accept the application.",
+        "ko": "해당하면 등록신청을 수리하지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L003759.A21.P1",
+       "start": 56,
+       "end": 116,
+       "law": "사회복지사업법 시행령",
+       "article": "제21조제1항",
+       "quote": "다만, 그 혜택을 받은 본인이 「국민기초생활 보장법」에 따른 수급자인 경우에는 그 비용을 징수하지 아니한다.",
+       "mark": "징수하지 아니한다",
+       "why": {
+        "en": "A cost is not collected: relief for the person.",
+        "ko": "비용을 걷지 않는 것은 본인에게 유리하다."
+       },
+       "instead": "hs5-negation/burden_not_imposed"
+      }
+     ],
+     "result": {
+      "reading": "constitutive",
+      "ir_kinds": [
+       "constitutive"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Constitutive: it shuts the case out of the benefit.",
+       "ko": "혜택에서 제외하는 효력·지위 규정이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A charge, fine or sanction is not imposed, said from the side of the body.",
+         "ko": "과태료, 세금, 처분을 지우지 않는다고 기관 쪽에서 말한다."
+        },
+        "label": "hs5-negation/burden_not_imposed"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/burden_not_imposed"
+     ]
+    },
+    {
+     "id": "hs5-negation/other",
+     "name": {
+      "en": "Plain conduct rule or description",
+      "ko": "행동 규칙이나 설명"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A plain negative rule of conduct or handling, or a description.",
+      "ko": "단순히 하지 않는다는 행동 규칙이거나 사물의 설명이다."
+     },
+     "test": {
+      "en": "Is it just how something is done or made?",
+      "ko": "어떻게 행동하거나 만드는지를 말할 뿐인가?"
+     },
+     "applies": [
+      {
+       "uid": "L011102.A6.P2",
+       "start": 0,
+       "end": 54,
+       "law": "선거관리위원회 공무원 윤리강령",
+       "article": "제6조제2항",
+       "quote": "소속 공무원은 직무와 관련하여 알게 된 사실이나 취득한 자료를 부당한 목적으로 이용하지 아니한다.",
+       "mark": "이용하지 아니한다",
+       "why": {
+        "en": "Staff do not use information for improper purposes.",
+        "ko": "공무원은 정보를 부당한 목적으로 이용하지 않는다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L005453.A26.P2",
+       "start": 0,
+       "end": 42,
+       "law": "한국수출입은행법 시행령",
+       "article": "제26조제2항",
+       "quote": "제1항의 경우에는 제20조에 따른 수출입금융채권 청약서를 작성하지 아니한다.",
+       "mark": "작성하지 아니한다",
+       "why": {
+        "en": "A form does not have to be filled in.",
+        "ko": "청약서를 작성할 필요가 없다."
+       },
+       "instead": "hs5-negation/dispensation"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading; some of these are prohibitions in substance.",
+       "ko": "읽기를 두지 않는다. 내용으로는 금지인 것도 있다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A step, document or requirement is not needed.",
+         "ko": "절차, 서류, 요건이 필요 없다."
+        },
+        "label": "hs5-negation/dispensation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/dispensation"
+     ]
+    },
+    {
+     "id": "hs5-negation/not_this_modality",
+     "name": {
+      "en": "Not a negation of this kind",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The line is not a negation of the kind sorted here.",
+      "ko": "여기서 나누는 부정문이 아니다."
+     },
+     "test": {
+      "en": "Is the negation only part of something else, such as a permission?",
+      "ko": "부정이 허용 같은 다른 표현의 일부일 뿐인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000934.A4.P4",
+       "start": 153,
+       "end": 214,
+       "law": "국방ㆍ군사시설 사업에 관한 법률",
+       "article": "제4조제4항",
+       "quote": "다만, 국방상 기밀에 관한 사항은 고시ㆍ통보하지 아니하거나 다른 적절한 표현으로 바꾸어 고시ㆍ통보할 수 있다.",
+       "mark": "통보하지 아니하거나",
+       "why": {
+        "en": "\"May choose not to publish\" is a permission.",
+        "ko": "\"고시하지 아니하거나 … 할 수 있다\"는 허용이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001215.A31.P2",
+       "start": 63,
+       "end": 103,
+       "law": "소송촉진 등에 관한 특례법",
+       "article": "제31조제2항",
+       "quote": "배상명령의 이유는 특히 필요하다고 인정되는 경우가 아니면 적지 아니한다.",
+       "mark": "적지 아니한다",
+       "why": {
+        "en": "A real negative rule.",
+        "ko": "실제 생략 규정이다."
+       },
+       "instead": "hs5-negation/dispensation"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A step, document or requirement is not needed.",
+         "ko": "절차, 서류, 요건이 필요 없다."
+        },
+        "label": "hs5-negation/dispensation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/dispensation"
+     ]
+    },
+    {
+     "id": "hs5-negation/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A table fragment or cut line.",
+      "ko": "표 조각이나 잘린 줄이다."
+     },
+     "test": {
+      "en": "Is there no readable sentence?",
+      "ko": "읽을 수 있는 문장이 아닌가?"
+     },
+     "applies": [],
+     "not_applies": [
+      {
+       "uid": "L001556.A277.P1",
+       "start": 131,
+       "end": 153,
+       "law": "관세법",
+       "article": "제277조제1항",
+       "quote": "이 경우 제276조는 적용되지 아니한다.",
+       "mark": "적용되지 아니한다",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-negation/non_application"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A provision or limit does not apply to a case.",
+         "ko": "어떤 규정이나 제한을 그 경우에는 적용하지 않는다."
+        },
+        "label": "hs5-negation/non_application"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-negation/non_application"
+     ],
+     "applies_none": {
+      "en": "The lines given this label are table fragments that cannot usefully be quoted.",
+      "ko": "이 라벨을 받은 줄은 표 조각뿐이라 인용할 만한 문장이 없다."
+     }
+    }
+   ]
   }
  ],
  "paths": [
