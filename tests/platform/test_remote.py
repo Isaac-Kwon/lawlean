@@ -5,14 +5,16 @@ pulling a run. Host data in these tests is invented (alias gpu1, destination inv
 import json
 import shlex
 import socket
+import subprocess
 import sys
 import time
 from pathlib import Path
 
 import httpx
+import psutil
 import pytest
 
-from daemon_util import make_corpus
+from daemon_util import make_corpus, processes_of, stop_daemon
 from lawlean.cli import main as cli
 from lawlean.daemon import client as daemon_client
 from lawlean.daemon import remote
@@ -78,27 +80,24 @@ def world(isolated, tmp_path, monkeypatch):
             raise AssertionError("the job did not finish")
 
     w = World()
-    yield w
-    remote.disconnect(config.load().out, "gpu1")
-    remote.close_all()
-    for name in ("client", ):
-        c = getattr(w, name, None)
-        if c is not None:
-            try:
-                c.post("/v1/shutdown")
-            except daemon_client.DaemonError:
-                pass
-    found = daemon_client.discover(w.remote_cfg, "test")
-    if found:
+    try:
+        yield w
+    finally:
         try:
-            found.post("/v1/shutdown")
-        except daemon_client.DaemonError:
-            pass
-    for p in procs:
-        try:
-            p.wait(timeout=30)
-        except Exception:  # noqa: BLE001
-            p.kill()
+            remote.disconnect(config.load().out, "gpu1")
+            remote.close_all()
+            stop_daemon(w.remote_cfg)
+            stop_daemon(config.load())              # a command without --host starts the daemon of this computer
+        finally:
+            for p in procs:
+                try:
+                    p.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+            _, left = psutil.wait_procs(processes_of(tmp_path), timeout=10)
+            for p in left:
+                p.kill()                            # it runs in a workspace of this test
+            assert not left, f"the test left {len(left)} process(es) running"
 
 
 def run_cli(capsys, *argv):
@@ -296,6 +295,13 @@ def test_a_commit_mismatch_refuses_the_submit_and_shows_both(world, capsys, monk
     assert code == 0, err
     code, out, err = run_cli(capsys, "flow", "plan", "graph.build", "--submit", "--host", "gpu1")
     assert code == 1 and "a" * 12 in err
+
+
+def test_a_daemon_a_command_started_here_is_found_and_stopped(world, capsys, tmp_path):
+    assert run_cli(capsys, "jobs", "ls", "--host", "local")[0] == 0                  # starts the daemon of this computer
+    assert processes_of(tmp_path)
+    stop_daemon(config.load())
+    assert not psutil.wait_procs(processes_of(tmp_path), timeout=10)[1]
 
 
 # ---------- no daemon on the host ----------

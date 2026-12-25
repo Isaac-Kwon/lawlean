@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Helpers: a synthetic corpus and a real daemon process for a temporary workspace."""
+import json
 import sys
 import time
 from pathlib import Path
+
+import psutil
 
 from lawlean.daemon import client as daemon_client
 from lawlean.platform import config
@@ -42,6 +45,42 @@ def make_corpus(ws: Path) -> None:
     d = ws / "data" / "legalize-kr" / "kr" / "시험법"
     d.mkdir(parents=True, exist_ok=True)
     (d / "법률.md").write_text(LAW, encoding="utf-8")
+
+
+def stop_daemon(cfg) -> None:
+    """Stop the daemon of a test workspace, whoever started it, and wait until its process is gone."""
+    try:
+        pid = json.loads((cfg.out / "daemon.json").read_text(encoding="utf-8"))["pid"]
+        proc = psutil.Process(pid)
+    except (OSError, ValueError, KeyError, psutil.Error):
+        return
+    client = daemon_client.discover(cfg, "test")
+    if client is None:                       # a stale daemon.json: that pid may be anyone's by now
+        return
+    try:
+        client.post("/v1/shutdown")
+        proc.wait(timeout=30)
+    except (daemon_client.DaemonError, psutil.TimeoutExpired):
+        proc.kill()                          # the daemon that just answered for this temporary workspace
+    finally:
+        client.close()
+
+
+def processes_of(root: Path) -> list[psutil.Process]:
+    """Daemons, workers and port forwards still running for a workspace under ``root`` (a test's own temporary directory)."""
+    found = []
+    for p in psutil.process_iter(["name"]):        # the name first: command lines are slow to read for every process
+        if not (p.info["name"] or "").lower().startswith("python"):
+            continue
+        try:
+            if not any(x in " ".join(p.cmdline()) for x in ("lawlean.daemon", "fakes.py", "fake_ssh.py")):
+                continue
+            ws = p.environ().get("LAWLEAN_WORKSPACE")
+        except psutil.Error:
+            continue
+        if ws and Path(ws).is_relative_to(root):
+            found.append(p)
+    return found
 
 
 class Daemon:
