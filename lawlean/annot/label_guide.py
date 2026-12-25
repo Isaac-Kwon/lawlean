@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The label guide `vocab/label_guide.json` (schema lawlean.label_guide/v1): what every reading and every codebook label
-means, in English and Korean, with sentences of the pinned statute text (docs/contracts/readings.md §6).
+means, in English and Korean, with sentences of the pinned statute text (docs/contracts/readings.md §9).
 
 The file is the only source of the guide text. Finer labels have the id `codebook/label`; readings have their own name.
 `status`, `reading`, `ir_kinds` and `violable` of a finer label repeat the reading table and are checked against it.
