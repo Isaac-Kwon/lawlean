@@ -276,7 +276,7 @@ _BOUNDARY = re.compile(r"[한은는인된될할을던]\s(?:(?:경우|때)(?:에�
                        r"|(?:하|되|으|라|니|리|려|르|치|키|우|주|두|나|내|[가-힣]이)면(?=[\s,])"
                        r"|(?:더라도|하여도|되어도|않아도|없어도|있어도|아니어도)(?=[\s,])")
 _OWN_CONDITION = re.compile(r"^(?:(?:특히\s)?(?:필요한|부득이한)\s(?:경우|때)|필요하면)")     # opens a condition of its own after the clause
-_AUX_ADNOMINAL = re.compile(r"^있(?:는|던|었던|다는|다고|음을)(?=[\s,.])")      # "보유하고 있는 …": the auxiliary of a modifier
+_AUX_ADNOMINAL = re.compile(r"^있(?:는지|는|던|었던|다는|다고|음을)(?=[\s,.])")      # "보유하고 있는 …": the auxiliary of a modifier
 _PAST_OR_STATE = re.compile(r"(?:[였았었했됐렸쳤겼켰왔]으?다|[가-힣](?:이|가)\s아니다)\.?$")      # a fact or a state, not an act
 
 

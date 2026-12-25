@@ -65,3 +65,7 @@ def test_a_clause_before_a_change_of_plan_condition_keeps_no_modality():
 
 def test_a_relative_subject_ends_the_shared_scope():
     assert first("업무를 수행하거나 수행하였던 사람은 알게 된 비밀을 누설하거나 도용하여서는 아니 된다.") == "declarative"
+
+
+def test_an_embedded_question_keeps_no_modality():
+    assert first("장관은 사업자가 시설을 유지하고 있는지 여부를 확인하여야 한다.") == "declarative"
