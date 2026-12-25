@@ -132,9 +132,33 @@
       "scope": "out",
       "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
     },
+    "annot_irscore": {
+      "scope": "out",
+      "reason": "review candidates from draft readings and single-model labels; not published"
+    },
+    "annot_report": {
+      "scope": "out",
+      "reason": "shares and agreement of the label studies; not published"
+    },
+    "annot_packets": {
+      "scope": "out",
+      "reason": "blind labelling packets and their key; not published"
+    },
+    "annot_merge": {
+      "scope": "out",
+      "reason": "merged labelling records; not published"
+    },
+    "annot_rules": {
+      "scope": "out",
+      "reason": "rules learned from the labels; not published"
+    },
     "modality_diff": {
       "scope": "out",
       "reason": "deterministic detector snapshots and scores"
+    },
+    "annot_evidence": {
+      "scope": "out",
+      "reason": "evidence features on annotation spans; not published"
     },
     "cannot_agree": {
       "scope": "study",

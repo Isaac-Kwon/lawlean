@@ -3597,6 +3597,166 @@
    }
   }
  },
+ "scripts/annot_evidence.py": {
+  "description": "Independent evidence features for the spans of the annotation store (docs/contracts/annot-evidence.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "annot",
+    "flags": [
+     "--annot"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "annot",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "sanctions",
+    "flags": [
+     "--sanctions"
+    ],
+    "help": "rule extraction run that holds sanctions.jsonl",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "sanctions",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "english_cache",
+    "flags": [
+     "--english-cache"
+    ],
+    "help": "cached law.go.kr answers with the English law texts",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "english_cache",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "drafting_candidates",
+    "flags": [
+     "--drafting-candidates"
+    ],
+    "help": "also mark punished cannot-form predicates as drafting review candidates",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "drafting_candidates",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 40,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "number of sanction links written to read by hand",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 20261225,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "seed of that sample",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/annot_import.py": {
   "description": "NM1: import the label studies into the span-keyed annotation store (docs/contracts/annot.md). No model is called.",
   "options": [
@@ -3719,6 +3879,779 @@
     "positional": false,
     "required": false,
     "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_irscore.py": {
+  "description": "Score the norms of an existing sym run against the annotation store (docs/contracts/readings.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "sym run directory with answers.jsonl",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "sym",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "table",
+    "flags": [
+     "--table"
+    ],
+    "help": "reading table (default vocab/readings.tsv)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "table",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "drafts",
+    "flags": [
+     "--drafts"
+    ],
+    "help": "use draft rows of the reading table (required while any row is a draft)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "drafts",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "actors",
+    "flags": [
+     "--actors"
+    ],
+    "help": "actor table for the bearer comparison",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "actors",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_merge.py": {
+  "description": "Merge labels written for annotation packets (docs/contracts/annot.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "packets",
+    "flags": [
+     "--packets"
+    ],
+    "help": "an annot_packets run (repeatable)",
+    "many": false,
+    "metavar": null,
+    "multiple": true,
+    "name": "packets",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "labels",
+    "flags": [
+     "--labels"
+    ],
+    "help": "a directory of label files (repeatable)",
+    "many": false,
+    "metavar": null,
+    "multiple": true,
+    "name": "labels",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "model",
+    "flags": [
+     "--model"
+    ],
+    "help": "model of label files that have no meta file",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 0.9,
+    "dest": "control_min",
+    "flags": [
+     "--control-min"
+    ],
+    "help": "control accuracy below which the drift alarm is raised",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "control_min",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_packets.py": {
+  "description": "Blind labelling packets from an annotation store (docs/contracts/annot.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "adjudicate",
+    "flags": [
+     "--adjudicate"
+    ],
+    "help": "build adjudication packets from a disagreements file or merge run (no value: the store's own two labellings)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "adjudicate",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 300,
+    "dest": "per_class",
+    "flags": [
+     "--per-class"
+    ],
+    "help": "random sample lines per codebook",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "per_class",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 100,
+    "dest": "packet_size",
+    "flags": [
+     "--packet-size"
+    ],
+    "help": "lines per packet",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "packet_size",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 0.05,
+    "dest": "control_share",
+    "flags": [
+     "--control-share"
+    ],
+    "help": "share of each packet that is a known-answer control",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "control_share",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 300,
+    "dest": "ablate",
+    "flags": [
+     "--ablate"
+    ],
+    "help": "sample lines repeated without the script hints, over all codebooks",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "ablate",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 30,
+    "dest": "mutants",
+    "flags": [
+     "--mutants"
+    ],
+    "help": "minimal pairs per codebook (ending or bearer swapped)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "mutants",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 20261225,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "seed of the sample",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "replaces",
+    "flags": [
+     "--replaces"
+    ],
+    "help": "run id of an earlier packet run this one replaces (recorded in the manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "replaces",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_readings.py": {
+  "description": "Check the reading table vocab/readings.tsv against the annotation store (docs/contracts/readings.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "table",
+    "flags": [
+     "--table"
+    ],
+    "help": "reading table (default vocab/readings.tsv)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "table",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "json",
+    "flags": [
+     "--json"
+    ],
+    "help": "print the whole result as JSON",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "json",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_report.py": {
+  "description": "Label shares of an annotation store, weighted by the sample of the label study (docs/contracts/annot.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/annot_rules.py": {
+  "description": "Learn a decision list from an annotation store and report what it covers (docs/contracts/annot.md). No model is called.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "annotation store: an annot_import run directory or a records.jsonl file, inside the workspace",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "sanction",
+    "flags": [
+     "--sanction"
+    ],
+    "help": "evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "sanction",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 0.95,
+    "dest": "purity",
+    "flags": [
+     "--purity"
+    ],
+    "help": "purity a rule needs on the accept lines",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "purity",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 30,
+    "dest": "min_n",
+    "flags": [
+     "--min-n"
+    ],
+    "help": "accept lines a rule needs",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "min_n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 2,
+    "dest": "max_terms",
+    "flags": [
+     "--max-terms"
+    ],
+    "help": "features combined in one rule",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "max_terms",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 20261225,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "seed of the split",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
    }
   ],
   "subcommands": {}

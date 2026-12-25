@@ -1666,6 +1666,63 @@ KO.update({
     "write the files here instead of a new run (no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(매니페스트 없음).",
     "status lines instead of the screen": "화면 대신 상태 줄을 출력합니다.",
 })
+KO.update({
+    "rule extraction run that holds sanctions.jsonl": "sanctions.jsonl이 있는 규칙 추출 실행을 지정합니다.",
+    "cached law.go.kr answers with the English law texts": "영문 법령 본문이 담긴 law.go.kr 캐시 폴더를 지정합니다.",
+    "also mark punished cannot-form predicates as drafting review candidates": "처벌 규정이 있는 '할 수 없다' 술어를 입법 문장 검토 후보로도 표시합니다.",
+    "number of sanction links written to read by hand": "직접 읽어 볼 제재 연결 표본의 수를 지정합니다.",
+    "seed of that sample": "그 표본의 난수 시드를 지정합니다.",
+})
 SUMMARY_KO.update({
+    "analysis.annot-evidence": "주석 저장소의 술어 구간에 독립 증거(그 조문을 인용하는 벌칙ㆍ과태료 규정, 명시된 무효, 캐시가 있으면 영문 표현)를 달고 라벨과의 관계를 냅니다",
     "analysis.annot-import": "양태 라벨 연구를 구간 키 주석 저장소로 가져옵니다. 라벨마다 고정 원문의 술어 구간에 붙이고, 못 찾은 줄은 사유와 함께 남깁니다 (NM1)",
+})
+
+KO.update({
+    "annotation store: an annot_import run directory or a records.jsonl file": "주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다.",
+    "reading table (default vocab/readings.tsv)": "읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
+    "print the whole result as JSON": "전체 결과를 JSON으로 출력합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-readings": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+})
+
+KO.update({
+    "sym run directory with answers.jsonl": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
+    "use draft rows of the reading table (required while any row is a draft)": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+    "actor table for the bearer comparison": "수범자 비교에 쓰는 행위자 표를 지정합니다.",
+})
+SUMMARY_KO.update({
+    "analysis.annot-irscore": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
+})
+SUMMARY_KO.update({
+    "analysis.annot-report": "주석 저장소의 라벨 비율을 표본 비율과 가중 비율로, 구간 추정과 함께 냅니다. 시행 여부와 부칙별로 나누고, 등급별 개수와 일치도를 함께 적습니다.",
+})
+KO.update({
+    "build adjudication packets from a disagreements file or merge run (no value: the store's own two labellings)": '불일치 파일이나 병합 실행으로 판정용 묶음을 만듭니다. 값이 없으면 저장소의 두 라벨링을 씁니다.',
+    'random sample lines per codebook': '코드북마다 무작위로 뽑는 줄 수.',
+    'lines per packet': '묶음 하나의 줄 수.',
+    'share of each packet that is a known-answer control': '묶음마다 정답을 아는 대조 줄의 비율.',
+    'sample lines repeated without the script hints, over all codebooks': '스크립트 힌트 없이 다시 내는 표본 줄 수(모든 코드북 합계).',
+    'minimal pairs per codebook (ending or bearer swapped)': '코드북마다 만드는 최소 대립쌍 수(어미나 주체를 바꿈).',
+    'seed of the sample': '표본의 시드.',
+    'run id of an earlier packet run this one replaces (recorded in the manifest)': '이 실행이 대체하는 이전 묶음 실행의 id. 매니페스트에 기록됩니다.',
+    'an annot_packets run (repeatable)': 'annot_packets 실행을 지정합니다(여러 번 가능).',
+    'a directory of label files (repeatable)': '라벨 파일 디렉터리를 지정합니다(여러 번 가능).',
+    'model of label files that have no meta file': '메타 파일이 없는 라벨 파일의 모델 이름.',
+    'control accuracy below which the drift alarm is raised': '대조 줄 정확도가 이 값보다 낮으면 경보를 냅니다.',
+})
+SUMMARY_KO.update({
+    "analysis.annot-packets": "주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다.",
+    "analysis.annot-merge": "주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다.",
+})
+KO.update({
+    'evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature)': '제재 증거 실행의 결과 파일 또는 인용된 uid 목록(JSONL). 제재 연결 특징을 더합니다.',
+    'purity a rule needs on the accept lines': '규칙이 채택 줄에서 갖춰야 하는 순도.',
+    'accept lines a rule needs': '규칙에 필요한 채택 줄 수.',
+    'features combined in one rule': '규칙 하나에서 결합하는 특징 수.',
+    'seed of the split': '분할의 시드.',
+})
+SUMMARY_KO.update({
+    "analysis.annot-rules": "주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다.",
 })

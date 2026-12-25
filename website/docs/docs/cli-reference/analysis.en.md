@@ -9,7 +9,14 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | Ordinance fines above the 1,000만원 ceiling, in the text and the annexes |
 | [`annex-refs`](#analysis-annex-refs) | References to annex numbers that are not listed (F1) |
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
+| [`annot-evidence`](#analysis-annot-evidence) | Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels |
 | [`annot-import`](#analysis-annot-import) | Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1) |
+| [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call) |
+| [`annot-merge`](#analysis-annot-merge) | Merge labels written for annotation packets: same-model and cross-model `kappa`, `tiers`, `control` drift alarm, minimal pairs; calls no model |
+| [`annot-packets`](#analysis-annot-packets) | Blind labelling packets from the annotation store: random agreement sample, known-answer controls, a variant without script hints, minimal pairs, adjudication; calls no model |
+| [`annot-readings`](#analysis-annot-readings) | Check the draft reading table against the annotation store: every label of the store has exactly one row |
+| [`annot-report`](#analysis-annot-report) | Label shares of the annotation store, sample and weighted, with intervals, by text state and supplementary provisions, tier counts and agreement |
+| [`annot-rules`](#analysis-annot-rules) | Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
 | [`base-vocab-build`](#analysis-base-vocab-build) | Build the base vocabulary files |
 | [`cannot-study`](#analysis-cannot-study) | Every '<verb> 수 없다' form of the pinned corpus by the verb it attaches to, with labelling packets (HS1; the cannot modality of modal-study) |
@@ -302,6 +309,37 @@ lawlean-cli analysis annex-sanction-tables --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis annot-evidence` { #analysis-annot-evidence }
+
+Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-evidence">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-evidence
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--annot` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--sanctions` | `string` |  |  | free path | rule extraction run that holds sanctions.jsonl |
+| `--english-cache` | `path` |  |  | free path | cached law.go.kr answers with the English law texts |
+| `--drafting-candidates` | `boolean` | `false` |  | switch | also mark punished cannot-form predicates as drafting review candidates |
+| `--sample` | `integer` | `40` |  | free number | number of sanction links written to read by hand |
+| `--seed` | `integer` | `20261225` |  | free number | seed of that sample |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis annot-import` { #analysis-annot-import }
 
 Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1)
@@ -324,6 +362,182 @@ lawlean-cli analysis annot-import
 | `--modal-labels` | `string` |  |  | free text | the sense labelling run of the modal study |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-irscore` { #analysis-annot-irscore }
+
+Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-irscore">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-irscore --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sym` | `string` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
+| `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
+| `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
+| `--drafts` | `boolean` | `false` |  | switch | use draft rows of the reading table (required while any row is a draft) |
+| `--actors` | `path` |  |  | free path | actor table for the bearer comparison |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-merge` { #analysis-annot-merge }
+
+Merge labels written for annotation packets: same-model and cross-model `kappa`, `tiers`, `control` drift alarm, minimal pairs; calls no model
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-merge">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-merge
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--packets` (repeatable) | `string` |  |  | free text; accepts `@file` | an annot_packets run (repeatable) |
+| `--labels` (repeatable) | `string` |  |  | free path; accepts `@file` | a directory of label files (repeatable) |
+| `--model` | `string` |  |  | from `models` | model of label files that have no meta file |
+| `--control-min` | `number` | `0.9` |  | free number | control accuracy below which the drift alarm is raised |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-packets` { #analysis-annot-packets }
+
+Blind labelling packets from the annotation store: random agreement sample, known-answer controls, a variant without script hints, minimal pairs, adjudication; calls no model
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-packets">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-packets
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--adjudicate` | `string` |  |  | free text | build adjudication packets from a disagreements file or merge run (no value: the store's own two labellings) |
+| `--per-class` | `integer` | `300` |  | free number | random sample lines per codebook |
+| `--packet-size` | `integer` | `100` |  | free number | lines per packet |
+| `--control-share` | `number` | `0.05` |  | free number | share of each packet that is a known-answer control |
+| `--ablate` | `integer` | `300` |  | free number | sample lines repeated without the script hints, over all codebooks |
+| `--mutants` | `integer` | `30` |  | free number | minimal pairs per codebook (ending or bearer swapped) |
+| `--seed` | `integer` | `20261225` |  | free number | seed of the sample |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
+| `--replaces` | `string` |  |  | free text | run id of an earlier packet run this one replaces (recorded in the manifest) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-readings` { #analysis-annot-readings }
+
+Check the draft reading table against the annotation store: every label of the store has exactly one row
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-readings">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-readings
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
+| `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
+| `--json` | `boolean` | `false` |  | switch | print the whole result as JSON |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-report` { #analysis-annot-report }
+
+Label shares of the annotation store, sample and weighted, with intervals, by text state and supplementary provisions, tier counts and agreement
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-report">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-report
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annot-rules` { #analysis-annot-rules }
+
+Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annot-rules">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis annot-rules
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--sanction` | `path` |  |  | free path | evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature) |
+| `--purity` | `number` | `0.95` |  | free number | purity a rule needs on the accept lines |
+| `--min-n` | `integer` | `30` |  | free number | accept lines a rule needs |
+| `--max-terms` | `integer` | `2` |  | free number | features combined in one rule |
+| `--seed` | `integer` | `20261225` |  | free number | seed of the split |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

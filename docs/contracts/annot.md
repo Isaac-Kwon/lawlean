@@ -116,3 +116,75 @@ texts = corpus.unit_texts(repo, uids, workers=8)  # uid -> [unit text]
 corpus.text_of(rec, texts)                        # the unit text of a record, None when changed
 corpus.text_sha256(text)
 ```
+
+## 11. Report (`annot_report`)
+
+`scripts/annot_report.py [--store RUN]` writes `report.json`, `report.md`, `shares.tsv`. It reads the store and the study
+runs its records name; it writes no label.
+
+- **Lines.** One per (codebook, packet, pid) of the first labellings, unlocated lines included: they are labels too.
+  A pid alone is not unique (repeated unit numbers in a source file).
+- **Copies** (`lineage.copied_from`) are never counted in n, intervals, kappa or support. Their share of all hits is
+  given separately as `occurrences`.
+- **Frames** come from the study's own files. `수 없다` codebooks: census when every line of the population has a label
+  (`hits.jsonl` minus `pid_alias.tsv`; for the `other` sub-kinds, the lines labelled `other`); no interval then. Sense
+  codebooks: `groups.tsv` of the extraction run; weight = distinct lines of the pool / labelled lines of the pool.
+  Where a frame cannot be built the status is `none`, the reason is stated and only sample shares are given.
+- **Interval**: Wilson at the Kish effective n. Stratification inside a pool (by kind and law, and by verb in the
+  rare pools) is not modelled, so weights are approximate there.
+- **Splits**: in force / future text (the study's `force`), body / supplementary provision (uid), assertion (final clause).
+- **Scope**: the lines were selected by an extraction script; shares describe that selection. Both existing labellings
+  of a line are from one model, so their kappa is same-model consistency; the owner-audited count is stated (0 included).
+
+## 12. Labelling packets and merge (`annot_packets`, `annot_merge`)
+
+Neither calls a model. A packet run holds `packets/<name>.jsonl` (what a labeller reads), `key.jsonl` (what each item is;
+never given to a labeller), `guides.json` (codebook values, guide files of the first labelling, answer format) and
+`summary.json`.
+
+- **Item**: opaque id from seed, kind and record id. A packet line holds only `item`, the fields the first labeller read
+  (law, kind, article, modality, sentence, clause, attached, object, subject, condition, proviso, group, role, negated,
+  joiner) and `marked`, the sentence with the span in `⟦ ⟧`. No label, pid, uid or control mark.
+- **Sample**: seeded simple random sample of `--per-class` (300) independent silver lines per codebook. It is random over
+  the labelled lines, which the extraction had selected, not over the corpus.
+- **Controls**: `--control-share` (5%) of each packet, from `consensus` and `owner` lines outside the sample. A store
+  without such lines gives packets without controls.
+- **Ablation** (`abl_*`): `--ablate` (300) sample lines again, without `group`, `role`, `modality`.
+- **Minimal pairs**: `--mutants` (30) per codebook; the ending of the span or (sense codebooks) the bearer is swapped and
+  the label, or the actor, must change. They sit among the sample lines.
+- **Adjudication** (`--adjudicate`, `adj_*`): lines whose two labels differ, both readings with their reasons in a seeded
+  order, no labeller named; the answer names the label (or `split`) and the cue.
+- **Answers**: `<packet>.labels.jsonl` (`{item, <label field>, other codebook fields, reason}`; adjudication
+  `{item, <label field>, cue}`) and `<packet>.meta.json` (`{model, prompt_sha256}`).
+- **Merge**: Cohen kappa per codebook, `same_model` and `cross_model` apart, hinted and ablated apart. Originals are
+  never changed. New records: `relabel:<model>:<item>` (role `second`, silver) and, for different models only,
+  `consensus:<first record id>`: tier `consensus` when all other-model labels agree with the first, or the adjudicator
+  picks one of the two; `contested` when the adjudicator answers otherwise. A difference without adjudication is listed
+  in `disagreements.jsonl` and has no new tier. Same-model agreement leaves the line `silver`.
+- **Drift**: per model, accuracy on the controls; below `--control-min` (0.9) the alarm is raised and the script exits 2.
+- A merge run's `records.jsonl` is a store (`--store`). `store.latest_run` finds only import runs, so name it.
+
+## 13. Rules (`annot_rules`)
+
+A decision list per codebook, learned from the independent, located, uncontested lines (copies are not examples).
+
+- **Features** (never a label field): the last four characters of the span, the detector's ending rule
+  (`lawlean.nlp.modality`), attached verb, clause role, frame, first word after and last word before the span, object
+  noun and its head, actor class of the subject (`vocab/actors.tsv`) and its noun, and with `--sanction FILE` two more:
+  `sanction` (a 형벌 or 과태료 link exists) and `sanction_direct` (one of the "…을 위반" form). `FILE` is the
+  `evidence.jsonl` of `annot_evidence` (`annot-evidence.md`: joined on the span key, read from `flags`; a span the file
+  lacks, or whose text was not found, has neither feature) or JSONL with one `uid` (unit or article) per line, which
+  gives `sanction` only.
+- **Split**: by sentence text with digits and spacing normalised, so identical sentences are on one side, across all
+  codebooks; seeded hash; train 50%, accept 25%, test 25%. `split.tsv` records it.
+- **Acceptance**: candidates are conjunctions of at most `--max-terms` (2) features with purity >= `--purity` (0.95) and
+  at least `--min-n` (30) train lines; a candidate is accepted with the same two thresholds on the accept lines. A rule
+  that takes no new line is dropped. The order is the Wilson lower bound on accept.
+- **Reported precision** is from the test lines only, with a Wilson interval, per rule, per label and for the list;
+  `test_low_bonferroni` widens the per-rule interval for all kept rules of a codebook at once. The numbers of candidates
+  seen, tried on accept, passed and kept are stated. Which rules are proposed, accepted, kept and in what order is
+  decided by train and accept alone.
+- **Holds for the selection**: the lines were chosen by an older extraction and, in the sense codebooks, capped per verb.
+  Coverage and purity are of that set (`weighted` figures use its sampling frame), not of the corpus.
+- Files: `rules.json` (rules as data, with the store and its hash, label and extraction runs, parameters), `rules.md`,
+  `residual.jsonl` (lines no rule takes), `split.tsv`.
