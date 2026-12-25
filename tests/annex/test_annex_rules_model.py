@@ -92,6 +92,13 @@ def test_what_cannot_be_mapped_is_partial(kind, text):
     assert records[0]["_note"]
 
 
+@pytest.mark.parametrize("thing", ["처분기준", "과태료 금액", "영업정지 기간", "기간"])
+def test_an_addition_to_the_heaviest_is_marked_so(thing):
+    head = "긴" if thing == "기간" else "무거운"
+    text = f"가장 {head} {thing}의 2분의 1까지 늘릴 수 있다."
+    assert one(text, raw("aggravation", text, ["1/2"]))[0][0]["params"]["object"] == "heaviest standard"
+
+
 def test_must_and_may_from_the_korean():
     text = "가장 중한 처분기준에 따르며, 2분의 1 범위에서 가중할 수 있다."
     records, _, _ = one(text, raw("heaviest", "가장 중한 처분기준에 따르며"),

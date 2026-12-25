@@ -142,6 +142,11 @@ def _bare(text: str) -> str:
 _QUANTITY = r"(?:기간|일수|물량|수량|면적|가격|금액|횟수|중량|비율|지분율|요율|점수|액|수입|매출|양|량|수|율|\d배|퍼센트를 가산한 금액)"
 
 
+# "the heaviest standard", however the thing measured is called: an addition to it is not an ordinary aggravation
+_HEAVIEST = (r"(?:무거운|중한|높은|큰|많은|긴) ?(?:[가-힣]{0,4} ?정지 ?(?:처분)? ?)?(?:행정)?"
+             r"(?:처분|부과|과태료|과징금|금액|기간)")
+
+
 def _actor(text: str) -> str:
     m = re.match(r"(?:다만,? |이 경우,? )?(" + rules.ACTOR + r") ", text)
     return re.sub(r"(?:은|는)$", "", m[1]) if m else ""
@@ -151,7 +156,7 @@ def _fraction_params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict,
     p: dict = {}
     found = list(re.finditer(_FRAC, quote)) or list(re.finditer(_FRAC, text))
     values = {_fraction_text(m[0]) for m in found}
-    heavy = bool(re.search(r"(?:무거운|중한) ?(?:행정)?(?:처분|부과)", quote))
+    heavy = bool(re.search(_HEAVIEST, quote))
     obj = re.search(r"(" + rules.OBJ + r")(?:의|에서) ?" + rules.FRAC, quote) or \
         re.search(rules.FRAC + r"[^.,]{0,12}?(" + rules.OBJ + r")(?:을|를)", quote)
     of = str(raw.get("of") or "")
@@ -217,7 +222,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         why = "" if big or heavy else "which standard is not said"
     elif kind == "sum_of_several":
         scope = "several violations"
-        added_to_heaviest = bool(re.search(r"(?:무거운|중한)[^.]{0,40}(?:더하|가산)", _bare(quote)))
+        added_to_heaviest = bool(re.search(_HEAVIEST + r"[^.]{0,60}(?:더하|더한|가산)", _bare(quote)))
         mode = "" if added_to_heaviest else "summed" if re.search(r"합산|합한|더한|더하", quote) else \
             "imposed separately" if re.search(r"각각 ?(?:처분|부과)(?:한|하)|(?:행위|사항)마다|"
                                               r"각각의 (?:처분|부과) ?기준에 따라", quote) else ""
