@@ -312,11 +312,11 @@ _CANCEL = (r"(?:(?:등록|허가|지정|승인|인증|인정|면허|자격|인�
 _DUR = r"\d+ ?(?:개월|일|년)"
 _LIGHT = (r"(?:(?:(?P<a>" + _DUR + r") ?(?P<b1>이상|이하|이내)? ?(?:(?P<c>" + _DUR + r") ?(?P<b2>이하|이내) ?)?(?:의)? ?)?"
           r"(?P<what>(?:(?:업무|영업|사업|자격|운영|효력|직무)? ?[가-힣ㆍ]{0,8}?(?:정지|중지|제한))(?: 또는 [가-힣]{0,6} ?정지)?)"
-          r"(?: ?처분)?(?: (?P<d>" + _DUR + r"))?|(?P<words>시정 ?명령|시정 ?요구|경고))")
+          r"(?: ?처분)?(?: (?P<d>" + _DUR + r")(?: ?처분)?)?|(?P<words>시정 ?명령|시정 ?요구|경고))")
 
 
 @clause(r"(?:(?:또한,? )?이 경우,? )?(?P<cond>" + _PRE + r"*?(?P<from>" + _CANCEL + r"(?:(?:, |ㆍ| 또는 | 및 )" + _CANCEL + r")*)"
-        r"(?: ?처분)?인 경우)(?:에는)? " + _LIGHT + r"(?:으)?로 (?:감경|줄)(?:일 수 있다|할 수 있다)")
+        r"(?: ?처분)?(?:인 경우|일 때))(?:에는)? " + _LIGHT + r"(?:으)?로 (?:감경|줄)(?:일 수 있다|할 수 있다)")
 def _replace(m):
     p = {"from": m["from"], "to": m["words"] or _stops(m["what"])}
     if m["c"]:
@@ -358,6 +358,13 @@ def _replace_suspension(m):
 @clause(r"(?:이 경우,? )?(?:적용 ?)?기준일은 (?:같은|동일한) 위반 ?(?:행위|사항)에 대한 (?:행정)?처분일과 (?:그 (?:행정)?처분 ?후 )?(?:다시 )?(?:재)?적발일(?:을 기준으로 한다|로 한다)")
 def _basis_days(m):
     return _rec("repeat_count_basis", start="disposition", end="detected_again")
+
+
+@clause(r"(?:이 경우,? )?(?P<cond>(?:업무|영업|사업|자격) ?정지 ?처분)은 (?:그 )?처분 ?기준의 (?P<frac>" + FRAC + r")(?:의)? 범위에서 "
+        r"(?P<tail>감경할 수 있다|줄일 수 있다)")
+def _down_stop(m):
+    return _rec("reduction", "may", conditions=_quoted(m["cond"]), object="처분 기준", fraction=_frac(m["frac"]),
+                mode="up_to")
 
 
 # ---- limits
@@ -626,6 +633,11 @@ def qualify(segments: list[dict], rules: list[dict]) -> None:
             continue
         m = RE_ITEM_LIMIT.search(exceptions(s["text"])[0])
         words = m["items"] if m else ""
+        # a bare "가목" may be a general rule that computes the amount, not an item of the individual standards
+        if words and "제" not in words and "개별" not in s["text"] and any(
+                x.get("where") == s.get("where") and x["path"] and x["path"][-1].rstrip(".)") == words[0]
+                and re.search(r"산정|산출|곱", x["text"]) for x in segments):
+            words = ""
         if not words and s["text"].startswith("이 경우") and before[0] == s.get("where") \
                 and s["path"][:len(before[1])] == before[1]:
             words = before[2]

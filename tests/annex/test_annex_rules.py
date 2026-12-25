@@ -255,6 +255,17 @@ def test_a_limit_to_items_is_on_the_record_and_on_the_next_sentence():
     assert all({"mark": "", "text": "제2호나목", "of": "items"} in r["conditions"] for r in got)
 
 
+def test_a_general_rule_that_computes_the_amount_is_not_an_item_limit():
+    got = rules.parse(["가. 과징금은 1일당 금액에 정지 일수를 곱하여 산정한다.",
+                       "나. 부과권자는 가목에 따른 과징금 금액의 2분의 1 범위에서 그 금액을 줄일 수 있다."])["rules"]
+    assert all("items" not in r for r in got)
+
+
+def test_a_period_after_the_word_suspension():
+    swap, = read("지정취소일 때에는 업무정지 3개월 처분으로 감경할 수 있다.")
+    assert swap["params"] == {"from": "지정취소", "to": "업무정지", "value": "3개월", "mode": "exact"}
+
+
 def test_qualifying_twice_changes_nothing():
     out = rules.parse(["처분권자는 제2호다목에 따른 처분을 감경할 수 있다."])
     before = repr(out)

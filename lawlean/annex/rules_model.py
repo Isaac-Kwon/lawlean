@@ -325,7 +325,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             scope = m["what"] or ""
         why = "" if m else "formula not read"
     elif kind == "replacement":
-        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종|활동|허가|등록|면허|인증|운영|조업|표시|사용)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
+        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종|활동|허가|등록|면허|인증|운영|조업|표시|사용)?(?:일부|전부)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
                        r"(?:으로|로) ", quote)
         before = _bare(quote[:to.start()]) if to else ""
         # the sanction replaced is the one the words name as the case or the object
@@ -450,7 +450,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             where = quote if "수 " in quote else text
             may = "수 있" in where if kind in ("reduction", "aggravation", "replacement") else \
                 bool(re.search(r"수 있(?:다|으며|고|되)\.?$", quote))
-            if kind == "replacement" and not params.get("from") and not params.get("to"):
+            if kind == "replacement" and not params.get("from") and not params.get("to") \
+                    and not re.search(r"감경|경감|줄[이여일]|갈음", quote):
                 kind = "other"                                  # nothing is said to take anything's place
             rec = rules._rec(kind, "may" if may else "must", scope=scope,
                              conditions=conditions, limit=limit)
