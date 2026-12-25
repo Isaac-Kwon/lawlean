@@ -106,3 +106,66 @@ def test_a_layout_table_gives_general_rules_sections_and_their_own_headers():
 def test_the_reader_keeps_the_paragraphs_of_a_cell():
     assert readers._paras([(0, 0, ["1", "2"]), (0, 1, ["가"]), (0, 2, ["a\nb"])], [["1 2", "가", "a\nb"]]) == \
         {"0,0": ["1", "2"], "0,2": ["a", "b"]}
+
+
+def merged(rows):
+    """A grid with no merged cell but those given as None (continuing the cell to the left or above)."""
+    cells = []
+    for i, row in enumerate(rows):
+        for j, text in enumerate(row):
+            if text is None:
+                continue
+            cs = 1
+            while j + cs < len(row) and row[j + cs] is None:
+                cs += 1
+            cells.append((i, j, 1, cs, text))
+    return grid(cells)
+
+
+def row_keys(typed):
+    return [c["row_key"] for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
+
+
+def test_a_sub_item_row_carries_the_items_above_it():
+    typed = tables.type_annex([merged([["위반행위", "금액"], ["가. 갑", ""], ["1) 큰 것", "150만원"],
+                                      ["2) 작은 것", "130만원"], ["나. 을", "10만원"]])])
+    assert row_keys(typed) == [["가. 갑", "1) 큰 것"], ["가. 갑", "2) 작은 것"], ["나. 을"]]
+
+
+def test_brackets_beside_the_key_under_one_header_are_keys_but_limits_are_values():
+    def table(a, b):
+        return merged([["종류", "구분", None, "수수료"], ["최초", "종업원", a, "6만원"], ["최초", "종업원", b, "8만원"]])
+    keyed = tables.type_annex([table("10명 미만", "10명 이상")])
+    assert row_keys(keyed) == [["최초", "종업원", "10명 미만"], ["최초", "종업원", "10명 이상"]]
+    limits = tables.type_annex([table("10명 이내", "21명 이내")])
+    assert len(row_keys(limits)) == 4
+
+
+def test_a_header_row_alone_above_a_group_label_heads_the_group():
+    typed = tables.type_annex([merged([["용도", "기준"], ["가. 콘크리트용", None], ["(1) 무광", "35 이하"],
+                                      ["(2) 광택", "70 이하"]])])
+    assert [t["header"] for t in typed["tables"]] == [[["용도", "기준"]]]
+    assert [c["columns"] for c in typed["tables"][0]["cells"] if c["role"] == "value"] == [["기준"], ["기준"]]
+
+
+def test_a_long_cell_is_not_a_column_name_and_a_blank_form_is_doubted():
+    long = "교육학개론, " * 12
+    typed = tables.type_annex([merged([["기본 교과목", long], ["학점", "8과목 이상"]])])
+    assert typed["tables"][0]["header_rows"] == []
+    form = tables.type_annex([merged([["", "신고확인증", ""], ["", "준수사항", ""], ["", "", ""]])])
+    assert all("drawing_or_form" in t.get("doubt", []) for t in form["tables"])
+
+
+def test_a_merged_value_cell_covers_every_row_and_column_under_it():
+    typed = tables.type_annex([merged([["위반행위", "1차", "2차"], ["가. 갑", "300만원", None], ["나. 을", "10만원", "20만원"]])])
+    cell = next(c for c in typed["tables"][0]["cells"] if c["literal"] == "300만원")
+    assert cell["columns_covered"] == [["1차"], ["2차"]]
+    tall = tables.type_annex([grid([(0, 0, 1, 1, "위반행위"), (0, 1, 1, 1, "금액"), (1, 0, 1, 1, "가. 갑"), (1, 1, 2, 1, "5만원"),
+                                    (2, 0, 1, 1, "나. 을")])])
+    cell = next(c for c in tall["tables"][0]["cells"] if c["literal"] == "5만원")
+    assert cell["row_keys_covered"] == [["가. 갑"], ["나. 을"]]
+
+
+def test_a_header_naming_a_suspension_over_amounts_is_a_header():
+    typed = tables.type_annex([merged([["구분", "운용정지 1일"], ["방송국", "167,000원"], ["그 밖", "67,000원"]])])
+    assert typed["tables"][0]["header_rows"] == [0]
