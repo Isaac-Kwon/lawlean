@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Label gate of the sym IR (docs/contracts/readings.md §5): compare the norm kind, act polarity, bearer and numbers of
+"""Label gate of the sym IR: compare the norm kind, act polarity, bearer and numbers of
 a sym run with the annotation records and list the units to run again, with a reason per unit. No model is called.
 
 The join and the comparison are those of `lawlean.annot.irscore`; this module only decides what goes on the list. Off by
@@ -10,8 +10,14 @@ table is a draft (`--drafts` is required while any row is one).
   python -m lawlean.lean.symgate check --sym <sym run> --drafts [--store <annot_import run | records.jsonl>]
          [--codes K1,P1,U1,F1,B1,N1,N2] [--dest DIR]
 
-Writes gate_rerun.tsv (unit, article, codes, reason), gate_clauses.jsonl and gate_summary.json. Without --dest a run is
-made under out/runs with a manifest. On a terminal a dashboard is drawn (q stops); --plain prints status lines.
+`check` writes gate_rerun.tsv (unit, article, codes, reason), gate_clauses.jsonl and gate_summary.json.
+
+  python -m lawlean.lean.symgate account --sym <sym run> [--dest DIR]
+
+`account` needs no labels: every deontic ending of a unit must be consumed by exactly one norm or skip slot
+(lawlean.lean.symaccount). It writes account_rerun.tsv, unconsumed.jsonl, double.jsonl and account_summary.json.
+
+Without --dest a run is made under out/runs with a manifest. On a terminal a dashboard is drawn (q stops); --plain prints status lines.
 """
 from __future__ import annotations
 
@@ -25,6 +31,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.annot import irscore, irscore_view, readings, store
+from lawlean.lean import symaccount
 from lawlean.platform import atomicio
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
@@ -33,6 +40,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ACTORS = ROOT / "vocab" / "actors.tsv"
 STAGE = "sym_gate"
 OUTPUTS = ("gate_rerun.tsv", "gate_clauses.jsonl", "gate_summary.json")
+ACCOUNT_STAGE = "sym_account"
+ACCOUNT_OUTPUTS = ("account_rerun.tsv", "unconsumed.jsonl", "double.jsonl", "account_summary.json")
 NOTE = irscore.NOTE
 
 
@@ -166,6 +175,44 @@ def cmd_check(a) -> int:
     return 0
 
 
+def write_account(out: Path, res: dict) -> dict:
+    rerun = symaccount.rerun_list(res)
+    summary = {"note": "review candidates about the translation, not errors", "articles": res["articles"],
+               "consumed": res["consumed"], "unconsumed": len(res["unconsumed"]), "double": len(res["double"]),
+               "unconsumed_by_reason": dict(sorted(Counter(r["reason"] for r in res["unconsumed"]).items())),
+               "non_norm": res["non_norm"], "skipped_articles": res["skipped"], "units_to_rerun": len(rerun)}
+    write_tsv(out / "account_rerun.tsv", ["uid", "article", "unconsumed", "double", "reason"], rerun)
+    atomicio.write_jsonl(out / "unconsumed.jsonl", res["unconsumed"])
+    atomicio.write_jsonl(out / "double.jsonl", res["double"])
+    atomicio.write_text(out / "account_summary.json", json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+    return summary
+
+
+def cmd_account(a) -> int:
+    ws = runio.workspace().resolve()
+    sym = _sym_dir(_found(ws, a.sym, "sym run"))
+    answers = irscore.load_answers(sym)
+    with irscore_view.View("Deontic accounting", a.plain) as view:
+        def work(out: Path) -> dict:
+            articles, _ = irscore.read_articles(corpus_repo(), set(answers), a.workers,
+                                                lambda d, t: view.step("parse corpus", d, t))
+            return write_account(out, symaccount.account_run(answers, articles, lambda d, t: view.step("account", d, t)))
+        if a.dest:
+            a.dest.mkdir(parents=True, exist_ok=True)
+            summary, where = work(a.dest), a.dest
+        else:
+            files = irscore.corpus.law_files(corpus_repo(), {k.split(".", 1)[0] for k in answers})
+            params = {"command": "lawlean.lean.symgate account", "sym": sym.name}
+            with stage_run(ws, ACCOUNT_STAGE, params, [sym / "answers.jsonl", *files],
+                           runio.pins(ws / "data", ("legalize-kr",))) as sr:
+                summary, where = work(sr.dir), sr.dir
+                sr.artifacts += [(n, "annot") for n in ACCOUNT_OUTPUTS]
+                sr.counts = {"unit": "row", "total": summary["articles"]}
+    print(where)
+    print(json.dumps({k: v for k, v in summary.items() if k != "skipped_articles"}, ensure_ascii=False))
+    return 0
+
+
 def _common(c: argparse.ArgumentParser) -> None:
     c.add_argument("--sym", required=True, help="sym run directory with answers.jsonl")
     c.add_argument("--dest", type=Path, help="write the files here instead of a new run (no manifest)")
@@ -185,6 +232,9 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--codes", default=",".join(irscore.CODES),
                    help="conflict codes that put a unit on the rerun list (default: all)")
     c.set_defaults(fn=cmd_check)
+    d = sub.add_parser("account")
+    _common(d)
+    d.set_defaults(fn=cmd_account)
     return ap
 
 
