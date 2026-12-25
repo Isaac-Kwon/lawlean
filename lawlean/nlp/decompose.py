@@ -280,7 +280,42 @@ _AUX_ADNOMINAL = re.compile(r"^있(?:는|던|었던|다는|다고|음을)(?=[\s,
 _PAST_OR_STATE = re.compile(r"(?:[였았었했됐렸쳤겼켰왔]으?다|[가-힣](?:이|가)\s아니다)\.?$")      # a fact or a state, not an act
 
 
-def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int) -> bool:
+# the first of two main-clause choices: "…경우에는 X는 A를 명하거나, <a condition of its own> … 할 수 있다"
+_HEAD = re.compile(r"[한은는인된될할을던진른]\s(?:경우|때)(?:에는|에도|에)[,\s]")          # a condition that is complete
+_HEAD_VERB = re.compile(r"([^\s]+(?:하는|되는))\s(?:경우|때)")
+_SUBJECT = re.compile(r"(?<![평국증인단])[가-힣](?:이|가)\s")
+_RELATIVE_SUBJECT = re.compile(r"[^\s]+(?:이|가)\s(?:[^\s]+\s)?[^\s]*[된한]\s(?:자|사람)")       # "승인이 취소된 자"
+_ACT = re.compile(r"(?:[을를]\s(?:[^\s,]+\s){0,2}?[^\s,]*(?:한다|된다)|게 한다)\.?$")            # an act on an object
+_NEW_CONDITION = re.compile(r"(?:^|\s)원하(?:는\s|면)|[가-힣](?:이|가)\s[^,]{0,20}?지\s(?:아니할|않을)\s(?:경우|때)"
+                            r"|필요한\s경우|있는\s경우에는\s그\s전부")
+_PAREN = re.compile(r"\([^()]*\)")
+
+
+def _no_paren(text: str) -> str:
+    return _PAREN.sub("", _PAREN.sub("", text))
+
+
+def _main_choice(parts: list[tuple[str, str]], cond: str, i: int) -> bool:
+    """True when clause i is an act of the main clause and the condition after its -거나 is the other choice's own: a
+    complete condition stands before the act, no subject between them, and what follows states a new condition (a wish, a
+    failure to do something, "필요한 경우", or the verb of the first condition again) or has it only in parentheses."""
+    if not _ACT.search(parts[i][0]):
+        return False
+    before = _no_paren(" ".join([cond] + [t for t, _ in parts[:i + 1]]) + " ")
+    heads = list(_HEAD.finditer(before))
+    if not heads or _SUBJECT.search(_RELATIVE_SUBJECT.sub("", before[heads[-1].end():])):
+        return False
+    rest = _no_paren(" ".join(t for t, _ in parts[i + 1:]))
+    opened = _BOUNDARY.search(rest)
+    if not opened:
+        return not re.search(r"[한된은는할]\s날(?:부터|까지|로)", rest)        # "…하거나 …이 면제된 날부터" modifies 날
+    if _NEW_CONDITION.search(rest[:opened.end() + 12]):
+        return True
+    verb = _HEAD_VERB.findall(before[:heads[-1].end()])
+    return bool(verb) and bool(re.search(r"(?:^|\s)" + re.escape(verb[-1]) + r"\s(?:경우|때)", rest[:opened.end() + 1]))
+
+
+def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int, cond: str = "") -> bool:
     """True when clause i belongs to a condition or a modifier and not to the last predicate's scope. Only three signs count:
     it is joined by -거나 and a condition or a relative subject opens before the next predicate that has a modality of its
     own; it is the "-고" of "-고 있는"; or it reports a past fact or "…이 아니다" (the "-고 / -며" of a ground)."""
@@ -291,7 +326,7 @@ def _in_condition(parts: list[tuple[str, str]], chunk: list[int], i: int) -> boo
         if _PAST_OR_STATE.search(text):
             return True
         return i + 1 < len(parts) and bool(_AUX_ADNOMINAL.match(parts[i + 1][0]))
-    if conj != "or":
+    if conj != "or" or _main_choice(parts, cond, i):
         return False
     first = True
     for j in range(i + 1, len(parts)):
@@ -355,7 +390,7 @@ def decompose(sentence: str) -> list[dict[str, Any]]:
         if rewritten[i] and t.rstrip(" .").endswith("않다"):
             mod = "declarative"      # _finalize wrote this 않다 from a connective 않고 / 않거나: no ending of its own
         if mod == "declarative" and i < len(parts) - 1 and last_mod and last_mod != "declarative" and conj in ("and", "or", "seq") \
-                and not _in_condition(parts, chunk, i):
+                and not _in_condition(parts, chunk, i, cond):
             mod = last_mod
             shared.append("mod")
         fr = slot_frame(t)

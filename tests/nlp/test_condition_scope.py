@@ -35,3 +35,15 @@ def test_a_clause_coordinated_with_the_predicate_keeps_it(sentence, mod):
 def test_nouns_of_one_predicate_join_as_the_last_one_does():
     cs = decompose("기관은 피해를 배상 또는 보상하기 위하여 보험에 가입하고, 보상하는 경우에는 절차를 준수하여야 한다.")
     assert [c["mod"] for c in cs] == ["obligation"] * 3
+
+
+@pytest.mark.parametrize("sentence, mod", [
+    ("장관은 통보를 받은 때에는 승인이 취소된 자에 대하여 원상복구를 명하거나 제3항에 따라 보조 또는 융자한 비용이 있는 경우에는 그 전부를 회수할 수 있다.", "may"),
+    ("금액이 비용을 초과하는 경우에는 그 초과분을 사업자에게 반환하거나 사업자가 원하는 경우에는 부담금과 상계할 수 있다.", "may"),
+    ("기관은 교육을 신청하는 경우에는 우선적으로 참여하게 하거나 창업지원을 신청하는 경우 우선적으로 지원하여야 한다.", "obligation"),
+    ("과징금을 부과할 때 벌금을 부과받은 경우에는 과징금 부과를 취소하거나 벌금에 상당하는 금액(추징을 당한 경우를 포함한다)을 제외할 수 있다.", "may"),
+    ("법원은 형을 선고하는 경우에는 판결로 형의 집행을 종료하거나 집행이 면제된 날(형을 선고받은 경우에는 확정된 날)부터 취업을 제한할 수 있다.", "declarative"),
+    ("토지를 취득하였을 때에는 건축물을 취득하거나 토지를 동시에 취득하였을 때에는 사업을 시작하여야 한다.", "declarative"),
+])
+def test_the_first_of_two_main_clause_choices_keeps_the_modality(sentence, mod):
+    assert [c["mod"] for c in decompose(sentence) if c["text"].endswith(("한다.", "게 한다."))][0] == mod
