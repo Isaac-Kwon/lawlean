@@ -9139,7 +9139,7 @@
    "target": "tool_analysis_annot_import"
   },
   {
-   "description": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)",
+   "description": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call)",
    "description_ko": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
    "env": [
     "APPDATA",
@@ -9242,8 +9242,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "use draft rows of the reading table (required while any row is a draft)",
-     "help_ko": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+     "help": "also use the draft rows of the reading table (decided rows need no flag)",
+     "help_ko": "읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다).",
      "multiple": false,
      "name": "drafts",
      "positional": false,
@@ -9447,7 +9447,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)",
+   "summary": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call)",
    "summary_ko": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
    "target": "tool_analysis_annot_irscore"
   },
@@ -10141,8 +10141,8 @@
    "target": "tool_analysis_annot_packets"
   },
   {
-   "description": "Check the draft reading table against the annotation store: every label of the store has exactly one row",
-   "description_ko": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+   "description": "Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide",
+   "description_ko": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -10233,6 +10233,69 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--review"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "write the review list of clauses kept out of the constitutive default",
+     "help_ko": "구성 규범 기본값에서 제외해 둔 절의 검토 목록을 씁니다.",
+     "multiple": false,
+     "name": "review",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--out-dir"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "with --review: write the list here instead of a new run (no manifest)",
+     "help_ko": "--review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음).",
+     "multiple": false,
+     "name": "out_dir",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 8,
+     "flags": [
+      "--workers"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "corpus parsing processes (1 = in this process)",
+     "help_ko": "말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리).",
+     "multiple": false,
+     "name": "workers",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
     },
     {
      "accepts_file": false,
@@ -10386,8 +10449,8 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Check the draft reading table against the annotation store: every label of the store has exactly one row",
-   "summary_ko": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+   "summary": "Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide",
+   "summary_ko": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
    "target": "tool_analysis_annot_readings"
   },
   {
@@ -59207,8 +59270,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "use draft rows of the reading table (required while any row is a draft)",
-     "help_ko": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+     "help": "also use the draft rows of the reading table (decided rows need no flag)",
+     "help_ko": "읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다).",
      "multiple": false,
      "name": "drafts",
      "positional": false,

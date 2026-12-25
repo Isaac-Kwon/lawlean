@@ -188,7 +188,7 @@ lawlean-cli quality ir-gate --sym <SYM>
 | `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or records.jsonl (newest run by default) |
 | `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
-| `--drafts` | `boolean` | `false` |  | switch | use draft rows of the reading table (required while any row is a draft) |
+| `--drafts` | `boolean` | `false` |  | switch | also use the draft rows of the reading table (decided rows need no flag) |
 | `--actors` | `path` |  |  | free path | actor table for the bearer comparison |
 | `--codes` | `string` | `K1,P1,U1,F1,B1,N1,N2` |  | free text | conflict codes that put a unit on the rerun list (default: all) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

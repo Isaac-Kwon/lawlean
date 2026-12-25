@@ -11,10 +11,10 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
 | [`annot-evidence`](#analysis-annot-evidence) | Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels |
 | [`annot-import`](#analysis-annot-import) | Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1) |
-| [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call) |
+| [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call) |
 | [`annot-merge`](#analysis-annot-merge) | Merge labels written for annotation packets: same-model and cross-model `kappa`, `tiers`, `control` drift alarm, minimal pairs; calls no model |
 | [`annot-packets`](#analysis-annot-packets) | Blind labelling packets from the annotation store: random agreement sample, known-answer controls, a variant without script hints, minimal pairs, adjudication; calls no model |
-| [`annot-readings`](#analysis-annot-readings) | Check the draft reading table against the annotation store: every label of the store has exactly one row |
+| [`annot-readings`](#analysis-annot-readings) | Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide |
 | [`annot-report`](#analysis-annot-report) | Label shares of the annotation store, sample and weighted, with intervals, by text state and supplementary provisions, tier counts and agreement |
 | [`annot-rules`](#analysis-annot-rules) | Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
@@ -371,7 +371,7 @@ lawlean-cli analysis annot-import
 
 ### `analysis annot-irscore` { #analysis-annot-irscore }
 
-Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)
+Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -388,7 +388,7 @@ lawlean-cli analysis annot-irscore --sym <SYM>
 | `--sym` | `string` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
 | `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
 | `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
-| `--drafts` | `boolean` | `false` |  | switch | use draft rows of the reading table (required while any row is a draft) |
+| `--drafts` | `boolean` | `false` |  | switch | also use the draft rows of the reading table (decided rows need no flag) |
 | `--actors` | `path` |  |  | free path | actor table for the bearer comparison |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
 | `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
@@ -464,7 +464,7 @@ lawlean-cli analysis annot-packets
 
 ### `analysis annot-readings` { #analysis-annot-readings }
 
-Check the draft reading table against the annotation store: every label of the store has exactly one row
+Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -481,6 +481,9 @@ lawlean-cli analysis annot-readings
 | `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
 | `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
 | `--json` | `boolean` | `false` |  | switch | print the whole result as JSON |
+| `--review` | `boolean` | `false` |  | switch | write the review list of clauses kept out of the constitutive default |
+| `--out-dir` | `path` |  |  | free path | with --review: write the list here instead of a new run (no manifest) |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
 | `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

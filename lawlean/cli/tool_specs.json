@@ -490,7 +490,7 @@
       "flags": [
        "--drafts"
       ],
-      "help": "use draft rows of the reading table (required while any row is a draft)",
+      "help": "also use the draft rows of the reading table (decided rows need no flag)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4239,7 +4239,7 @@
     "flags": [
      "--drafts"
     ],
-    "help": "use draft rows of the reading table (required while any row is a draft)",
+    "help": "also use the draft rows of the reading table (decided rows need no flag)",
     "many": false,
     "metavar": null,
     "multiple": false,
@@ -4710,6 +4710,57 @@
     "positional": false,
     "required": false,
     "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "review",
+    "flags": [
+     "--review"
+    ],
+    "help": "write the review list of clauses kept out of the constitutive default",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "review",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "with --review: write the list here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
    },
    {
     "choices": null,

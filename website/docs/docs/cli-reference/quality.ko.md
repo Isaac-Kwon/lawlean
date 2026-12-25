@@ -188,7 +188,7 @@ lawlean-cli quality ir-gate --sym <SYM>
 | `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소: annot_import 실행 디렉터리 또는 records.jsonl(기본: 가장 최근 실행). |
 | `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
-| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수). |
+| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다). |
 | `--actors` | `path` |  |  | 자유 입력 (path) | 수범자 비교에 쓰는 행위자 표를 지정합니다. |
 | `--codes` | `string` | `K1,P1,U1,F1,B1,N1,N2` |  | 자유 입력 (text) | 단위를 재실행 목록에 올리는 충돌 코드(기본: 전부). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

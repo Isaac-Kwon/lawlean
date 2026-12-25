@@ -8160,7 +8160,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)",
+   "summary": "Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call)",
    "summary_ko": "기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음).",
    "target": "tool_analysis_annot_irscore"
   },
@@ -8292,8 +8292,8 @@
    "required_options": [],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Check the draft reading table against the annotation store: every label of the store has exactly one row",
-   "summary_ko": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+   "summary": "Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide",
+   "summary_ko": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
    "target": "tool_analysis_annot_readings"
   },
   {

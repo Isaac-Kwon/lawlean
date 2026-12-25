@@ -14,7 +14,7 @@
 | [`annot-irscore`](#analysis-annot-irscore) | 기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음). |
 | [`annot-merge`](#analysis-annot-merge) | 주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다. |
 | [`annot-packets`](#analysis-annot-packets) | 주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다. |
-| [`annot-readings`](#analysis-annot-readings) | 초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다. |
+| [`annot-readings`](#analysis-annot-readings) | 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다. |
 | [`annot-report`](#analysis-annot-report) | 주석 저장소의 라벨 비율을 표본 비율과 가중 비율로, 구간 추정과 함께 냅니다. 시행 여부와 부칙별로 나누고, 등급별 개수와 일치도를 함께 적습니다. |
 | [`annot-rules`](#analysis-annot-rules) | 주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다. |
 | [`base-vocab`](#analysis-base-vocab) | 말뭉치에서 기본 어휘로 가는 링크 |
@@ -388,7 +388,7 @@ lawlean-cli analysis annot-irscore --sym <SYM>
 | `--sym` | `string` |  | 예 | `sym_runs`에서 | answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다. |
 | `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다. |
 | `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
-| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수). |
+| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다). |
 | `--actors` | `path` |  |  | 자유 입력 (path) | 수범자 비교에 쓰는 행위자 표를 지정합니다. |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
 | `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
@@ -464,7 +464,7 @@ lawlean-cli analysis annot-packets
 
 ### `analysis annot-readings` { #analysis-annot-readings }
 
-초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.
+읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -481,6 +481,9 @@ lawlean-cli analysis annot-readings
 | `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다. |
 | `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 결과를 JSON으로 출력합니다. |
+| `--review` | `boolean` | `false` |  | 켜고 끄는 스위치 | 구성 규범 기본값에서 제외해 둔 절의 검토 목록을 씁니다. |
+| `--out-dir` | `path` |  |  | 자유 입력 (path) | --review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
 | `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
