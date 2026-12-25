@@ -26,7 +26,7 @@ NUM = r"(?:\d[\d,]*(?:\.\d+)?|[일이삼사오육칠팔구](?=\s?[십백천만�
 UNIT = "|".join(sorted({re.escape(u) for u in (*MONEY_SCALE, *DURATION, *QUANTITY, *RATE_WORDS)}, key=len, reverse=True))
 RE_ATOM = re.compile(rf"^(?P<num>{NUM})\s?(?P<unit>{UNIT})?$")
 RE_PARTS = re.compile(r"^(?P<whole>1,000|1000|100|1천|백|천|[1-9]\d*(?:만|억)?|1만|10만|100만)\s?분의\s?(?P<n>\d[\d,]*(?:\.\d+)?)$")
-ATOM = rf"(?:(?:100|1천|1,000|\d+(?:만|억)?)\s?분의\s?\d[\d,.]*|(?:\d[\d,.]*|[십백천만억])(?:\s?[십백천만억조]|\s?\d[\d,.]*)*\s?(?:{UNIT})?)"
+ATOM = rf"(?:(?:100|1천|1,000|\d+(?:만|억)?)\s?분의\s?\d[\d,.]*|(?:\d[\d,.]*|[십백천만억])(?:\s?[십백천만억조]|(?:\s|(?<![\d,.]))\d[\d,.]*)*\s?(?:{UNIT})?)"
 BW = "이상|초과|이하|미만|이내"
 RE_RANGE = re.compile(rf"^(?P<of>[^\d]{{0,30}}?)\s*(?P<a>{ATOM})\s*(?P<aw>{BW})"
                       rf"(?:\s*(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
@@ -94,8 +94,6 @@ def atom(text: str) -> dict | None:
         return None
     if unit in MONEY_SCALE:                           # "3백만원": the scale words belong to the number
         v = _number(num) if not re.fullmatch(r"[십백천만억조]", num) else None
-        if v is None and unit == "원":
-            return None
         if v is None:
             return None
         return {"type": "money", "value": fmt(v * MONEY_SCALE[unit]), "unit": "원", "scale": MONEY_SCALE[unit]}

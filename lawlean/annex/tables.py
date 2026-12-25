@@ -19,6 +19,20 @@ ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
+# what a column must say before a unit declared by a caption is given to its bare numbers
+UNIT_WORDS = {"money": re.compile("금액|과태료|과징금|수수료|수당|액|요금|사용료|점용료|부담금|보상|급여|연금|가격|단가|비용|벌금|료$|료[ (（]"),
+              "rate": re.compile("율|률|비율|퍼센트|백분"),
+              "duration": re.compile("기간|일수|월수|연수|시간")}
+
+
+def _column_shows(header: str, unit: str, only_value: bool) -> bool:
+    """Positive evidence that a caption unit is this column's: the header names the unit or a word of its kind, or
+    the part has no other value column."""
+    if only_value or unit in header:
+        return True
+    kind = "money" if unit in values.MONEY_SCALE else values.unit_kind(values.RATE_WORDS.get(unit, unit))
+    words = UNIT_WORDS.get(kind)
+    return bool(words and words.search(header))
 
 
 def tags_of(text: str) -> list[str]:
@@ -103,6 +117,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     value_col = next((j for j in range(1, width) if not ordinal[j]
                       and any(anchor[i][j] and _typed(rows[i][j]) for i in body)), None)
     n_key = value_col or 1
+    value_cols = {j for j in range(n_key, width) if not ordinal[j]
+                  and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -123,6 +139,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     unit, source = values.declared_unit(" ".join(cell["row_key"])), "row"
                 if unit is None:
                     unit, source = caption_unit, "caption"
+                    if unit and not _column_shows(col_head[j], unit[0], value_cols == {j}):
+                        unit = None
                 if v and role != "header" and unit:
                     if v["type"] == "number":
                         got = values.apply_unit(v, unit[0], col_head[j])
