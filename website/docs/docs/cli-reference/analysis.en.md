@@ -485,6 +485,10 @@ lawlean-cli analysis annot-readings
 | `--out-dir` | `path` |  |  | free path | with --review: write the list here instead of a new run (no manifest) |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
 | `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--guide` | `boolean` | `false` |  | switch | write docs/labels.md and docs/labels.ko.md from the label guide |
+| `--check` | `boolean` | `false` |  | switch | with --guide: write nothing, fail when a document is stale |
+| `--label` | `string` |  |  | free text | print one entry of the label guide (a reading, a label or codebook/label) |
+| `--lang` | `string` | `en` |  | one of `en`, `ko` | language of --label |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
