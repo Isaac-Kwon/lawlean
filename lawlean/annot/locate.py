@@ -111,6 +111,9 @@ def span_words(form: str) -> int:
     return len(parts) + extra
 
 
+_MAX_REPEAT = 100   # later hits of one uid and offset that a pid is looked up among
+
+
 def sentence_occurrences(text: str, sentence: str) -> list[tuple[int, int]]:
     """(start, end) of `sentence` in `text` (any whitespace between words). Occurrences at a sentence boundary are preferred
     over ones inside a longer sentence."""
@@ -129,11 +132,24 @@ def _at_boundary(text: str, a: int) -> bool:
 
 def pid_offsets(pid: str, uid: str, text: str, occ: tuple[int, int]) -> bool:
     """True when the extraction pid (sha1 of uid:sentence_offset*100+clause_index) names this sentence occurrence."""
+    return pid_repeat(pid, uid, text, occ) is not None
+
+
+def pid_repeat(pid: str, uid: str, text: str, occ: tuple[int, int]) -> int | None:
+    """Which hit of this uid and offset the pid names (None: not this occurrence). The first hit hashes "uid:offset"; the
+    modal study hashes "uid:offset#n" for the n-th later one, and keeps 20 hex digits where 10 were already taken."""
     offs = [occ[0]]
     m = _HEADING.search(text[:occ[0]])
     if m:
         offs.append(m.start())
-    return any("h" + hashlib.sha1(f"{uid}:{o * 100 + i}".encode("utf-8")).hexdigest()[:10] == pid for o in offs for i in range(100))
+    for n in range(_MAX_REPEAT):
+        for o in offs:
+            for i in range(100):
+                key = f"{uid}:{o * 100 + i}" + (f"#{n}" if n else "")
+                digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
+                if len(pid) in (11, 21) and pid == "h" + digest[:len(pid) - 1]:
+                    return n
+    return None
 
 
 def ending_candidates(sentence: str, clause: str, form: str, role: str) -> tuple[list[tuple[list[Word], int, int, int]], str]:
@@ -186,7 +202,11 @@ def locate_clause(texts: list[str], uid: str, sentence: str, clause: str, form: 
         return Result(UNMATCHED, "sentence not found in the unit text")
     used_pid = False
     if len(occ) > 1 and pid:
-        named = [(t, o) for t, o in occ if pid_offsets(pid, uid, t, o)]
+        found = [(pid_repeat(pid, uid, t, o), t, o) for t, o in occ]
+        named = [(t, o) for n, t, o in found if n is not None]
+        repeat = next((n for n, _, _ in found if n is not None), 0)
+        if 0 < repeat < len(named):      # texts that share the uid, in the order of the corpus walk
+            named = [named[repeat]]
         if len(named) == 1:
             occ, used_pid = named, True
     spans, note, n = {}, "", span_words(form)

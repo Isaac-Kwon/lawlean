@@ -3,6 +3,7 @@
 import hashlib
 
 from lawlean.annot import locate
+from lawlean.survey.modal.run import PidRegistry
 
 PUBLIC = ("국가와 지방자치단체는 예산의 범위에서 대통령령으로 정하는 바에 따라 공사의 업무에 필요한 경비의 일부를 보조하거나 "
           "재정자금을 융자할 수 있으며 공사의 사채(社債)를 인수할 수 있다.")
@@ -72,3 +73,16 @@ def test_cannot_hit_by_offset_then_by_verb_word():
     assert locate.locate_hit([text], text, "할", first).method == "extraction_offset"
     res = locate.locate_hit([text], text, "할", None)
     assert res.status == "ambiguous" and len(res.candidates) == 2
+
+
+def test_a_pid_of_a_later_hit_of_the_same_uid_and_offset_names_its_text():
+    sentence = "위원회는 결과를 공개하여야 한다."
+    texts = [sentence, sentence + " 다음 문장."]
+    pids = PidRegistry()
+    first_pid, second_pid = pids.assign("L1.A4", 0), pids.assign("L1.A4", 0)
+    for wanted, got in ((0, first_pid), (1, second_pid)):
+        assert locate.pid_repeat(got, "L1.A4", texts[wanted], (0, len(sentence))) == wanted
+    res = locate.locate_clause(texts, "L1.A4", sentence, sentence, "야 한다", "assertion", pid=second_pid)
+    assert res.status == locate.MATCHED and res.text == texts[1]
+    wide = "h" + hashlib.sha1(b"L1.A4:0").hexdigest()[:20]
+    assert locate.pid_offsets(wide, "L1.A4", sentence, (0, len(sentence)))
