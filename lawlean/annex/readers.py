@@ -276,7 +276,10 @@ def para_text(payload: bytes) -> str:
             elif c == 24 or c == 30 or c == 31:
                 out.append("-" if c == 24 else " ")
             i += 2
-    return "".join(out)
+    text = "".join(out)
+    if any("\ud800" <= c <= "\udfff" for c in text):     # code units of characters beyond U+FFFF: join each pair
+        text = text.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+    return text
 
 
 class _Node:

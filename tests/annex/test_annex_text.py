@@ -355,3 +355,11 @@ def test_a_cell_of_many_numbers_is_read_in_time():
     import subprocess
     code = "from lawlean.annex import values; assert values.parse('14,800 10,800 23,700 10,800 23,700 33,400 10,800 점수') is None"
     subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[2], timeout=30, check=True)
+
+
+def test_characters_beyond_the_basic_plane_are_whole_and_can_be_written():
+    from lawlean.annex.readers import para_text
+    whole = para_text("가\U000F0852나".encode("utf-16-le"))
+    assert whole == "가\U000F0852나"
+    half = para_text("가".encode("utf-16-le") + b"\x80\xdb" + "나".encode("utf-16-le"))    # half a pair in a broken file
+    assert half == "가\ufffd나" and half.encode("utf-8")
