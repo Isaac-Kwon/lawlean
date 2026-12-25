@@ -11,6 +11,7 @@ import hashlib
 import math
 import random
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from lawlean.annot import record, study
@@ -19,6 +20,7 @@ PACKET_FIELDS = ("law", "kind", "article", "modality", "sentence", "clause", "at
                  "proviso", "group", "role", "negated", "joiner")
 HINTS = ("group", "role", "modality")          # what the ablated variant leaves out
 CONTROL_TIERS = ("consensus", "owner")
+RANKED = "ranked"              # answer format of a key row: first to third choice with probabilities
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,8 @@ def line_of(item: str, fields: dict, parts: tuple[str, str, str], ablated: bool 
 
 
 def key_of(item: str, kind: str, line: study.Line, **more) -> dict:
+    if kind != "adjudication":
+        more["answer"] = RANKED
     return {"item": item, "kind": kind, "codebook": line.codebook, "record": line.rec["id"], "uid": line.uid,
             "packet": line.packet, "pid": line.pid, **more}
 
@@ -206,14 +210,22 @@ def build(lines: list[study.Line], marked, plan: Plan = Plan()) -> tuple[dict, l
             packets[name] = [ln for ln, _ in group]
             keys += [{**k, "file": name, "variant": "ablated"} for _, k in group]
         summary[book] = {"pool": len(pool), "sample": len(sample), "mutants": len(mutants), "controls": n_controls,
-                         "ablated": take, "packets": len(groups)}
+                         "ablated": take, "packets": len(groups), **copies_of(lines, book, sample)}
     return packets, keys, summary
+
+
+def copies_of(lines: list[study.Line], book: str, sample: list[study.Line]) -> dict:
+    """How many sampled lines stand for further identical sentences (their first label was copied to them)."""
+    n = Counter((x.rec["lineage"]["source"], x.rec["lineage"]["copied_from"])
+                for x in lines if x.codebook == book and x.copy and x.rec)
+    got = [n[(x.rec["lineage"]["source"], x.pid)] for x in sample]
+    return {"sample_with_copies": sum(1 for c in got if c), "copy_records_of_sample": sum(got)}
 
 
 # ── adjudication ────────────────────────────────────────────────────────────────────────────────
 
 def reason_of(labels: dict) -> str:
-    return labels.get("reason") or labels.get("note") or ""
+    return labels.get("reason") or labels.get("note") or labels.get("cue") or ""
 
 
 def store_disagreements(st: study.Study) -> list[dict]:
@@ -279,8 +291,10 @@ def guides(lines: list[study.Line]) -> dict:
 
 
 ANSWER_FORMAT = {
-    "labels_file": "<packet>.labels.jsonl, one line per item",
-    "label_line": "{item, <label_field>, <other codebook fields>, reason}",
+    "labels_file": "<packet>.labels.jsonl, one line per item, in the order of the packet",
+    "label_line": "{item, candidates: [{label, p}, ...], <other codebook fields>, cue}",
+    "candidates": "first, second, third choice: 1 to 3 different labels of the codebook, p in [0, 1], never rising, the "
+                  "first above 0, sum at most 1 (the rest means some other label)",
     "adjudication_line": "{item, <label_field> (or \"split\"), cue}",
-    "meta_file": "<packet>.meta.json: {model, prompt_sha256}",
+    "meta_file": "<packet>.meta.json: {model, prompt_sha256 of the packet guide}",
 }

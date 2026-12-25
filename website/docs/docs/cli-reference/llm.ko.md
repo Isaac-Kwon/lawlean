@@ -574,6 +574,9 @@ lawlean-cli llm sym-run --job
 | `--candidates` | `boolean` |  |  | 켜고 끄는 스위치 | 후보 제한 조립입니다. 절과 조사 후보를 packet에 넣고, 주체, 대상, 객체는 후보 id만 쓸 수 있습니다. |
 | `--plan-file` | `string` |  |  | 자유 입력 (path) | 계획을 만들지 않고 이 plan.tsv(조문, 법령, 그룹)를 씁니다. |
 | `--dump-requests` | `string` |  |  | 자유 입력 (text) | 첫 회차 요청을 이 JSONL 파일에 쓰고 멈춥니다. 네트워크와 키가 필요 없습니다. |
+| `--label-hints` | `string` |  |  | 자유 입력 (text) | 주석 저장소(annot_import 실행 또는 records.jsonl)를 지정합니다. 조문의 절 라벨을 프롬프트에 더하며, 모델이 달리 답할 수 있는 새 프롬프트 판입니다. 기본은 꺼짐. |
+| `--label-table` | `string` |  |  | 자유 입력 (text) | 라벨 힌트에 쓰는 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
+| `--label-drafts` | `boolean` |  |  | 켜고 끄는 스위치 | 라벨 힌트에서 읽기 표의 초안 행도 사용합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |

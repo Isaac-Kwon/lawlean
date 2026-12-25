@@ -357,6 +357,16 @@ class Rules:
 
 
 # ---------------------------------------------------------------- provenance.json
+def _sym_prompts(run_dir: Path) -> list[str]:
+    """The prompt files of a sym run; a run made with label hints keeps their state file and sends their fragment too."""
+    from lawlean.llmops import labelhints
+
+    names = ["prompts/system_base.md", "prompts/task_sym.md"]
+    if (run_dir / labelhints.STATE).is_file():
+        names.append(f"prompts/{labelhints.FRAGMENT}")
+    return names
+
+
 def _activity(method: str, name: str, run=None, **extra) -> dict:
     rec = {"method": method, "name": name, "run_id": run.run_id if run else None,
            "code_commit": code_commit(run.path) if run else None}
@@ -395,7 +405,7 @@ def document(roles: dict, lineage: SymLineage | None, used_sym: bool, exporter_c
         else:
             acts["sym_model"] = _activity(
                 "model", "symbolic IR request (scripts/13_sym_run.py, Anthropic Message Batches)", sym,
-                model=models, prompt_files=["prompts/system_base.md", "prompts/task_sym.md"], prompt_hash=None,
+                model=models, prompt_files=_sym_prompts(sym.path), prompt_hash=None,
                 params={"max_tokens": None, "temperature": None, "effort": None, "thinking": None})
             acts["sym_model"]["code_commit"] = None     # the commit that sent the requests is not in the run
             if manifest_of(sym.path).get("stage") == "batch-recover":

@@ -1,124 +1,124 @@
 # Reading table: one row per label of a label study (lawlean/annot/codebooks.json). Contract: docs/contracts/readings.md.
-# Every row is a draft: nothing here is decided, and a consumer must ask for drafts explicitly.
-codebook	label	reading	ir_kinds	act_polarity	lean_form	violated_by	cue	source	status	depends_on	today	proposed	reason
-hs2-cannot	prohibition	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	할 수 없다 addressed to a private or regulated bearer about conduct	draft proposal from the codebook definition	draft	cannot_reading	prohibition (the task prompt reads every 할 수 없다 this way)	prohibition only where the clause itself is read so: positive act, violatedBy defined	
-hs2-cannot	no_power	no_power	constitutive	text	no form yet; nearest is constitutive (legal effect, not violable)	no	할 수 없다 on a legal act or an organ	draft proposal from the codebook definition	draft	cannot_reading|new_forms	constitutive can state a non-violable effect; the task prompt currently asks for prohibition	no_power: the act has no effect or the competence is absent; no violatedBy, no sanction trigger	
-hs2-cannot	no_right	no_right	constitutive	text	no form yet; nearest is constitutive (legal effect, not violable)	no	청구, 대항, 응시 and the like with 할 수 없다	draft proposal from the codebook definition	draft	cannot_reading|new_forms	constitutive can state a non-violable effect; the task prompt currently asks for prohibition	no_right: a bar on a claim against a counterparty; no violatedBy	
-hs2-cannot	mixed	none						codebook label definition	draft				one line carries more than one reading
-hs2-cannot	other	none						codebook label definition	draft				a collection of non-rule uses with no single reading; the sub-kind rows (hs2c-other) decide
-hs2c-other	fallback_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	an officeholder or body cannot act, so another one does	draft proposal from the codebook definition	draft				
-hs2c-other	officeholder_incapacity	factual	atom	any	an atom in another norm's condition; no norm of its own	no	직무를 수행할 수 없는 and the like	draft proposal from the codebook definition	draft				
-hs2c-other	personal_incapacity	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a person cannot do something for a personal reason	draft proposal from the codebook definition	draft				
-hs2c-other	unknown_or_unascertainable	factual	atom	any	an atom in another norm's condition; no norm of its own	no	알 수 없는, 확인할 수 없는	draft proposal from the codebook definition	draft				
-hs2c-other	time_bound_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot be done within a period	draft proposal from the codebook definition	draft				
-hs2c-other	payment_or_performance_default	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot pay or perform	draft proposal from the codebook definition	draft				
-hs2c-other	undertaking_failure	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a business or project cannot continue	draft proposal from the codebook definition	draft				
-hs2c-other	object_or_system_failure	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a thing or system cannot be used	draft proposal from the codebook definition	draft				
-hs2c-other	necessity_or_futility_test	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot achieve the purpose without	draft proposal from the codebook definition	draft				
-hs2c-other	excuse_for_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot for a justifying reason	draft proposal from the codebook definition	draft				
-hs2c-other	numeric_ceiling	bound	prohibition	any	no form yet; a typed quantity value inside a norm	-	초과할 수 없다, N 이내로만	draft proposal from the codebook definition	draft	cannot_reading|new_forms	prohibition with the act of exceeding the value (the task prompt currently asks for prohibition)	bound: typed quantity constraint with its bearer; whose quantity is capped decides whether it is violable	
-hs2c-other	engineered_impossibility	factual	atom	any	an atom in another norm's condition; no norm of its own	no	수 없도록 (make something impossible)	draft proposal from the codebook definition	draft				
-hs2c-other	class_or_definition_descriptor	factual	atom	any	an atom in another norm's condition; no norm of its own	no	수 없는 describing a class of persons or things	draft proposal from the codebook definition	draft				
-hs2c-other	legal_bar_reference	factual	atom	any	an atom in another norm's condition; no norm of its own	no	refers to another provision's bar	draft proposal from the codebook definition	draft				
-hs2c-other	quoted_or_record_content	factual	atom	any	an atom in another norm's condition; no norm of its own	no	quoted or recorded wording, not a rule of this unit	draft proposal from the codebook definition	draft				
-hs2c-other	not_other:prohibition	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	할 수 없다 addressed to a private or regulated bearer about conduct	draft proposal from the codebook definition	draft	cannot_reading	prohibition (the task prompt reads every 할 수 없다 this way)	prohibition only where the clause itself is read so: positive act, violatedBy defined	
-hs2c-other	not_other:no_power	no_power	constitutive	text	no form yet; nearest is constitutive (legal effect, not violable)	no	할 수 없다 on a legal act or an organ	draft proposal from the codebook definition	draft	cannot_reading|new_forms	constitutive can state a non-violable effect; the task prompt currently asks for prohibition	no_power: the act has no effect or the competence is absent; no violatedBy, no sanction trigger	
-hs2c-other	not_other:no_right	no_right	constitutive	text	no form yet; nearest is constitutive (legal effect, not violable)	no	청구, 대항, 응시 and the like with 할 수 없다	draft proposal from the codebook definition	draft	cannot_reading|new_forms	constitutive can state a non-violable effect; the task prompt currently asks for prohibition	no_right: a bar on a claim against a counterparty; no violatedBy	
-hs2c-other	unreadable	none						codebook label definition	draft				the labeller could not read the line
-hs5-declarative	purpose_clause	constitutive	declaration	any	constitutive norm or deeming: not violable	no	목적으로 한다	sym task prompt, kind rules	draft				
-hs5-declarative	amending_text	none						codebook label definition	draft				amending instructions, not a rule
-hs5-declarative	actor_act_rule	none						sym task prompt, kind rules	draft				a duty or a power depending on the act (allocation of a task against an act that must be done)
-hs5-declarative	legal_effect_or_status	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	legal effect or status	sym task prompt, kind rules	draft				
-hs5-declarative	content_by_list_or_annex	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	content by list or annex	sym task prompt, kind rules	draft				
-hs5-declarative	fixed_value_or_attribute	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	fixed value or attribute	sym task prompt, kind rules	draft				
-hs5-declarative	computation_or_method_rule	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	computation or method rule	sym task prompt, kind rules	draft				
-hs5-declarative	organ_establishment_and_composition	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	organ establishment and composition	sym task prompt, kind rules	draft				
-hs5-declarative	penalty_clause	none						sym task prompt, kind rules	draft				a sanction provision; the sanction record carries it, the predicate has no reading of its own
-hs5-declarative	delegation_to_lower_rule	constitutive	skip:delegation	any	constitutive norm or deeming: not violable	no	대통령령으로 정한다	sym task prompt, kind rules	draft				
-hs5-declarative	term_definition_or_scope	constitutive	skip:definition|constitutive	any	constitutive norm or deeming: not violable	no	말한다, 적용한다	sym task prompt, kind rules	draft				
-hs5-declarative	reference_application	constitutive	skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	준용한다, 따른다	sym task prompt, kind rules	draft				
-hs5-declarative	commencement_or_transitional	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	시행한다, 경과조치	draft proposal from the codebook definition	draft				
-hs5-declarative	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-declarative	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-declarative	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-deeming	term_substitution	constitutive	skip:deeming|skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: term substitution	sym task prompt, kind rules	draft				
-hs5-deeming	cross_reference_update	constitutive	skip:deeming|skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: cross reference update	sym task prompt, kind rules	draft				
-hs5-deeming	transitional_carryover	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: transitional carryover	sym task prompt, kind rules	draft				
-hs5-deeming	staffing_quota_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: staffing quota fiction	sym task prompt, kind rules	draft				
-hs5-deeming	counting_or_amount_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: counting or amount fiction	sym task prompt, kind rules	draft				
-hs5-deeming	penal_public_official_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: penal public official fiction	sym task prompt, kind rules	draft				
-hs5-deeming	permit_concentration	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: permit concentration	sym task prompt, kind rules	draft				
-hs5-deeming	deemed_by_silence_or_default	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: deemed by silence or default	sym task prompt, kind rules	draft				
-hs5-deeming	substitute_compliance	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: substitute compliance	sym task prompt, kind rules	draft				
-hs5-deeming	time_point_fixing	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: time point fixing	sym task prompt, kind rules	draft				
-hs5-deeming	category_assimilation	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: category assimilation	sym task prompt, kind rules	draft				
-hs5-deeming	legal_effect_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: legal effect fiction	sym task prompt, kind rules	draft				
-hs5-deeming	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-deeming	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-deeming	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-may	manner_alternative_or_relaxation	permission	permission|power	text	NormB permission: not violable	no	may use another manner or is relieved	draft proposal from the codebook definition	draft				
-hs5-may	rule_setting	power	power	text	NormB power: not violable	no	할 수 있다: rule setting	sym task prompt, kind rules	draft				
-hs5-may	delegation_or_assignment	power	power	text	NormB power: not violable	no	할 수 있다: delegation or assignment	sym task prompt, kind rules	draft				
-hs5-may	information_or_cooperation_request	power	power|permission	text	NormB power: not violable	no	요청할 수 있다	sym task prompt, kind rules	draft				
-hs5-may	supervisory_or_coercive_power	power	power	text	NormB power: not violable	no	할 수 있다: supervisory or coercive power	sym task prompt, kind rules	draft				
-hs5-may	support_or_payment_grant	power	power	text	NormB power: not violable	no	할 수 있다: support or payment grant	sym task prompt, kind rules	draft				
-hs5-may	individual_case_disposition	power	power	text	NormB power: not violable	no	할 수 있다: individual case disposition	sym task prompt, kind rules	draft				
-hs5-may	own_task_or_programme_discretion	power	power	text	NormB power: not violable	no	할 수 있다: own task or programme discretion	sym task prompt, kind rules	draft				
-hs5-may	application_or_remedy_right	claim	permission|right	text	NormB permission or right: not violable	no	신청, 청구, 이의할 수 있다	sym task prompt, kind rules	draft				
-hs5-may	permission_or_legal_capacity	permission	permission|right	text	NormB permission: not violable	no	a private party may act	sym task prompt, kind rules	draft				
-hs5-may	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-may	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-may	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-negation	breach_ground	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a failure to act named as a ground	draft proposal from the codebook definition	draft				
-hs5-negation	negative_fact_condition	factual	atom	any	an atom in another norm's condition; no norm of its own	no	아니한 경우	draft proposal from the codebook definition	draft				
-hs5-negation	non_application	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	non application	sym task prompt, kind rules	draft				
-hs5-negation	negative_deeming	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	negative deeming	sym task prompt, kind rules	draft				
-hs5-negation	computation_exclusion	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	computation exclusion	sym task prompt, kind rules	draft				
-hs5-negation	dispensation	permission	permission|constitutive	any	NormB permission: not violable	no	하지 아니할 수 있다, 아니하여도 된다	draft proposal from the codebook definition	draft				
-hs5-negation	personal_guarantee	prohibition	prohibition|right	any	NormB prohibition: violatedBy = applies and act	yes	당하지 아니한다	sym task prompt, kind rules	draft				
-hs5-negation	no_legal_effect	no_power	constitutive	any	no form yet; nearest is constitutive (legal effect, not violable)	no	효력이 없다, 효력이 생기지 아니한다	draft proposal from the codebook definition	draft	new_forms	constitutive (a statement of legal effect, not violable)	no_power: the act has no effect; no violatedBy	
-hs5-negation	burden_not_imposed	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	burden not imposed	sym task prompt, kind rules	draft				
-hs5-negation	benefit_withheld	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	benefit withheld	sym task prompt, kind rules	draft				
-hs5-negation	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-negation	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-negation	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-obligation	required_contents	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: required contents	sym task prompt, kind rules	draft				
-hs5-obligation	status_or_standard_requirement	duty	obligation|constitutive	text	NormB obligation: violatedBy = applies and not fulfilled	yes	이어야 한다, 갖추어야 한다	draft proposal from the codebook definition	draft				
-hs5-obligation	form_or_manner_of_act	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: form or manner of act	sym task prompt, kind rules	draft				
-hs5-obligation	prerequisite_or_clearance	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: prerequisite or clearance	sym task prompt, kind rules	draft				
-hs5-obligation	report_or_filing_to_authority	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: report or filing to authority	sym task prompt, kind rules	draft				
-hs5-obligation	regulated_party_duty	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: regulated party duty	sym task prompt, kind rules	draft				
-hs5-obligation	inter_agency_duty	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: inter agency duty	sym task prompt, kind rules	draft				
-hs5-obligation	policy_or_plan_mandate	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: policy or plan mandate	sym task prompt, kind rules	draft				
-hs5-obligation	authority_bound_act	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: authority bound act	sym task prompt, kind rules	draft				
-hs5-obligation	authority_procedure_step	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: authority procedure step	sym task prompt, kind rules	draft				
-hs5-obligation	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-obligation	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-obligation	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-presumption	estimate_quantity	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: estimate quantity	sym task prompt, kind rules	draft				
-hs5-presumption	damages_amount	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: damages amount	sym task prompt, kind rules	draft				
-hs5-presumption	fiscal_and_forfeiture_attribution	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: fiscal and forfeiture attribution	sym task prompt, kind rules	draft				
-hs5-presumption	exculpation_safe_harbor	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: exculpation safe harbor	sym task prompt, kind rules	draft				
-hs5-presumption	adverse_mental_state_or_participation	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: adverse mental state or participation	sym task prompt, kind rules	draft				
-hs5-presumption	liability_or_causation_fact	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: liability or causation fact	sym task prompt, kind rules	draft				
-hs5-presumption	document_and_title_evidence	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: document and title evidence	sym task prompt, kind rules	draft				
-hs5-presumption	party_intent_default	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: party intent default	sym task prompt, kind rules	draft				
-hs5-presumption	legal_qualification_threshold	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: legal qualification threshold	sym task prompt, kind rules	draft				
-hs5-presumption	default_fact_when_unknown	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: default fact when unknown	sym task prompt, kind rules	draft				
-hs5-presumption	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-presumption	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-presumption	unclear	none						codebook label definition	draft				the labeller could not decide
-hs5-prohibition	numeric_cap	bound	prohibition|obligation	any	no form yet; a typed quantity value inside a norm	-	a ceiling on a number	draft proposal from the codebook definition	draft	new_forms	prohibition with the act of exceeding the value	bound: typed quantity constraint with its bearer	
-hs5-prohibition	standard_for_thing_or_norm	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a standard a thing or rule must not breach	sym task prompt, kind rules	draft				
-hs5-prohibition	confidentiality_and_purpose_limit	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	누설, 목적 외 이용	sym task prompt, kind rules	draft				
-hs5-prohibition	name_or_licence_lending_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	명의나 자격을 빌려주는 행위	sym task prompt, kind rules	draft				
-hs5-prohibition	reserved_title_mark_or_activity	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	유사명칭, 표시를 사용	sym task prompt, kind rules	draft				
-hs5-prohibition	anti_retaliation_or_discrimination	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	불리한 처우, 차별	sym task prompt, kind rules	draft				
-hs5-prohibition	must_not_refuse_or_obstruct	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	거부, 방해, 기피	sym task prompt, kind rules	draft				
-hs5-prohibition	ban_on_letting_another_act	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	하게 하여서는 아니 된다	sym task prompt, kind rules	draft				
-hs5-prohibition	limit_on_public_power	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a limit on a public body	sym task prompt, kind rules	draft				
-hs5-prohibition	status_holder_conduct_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a ban on holders of a status	sym task prompt, kind rules	draft				
-hs5-prohibition	universal_conduct_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	누구든지	sym task prompt, kind rules	draft				
-hs5-prohibition	other	none						codebook label definition	draft				no sense of the codebook fits
-hs5-prohibition	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading
-hs5-prohibition	unclear	none						codebook label definition	draft				the labeller could not decide
+# A row is a draft unless its status says decided (with the date); a draft is used only when the caller asks for drafts.
+codebook	label	reading	ir_kinds	act_polarity	lean_form	violated_by	cue	source	status	depends_on	today	proposed	reason	decided
+hs2-cannot	prohibition	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	할 수 없다 addressed to a private or regulated bearer about conduct	owner decision 2026-12-25	decided					2026-12-25
+hs2-cannot	no_power	no_power	constitutive	text	constitutive norm (legal effect, not violable); no dedicated form for no_power yet	no	할 수 없다 on a legal act or an organ	owner decision 2026-12-25	decided					2026-12-25
+hs2-cannot	no_right	no_right	constitutive	text	constitutive norm (legal effect, not violable); no dedicated form for no_right yet	no	청구, 대항, 응시 and the like with 할 수 없다	owner decision 2026-12-25	decided					2026-12-25
+hs2-cannot	mixed	none						codebook label definition	draft				one line carries more than one reading	
+hs2-cannot	other	none						codebook label definition	draft				a collection of non-rule uses with no single reading; the sub-kind rows (hs2c-other) decide	
+hs2c-other	fallback_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	an officeholder or body cannot act, so another one does	draft proposal from the codebook definition	draft					
+hs2c-other	officeholder_incapacity	factual	atom	any	an atom in another norm's condition; no norm of its own	no	직무를 수행할 수 없는 and the like	draft proposal from the codebook definition	draft					
+hs2c-other	personal_incapacity	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a person cannot do something for a personal reason	draft proposal from the codebook definition	draft					
+hs2c-other	unknown_or_unascertainable	factual	atom	any	an atom in another norm's condition; no norm of its own	no	알 수 없는, 확인할 수 없는	draft proposal from the codebook definition	draft					
+hs2c-other	time_bound_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot be done within a period	draft proposal from the codebook definition	draft					
+hs2c-other	payment_or_performance_default	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot pay or perform	draft proposal from the codebook definition	draft					
+hs2c-other	undertaking_failure	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a business or project cannot continue	draft proposal from the codebook definition	draft					
+hs2c-other	object_or_system_failure	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a thing or system cannot be used	draft proposal from the codebook definition	draft					
+hs2c-other	necessity_or_futility_test	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot achieve the purpose without	draft proposal from the codebook definition	draft					
+hs2c-other	excuse_for_inability	factual	atom	any	an atom in another norm's condition; no norm of its own	no	cannot for a justifying reason	draft proposal from the codebook definition	draft					
+hs2c-other	numeric_ceiling	bound	prohibition	any	prohibition of exceeding the value (a typed quantity inside the norm); no dedicated form for bound yet	yes	초과할 수 없다, N 이내로만	owner decision 2026-12-25	decided					2026-12-25
+hs2c-other	engineered_impossibility	factual	atom	any	an atom in another norm's condition; no norm of its own	no	수 없도록 (make something impossible)	draft proposal from the codebook definition	draft					
+hs2c-other	class_or_definition_descriptor	factual	atom	any	an atom in another norm's condition; no norm of its own	no	수 없는 describing a class of persons or things	draft proposal from the codebook definition	draft					
+hs2c-other	legal_bar_reference	factual	atom	any	an atom in another norm's condition; no norm of its own	no	refers to another provision's bar	draft proposal from the codebook definition	draft					
+hs2c-other	quoted_or_record_content	factual	atom	any	an atom in another norm's condition; no norm of its own	no	quoted or recorded wording, not a rule of this unit	draft proposal from the codebook definition	draft					
+hs2c-other	not_other:prohibition	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	할 수 없다 addressed to a private or regulated bearer about conduct	owner decision 2026-12-25	decided					2026-12-25
+hs2c-other	not_other:no_power	no_power	constitutive	text	constitutive norm (legal effect, not violable); no dedicated form for no_power yet	no	할 수 없다 on a legal act or an organ	owner decision 2026-12-25	decided					2026-12-25
+hs2c-other	not_other:no_right	no_right	constitutive	text	constitutive norm (legal effect, not violable); no dedicated form for no_right yet	no	청구, 대항, 응시 and the like with 할 수 없다	owner decision 2026-12-25	decided					2026-12-25
+hs2c-other	unreadable	none						codebook label definition	draft				the labeller could not read the line	
+hs5-declarative	purpose_clause	constitutive	declaration	any	constitutive norm or deeming: not violable	no	목적으로 한다	sym task prompt, kind rules	draft					
+hs5-declarative	amending_text	none						codebook label definition	draft				amending instructions, not a rule	
+hs5-declarative	actor_act_rule	none						sym task prompt, kind rules	draft				a duty or a power depending on the act (allocation of a task against an act that must be done)	
+hs5-declarative	legal_effect_or_status	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	legal effect or status	sym task prompt, kind rules	draft					
+hs5-declarative	content_by_list_or_annex	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	content by list or annex	sym task prompt, kind rules	draft					
+hs5-declarative	fixed_value_or_attribute	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	fixed value or attribute	sym task prompt, kind rules	draft					
+hs5-declarative	computation_or_method_rule	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	computation or method rule	sym task prompt, kind rules	draft					
+hs5-declarative	organ_establishment_and_composition	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	organ establishment and composition	sym task prompt, kind rules	draft					
+hs5-declarative	penalty_clause	none						sym task prompt, kind rules	draft				a sanction provision; the sanction record carries it, the predicate has no reading of its own	
+hs5-declarative	delegation_to_lower_rule	constitutive	skip:delegation	any	constitutive norm or deeming: not violable	no	대통령령으로 정한다	sym task prompt, kind rules	draft					
+hs5-declarative	term_definition_or_scope	constitutive	skip:definition|constitutive	any	constitutive norm or deeming: not violable	no	말한다, 적용한다	sym task prompt, kind rules	draft					
+hs5-declarative	reference_application	constitutive	skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	준용한다, 따른다	sym task prompt, kind rules	draft					
+hs5-declarative	commencement_or_transitional	constitutive	constitutive	any	constitutive norm or deeming: not violable	no	시행한다, 경과조치	draft proposal from the codebook definition	draft					
+hs5-declarative	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-declarative	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-declarative	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-deeming	term_substitution	constitutive	skip:deeming|skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: term substitution	sym task prompt, kind rules	draft					
+hs5-deeming	cross_reference_update	constitutive	skip:deeming|skip:mutatis|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: cross reference update	sym task prompt, kind rules	draft					
+hs5-deeming	transitional_carryover	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: transitional carryover	sym task prompt, kind rules	draft					
+hs5-deeming	staffing_quota_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: staffing quota fiction	sym task prompt, kind rules	draft					
+hs5-deeming	counting_or_amount_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: counting or amount fiction	sym task prompt, kind rules	draft					
+hs5-deeming	penal_public_official_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: penal public official fiction	sym task prompt, kind rules	draft					
+hs5-deeming	permit_concentration	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: permit concentration	sym task prompt, kind rules	draft					
+hs5-deeming	deemed_by_silence_or_default	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: deemed by silence or default	sym task prompt, kind rules	draft					
+hs5-deeming	substitute_compliance	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: substitute compliance	sym task prompt, kind rules	draft					
+hs5-deeming	time_point_fixing	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: time point fixing	sym task prompt, kind rules	draft					
+hs5-deeming	category_assimilation	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: category assimilation	sym task prompt, kind rules	draft					
+hs5-deeming	legal_effect_fiction	constitutive	skip:deeming|constitutive	any	constitutive norm or deeming: not violable	no	으로 본다: legal effect fiction	sym task prompt, kind rules	draft					
+hs5-deeming	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-deeming	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-deeming	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-may	manner_alternative_or_relaxation	permission	permission|power	text	NormB permission: not violable	no	may use another manner or is relieved	draft proposal from the codebook definition	draft					
+hs5-may	rule_setting	power	power	text	NormB power: not violable	no	할 수 있다: rule setting	sym task prompt, kind rules	draft					
+hs5-may	delegation_or_assignment	power	power	text	NormB power: not violable	no	할 수 있다: delegation or assignment	sym task prompt, kind rules	draft					
+hs5-may	information_or_cooperation_request	power	power|permission	text	NormB power: not violable	no	요청할 수 있다	sym task prompt, kind rules	draft					
+hs5-may	supervisory_or_coercive_power	power	power	text	NormB power: not violable	no	할 수 있다: supervisory or coercive power	sym task prompt, kind rules	draft					
+hs5-may	support_or_payment_grant	power	power	text	NormB power: not violable	no	할 수 있다: support or payment grant	sym task prompt, kind rules	draft					
+hs5-may	individual_case_disposition	power	power	text	NormB power: not violable	no	할 수 있다: individual case disposition	sym task prompt, kind rules	draft					
+hs5-may	own_task_or_programme_discretion	power	power	text	NormB power: not violable	no	할 수 있다: own task or programme discretion	sym task prompt, kind rules	draft					
+hs5-may	application_or_remedy_right	claim	permission|right	text	NormB permission or right: not violable	no	신청, 청구, 이의할 수 있다	sym task prompt, kind rules	draft					
+hs5-may	permission_or_legal_capacity	permission	permission|right	text	NormB permission: not violable	no	a private party may act	sym task prompt, kind rules	draft					
+hs5-may	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-may	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-may	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-negation	breach_ground	factual	atom	any	an atom in another norm's condition; no norm of its own	no	a failure to act named as a ground	draft proposal from the codebook definition	draft					
+hs5-negation	negative_fact_condition	factual	atom	any	an atom in another norm's condition; no norm of its own	no	아니한 경우	draft proposal from the codebook definition	draft					
+hs5-negation	non_application	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	non application	sym task prompt, kind rules	draft					
+hs5-negation	negative_deeming	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	negative deeming	sym task prompt, kind rules	draft					
+hs5-negation	computation_exclusion	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	computation exclusion	sym task prompt, kind rules	draft					
+hs5-negation	dispensation	permission	permission|constitutive	any	NormB permission: not violable	no	하지 아니할 수 있다, 아니하여도 된다	draft proposal from the codebook definition	draft					
+hs5-negation	personal_guarantee	prohibition	prohibition|right	any	NormB prohibition: violatedBy = applies and act	yes	당하지 아니한다	sym task prompt, kind rules	draft					
+hs5-negation	no_legal_effect	no_power	constitutive	any	constitutive norm (legal effect, not violable); no dedicated form for no_power yet	no	효력이 없다, 효력이 생기지 아니한다	owner decision 2026-12-25	decided					2026-12-25
+hs5-negation	burden_not_imposed	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	burden not imposed	sym task prompt, kind rules	draft					
+hs5-negation	benefit_withheld	constitutive	constitutive|skip:deeming	any	constitutive norm or deeming: not violable	no	benefit withheld	sym task prompt, kind rules	draft					
+hs5-negation	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-negation	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-negation	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-obligation	required_contents	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: required contents	sym task prompt, kind rules	draft					
+hs5-obligation	status_or_standard_requirement	duty	obligation|constitutive	text	NormB obligation: violatedBy = applies and not fulfilled	yes	이어야 한다, 갖추어야 한다	draft proposal from the codebook definition	draft					
+hs5-obligation	form_or_manner_of_act	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: form or manner of act	sym task prompt, kind rules	draft					
+hs5-obligation	prerequisite_or_clearance	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: prerequisite or clearance	sym task prompt, kind rules	draft					
+hs5-obligation	report_or_filing_to_authority	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: report or filing to authority	sym task prompt, kind rules	draft					
+hs5-obligation	regulated_party_duty	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: regulated party duty	sym task prompt, kind rules	draft					
+hs5-obligation	inter_agency_duty	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: inter agency duty	sym task prompt, kind rules	draft					
+hs5-obligation	policy_or_plan_mandate	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: policy or plan mandate	sym task prompt, kind rules	draft					
+hs5-obligation	authority_bound_act	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: authority bound act	sym task prompt, kind rules	draft					
+hs5-obligation	authority_procedure_step	duty	obligation	text	NormB obligation: violatedBy = applies and not fulfilled	yes	하여야 한다: authority procedure step	sym task prompt, kind rules	draft					
+hs5-obligation	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-obligation	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-obligation	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-presumption	estimate_quantity	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: estimate quantity	sym task prompt, kind rules	draft					
+hs5-presumption	damages_amount	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: damages amount	sym task prompt, kind rules	draft					
+hs5-presumption	fiscal_and_forfeiture_attribution	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: fiscal and forfeiture attribution	sym task prompt, kind rules	draft					
+hs5-presumption	exculpation_safe_harbor	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: exculpation safe harbor	sym task prompt, kind rules	draft					
+hs5-presumption	adverse_mental_state_or_participation	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: adverse mental state or participation	sym task prompt, kind rules	draft					
+hs5-presumption	liability_or_causation_fact	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: liability or causation fact	sym task prompt, kind rules	draft					
+hs5-presumption	document_and_title_evidence	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: document and title evidence	sym task prompt, kind rules	draft					
+hs5-presumption	party_intent_default	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: party intent default	sym task prompt, kind rules	draft					
+hs5-presumption	legal_qualification_threshold	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: legal qualification threshold	sym task prompt, kind rules	draft					
+hs5-presumption	default_fact_when_unknown	constitutive	presumption	any	presumption norm: rebuttable, not violable	no	추정한다: default fact when unknown	sym task prompt, kind rules	draft					
+hs5-presumption	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-presumption	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-presumption	unclear	none						codebook label definition	draft				the labeller could not decide	
+hs5-prohibition	numeric_cap	bound	prohibition	any	prohibition of exceeding the value (a typed quantity inside the norm); no dedicated form for bound yet	yes	a ceiling on a number	owner decision 2026-12-25	decided					2026-12-25
+hs5-prohibition	standard_for_thing_or_norm	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a standard a thing or rule must not breach	sym task prompt, kind rules	draft					
+hs5-prohibition	confidentiality_and_purpose_limit	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	누설, 목적 외 이용	sym task prompt, kind rules	draft					
+hs5-prohibition	name_or_licence_lending_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	명의나 자격을 빌려주는 행위	sym task prompt, kind rules	draft					
+hs5-prohibition	reserved_title_mark_or_activity	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	유사명칭, 표시를 사용	sym task prompt, kind rules	draft					
+hs5-prohibition	anti_retaliation_or_discrimination	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	불리한 처우, 차별	sym task prompt, kind rules	draft					
+hs5-prohibition	must_not_refuse_or_obstruct	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	거부, 방해, 기피	sym task prompt, kind rules	draft					
+hs5-prohibition	ban_on_letting_another_act	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	하게 하여서는 아니 된다	sym task prompt, kind rules	draft					
+hs5-prohibition	limit_on_public_power	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a limit on a public body	sym task prompt, kind rules	draft					
+hs5-prohibition	status_holder_conduct_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	a ban on holders of a status	sym task prompt, kind rules	draft					
+hs5-prohibition	universal_conduct_ban	prohibition	prohibition	text	NormB prohibition: violatedBy = applies and act	yes	누구든지	sym task prompt, kind rules	draft					
+hs5-prohibition	other	none						codebook label definition	draft				no sense of the codebook fits	
+hs5-prohibition	not_this_modality	none						codebook label definition	draft				the detector class was wrong, so the label gives no reading	
+hs5-prohibition	unclear	none						codebook label definition	draft				the labeller could not decide	

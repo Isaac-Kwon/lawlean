@@ -11,10 +11,10 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
 | [`annot-evidence`](#analysis-annot-evidence) | Evidence features for the annotation store: penalty provisions that cite a span, stated invalidity, official English wording when cached; coverage and association with the labels |
 | [`annot-import`](#analysis-annot-import) | Import the modality label studies into the span-keyed annotation store: each label on its predicate span of the pinned text, unmatched lines with a reason (NM1) |
-| [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call) |
+| [`annot-irscore`](#analysis-annot-irscore) | Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call) |
 | [`annot-merge`](#analysis-annot-merge) | Merge labels written for annotation packets: same-model and cross-model `kappa`, `tiers`, `control` drift alarm, minimal pairs; calls no model |
 | [`annot-packets`](#analysis-annot-packets) | Blind labelling packets from the annotation store: random agreement sample, known-answer controls, a variant without script hints, minimal pairs, adjudication; calls no model |
-| [`annot-readings`](#analysis-annot-readings) | Check the draft reading table against the annotation store: every label of the store has exactly one row |
+| [`annot-readings`](#analysis-annot-readings) | Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide |
 | [`annot-report`](#analysis-annot-report) | Label shares of the annotation store, sample and weighted, with intervals, by text state and supplementary provisions, tier counts and agreement |
 | [`annot-rules`](#analysis-annot-rules) | Decision list learned from the annotation store: rules accepted on held-out lines, test precision with intervals, coverage and the residual that still needs a labeller |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
@@ -332,7 +332,7 @@ lawlean-cli analysis annot-evidence
 | `--sample` | `integer` | `40` |  | free number | number of sanction links written to read by hand |
 | `--seed` | `integer` | `20261225` |  | free number | seed of that sample |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -361,7 +361,7 @@ lawlean-cli analysis annot-import
 | `--other` | `string` |  |  | free text | the run that sub-classified the label 'other' |
 | `--modal-labels` | `string` |  |  | free text | the sense labelling run of the modal study |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -371,7 +371,7 @@ lawlean-cli analysis annot-import
 
 ### `analysis annot-irscore` { #analysis-annot-irscore }
 
-Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (draft reading table, no model call)
+Score the norms of an existing sym run against the annotation store: `kind`, `polarity`, `bearer` and numbers per labelled clause, with a rerun list (no model call)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -388,10 +388,10 @@ lawlean-cli analysis annot-irscore --sym <SYM>
 | `--sym` | `string` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
 | `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
 | `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
-| `--drafts` | `boolean` | `false` |  | switch | use draft rows of the reading table (required while any row is a draft) |
+| `--drafts` | `boolean` | `false` |  | switch | also use the draft rows of the reading table (decided rows need no flag) |
 | `--actors` | `path` |  |  | free path | actor table for the bearer comparison |
 | `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -416,7 +416,7 @@ lawlean-cli analysis annot-merge
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--packets` (repeatable) | `string` |  |  | free text; accepts `@file` | an annot_packets run (repeatable) |
 | `--labels` (repeatable) | `string` |  |  | free path; accepts `@file` | a directory of label files (repeatable) |
 | `--model` | `string` |  |  | from `models` | model of label files that have no meta file |
@@ -445,7 +445,7 @@ lawlean-cli analysis annot-packets
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--adjudicate` | `string` |  |  | free text | build adjudication packets from a disagreements file or merge run (no value: the store's own two labellings) |
 | `--per-class` | `integer` | `300` |  | free number | random sample lines per codebook |
 | `--packet-size` | `integer` | `100` |  | free number | lines per packet |
@@ -464,7 +464,7 @@ lawlean-cli analysis annot-packets
 
 ### `analysis annot-readings` { #analysis-annot-readings }
 
-Check the draft reading table against the annotation store: every label of the store has exactly one row
+Check the reading table against the annotation store: every label of the store has exactly one row; --review lists clauses to decide
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -481,7 +481,10 @@ lawlean-cli analysis annot-readings
 | `--store` | `string` |  |  | free text | annotation store: an annot_import run directory or a records.jsonl file |
 | `--table` | `path` |  |  | free path | reading table (default vocab/readings.tsv) |
 | `--json` | `boolean` | `false` |  | switch | print the whole result as JSON |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--review` | `boolean` | `false` |  | switch | write the review list of clauses kept out of the constitutive default |
+| `--out-dir` | `path` |  |  | free path | with --review: write the list here instead of a new run (no manifest) |
+| `--workers` | `integer` | `8` |  | free number | corpus parsing processes (1 = in this process) |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -506,7 +509,7 @@ lawlean-cli analysis annot-report
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -531,7 +534,7 @@ lawlean-cli analysis annot-rules
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | free path | annotation store: an annot_import run directory or a records.jsonl file, inside the workspace |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--sanction` | `path` |  |  | free path | evidence.jsonl of annot_evidence, or JSONL of cited uids (adds the sanction-link feature) |
 | `--purity` | `number` | `0.95` |  | free number | purity a rule needs on the accept lines |
 | `--min-n` | `integer` | `30` |  | free number | accept lines a rule needs |
@@ -3589,7 +3592,7 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (mutatis.jsonl with substitutions) |
 | `--budget` | `integer` | `20000` |  | free number | largest size of one bundle in bytes |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
@@ -3624,7 +3627,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
@@ -3657,7 +3660,7 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--kind` | `string` | `statute` |  | one of `ministerial`, `ordinance`, `presidential`, `statute` | Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate. |
 | `--parent` | `string` |  |  | free text | Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve. |
 | `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -3684,7 +3687,7 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (sanctions.jsonl) |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
@@ -3714,7 +3717,7 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--article` (repeatable) | `string` |  |  | free text; accepts `@file` | article or unit uid to look up; repeat for several |
 | `--text` (repeatable) | `string` |  |  | free text; accepts `@file` | pasted provision text to look up; repeat for several |
 | `--queries` | `path` |  |  | free path | file with one uid or one text per line |
@@ -4147,7 +4150,7 @@ lawlean-cli analysis tax-chain
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--status` | `string` | `in_force` |  | one of `all`, `in_force`, `not_yet_effective` | text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09) |
 | `--overlay` | `path` |  |  | free path | in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later |
@@ -4201,7 +4204,7 @@ lawlean-cli analysis tax-ops
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--no-companions` | `boolean` | `false` |  | switch | read only the pilot income tax law, not its companion laws |
 | `--sample-n` | `integer` | `20` |  | free number | sentences in the sample for the independent judge |
 | `--seed` | `integer` | `20261219` |  | free number | seed of the sample |

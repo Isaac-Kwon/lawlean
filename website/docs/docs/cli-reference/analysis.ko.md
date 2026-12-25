@@ -14,7 +14,7 @@
 | [`annot-irscore`](#analysis-annot-irscore) | 기존 sym 실행의 규범을 주석 저장소와 대조합니다. 라벨이 붙은 절마다 종류, 극성, 수범자, 수치를 비교하고 재실행 목록을 냅니다(초안 읽기 표, 모델 호출 없음). |
 | [`annot-merge`](#analysis-annot-merge) | 주석 묶음에 대해 쓴 라벨을 합칩니다. 같은 모델과 다른 모델의 카파를 따로 내고, 등급, 대조 줄 이탈 경보, 최소 대립쌍 결과를 냅니다. 모델은 부르지 않습니다. |
 | [`annot-packets`](#analysis-annot-packets) | 주석 저장소에서 눈가림 라벨링 묶음을 만듭니다. 무작위 일치도 표본, 정답을 아는 대조 줄, 힌트를 뺀 변형, 최소 대립쌍, 판정용 묶음이며 모델은 부르지 않습니다. |
-| [`annot-readings`](#analysis-annot-readings) | 초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다. |
+| [`annot-readings`](#analysis-annot-readings) | 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다. |
 | [`annot-report`](#analysis-annot-report) | 주석 저장소의 라벨 비율을 표본 비율과 가중 비율로, 구간 추정과 함께 냅니다. 시행 여부와 부칙별로 나누고, 등급별 개수와 일치도를 함께 적습니다. |
 | [`annot-rules`](#analysis-annot-rules) | 주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다. |
 | [`base-vocab`](#analysis-base-vocab) | 말뭉치에서 기본 어휘로 가는 링크 |
@@ -332,7 +332,7 @@ lawlean-cli analysis annot-evidence
 | `--sample` | `integer` | `40` |  | 자유 입력 (number) | 직접 읽어 볼 제재 연결 표본의 수를 지정합니다. |
 | `--seed` | `integer` | `20261225` |  | 자유 입력 (number) | 그 표본의 난수 시드를 지정합니다. |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -361,7 +361,7 @@ lawlean-cli analysis annot-import
 | `--other` | `string` |  |  | 자유 입력 (text) | 'other' 라벨을 세분류한 실행을 지정합니다. |
 | `--modal-labels` | `string` |  |  | 자유 입력 (text) | 양태 연구의 의미 라벨링 실행을 지정합니다. |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -388,10 +388,10 @@ lawlean-cli analysis annot-irscore --sym <SYM>
 | `--sym` | `string` |  | 예 | `sym_runs`에서 | answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다. |
 | `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다. |
 | `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
-| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수). |
+| `--drafts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다). |
 | `--actors` | `path` |  |  | 자유 입력 (path) | 수범자 비교에 쓰는 행위자 표를 지정합니다. |
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -416,7 +416,7 @@ lawlean-cli analysis annot-merge
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--packets` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | annot_packets 실행을 지정합니다(여러 번 가능). |
 | `--labels` (반복 가능) | `string` |  |  | 자유 입력 (path); `@파일` 가능 | 라벨 파일 디렉터리를 지정합니다(여러 번 가능). |
 | `--model` | `string` |  |  | `models`에서 | 메타 파일이 없는 라벨 파일의 모델 이름. |
@@ -445,7 +445,7 @@ lawlean-cli analysis annot-packets
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--adjudicate` | `string` |  |  | 자유 입력 (text) | 불일치 파일이나 병합 실행으로 판정용 묶음을 만듭니다. 값이 없으면 저장소의 두 라벨링을 씁니다. |
 | `--per-class` | `integer` | `300` |  | 자유 입력 (number) | 코드북마다 무작위로 뽑는 줄 수. |
 | `--packet-size` | `integer` | `100` |  | 자유 입력 (number) | 묶음 하나의 줄 수. |
@@ -464,7 +464,7 @@ lawlean-cli analysis annot-packets
 
 ### `analysis annot-readings` { #analysis-annot-readings }
 
-초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.
+읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -481,7 +481,10 @@ lawlean-cli analysis annot-readings
 | `--store` | `string` |  |  | 자유 입력 (text) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일)를 지정합니다. |
 | `--table` | `path` |  |  | 자유 입력 (path) | 읽기 표를 지정합니다(기본값 vocab/readings.tsv). |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 결과를 JSON으로 출력합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--review` | `boolean` | `false` |  | 켜고 끄는 스위치 | 구성 규범 기본값에서 제외해 둔 절의 검토 목록을 씁니다. |
+| `--out-dir` | `path` |  |  | 자유 입력 (path) | --review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | 말뭉치를 읽는 프로세스 수(1이면 이 프로세스에서 처리). |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -506,7 +509,7 @@ lawlean-cli analysis annot-report
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -531,7 +534,7 @@ lawlean-cli analysis annot-rules
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--store` | `path` |  |  | 자유 입력 (path) | 주석 저장소(annot_import 실행 디렉터리 또는 records.jsonl 파일, 작업 공간 안)를 지정합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--sanction` | `path` |  |  | 자유 입력 (path) | 제재 증거 실행의 결과 파일 또는 인용된 uid 목록(JSONL). 제재 연결 특징을 더합니다. |
 | `--purity` | `number` | `0.95` |  | 자유 입력 (number) | 규칙이 채택 줄에서 갖춰야 하는 순도. |
 | `--min-n` | `integer` | `30` |  | 자유 입력 (number) | 규칙에 필요한 채택 줄 수. |
@@ -3589,7 +3592,7 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (준용 치환이 든 mutatis.jsonl) |
 | `--budget` | `integer` | `20000` |  | 자유 입력 (number) | 묶음 하나의 최대 크기 (바이트) |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
@@ -3624,7 +3627,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | 종속 대상을 몇 단계까지 따라갈지 |
 | `--cap` | `integer` | `300` |  | 자유 입력 (number) | 조문마다 나열하는 항목의 최대 수 |
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 별도 스캔과 대조할 조문 uid. 여러 개면 반복 |
@@ -3657,7 +3660,7 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--kind` | `string` | `statute` |  | 다음 중 하나 `ministerial`, `ordinance`, `presidential`, `statute` | 초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다. |
 | `--parent` | `string` |  |  | 자유 입력 (text) | 초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다. |
 | `--show` | `boolean` | `false` |  | 켜고 끄는 스위치 | 실행이 끝나면 점검 결과를 화면에 출력합니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -3684,7 +3687,7 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (sanctions.jsonl) |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
 | `--export` | `string` | `md` |  | 다음 중 하나 `md`, `docx`, `both`, `none` | JSON 옆에 쓸 시트 파일 |
@@ -3714,7 +3717,7 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조문 또는 단위 uid. 여러 번 지정할 수 있습니다 |
 | `--text` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조항 텍스트. 여러 번 지정할 수 있습니다 |
 | `--queries` | `path` |  |  | 자유 입력 (path) | 한 줄에 uid 하나 또는 텍스트 하나가 든 파일 |
@@ -4147,7 +4150,7 @@ lawlean-cli analysis tax-chain
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--status` | `string` | `in_force` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 읽을 본문: `in_force`(기본, 이후 시행 판은 따로 나열하고 읽지 않음), `all`(고정본 그대로), `not_yet_effective`(시행 전 본문만). |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부를 가르는 기준일 YYYY-MM-DD(기본은 말뭉치 고정일 2026-12-09). |
 | `--overlay` | `path` |  |  | 자유 입력 (path) | 현행 본문 덧씌움 디렉터리(기본 <data>/collection/inforce-20261209). 고정본의 시행일이 기준일보다 늦을 때 씁니다. |
@@ -4201,7 +4204,7 @@ lawlean-cli analysis tax-ops
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
-| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--no-companions` | `boolean` | `false` |  | 켜고 끄는 스위치 | 관련 법령 없이 시범 대상인 소득세법만 읽습니다. |
 | `--sample-n` | `integer` | `20` |  | 자유 입력 (number) | 독립 판정자에게 줄 표본의 문장 수입니다. |
 | `--seed` | `integer` | `20261219` |  | 자유 입력 (number) | 표본의 시드. |

@@ -237,6 +237,8 @@ BY_COMMAND: dict[str, dict[str, str]] = {
     "quality.transdefects-check": {"run": "Translation-defect check: the sym run to read.",
                                    "gate": "Comma list of classes that fail the gate (none by default; never TD6)."},
     "quality.transdefects-sample": {"n": "Findings to draw for the sample."},
+    "quality.ir-gate": {"sym": "Sym run directory with answers.jsonl whose norms are compared with the labels."},
+    "quality.ir-accounting": {"sym": "Sym run directory with answers.jsonl whose articles are accounted."},
     "analysis.terms-build": {"graph": "Graph run with laws.jsonl and units.jsonl; every quote of the term data is checked against its unit.",
                              "data": "Directory with terms.tsv, relations.jsonl, anchors.tsv, families.tsv and policy.json (default: vocab/terms)."},
     "analysis.terms-check": {"run": "Terms run to check (an id under out/runs or a directory).",
@@ -348,6 +350,9 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("13_sym_run", "candidates"): "Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids.",
     ("13_sym_run", "plan_file"): "Use this plan.tsv (article, law, group) instead of making a plan.",
     ("13_sym_run", "dump_requests"): "Write the first round of requests to this JSONL file and stop; no network, no key.",
+    ("13_sym_run", "label_hints"): "Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default.",
+    ("13_sym_run", "label_table"): "With label hints: reading table (default vocab/readings.tsv).",
+    ("13_sym_run", "label_drafts"): "With label hints: also use draft rows of the reading table.",
     ("q6_coverage", "mismatches"): "mismatches.tsv of the recovery run (default: next to the sym run).",
     ("q6_coverage", "compare"): "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.",
     ("lawmap", "audited_cross_law_refs"): "Audited number of cross-law references, shown beside the reconciliation.",
@@ -1330,6 +1335,8 @@ SUMMARY_KO: dict[str, str] = {
     "quality.grounding": "sym 답의 모든 술어가 원문에 근거하는지 점검",
     "quality.transdefects-check": "번역 결함 점검: 발견 사항만 보고함 (XK17)",
     "quality.transdefects-sample": "검토용으로 번역 결함 발견 사항의 표본을 시드로 뽑음 (XK17)",
+    "quality.ir-gate": "sym 실행의 규범을 주석 라벨과 대조해 다시 돌릴 단위를 이유와 함께 냅니다(초안 읽기 표, 모델 호출 없음).",
+    "quality.ir-accounting": "sym 실행의 조문에서 모든 당위 어미가 규범이나 skip 슬롯 하나에만 쓰였는지 점검합니다(검토 후보, 모델 호출 없음).",
     "quality.unit-headings": "다음 조문·항의 표제가 본문 안에 들어 있는 단위 목록 (XK19, 평문 출력)",
     "quality.linkcheck": "마크다운 파일의 상대 링크와 제목 앵커 점검",
     "quality.rule-checks": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
@@ -1385,6 +1392,22 @@ KO.update({
         "enumerate 단계의 units.jsonl(읽기 전용).",
     "Translation-defect check: the sym run to read.":
         "번역 결함 점검: 읽을 sym 실행.",
+    "Sym run directory with answers.jsonl whose articles are accounted.":
+        "조문의 당위 어미를 점검할 sym 실행 디렉터리(answers.jsonl).",
+    "Sym run directory with answers.jsonl whose norms are compared with the labels.":
+        "라벨과 규범을 대조할 sym 실행 디렉터리(answers.jsonl).",
+    "corpus parsing processes":
+        "말뭉치를 파싱하는 프로세스 수.",
+    "annotation store: an annot_import run directory or records.jsonl (newest run by default)":
+        "주석 저장소: annot_import 실행 디렉터리 또는 records.jsonl(기본: 가장 최근 실행).",
+    "conflict codes that put a unit on the rerun list (default: all)":
+        "단위를 재실행 목록에 올리는 충돌 코드(기본: 전부).",
+    "annotation store (annot_import run or records.jsonl): TD6 takes polarity from the reading of the labelled clause":
+        "주석 저장소(annot_import 실행 또는 records.jsonl): TD6 이 라벨 절의 읽기로 극성을 판단합니다.",
+    "with --labels: use readings of draft rows of the reading table":
+        "`--labels` 와 함께: 읽기 표의 초안 행에 있는 읽기도 사용합니다.",
+    "with --labels: reading table (default vocab/readings.tsv)":
+        "`--labels` 와 함께: 읽기 표(기본 vocab/readings.tsv).",
     "Comma list of classes that fail the gate (none by default; never TD6).":
         "점검을 실패로 만드는 결함 종류의 쉼표 목록(기본값은 없음, TD6은 포함하지 않음).",
     "Findings to draw for the sample.":
@@ -1684,12 +1707,14 @@ KO.update({
     "print the whole result as JSON": "전체 결과를 JSON으로 출력합니다.",
 })
 SUMMARY_KO.update({
-    "analysis.annot-readings": "초안 읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인합니다.",
+    "analysis.annot-readings": "읽기 표를 주석 저장소와 대조합니다. 저장소의 모든 라벨에 행이 정확히 하나 있는지 확인하고, 검토 목록도 만듭니다.",
 })
 
 KO.update({
     "sym run directory with answers.jsonl": "answers.jsonl이 있는 sym 실행 디렉터리를 지정합니다.",
-    "use draft rows of the reading table (required while any row is a draft)": "읽기 표의 초안 행을 사용합니다(초안 행이 하나라도 있으면 필수).",
+    "also use the draft rows of the reading table (decided rows need no flag)": "읽기 표의 초안 행도 사용합니다(확정된 행은 이 옵션이 필요 없습니다).",
+    "write the review list of clauses kept out of the constitutive default": "구성 규범 기본값에서 제외해 둔 절의 검토 목록을 씁니다.",
+    "with --review: write the list here instead of a new run (no manifest)": "--review와 함께 씁니다. 새 실행 대신 이 위치에 목록을 씁니다(매니페스트 없음).",
     "actor table for the bearer comparison": "수범자 비교에 쓰는 행위자 표를 지정합니다.",
 })
 SUMMARY_KO.update({
@@ -1725,4 +1750,10 @@ KO.update({
 })
 SUMMARY_KO.update({
     "analysis.annot-rules": "주석 저장소에서 결정 목록을 배웁니다. 남겨 둔 줄에서 채택한 규칙, 구간을 붙인 시험 정밀도, 적용 범위, 라벨러가 더 필요한 나머지를 냅니다.",
+})
+
+KO.update({
+    "Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default.": "주석 저장소(annot_import 실행 또는 records.jsonl)를 지정합니다. 조문의 절 라벨을 프롬프트에 더하며, 모델이 달리 답할 수 있는 새 프롬프트 판입니다. 기본은 꺼짐.",
+    "With label hints: reading table (default vocab/readings.tsv).": "라벨 힌트에 쓰는 읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
+    "With label hints: also use draft rows of the reading table.": "라벨 힌트에서 읽기 표의 초안 행도 사용합니다.",
 })

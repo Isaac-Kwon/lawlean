@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Score the norms of an existing sym run against the annotation store (docs/contracts/readings.md). No model is called.
 
-  python scripts/annot_irscore.py --sym DIR --drafts [--store RUN] [--table FILE] [--workers N] [--out-dir DIR]
+  python scripts/annot_irscore.py --sym DIR [--drafts] [--store RUN] [--table FILE] [--workers N] [--out-dir DIR]
 
 DIR is a sym run directory with answers.jsonl; RUN an annot_import run directory or records.jsonl (newest run by default).
-The reading table is a draft: --drafts is required to use it. Writes clauses.tsv (one row per labelled clause with its
+Decided rows of the reading table are used as they are; --drafts is needed for the draft rows (without it their
+clauses are not compared). Clauses on the review list are not compared until decided. Writes clauses.tsv (one row per labelled clause with its
 join and codes), confusion.tsv, disagreements.tsv, rerun.tsv (units with a reason), summary.json and summary.md. Without
 --out-dir a run is made under out/runs with a manifest (inputs by sha256, corpus pin, code commit, command). Results are
 review candidates: the labels are single-model, neither side counts as the truth. On a terminal a dashboard is drawn
@@ -24,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.annot import irscore, irscore_view, readings, store   # noqa: E402
+from lawlean.annot import irscore, irscore_view, readings, readings_review, store   # noqa: E402
 from lawlean.platform import atomicio                              # noqa: E402
 from lawlean.quality import runio                                  # noqa: E402
 from lawlean.quality.stagerun import stage_run                     # noqa: E402
@@ -79,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sym", required=True, help="sym run directory with answers.jsonl")
     ap.add_argument("--store", help="annotation store: an annot_import run directory or a records.jsonl file")
     ap.add_argument("--table", type=Path, default=readings.TABLE, help="reading table (default vocab/readings.tsv)")
-    ap.add_argument("--drafts", action="store_true", help="use draft rows of the reading table (required while any row is a draft)")
+    ap.add_argument("--drafts", action="store_true", help="also use the draft rows of the reading table (decided rows need no flag)")
     ap.add_argument("--actors", type=Path, default=ROOT / "vocab" / "actors.tsv", help="actor table for the bearer comparison")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="corpus parsing processes (1 = in this process)")
     ap.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (no manifest)")
@@ -112,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
             view.say("hash inputs")
             files = irscore.corpus.law_files(repo, {k.split(".", 1)[0] for k in answers})
             inputs = [records, sym / "answers.jsonl", a.table.resolve(), a.actors.resolve(), *files]
+            if readings_review.LIST.is_file():
+                inputs.append(readings_review.LIST)
             params = {"command": "scripts/annot_irscore.py " + " ".join(sys.argv[1:] if argv is None else argv),
                       "sym": sym.name, "store": records.parent.name, "drafts": a.drafts}
             with stage_run(ws, STAGE, params, inputs, pins) as sr:
@@ -119,6 +122,10 @@ def main(argv: list[str] | None = None) -> int:
                 sr.artifacts += [(n, "annot") for n in OUTPUTS]
                 sr.counts = {"unit": "row", "total": summary["clauses"]}
             where = sr.dir
+    left = summary["rows_not_compared"]["draft_row"]
+    if left:
+        print(f"{left} labelled clauses rest on draft rows of the reading table and were not compared; pass --drafts",
+              file=sys.stderr)
     print(where)
     print(json.dumps({"clauses": summary["clauses"], "table": summary["table_status"],
                       **{g: summary[g]["join"] for g in irscore.GROUPS}}))

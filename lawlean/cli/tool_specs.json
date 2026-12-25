@@ -295,6 +295,249 @@
   ],
   "subcommands": {}
  },
+ "module:lawlean.lean.symgate": {
+  "description": "Label gate of the sym IR: compare the norm kind, act polarity, bearer and numbers of",
+  "options": [],
+  "subcommands": {
+   "account": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym",
+      "flags": [
+       "--sym"
+      ],
+      "help": "sym run directory with answers.jsonl",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sym",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the files here instead of a new run (no manifest)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 8,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "corpus parsing processes",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "check": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym",
+      "flags": [
+       "--sym"
+      ],
+      "help": "sym run directory with answers.jsonl",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sym",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the files here instead of a new run (no manifest)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 8,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "corpus parsing processes",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "store",
+      "flags": [
+       "--store"
+      ],
+      "help": "annotation store: an annot_import run directory or records.jsonl (newest run by default)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "store",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "table",
+      "flags": [
+       "--table"
+      ],
+      "help": "reading table (default vocab/readings.tsv)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "table",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "drafts",
+      "flags": [
+       "--drafts"
+      ],
+      "help": "also use the draft rows of the reading table (decided rows need no flag)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "drafts",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "actors",
+      "flags": [
+       "--actors"
+      ],
+      "help": "actor table for the bearer comparison",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "actors",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "K1,P1,U1,F1,B1,N1,N2",
+      "dest": "codes",
+      "flags": [
+       "--codes"
+      ],
+      "help": "conflict codes that put a unit on the rerun list (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "module:lawlean.lean.transdefects": {
   "description": "Translation-defect layer over a sym run (XK17, XK10): findings about the *translation* of a provision into",
   "options": [],
@@ -350,6 +593,57 @@
       "metavar": null,
       "multiple": false,
       "name": "gate",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "labels",
+      "flags": [
+       "--labels"
+      ],
+      "help": "annotation store (annot_import run or records.jsonl): TD6 takes polarity from the reading of the labelled clause",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "labels",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "drafts",
+      "flags": [
+       "--drafts"
+      ],
+      "help": "with --labels: use readings of draft rows of the reading table",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "drafts",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "table",
+      "flags": [
+       "--table"
+      ],
+      "help": "with --labels: reading table (default vocab/readings.tsv)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "table",
       "positional": false,
       "required": false,
       "type": "str"
@@ -3945,7 +4239,7 @@
     "flags": [
      "--drafts"
     ],
-    "help": "use draft rows of the reading table (required while any row is a draft)",
+    "help": "also use the draft rows of the reading table (decided rows need no flag)",
     "many": false,
     "metavar": null,
     "multiple": false,
@@ -4416,6 +4710,57 @@
     "positional": false,
     "required": false,
     "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "review",
+    "flags": [
+     "--review"
+    ],
+    "help": "write the review list of clauses kept out of the constitutive default",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "review",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "with --review: write the list here instead of a new run (no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "corpus parsing processes (1 = in this process)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
    },
    {
     "choices": null,

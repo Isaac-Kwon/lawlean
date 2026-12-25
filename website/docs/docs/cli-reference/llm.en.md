@@ -574,6 +574,9 @@ lawlean-cli llm sym-run --job
 | `--candidates` | `boolean` |  |  | switch | Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids. |
 | `--plan-file` | `string` |  |  | free path | Use this plan.tsv (`article`, `law`, `group`) instead of making a plan. |
 | `--dump-requests` | `string` |  |  | free text | Write the first round of requests to this JSONL file and stop; no network, no key. |
+| `--label-hints` | `string` |  |  | free text | Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default. |
+| `--label-table` | `string` |  |  | free text | With label hints: reading table (default vocab/readings.tsv). |
+| `--label-drafts` | `boolean` |  |  | switch | With label hints: also use draft rows of the reading table. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |

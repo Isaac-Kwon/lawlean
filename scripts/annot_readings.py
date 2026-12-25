@@ -3,24 +3,34 @@
 """Check the reading table vocab/readings.tsv against the annotation store (docs/contracts/readings.md). No model is called.
 
   python scripts/annot_readings.py [--store RUN] [--table FILE] [--json]
+  python scripts/annot_readings.py --review [--store RUN] [--out-dir DIR]
 
 A RUN is an annot_import run directory or a records.jsonl file; the newest successful run by default. The check fails
 (exit status 1) when a label in the store has no row or more than one, or a row is malformed, and names the labels. Rows
-without a label in the store are listed and are not an error. Nothing is written. On a terminal a dashboard is drawn
+without a label in the store are listed and are not an error. The check writes nothing. --review instead writes
+readings_review.tsv, the clauses kept out of the constitutive default until decided (decisions already in
+vocab/readings_review.tsv are kept), into a new run with a manifest or into --out-dir. On a terminal a dashboard is drawn
 (q stops); --plain prints status lines.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.annot import irscore_view, readings, store   # noqa: E402
+from lawlean.annot import cli, corpus, irscore_view, readings, readings_review, record, store   # noqa: E402
+from lawlean.corpus.ids import law_uid                    # noqa: E402
+from lawlean.corpus.parse import parse_file               # noqa: E402
+from lawlean.platform import atomicio                     # noqa: E402
 from lawlean.quality import runio                         # noqa: E402
+
+STAGE = "annot_readings"
 
 
 def records_path(ws: Path, value: str | None) -> Path:
@@ -37,6 +47,39 @@ def records_path(ws: Path, value: str | None) -> Path:
     raise SystemExit(f"annotation store not found: {value}")
 
 
+def review(path: Path, a, rows: list[dict], argv: list[str]) -> int:
+    """readings_review.tsv from the store, keeping the decisions already in vocab/readings_review.tsv."""
+    ws = runio.workspace().resolve()
+    repo = ws / "data" / "legalize-kr"
+    with irscore_view.View("Review list", a.plain) as view:
+        view.say("read the store")
+        records = list(store.read_records(path))
+        table = readings.Table(rows)
+        books = record.codebooks()
+        wanted = [r for r in records if (table.get(*readings.label_of(r)) or {}).get("reading") in readings_review.HELD_READINGS
+                  and r["codebook"] in books]
+        view.say("read the texts")
+        texts = corpus.unit_texts(repo, {r["uid"] for r in wanted}, workers=a.workers)
+        files = corpus.law_files(repo, {r["uid"].split(".", 1)[0] for r in wanted})
+        names = {}
+        for f in files:
+            meta = parse_file(f)["meta"]
+            names[law_uid(str(meta.get("법령ID", "")).strip())] = str(meta.get("제목", "")).strip()
+        view.say("apply the criterion")
+        listed = readings_review.keep_decisions(readings_review.candidates(wanted, table, texts, names),
+                                                readings_review.read())
+        params = {"command": "scripts/annot_readings.py " + " ".join(argv), "store": path.parent.name}
+        inputs = {path, a.table.resolve(), readings_review.LIST, *files}
+        with cli.output(ws, STAGE, a.out_dir, params, {p for p in inputs if p.is_file()}) as out:
+            atomicio.write_text(out.path("readings_review.tsv"), readings_review.dump(listed))
+            out.counts = len(listed)
+    print(out.dir)
+    open_rows = sum(x["status"] == "needs_owner" for x in listed)
+    print(json.dumps({"rows": len(listed), "needs_owner": open_rows,
+                      "criteria": dict(Counter(x["criterion"] for x in listed))}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for s in (sys.stdout, sys.stderr):
         if hasattr(s, "reconfigure"):
@@ -45,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--store", help="annotation store: an annot_import run directory or a records.jsonl file")
     ap.add_argument("--table", type=Path, default=readings.TABLE, help="reading table (default vocab/readings.tsv)")
     ap.add_argument("--json", action="store_true", help="print the whole result as JSON")
+    ap.add_argument("--review", action="store_true", help="write the review list of clauses kept out of the constitutive default")
+    ap.add_argument("--out-dir", type=Path, help="with --review: write the list here instead of a new run (no manifest)")
+    ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="corpus parsing processes (1 = in this process)")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     a = ap.parse_args(argv)
     path = records_path(runio.workspace().resolve(), a.store)
@@ -53,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, readings.TableError) as e:
         print(e, file=sys.stderr)
         return 1
+    if a.review:
+        return review(path, a, rows, sys.argv[1:] if argv is None else argv)
     with irscore_view.View("Reading table check", a.plain) as view:
         view.say("count the store")
         with path.open(encoding="utf-8") as fh:

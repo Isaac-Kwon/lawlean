@@ -132,6 +132,10 @@
       "scope": "out",
       "reason": "span-keyed copy of the label studies plus corpus text spans; not published"
     },
+    "annot_readings": {
+      "scope": "out",
+      "reason": "review list drawn from single-model labels; not published"
+    },
     "annot_irscore": {
       "scope": "out",
       "reason": "review candidates from draft readings and single-model labels; not published"
@@ -159,6 +163,14 @@
     "annot_evidence": {
       "scope": "out",
       "reason": "evidence features on annotation spans; not published"
+    },
+    "sym_gate": {
+      "scope": "out",
+      "reason": "review candidates from draft readings and single-model labels; not published"
+    },
+    "sym_account": {
+      "scope": "out",
+      "reason": "review candidates about the translation; not published"
     },
     "cannot_agree": {
       "scope": "study",

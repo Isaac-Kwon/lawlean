@@ -38,7 +38,7 @@ lawlean-cli export analyses --to <TO>
 | `--out-root` | `path` |  |  | free path | where runs are looked up |
 | `--workers` | `integer` | `0` |  | free number | processes for the reader files (default: all cores) |
 | `--allow-dirty` | `boolean` | `false` |  | switch | export from uncommitted code (the manifest says so) |
-| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

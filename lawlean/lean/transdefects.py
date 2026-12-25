@@ -19,6 +19,10 @@ Vacuity (XK10, kernel-checked by `checklean.vacuity_certs`; a skeleton verdict i
   TV2 never violable                       prohibition: applies ∧ act unsatisfiable; obligation: applies → act ∨ alt valid
   TV3 exemption covers the norm            applies is refuted by the exemption (N7's reading, with a certificate)
 
+With labels (`--labels`, lawlean.lean.symgate.norm_readings) TD6 takes its polarity from the reading of the clause a
+norm translates: a negated act is a defect only when the reading is `prohibition`; under any other reading it is not
+flagged. A norm without a reading (no label, no join, or a draft row without `--drafts`) is judged as without labels.
+
 TODO(owner): TD6 must not gate until the owner decides how SPEC reads "할 수 없다": a prohibition (`prohibition` with
 the positive act) or a statement that a power is absent (`¬ power`, no violation). Until then a negated act under a
 prohibition is ambiguous by SPEC, so the class is only counted and listed; `POLARITY_GATES` stays False and `--gate` rejects
@@ -33,6 +37,7 @@ made for this norm (lawlean.lean.symir `fixes`, run on the norm alone), `gate`, 
 module reruns nothing and edits no sym file (fix generator and prompt, then rerun; never hand-edit outputs).
 
   python -m lawlean.lean.transdefects check  --run <sym run | answers.jsonl | doc.sym.json> [--dest DIR] [--gate TD1,TV2]
+         [--labels <annot_import run | records.jsonl> [--drafts]]   (--labels needs a sym run or answers.jsonl)
   python -m lawlean.lean.transdefects sample --dest <check run dir> [--n 50] [--seed 0]
 
 Plain text output (no terminal UI; it prints one progress line per 200 norms). Every run directory has a manifest.
@@ -192,10 +197,11 @@ def cond_in_exempt(f: dict, vs: list[str]) -> list[dict]:
     return []
 
 
-def negated_act(kind: str, tree) -> list[dict]:
+def negated_act(kind: str, tree, reading: str | None = None) -> list[dict]:
     """TD6, report only. Negated: the act (below its quantifiers) is `¬ …`, or a conjunction whose first non-role
-    conjunct is `¬ …`. How "할 수 없다" reads is undecided (TODO(owner)), so no reading is attached beyond the kind."""
-    if kind not in DUTY or tree is None:
+    conjunct is `¬ …`. How "할 수 없다" reads is undecided (TODO(owner)), so without a reading none is attached beyond
+    the kind. `reading` (of the labelled clause) narrows the flag: a negated act is a defect only under `prohibition`."""
+    if kind not in DUTY or tree is None or (reading and reading != "prohibition"):
         return []
     core = _strip_quant(tree)
     neg = core is not None and core[0] == "¬"
@@ -204,7 +210,8 @@ def negated_act(kind: str, tree) -> list[dict]:
         neg = first is not None and first[0] == "¬"
     if not neg:
         return []
-    return [{"class": "TD6", "field": "act", "detail": f"negated act under {kind}"}]
+    detail = f"negated act under {kind}" + (f" (reading {reading})" if reading else "")
+    return [{"class": "TD6", "field": "act", "detail": detail}]
 
 
 def vacuity(kind: str, f: dict) -> list[dict]:
@@ -237,7 +244,7 @@ def vacuity(kind: str, f: dict) -> list[dict]:
     return out
 
 
-def norm_findings(norm: dict) -> list[dict]:
+def norm_findings(norm: dict, reading: str | None = None) -> list[dict]:
     f = {k: _parse(norm.get(k)) for k in FIELDS}
     vs = norm.get("vars") or []
     out: list[dict] = []
@@ -246,7 +253,7 @@ def norm_findings(norm: dict) -> list[dict]:
             out += repeated_variables(k, f[k]) + shadowing(k, f[k], vs) + unused_binders(k, f[k])
     if f["act"] is not None:
         out += trivial_act(f["act"])
-        out += negated_act(norm.get("kind", ""), f["act"])
+        out += negated_act(norm.get("kind", ""), f["act"], reading)
     out += cond_in_exempt(f, vs)
     out += vacuity(norm.get("kind", ""), f)
     return out
@@ -269,8 +276,10 @@ def autofix_counts(doc: dict, norm: dict) -> dict:
 
 # ---------------------------------------------------------------- run over documents
 
-def status_rows(docs: dict[str, dict], gate: frozenset = DEFAULT_GATE, say=lambda m: None) -> tuple[list, list]:
-    """(per-norm status rows, findings). One finding per detected defect, one row per norm."""
+def status_rows(docs: dict[str, dict], gate: frozenset = DEFAULT_GATE, say=lambda m: None,
+                readings: dict[str, str] | None = None) -> tuple[list, list]:
+    """(per-norm status rows, findings). One finding per detected defect, one row per norm. `readings`: full norm id ->
+    reading of its labelled clause (TD6 only)."""
     bad = gate & REPORT_ONLY
     if bad:
         raise ValueError(f"{', '.join(sorted(bad))} is report-only and cannot gate (TODO(owner): reading of 할 수 없다)")
@@ -283,8 +292,8 @@ def status_rows(docs: dict[str, dict], gate: frozenset = DEFAULT_GATE, say=lambd
             n += 1
             if n % 200 == 0:
                 say(f"  {n} norms")
-            fs = norm_findings(norm)
             nid = full_id(norm, group)
+            fs = norm_findings(norm, (readings or {}).get(nid))
             counts = Counter(x["class"] for x in fs)
             gated = sorted(c for c in counts if c in gate)
             rows.append({"norm": nid, "group": group, "src": norm.get("src"), "kind": norm.get("kind"),
@@ -334,16 +343,25 @@ def cmd_check(a) -> int:
     from lawlean.lean.defects import load_sym
     gate = frozenset(x for x in a.gate.split(",") if x)
     docs = load_sym(Path(a.run), say=print)
-    rows, findings = status_rows(docs, gate, say=print)
+    labels = None
+    if a.labels:
+        from lawlean.lean import symgate      # reads the corpus and the label store: only when asked for
+        labels = symgate.norm_readings(Path(a.run), Path(a.labels), drafts=a.drafts,
+                                       table_path=Path(a.table) if a.table else None, say=print)
+        print(f"readings for {len(labels)} norms")
+    rows, findings = status_rows(docs, gate, say=print, readings=labels)
     rd = Path(a.dest) if a.dest else runs.new_run_dir(runs.workspace() / "out" / "runs", "transdefects")
     rd.mkdir(parents=True, exist_ok=True)
     outs = [_jsonl(rd / "status.jsonl", rows), _jsonl(rd / "findings.jsonl", findings)]
     (rd / "rerun_lists.json").write_text(json.dumps(rerun_lists(rows), ensure_ascii=False, indent=1), encoding="utf-8")
     (rd / "summary.md").write_text(summary_md(rows, findings, gate), encoding="utf-8")
     outs += [rd / "rerun_lists.json", rd / "summary.md"]
-    runs.write_manifest(rd, "transdefects", params={"run": str(a.run), "gate": sorted(gate),
-                                                    "polarity_gates": POLARITY_GATES, "classes": sorted(CLASSES)},
-                        inputs=[{"path": str(a.run)}], outputs=outs)
+    params = {"run": str(a.run), "gate": sorted(gate), "polarity_gates": POLARITY_GATES, "classes": sorted(CLASSES)}
+    inputs = [{"path": str(a.run)}]
+    if a.labels:      # only with labels: the manifest of a plain run stays as it was
+        params.update(labels=str(a.labels), drafts=a.drafts, table=str(a.table or ""), norms_with_reading=len(labels))
+        inputs += symgate.label_inputs(Path(a.labels), Path(a.table) if a.table else None)
+    runs.write_manifest(rd, "transdefects", params=params, inputs=inputs, outputs=outs)
     print((rd / "summary.md").read_text(encoding="utf-8"))
     print(f"written: {rd}")
     return 1 if any(r["gate"] == "fail" for r in rows) else 0
@@ -384,6 +402,10 @@ def main(argv=None) -> int:
     c.add_argument("--run", required=True)
     c.add_argument("--dest")
     c.add_argument("--gate", default="", help="comma list of classes that fail the gate (none by default; never TD6)")
+    c.add_argument("--labels", help="annotation store (annot_import run or records.jsonl): TD6 takes polarity from the "
+                                    "reading of the labelled clause")
+    c.add_argument("--drafts", action="store_true", help="with --labels: use readings of draft rows of the reading table")
+    c.add_argument("--table", help="with --labels: reading table (default vocab/readings.tsv)")
     c.set_defaults(fn=cmd_check)
     s = sub.add_parser("sample")
     s.add_argument("--dest", required=True)
