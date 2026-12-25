@@ -4143,7 +4143,15 @@
        "en": "No reading of its own: the sanction is recorded separately, and the forbidden conduct is in the conditions or in another article.",
        "ko": "읽기를 두지 않는다. 제재는 따로 기록하고, 금지되는 행위는 요건 부분이나 다른 조문에 있다."
       },
-      "otherwise": []
+      "otherwise": [
+       {
+        "when": {
+         "en": "An effect or right does not arise, lapse or get touched.",
+         "ko": "효력이 생기지 않거나 기존의 것에 영향을 주지 않는다."
+        },
+        "label": "hs5-negation/no_legal_effect"
+       }
+      ]
      },
      "confused_with": [
       "hs5-negation/no_legal_effect"
@@ -5708,6 +5716,972 @@
      },
      "confused_with": [
       "hs5-deeming/category_assimilation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hs5-may",
+   "title": {
+    "en": "\"May\" clauses (…할 수 있다)",
+    "ko": "\"할 수 있다\" 조문"
+   },
+   "intro": {
+    "en": "The label says who may do what: an official power, a private permission, a right to apply, or only a choice of method.",
+    "ko": "\"…할 수 있다\"가 누구에게 무엇을 할 수 있게 하는지를 적는다. 공적 권한인지, 개인에 대한 허용인지, 신청·불복의 권리인지, 방법의 선택일 뿐인지를 나눈다."
+   },
+   "labels": [
+    {
+     "id": "hs5-may/manner_alternative_or_relaxation",
+     "name": {
+      "en": "Another way, or a step left out",
+      "ko": "방법 선택·완화"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The act is required or regulated anyway; this opens another way or lets a step be left out.",
+      "ko": "어차피 해야 하거나 정해진 일에 대해 다른 방식도 되거나 절차를 생략해도 된다고 한다."
+     },
+     "test": {
+      "en": "Would the act be done anyway, with only the way changing?",
+      "ko": "일 자체는 어차피 하고 방식만 달라지는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009997.A13.P8",
+       "start": 21,
+       "end": 43,
+       "law": "불법정치자금 등의 몰수에 관한 특례법",
+       "article": "제13조제8항",
+       "quote": "다만, 공판기일에는 구술로 할 수 있다.",
+       "mark": "할 수 있다",
+       "why": {
+        "en": "A request may be made orally on the hearing date.",
+        "ko": "공판기일에는 구술로도 할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L008678.A7",
+       "start": 71,
+       "end": 121,
+       "law": "해양수산부 직원 복제규칙",
+       "article": "제7조",
+       "quote": "이 경우 변상액의 결정에 있어서는 그 제복의 사용기간을 참작하여 변상액을 감액할 수 있다.",
+       "mark": "감액할 수 있다",
+       "why": {
+        "en": "Reducing damages changes what a person pays.",
+        "ko": "변상액을 줄이면 그 사람이 내야 할 것이 달라진다."
+       },
+       "instead": "hs5-may/individual_case_disposition"
+      }
+     ],
+     "result": {
+      "reading": "permission",
+      "ir_kinds": [
+       "permission",
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Permission or power; keeping to the ordinary way breaks nothing.",
+       "ko": "허용 또는 권한이며 원래 방식대로 해도 위반이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An authority or court may take a non-punitive decision in a particular case.",
+         "ko": "특정한 사안에서 허가, 연장, 감면, 판정 같은 결정을 할 수 있다."
+        },
+        "label": "hs5-may/individual_case_disposition"
+       },
+       {
+        "when": {
+         "en": "A private person or body is allowed to act, or has a legal capacity or private-law power.",
+         "ko": "개인이나 단체에게 어떤 행위가 허용되거나, 법적 능력 또는 사법상의 힘이 있다."
+        },
+        "label": "hs5-may/permission_or_legal_capacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/individual_case_disposition",
+      "hs5-may/permission_or_legal_capacity"
+     ]
+    },
+    {
+     "id": "hs5-may/rule_setting",
+     "name": {
+      "en": "Setting standards",
+      "ko": "기준을 정할 권한"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body may fix general content: standards, details, exceptions.",
+      "ko": "기관이 기준, 세부사항, 예외를 정할 수 있다."
+     },
+     "test": {
+      "en": "Would it create a rule for others to follow?",
+      "ko": "남이 따를 기준이 새로 생기는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010040.A3_7.P4",
+       "start": 0,
+       "end": 72,
+       "law": "소나무재선충병 방제특별법 시행령",
+       "article": "제3조의7제4항",
+       "quote": "제1항부터 제3항까지에서 규정한 사항 외에 훈증처리 방제의 기록ㆍ관리 및 보고에 필요한 사항은 산림청장이 정하여 고시할 수 있다.",
+       "mark": "고시할 수 있다",
+       "why": {
+        "en": "The chief of the Forest Service may set and publish details.",
+        "ko": "산림청장이 필요한 사항을 정해 고시할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L014682.A19.P1",
+       "start": 0,
+       "end": 64,
+       "law": "가상자산 이용자 보호 등에 관한 법률 시행령",
+       "article": "제19조제1항",
+       "quote": "금융위원회는 법 제13조제1항에 따른 검사를 효율적이고 체계적으로 수행하기 위하여 검사계획을 수립ㆍ시행할 수 있다.",
+       "mark": "수립ㆍ시행할 수 있다",
+       "why": {
+        "en": "It plans its own inspections and sets no rule for others.",
+        "ko": "남을 위한 기준이 아니라 자기 업무 계획이다."
+       },
+       "instead": "hs5-may/own_task_or_programme_discretion"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power: not using it breaks nothing.",
+       "ko": "권한이며 정하지 않아도 위반이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A public body may run its own programme or use a procedural step; nobody's position changes.",
+         "ko": "공공기관이 자기 사업을 하거나 절차상 조치를 할 수 있고 누구의 지위도 바꾸지 않는다."
+        },
+        "label": "hs5-may/own_task_or_programme_discretion"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/own_task_or_programme_discretion"
+     ]
+    },
+    {
+     "id": "hs5-may/delegation_or_assignment",
+     "name": {
+      "en": "Handing a task to another",
+      "ko": "위임·위탁"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body may hand its task to another.",
+      "ko": "자기 일을 다른 기관, 단체, 전문가에게 맡길 수 있다."
+     },
+     "test": {
+      "en": "Does someone else end up doing the body's own task?",
+      "ko": "기관의 일을 다른 누군가가 하게 되는가?"
+     },
+     "applies": [
+      {
+       "uid": "L010171.A29",
+       "start": 0,
+       "end": 71,
+       "law": "치료감호 등에 관한 법률 시행규칙",
+       "article": "제29조",
+       "quote": "검사인 조사공무원은 치료감호사안을 조사하는 데에 필요하면 지방공소청 또는 지방공소청 지청의 검사에게 그 조사를 촉탁할 수 있다.",
+       "mark": "촉탁할 수 있다",
+       "why": {
+        "en": "A prosecutor may commission another office to investigate.",
+        "ko": "조사를 다른 검사에게 촉탁할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L002853.A5.P2",
+       "start": 0,
+       "end": 61,
+       "law": "국방ㆍ군사시설 사업에 관한 법률 시행령",
+       "article": "제5조제2항",
+       "quote": "국방부장관은 법 제8조제1항에 따라 건축등의 승인을 할 때 건축사 등 관련 전문가에게 자문(諮問)할 수 있다.",
+       "mark": "자문(諮問)할 수 있다",
+       "why": {
+        "en": "It only asks for advice.",
+        "ko": "일을 넘기지 않고 자문만 구한다."
+       },
+       "instead": "hs5-may/information_or_cooperation_request"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power.",
+       "ko": "권한이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A body may ask for material, help or an opinion, or recommend; nothing is forced.",
+         "ko": "자료, 협조, 의견을 요청하거나 권고할 수 있고 강제하지는 않는다."
+        },
+        "label": "hs5-may/information_or_cooperation_request"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/information_or_cooperation_request"
+     ]
+    },
+    {
+     "id": "hs5-may/information_or_cooperation_request",
+     "name": {
+      "en": "Asking for help or material",
+      "ko": "자료·협조 요청"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A body may ask for material, help or an opinion, or recommend; nothing is forced.",
+      "ko": "자료, 협조, 의견을 요청하거나 권고할 수 있고 강제하지는 않는다."
+     },
+     "test": {
+      "en": "Can the other side, in principle, decline?",
+      "ko": "상대가 원칙적으로 거절할 수 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L004135.A8_5.P2",
+       "start": 0,
+       "end": 67,
+       "law": "약관의 규제에 관한 법률 시행령",
+       "article": "제8조의5제2항",
+       "quote": "신청인이 제1항에 따라 대표자를 선임하지 아니한 경우 협의회의 위원장은 신청인에게 대표자를 선임할 것을 권고할 수 있다.",
+       "mark": "권고할 수 있다",
+       "why": {
+        "en": "The chair may recommend appointing a representative.",
+        "ko": "대표자를 선임하라고 권고할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L010512.A22",
+       "start": 0,
+       "end": 81,
+       "law": "해양심층수의 개발 및 관리에 관한 법률",
+       "article": "제22조",
+       "quote": "해양수산부장관은 다음 각 호의 어느 하나에 해당하는 때에는 대통령령으로 정하는 바에 따라 해양심층수개발업자에 대하여 취수중단명령을 내릴 수 있다.",
+       "mark": "내릴 수 있다",
+       "why": {
+        "en": "An order compels.",
+        "ko": "명령은 따라야 한다."
+       },
+       "instead": "hs5-may/supervisory_or_coercive_power"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power",
+       "permission"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power. Where compliance is compulsory it is a supervisory or coercive power instead.",
+       "ko": "권한이며, 반드시 따라야 하면 감독·강제 권한이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An authority may order, cancel, seize, inspect or otherwise burden.",
+         "ko": "기관이 명하거나 취소하거나 압류하거나 조사할 수 있다."
+        },
+        "label": "hs5-may/supervisory_or_coercive_power"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/supervisory_or_coercive_power"
+     ]
+    },
+    {
+     "id": "hs5-may/supervisory_or_coercive_power",
+     "name": {
+      "en": "Power to compel",
+      "ko": "감독·강제 권한"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An authority may order, cancel, seize, inspect or otherwise burden.",
+      "ko": "기관이 명하거나 취소하거나 압류하거나 조사할 수 있다."
+     },
+     "test": {
+      "en": "Does it take something away or force something?",
+      "ko": "무언가를 빼앗거나 강제하는가?"
+     },
+     "applies": [
+      {
+       "uid": "L003143.A40.P5",
+       "start": 0,
+       "end": 61,
+       "law": "남북교류협력에 관한 법률 시행령",
+       "article": "제40조제5항",
+       "quote": "통일부장관은 제2항에 따라 조사 등을 하는 경우에는 필요한 최소한의 범위에서 서류ㆍ물건 등을 영치할 수 있다.",
+       "mark": "영치할 수 있다",
+       "why": {
+        "en": "Documents and goods may be held during an inquiry.",
+        "ko": "조사할 때 서류나 물건을 영치할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000855.A14",
+       "start": 0,
+       "end": 56,
+       "law": "대한민국학술원법",
+       "article": "제14조",
+       "quote": "학술원은 학문에 관하여 우수한 연구를 함으로써 현저한 공적이 있는 자에게 학술원상을 수여할 수 있다.",
+       "mark": "수여할 수 있다",
+       "why": {
+        "en": "A prize benefits the recipient.",
+        "ko": "상을 주는 것은 받는 사람에게 이익이다."
+       },
+       "instead": "hs5-may/support_or_payment_grant"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power. The duty of the person affected to comply is set by other rules.",
+       "ko": "권한이며, 상대가 따라야 할 의무는 다른 규정이 정한다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The State or a body may give money or support.",
+         "ko": "국가나 기관이 돈이나 도움을 줄 수 있다."
+        },
+        "label": "hs5-may/support_or_payment_grant"
+       },
+       {
+        "when": {
+         "en": "An authority or court may take a non-punitive decision in a particular case.",
+         "ko": "특정한 사안에서 허가, 연장, 감면, 판정 같은 결정을 할 수 있다."
+        },
+        "label": "hs5-may/individual_case_disposition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/support_or_payment_grant",
+      "hs5-may/individual_case_disposition"
+     ]
+    },
+    {
+     "id": "hs5-may/support_or_payment_grant",
+     "name": {
+      "en": "Support or payment",
+      "ko": "지원·지급"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The State or a body may give money or support.",
+      "ko": "국가나 기관이 돈이나 도움을 줄 수 있다."
+     },
+     "test": {
+      "en": "Does somebody receive a benefit?",
+      "ko": "누군가 혜택을 받는가?"
+     },
+     "applies": [
+      {
+       "uid": "L009588.A14.P1",
+       "start": 0,
+       "end": 60,
+       "law": "백두대간 보호에 관한 법률",
+       "article": "제14조제1항",
+       "quote": "국가나 지방자치단체는 백두대간의 보호와 관련되는 학술조사ㆍ연구 및 기술개발에 필요한 재정지원을 할 수 있다.",
+       "mark": "할 수 있다",
+       "why": {
+        "en": "Research costs may be supported.",
+        "ko": "학술조사에 필요한 재정지원을 할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L014811.A27.P2",
+       "start": 0,
+       "end": 61,
+       "law": "국가자원안보 특별법 시행령",
+       "article": "제27조제2항",
+       "quote": "산업통상부장관은 대책본부의 업무를 효율적으로 수행하기 위해 필요한 경우에는 실무대책반을 편성ㆍ운영할 수 있다.",
+       "mark": "편성ㆍ운영할 수 있다",
+       "why": {
+        "en": "A team is set up for the body's own work.",
+        "ko": "자기 업무를 위한 조직을 꾸리는 것이다."
+       },
+       "instead": "hs5-may/own_task_or_programme_discretion"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power; it creates no duty to pay.",
+       "ko": "권한이며 지급 의무가 생기는 것은 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A public body may run its own programme or use a procedural step; nobody's position changes.",
+         "ko": "공공기관이 자기 사업을 하거나 절차상 조치를 할 수 있고 누구의 지위도 바꾸지 않는다."
+        },
+        "label": "hs5-may/own_task_or_programme_discretion"
+       },
+       {
+        "when": {
+         "en": "An authority or court may take a non-punitive decision in a particular case.",
+         "ko": "특정한 사안에서 허가, 연장, 감면, 판정 같은 결정을 할 수 있다."
+        },
+        "label": "hs5-may/individual_case_disposition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/own_task_or_programme_discretion",
+      "hs5-may/individual_case_disposition"
+     ]
+    },
+    {
+     "id": "hs5-may/individual_case_disposition",
+     "name": {
+      "en": "Decision in one case",
+      "ko": "개별 사안의 결정"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "An authority or court may take a non-punitive decision in a particular case.",
+      "ko": "특정한 사안에서 허가, 연장, 감면, 판정 같은 결정을 할 수 있다."
+     },
+     "test": {
+      "en": "Does a named person or case get a different position?",
+      "ko": "특정한 사람이나 사건의 지위가 달라지는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001435.A20.P1",
+       "start": 0,
+       "end": 62,
+       "law": "국적법",
+       "article": "제20조제1항",
+       "quote": "법무부장관은 대한민국 국적의 취득이나 보유 여부가 분명하지 아니한 자에 대하여 이를 심사한 후 판정할 수 있다.",
+       "mark": "판정할 수 있다",
+       "why": {
+        "en": "The minister may determine whether a person holds nationality.",
+        "ko": "국적이 있는지를 심사해 판정할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001700.A161.P1",
+       "start": 0,
+       "end": 42,
+       "law": "민사소송법",
+       "article": "제161조제1항",
+       "quote": "신청, 그 밖의 진술은 특별한 규정이 없는 한 서면 또는 말로 할 수 있다.",
+       "mark": "할 수 있다",
+       "why": {
+        "en": "It only offers a way of making a request.",
+        "ko": "신청 방식을 고를 수 있다는 것뿐이다."
+       },
+       "instead": "hs5-may/manner_alternative_or_relaxation"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power.",
+       "ko": "권한이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The act is required or regulated anyway; this opens another way or lets a step be left out.",
+         "ko": "어차피 해야 하거나 정해진 일에 대해 다른 방식도 되거나 절차를 생략해도 된다고 한다."
+        },
+        "label": "hs5-may/manner_alternative_or_relaxation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/manner_alternative_or_relaxation"
+     ]
+    },
+    {
+     "id": "hs5-may/own_task_or_programme_discretion",
+     "name": {
+      "en": "Own programme",
+      "ko": "자체 업무·사업 재량"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A public body may run its own programme or use a procedural step; nobody's position changes.",
+      "ko": "공공기관이 자기 사업을 하거나 절차상 조치를 할 수 있고 누구의 지위도 바꾸지 않는다."
+     },
+     "test": {
+      "en": "Is it the body's own work with no one on the receiving end?",
+      "ko": "받는 상대 없이 자기 일을 하는 것인가?"
+     },
+     "applies": [
+      {
+       "uid": "L014682.A19.P1",
+       "start": 0,
+       "end": 64,
+       "law": "가상자산 이용자 보호 등에 관한 법률 시행령",
+       "article": "제19조제1항",
+       "quote": "금융위원회는 법 제13조제1항에 따른 검사를 효율적이고 체계적으로 수행하기 위하여 검사계획을 수립ㆍ시행할 수 있다.",
+       "mark": "수립ㆍ시행할 수 있다",
+       "why": {
+        "en": "The commission may draw up and run an inspection plan.",
+        "ko": "금융위원회가 검사계획을 세워 시행할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L003395.A23.P1",
+       "start": 0,
+       "end": 59,
+       "law": "도로교통법 시행령",
+       "article": "제23조제1항",
+       "quote": "경찰서장은 다음 각 호의 어느 하나에 해당하는 경우에만 법 제39조제1항 단서에 따른 허가를 할 수 있다.",
+       "mark": "할 수 있다",
+       "why": {
+        "en": "A permit is given in a particular case.",
+        "ko": "특정 사안에 대한 허가다."
+       },
+       "instead": "hs5-may/individual_case_disposition"
+      }
+     ],
+     "result": {
+      "reading": "power",
+      "ir_kinds": [
+       "power"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Power.",
+       "ko": "권한이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "An authority or court may take a non-punitive decision in a particular case.",
+         "ko": "특정한 사안에서 허가, 연장, 감면, 판정 같은 결정을 할 수 있다."
+        },
+        "label": "hs5-may/individual_case_disposition"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/individual_case_disposition"
+     ]
+    },
+    {
+     "id": "hs5-may/application_or_remedy_right",
+     "name": {
+      "en": "Right to apply or challenge",
+      "ko": "신청·불복 권리"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A party or person concerned may start or use a procedure.",
+      "ko": "당사자가 절차를 시작하거나 이용할 수 있다."
+     },
+     "test": {
+      "en": "Does it let the person make an authority or court respond?",
+      "ko": "기관이나 법원이 응답해야 하는 절차를 열어 주는가?"
+     },
+     "applies": [
+      {
+       "uid": "L005698.A87.P1",
+       "start": 0,
+       "end": 75,
+       "law": "가정보호심판규칙",
+       "article": "제87조제1항",
+       "quote": "피해자, 행위자 및 보조인은 판사의 허가를 받은 경우에만 심리가 계속 중인 사건의 관계 서류 또는 증거물을 열람 또는 등사할 수 있다.",
+       "mark": "등사할 수 있다",
+       "why": {
+        "en": "With leave, the parties may inspect the file.",
+        "ko": "판사의 허가를 받아 서류를 열람할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L000888.A50",
+       "start": 0,
+       "end": 49,
+       "law": "사립학교법",
+       "article": "제50조",
+       "quote": "사립학교경영자 중 「민법」에 따른 재단법인은 그 조직을 변경하여 학교법인이 될 수 있다.",
+       "mark": "될 수 있다",
+       "why": {
+        "en": "Changing legal form is something one may do, not a procedure against anyone.",
+        "ko": "법인 조직을 바꿀 수 있다는 것은 능력의 문제이지 절차가 아니다."
+       },
+       "instead": "hs5-may/permission_or_legal_capacity"
+      }
+     ],
+     "result": {
+      "reading": "claim",
+      "ir_kinds": [
+       "permission",
+       "right"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Claim (formal kind: right, or permission). Not using it breaks nothing.",
+       "ko": "청구권이며 형식 종류는 권리(right) 또는 허용이다. 쓰지 않아도 위반이 아니다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or body is allowed to act, or has a legal capacity or private-law power.",
+         "ko": "개인이나 단체에게 어떤 행위가 허용되거나, 법적 능력 또는 사법상의 힘이 있다."
+        },
+        "label": "hs5-may/permission_or_legal_capacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/permission_or_legal_capacity"
+     ]
+    },
+    {
+     "id": "hs5-may/permission_or_legal_capacity",
+     "name": {
+      "en": "Permission or capacity",
+      "ko": "허용·법적 능력"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A private person or body is allowed to act, or has a legal capacity or private-law power.",
+      "ko": "개인이나 단체에게 어떤 행위가 허용되거나, 법적 능력 또는 사법상의 힘이 있다."
+     },
+     "test": {
+      "en": "Is it a private actor's own act, not a procedure and not official authority?",
+      "ko": "절차도 공적 권한도 아닌, 사인 자신의 행위인가?"
+     },
+     "applies": [
+      {
+       "uid": "L000888.A50",
+       "start": 0,
+       "end": 49,
+       "law": "사립학교법",
+       "article": "제50조",
+       "quote": "사립학교경영자 중 「민법」에 따른 재단법인은 그 조직을 변경하여 학교법인이 될 수 있다.",
+       "mark": "될 수 있다",
+       "why": {
+        "en": "A foundation may change into a school foundation.",
+        "ko": "재단법인은 조직을 바꾸어 학교법인이 될 수 있다."
+       }
+      },
+      {
+       "uid": "L001706.A5.P2",
+       "start": 0,
+       "end": 25,
+       "law": "민법",
+       "article": "제5조제2항",
+       "quote": "전항의 규정에 위반한 행위는 취소할 수 있다.",
+       "mark": "취소할 수 있다",
+       "why": {
+        "en": "A person entitled to cancel may do so by their own declaration.",
+        "ko": "취소할 수 있는 사람은 스스로의 의사표시로 취소할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001671.A266_8.P5",
+       "start": 0,
+       "end": 72,
+       "law": "형사소송법",
+       "article": "제266조의8제5항",
+       "quote": "법원은 필요하다고 인정하는 때에는 피고인을 소환할 수 있으며, 피고인은 법원의 소환이 없는 때에도 공판준비기일에 출석할 수 있다.",
+       "mark": "출석할 수 있다",
+       "why": {
+        "en": "Appearing at a hearing is taking part in a procedure.",
+        "ko": "공판준비기일 출석은 절차에 참여하는 일이다."
+       },
+       "instead": "hs5-may/application_or_remedy_right"
+      }
+     ],
+     "result": {
+      "reading": "permission",
+      "ir_kinds": [
+       "permission",
+       "right"
+      ],
+      "violable": "no",
+      "text": {
+       "en": "Permission.",
+       "ko": "허용이다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A party or person concerned may start or use a procedure.",
+         "ko": "당사자가 절차를 시작하거나 이용할 수 있다."
+        },
+        "label": "hs5-may/application_or_remedy_right"
+       },
+       {
+        "when": {
+         "en": "The act is required or regulated anyway; this opens another way or lets a step be left out.",
+         "ko": "어차피 해야 하거나 정해진 일에 대해 다른 방식도 되거나 절차를 생략해도 된다고 한다."
+        },
+        "label": "hs5-may/manner_alternative_or_relaxation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/application_or_remedy_right",
+      "hs5-may/manner_alternative_or_relaxation"
+     ]
+    },
+    {
+     "id": "hs5-may/other",
+     "name": {
+      "en": "Other \"may\"",
+      "ko": "그 밖"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A \"may\" that fits none of the others, for example that a provision may be applied by analogy.",
+      "ko": "\"준용할 수 있다\"처럼 어느 항목에도 맞지 않는 \"할 수 있다\"다."
+     },
+     "test": {
+      "en": "Does no other label fit?",
+      "ko": "다른 항목이 모두 맞지 않는가?"
+     },
+     "applies": [
+      {
+       "uid": "L001596.A24.P2",
+       "start": 0,
+       "end": 48,
+       "law": "귀속재산처리법",
+       "article": "제24조제2항",
+       "quote": "제18조, 제19조, 제21조와 제21조의2의 규정은 전항의 임대료에 준용할 수 있다.",
+       "mark": "준용할 수 있다",
+       "why": {
+        "en": "The provisions may be applied to rent.",
+        "ko": "그 조항들을 임대료에 준용할 수 있다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001706.A428_3.P1",
+       "start": 0,
+       "end": 29,
+       "law": "민법",
+       "article": "제428조의3제1항",
+       "quote": "보증은 불확정한 다수의 채무에 대해서도 할 수 있다.",
+       "mark": "할 수 있다",
+       "why": {
+        "en": "A guarantee may be given: a capacity.",
+        "ko": "보증을 할 수 있다는 것은 법적 능력이다."
+       },
+       "instead": "hs5-may/permission_or_legal_capacity"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or body is allowed to act, or has a legal capacity or private-law power.",
+         "ko": "개인이나 단체에게 어떤 행위가 허용되거나, 법적 능력 또는 사법상의 힘이 있다."
+        },
+        "label": "hs5-may/permission_or_legal_capacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/permission_or_legal_capacity"
+     ]
+    },
+    {
+     "id": "hs5-may/not_this_modality",
+     "name": {
+      "en": "Not a \"may\"",
+      "ko": "분류 대상이 아님"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "The script misread the ending: it is not a grant of \"may\".",
+      "ko": "스크립트가 잘못 읽었고 할 수 있게 하는 문장이 아니다."
+     },
+     "test": {
+      "en": "Is it in fact a requirement or a description?",
+      "ko": "실제로는 요건이나 설명인가?"
+     },
+     "applies": [
+      {
+       "uid": "L010655.A35",
+       "start": 0,
+       "end": 79,
+       "law": "건설기계 안전기준에 관한 규칙",
+       "article": "제35조",
+       "quote": "기중기는 100분의 25(무한궤도식 기중기는 100분의 30) 기울기의 견고한 건조지면을 올라갈 수 있고, 정지상태를 유지할 수 있어야 한다.",
+       "mark": "올라갈 수 있고",
+       "why": {
+        "en": "A crane must be able to climb a slope: a technical requirement.",
+        "ko": "기중기가 경사면을 올라갈 수 있어야 한다는 성능 요건이다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L001730.A8",
+       "start": 0,
+       "end": 55,
+       "law": "해외이주법",
+       "article": "제8조",
+       "quote": "해외이주자는 「외국환거래법」 등 관련 법률에서 정하는 바에 따라 그 재산을 반출(搬出)할 수 있다.",
+       "mark": "반출(搬出)할 수 있다",
+       "why": {
+        "en": "A real grant.",
+        "ko": "실제로 허용하는 문장이다."
+       },
+       "instead": "hs5-may/permission_or_legal_capacity"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "A private person or body is allowed to act, or has a legal capacity or private-law power.",
+         "ko": "개인이나 단체에게 어떤 행위가 허용되거나, 법적 능력 또는 사법상의 힘이 있다."
+        },
+        "label": "hs5-may/permission_or_legal_capacity"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/permission_or_legal_capacity"
+     ]
+    },
+    {
+     "id": "hs5-may/unclear",
+     "name": {
+      "en": "Cannot be read",
+      "ko": "읽기 어려움"
+     },
+     "status": "provisional",
+     "meaning": {
+      "en": "A fragment that cannot be read.",
+      "ko": "잘려서 읽을 수 없는 조각이다."
+     },
+     "test": {
+      "en": "Is part of the sentence missing?",
+      "ko": "문장의 일부가 빠져 있는가?"
+     },
+     "applies": [
+      {
+       "uid": "L000068.A13.P5",
+       "start": 98,
+       "end": 116,
+       "law": "선박법",
+       "article": "제13조제5항",
+       "quote": "이하 같다]를 발급받을 수 있다.",
+       "mark": "발급받을 수 있다",
+       "why": {
+        "en": "The sentence starts with a closing bracket: what may be issued is lost.",
+        "ko": "닫는 괄호로 시작해 무엇을 발급받는지 알 수 없다."
+       }
+      }
+     ],
+     "not_applies": [
+      {
+       "uid": "L006071.A2.P3",
+       "start": 0,
+       "end": 38,
+       "law": "공직자윤리법의 시행에 관한 헌법재판소 규칙",
+       "article": "제2조제3항",
+       "quote": "사무처장은 제2항의 접수대장을 전자적 방법으로 기록ㆍ관리할 수 있다.",
+       "mark": "기록ㆍ관리할 수 있다",
+       "why": {
+        "en": "A full sentence.",
+        "ko": "온전한 문장이다."
+       },
+       "instead": "hs5-may/manner_alternative_or_relaxation"
+      }
+     ],
+     "result": {
+      "reading": null,
+      "ir_kinds": [],
+      "violable": "depends",
+      "text": {
+       "en": "No reading.",
+       "ko": "읽기를 두지 않는다."
+      },
+      "otherwise": [
+       {
+        "when": {
+         "en": "The act is required or regulated anyway; this opens another way or lets a step be left out.",
+         "ko": "어차피 해야 하거나 정해진 일에 대해 다른 방식도 되거나 절차를 생략해도 된다고 한다."
+        },
+        "label": "hs5-may/manner_alternative_or_relaxation"
+       }
+      ]
+     },
+     "confused_with": [
+      "hs5-may/manner_alternative_or_relaxation"
      ]
     }
    ]
