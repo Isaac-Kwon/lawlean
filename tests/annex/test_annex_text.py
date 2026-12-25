@@ -363,3 +363,15 @@ def test_characters_beyond_the_basic_plane_are_whole_and_can_be_written():
     assert whole == "가\U000F0852나"
     half = para_text("가".encode("utf-16-le") + b"\x80\xdb" + "나".encode("utf-16-le"))    # half a pair in a broken file
     assert half == "가\ufffd나" and half.encode("utf-8")
+
+
+def test_an_annex_in_one_cell_on_the_line_of_its_head_is_not_empty():
+    from lawlean.annex.text import body_text
+    assert body_text("■ 갑법 시행령 [별표 4] <개정 2020. 1. 1.> 1. 병역 자료 | 2. 급여 자료") == "1.병역자료2.급여자료"
+    assert body_text("■ 갑법 시행령 [별표 4] <개정 2020. 1. 1.>\n⟦picture⟧") == ""
+
+
+def test_the_stages_do_not_require_the_optional_sample_file():
+    from lawlean.annex import registry
+    for sid in ("annex_text", "annex_tables", "annex_check"):
+        assert "sample.jsonl" not in registry.ART[sid]

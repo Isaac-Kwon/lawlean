@@ -35,7 +35,6 @@
     "summary.json",
     "README.md",
     "snapshot.jsonl",
-    "sample.jsonl",
     "steps/"
    ],
    "producers": [
@@ -91,7 +90,6 @@
     "summary.json",
     "README.md",
     "snapshot.jsonl",
-    "sample.jsonl",
     "steps/"
    ],
    "producers": [
@@ -107,7 +105,6 @@
     "summary.json",
     "README.md",
     "snapshot.jsonl",
-    "sample.jsonl",
     "steps/"
    ],
    "producers": [
@@ -7880,7 +7877,6 @@
       "summary.json",
       "README.md",
       "snapshot.jsonl",
-      "sample.jsonl",
       "steps/"
      ]
     },
@@ -8288,7 +8284,6 @@
       "summary.json",
       "README.md",
       "snapshot.jsonl",
-      "sample.jsonl",
       "steps/"
      ]
     },
@@ -8379,7 +8374,6 @@
       "summary.json",
       "README.md",
       "snapshot.jsonl",
-      "sample.jsonl",
       "steps/"
      ]
     },

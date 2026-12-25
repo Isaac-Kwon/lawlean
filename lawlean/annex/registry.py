@@ -43,7 +43,7 @@ STAGE_COMMANDS = {sid: ("analysis", x[2]) for sid, x in ITEMS.items()}
 RUN_DIR_PARAMS = {"annex_sanction_tables": ("snapshot", "sanctions"), "annex_ordinance_fines": ("snapshot",)}
 
 # ---- AX: the pinned annexes themselves (fetch -> text -> typed tables -> check) -----------------------------
-RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "sample.jsonl", "steps/")
+RESULT = ("rows.jsonl", "summary.json", "README.md", "snapshot.jsonl", "steps/")      # sample.jsonl: only with --sample
 L02 = "02_build_graph"
 ART.update({"annex_fetch": ("annex_fetch.json",), "annex_text": ("annexes.jsonl",) + RESULT,
             "annex_tables": ("annex_tables.jsonl",) + RESULT, "annex_check": ("cells.jsonl",) + RESULT})

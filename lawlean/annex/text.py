@@ -82,6 +82,15 @@ def head_text(blocks: list[dict]) -> str:
     return " ".join(out)
 
 
+RE_FURNITURE = re.compile(r"⟦[^⟧]*⟧|■[^\n\[]{0,120}\[\s*별[^\]\n]{0,30}\](?:\s*<[^>\n]{0,60}>)?|[\s|]")
+
+
+def body_text(text: str) -> str:
+    """The text without object marks, white space and the head line "■ <law> [별표 N] <개정 ...>". Only the head itself
+    goes: a whole annex may stand in one table cell, on the line of its head."""
+    return RE_FURNITURE.sub("", text)
+
+
 def blank_row(annex: pinned.Annex) -> dict:
     """The row of an annex before anything is known about its file."""
     return {"id": annex.id, "law_uid": annex.uid, "law": annex.law, "level": annex.level, "mst": annex.mst,
@@ -106,7 +115,7 @@ def read_annex(annex: pinned.Annex, index: dict, files: Path) -> dict:
     if doc.status != "ok":
         return dict(row, status="unreadable", why=f"{doc.status}: {doc.why}")
     text = doc.text()
-    plain = re.sub(r"⟦[^⟧]*⟧|■[^\n]*|[\s|]", "", text)
+    plain = body_text(text)
     if not plain and not doc.objects:
         return dict(row, status="empty")
     if len(plain) - len(pinned.norm(annex.title)) < 10 and doc.objects:
