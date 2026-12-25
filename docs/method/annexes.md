@@ -136,7 +136,8 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - `items`: `only` when the sentence is about certain items of the individual standards ("제2호나목에 따른 처분을 감경"),
   also on the records of a following "이 경우" sentence; `except` when items are left out. `only` is repeated as a
   condition with `of: items`, so a reader that does not know the field leaves the question open and does not apply the
-  rule to every item. An exception of items stands in `unless`.
+  rule to every item. An exception of items stands in `unless`. A bare mark ("가목에 따른 과징금 금액") that names a
+  general rule computing the amount is not an item limit.
 - `replacement` (a lighter sanction in place of a cancellation, closure or suspension): `from`, `to`, `mode` and
   `value`, or `min` and `max`. `mode` is `exact`, `up_to`, `at_least`, `range` or `replace` (no amount). With
   `at_least` the record also says `upper: not stated`; no upper bound is supplied. A sentence that names two
