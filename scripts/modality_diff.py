@@ -169,7 +169,8 @@ def _pairs(before: Path, after: Path, name: str):
     x, y = _lines(before / name), _lines(after / name)
     for p in x:
         q = next(y)
-        if p[0] != q[0] or len(p[-1]) != len(q[-1]):
+        # the number of clauses of a unit may differ where the splitter changed; changed_rows aligns them
+        if p[0] != q[0] or name != "decompose.jsonl.gz" and len(p[-1]) != len(q[-1]):
             raise SystemExit(f"{name}: the snapshots do not align at {p[0]} / {q[0]}")
         yield p, q
     if next(y, None) is not None:
