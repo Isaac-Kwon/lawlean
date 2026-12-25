@@ -119,3 +119,20 @@ prohibition, its reading unchanged) and `decided` to the date. A new run of the 
 
 Owner decision 2026-12-25 on the 17 listed rows: 7 are `prohibition` (헌법 제11조제2항, 제12조제7항, 제20조제2항, 제37조제2항,
 제116조제2항, 제126조; 행정규제기본법 제4조제3항), 10 are `constitutive`.
+
+## 6. Label guide (`vocab/label_guide.json`)
+
+The only source of the guide that explains every label, for readers who know neither the codebooks nor Lean. UTF-8,
+schema `lawlean.label_guide/v1`; loader and checks `lawlean/annot/label_guide.py`, test `tests/annot/test_label_guide.py`.
+
+- Top level: `schema`, `readings` (the ten, in order), `codebooks` (`id`, `title`, `intro`, `labels`), `paths`
+  (`ending`, `steps: [{question, yes}]`; `yes` is a reading, or null for "no single reading"), `notes` (`id`, `title`,
+  `text`). Every text is `{en, ko}`.
+- Entry: `id` (a reading name, or `codebook/label`), `name`, `status` (`decided` | `provisional`), `meaning`, `test`,
+  `applies`, `not_applies` (a case plus `instead`, an entry id), `result` (`reading` or null, `ir_kinds`, `violable`
+  `yes` | `no` | `depends`, `text`, `otherwise: [{when, label}]`), `confused_with` (entry ids).
+- Optional: `applies_none` (`{en, ko}`: why `applies` is empty), `contrast` (`with` an entry id, `how` `{en, ko}`,
+  `pair`: two cases).
+- Case: `uid`, `start`, `end`, `law`, `article`, `quote` (the pinned unit text at those offsets), `mark` (the words inside
+  the quote that carry the label), `why`.
+- For a finer label `status`, `result.reading`, `result.ir_kinds` and `result.violable` repeat the reading table.
