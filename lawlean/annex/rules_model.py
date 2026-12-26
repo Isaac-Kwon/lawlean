@@ -519,7 +519,7 @@ def _ceiling_record(kind: str, params: dict, ceiling: str, scope: str, condition
     return None
 
 
-_OF_THE_STEP = re.compile(r"에 따(?:라|른) [^.()]{0,30}?(?:처분|부과)[가-힣]{0,2}(?:을|를)? ?(?:하는|받는) 경우(?:에는)?$|"
+_OF_THE_STEP = re.compile(r"에 따(?:라|른) [^.()]{0,30}?(?:처분|부과)[가-힣]{0,2}(?:을|를)? ?(?:하는|받는) 경우(?:에는?)?$|"
                           r"둘 이상 있었던 경우(?:에는(?: 높은 차수를 말한다)?)?$")
 
 
@@ -616,7 +616,7 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             if why:
                 note.append(("other" if kind == "other" else "params", why))
             conditions = [{"mark": "", "text": c, "of": "inline"} for c in raw.get("conditions") or [] if c]
-            if kind == "repeat_count_basis" and params.get("next") and re.search(r"적용 ?차수는", text):
+            if kind == "repeat_count_basis" and params.get("next") and rules_lost.STEP.search(text):
                 # "가목에 따라 가중된 처분을 하는 경우 … (… 둘 이상 있었던 경우에는 높은 차수를 말한다)의 다음 차수" says how
                 # the offence number is counted: the parameters hold it, and nothing is left for a query to answer
                 conditions = [c for c in conditions if not _OF_THE_STEP.search(c["text"])]

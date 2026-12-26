@@ -88,3 +88,14 @@ def test_standards_added_up_is_a_ceiling_of_its_own():
                                "conditions": ["둘 이상의 처분기준이 모두 업무정지인 경우에는"]})
     assert [r["kind"] for r in records] == ["aggravation", "cap"]
     assert records[1]["limit"] == {"kind": "sum_of_parts"}
+
+
+def test_step_sentence_without_its_subject_words():
+    text = ("다목에 따라 위반행위의 횟수에 따른 행정처분을 하는 경우에 그 위반행위 전 행정처분 차수(다목에 따른 기간 내에 "
+            "행정처분이 둘 이상 있었던 경우에는 높은 차수를 말한다)의 다음 차수로 한다.")
+    records, checks = mapped(text, {
+        "kind": "repeat_count_basis", "quote": text,
+        "conditions": ["다목에 따라 위반행위의 횟수에 따른 행정처분을 하는 경우에",
+                       "다목에 따른 기간 내에 행정처분이 둘 이상 있었던 경우에는 높은 차수를 말한다"]})
+    assert not checks
+    assert records[0]["conditions"] == []

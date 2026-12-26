@@ -254,6 +254,10 @@ def _uncovered_cases(text: str, spans: list) -> list[tuple[int, str]]:
     return out
 
 
+# the sentence that counts the offence number, with or without the words "적용 차수는" for its subject
+STEP = re.compile(r"적용 ?차수는|차수[^.]{0,90}?의 다음 ?차수")
+
+
 def lost(text: str, records: list[dict], second_table: bool = False, pattern: bool = False) -> list[tuple[str, str]]:
     """(kind of piece, the words) for everything `text` states that `records` do not hold. `second_table`: the annex
     has individual standards beside those of 제2호, so that "제2호" alone narrows a rule."""
@@ -263,7 +267,7 @@ def lost(text: str, records: list[dict], second_table: bool = False, pattern: bo
     spans = _spans(text, held)
     # the standard sentence that counts the offence number: its two cases are what its parameters mean
     step = any(r["kind"] == "repeat_count_basis" and r["params"].get("next") for r in records) \
-        and re.search(r"적용 ?차수는", text)
+        and STEP.search(text)
     if pattern or step:
         spans += _stock(text, records)
     kinds = {r["kind"] for r in records}
