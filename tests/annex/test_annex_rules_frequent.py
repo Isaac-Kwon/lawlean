@@ -66,8 +66,8 @@ def test_each_other_standard_added_with_a_ceiling(stops):
 
 def test_cut_or_raise():
     got = read("금융위원회는 위반행위의 정도 등을 고려하여 제2호에 따른 과태료 금액을 감경하거나 2분의 1의 범위에서 가중할 수 있다.")
-    assert [r["kind"] for r in got] == ["reduction", "aggravation"]
-    assert "fraction" not in got[0]["params"] and got[1]["params"]["fraction"] == "1/2"
+    assert [r["kind"] for r in got] == ["aggravation", "reduction"]
+    assert "fraction" not in got[1]["params"] and got[0]["params"]["fraction"] == "1/2"
 
 
 def test_a_warning_not_cured_is_a_repeat():
@@ -117,3 +117,89 @@ def test_a_window_lengthened_by_the_suspension():
 def test_the_period_named_twice():
     got = read("처분권자는 위반행위의 동기 등을 고려하여 제2호에 따른 해당 제재기간의 2분의 1의 범위에서 자격제한기간을 늘릴 수 있다.")
     assert got[0]["kind"] == "aggravation" and got[0]["params"]["fraction"] == "1/2"
+
+
+ALL = "다만, 둘 이상의 처분기준이 모두 영업정지인 경우에는 "
+
+
+@pytest.mark.parametrize("tail, mode, value", [
+    ("가장 무거운 영업정지 기간에 나머지 각각의 영업정지 기간의 2분의 1씩을 더하여 처분하되, 총 영업정지 기간은 6개월을 초과할 수 없다.", "add", "6개월"),
+    ("가장 무거운 처분기준에 나머지 각각의 처분기준의 2분의 1을 합산하여 처분한다.", "add", None),
+    ("가장 무거운 처분에 나머지 각 위반행위에 해당하는 영업정지 기간의 2분의 1을 합산한 기간까지 가중하여 처분할 수 있되, 그 합산한 영업정지 "
+     "기간이 1년을 넘을 때에는 1년으로 한다.", "up_to", "1년"),
+])
+def test_the_others_added_by_a_share(tail, mode, value):
+    got = read(ALL + tail)
+    raised = next(r for r in got if r["kind"] == "aggravation")
+    assert (raised["params"]["fraction_of"], raised["params"]["fraction"], raised["params"]["mode"]) == \
+        ("each other standard", "1/2", mode)
+    assert [r["params"]["value"] for r in got if r["kind"] == "cap"] == ([value] if value else [])
+
+
+def test_a_model_sum_does_not_hold_a_share():
+    from lawlean.annex import rules_model
+    assert rules_model._lost_share("나머지의 2분의 1을 더한다.", [{"params": {"mode": "summed"}}])
+    assert not rules_model._lost_share("2분의 1로 한다.", [{"params": {"fraction": "1/2"}}])
+    assert not rules_model._lost_share("모두 더한다.", [{"params": {"mode": "summed"}}])
+
+
+def test_a_sanction_at_a_numbered_violation_is_held():
+    status, got, rest = rules.parse_sentence("같은 위반행위로 최근 3년간 4회 위반인 경우에는 지정 취소한다.")
+    assert status == "partial" and rest and got[0]["kind"] == "step_sanction"
+    assert got[0]["params"] == {"count": "4", "years": "3", "sanction": "지정 취소"}
+
+
+def test_twice_the_step_before_is_held_and_names_its_case():
+    got = rules.parse(["가. 이 경우 그 처분이 영업정지인 경우에는 그 처분기준의 2분의 1의 범위에서 감경할 수 있고, 등록취소인 경우에는 등록취소 전 차수의 "
+                       "행정처분이 영업정지이면 그 처분기준의 2배 이하의 영업정지로 감경할 수 있다."])
+    step = next(r for r in got["rules"] if r["kind"] == "step_replacement")
+    assert step["params"]["times"] == "2" and step["params"]["mode"] == "up_to" and not step["unparsed"]
+    seg = got["segments"][0]
+    assert seg["status"] == "partial" and seg["unread_when"][0]["when"] == "등록취소인 경우"
+
+
+def test_the_offences_counted_for_each_field():
+    got = read("위반행위의 횟수에 따른 행정처분의 기준은 최근 1년간 같은 위반행위로 행정처분을 받은 경우에 적용하되, 지정분야별로 위반 횟수를 적용한다.")
+    assert [r["kind"] for r in got] == ["repeat_window", "repeat_count_basis"]
+    assert got[1]["params"]["counted_per"] == "지정분야"
+
+
+def test_a_ceiling_of_each_part_is_no_ceiling_of_the_sum():
+    got = read("다만, 1천원 미만은 버리며, 탱크의 기초 및 본체의 심사에 대한 것은 각각 190만원을 초과할 수 없다.")
+    cap = got[-1]
+    assert cap["limit"] is None and cap["params"]["part_cap"] == "190만원" and "버" not in cap["params"]["each_of"]
+
+
+def test_a_period_or_an_amount():
+    got = read("처분권자는 다음의 어느 하나에 해당하는 경우에는 영업정지 기간 또는 과징금 금액의 2분의 1 범위에서 그 기간이나 금액을 줄일 수 있다.")
+    assert [r["params"]["object"] for r in got] == ["영업정지 기간 또는 과징금 금액"]
+
+
+def test_a_raise_after_the_last_step():
+    got = read("개별기준의 4차 위반에 대한 행정처분 중 면허정지를 받은 후 다시 위반한 경우에는 4차의 행정처분기준에 4차 위반 시의 행정처분기준의 "
+               "2분의 1까지를 가중한다.")
+    assert got[0]["kind"] == "aggravation" and got[0]["params"]["mode"] == "up_to" and got[0]["conditions"]
+
+
+def test_a_ceiling_of_each_part_stands_without_the_sentence_before_it():
+    got = rules.parse(["가. 수수료는 알맞게 정한다. 다만, 1천원 미만은 버리며, 탱크의 기초 및 본체의 심사에 대한 것은 각각 190만원을 초과할 수 없다."])
+    assert got["segments"][-1]["status"] == "full"
+
+
+def test_grounds_announced_with_a_space():
+    assert rules.RE_ANNOUNCE.search("다음에 해당 하는 사유를 고려하여")
+
+
+def test_a_ceiling_even_when_raised():
+    got = read("다만, 가중하더라도 그 면허정지기간은 6개월을 넘을 수 없다.")
+    assert got[0]["limit"] == {"kind": "fixed", "value": "6개월"}
+
+
+def test_a_ceiling_even_when_raised_in_an_item():
+    got = rules.parse(["가. 처분권자는 알맞게 정한다. 다만, 가중하더라도 그 면허정지기간은 6개월을 넘을 수 없다."])
+    assert [r["kind"] for r in got["rules"]] == ["cap"]
+
+
+@pytest.mark.parametrize("words, below", [("천원", "1천원"), ("만원", "1만원"), ("1천원", "1천원")])
+def test_the_unit_below_which_an_amount_is_cut(words, below):
+    assert read(f"산정한 과태료 금액의 {words} 미만은 버린다.")[0]["params"]["below"] == below

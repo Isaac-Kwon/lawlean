@@ -102,3 +102,35 @@ def test_a_suspension_with_a_recall_gives_both():
     got = ask(cell, unit="susp")
     assert got["status"] == "value" and "제품회수" in got["value"] and "2개월" in got["value"], got["reason"]
 
+
+def test_a_case_that_contradicts_itself_is_not_listed():
+    item = {"id": "c1", "condition": "판매한 경우", "source": "", "holds": True}
+    out = {"status": "value", "value": "3", "unit": "일", "disposition": None, "otherwise": None, "open_above": False,
+           "open_below": False, "doubts": [], "cases": [], "row_conditions": [item, {**item, "holds": False}]}
+    got = calc_rules._on_row(out)
+    assert got["status"] == "refused" and "both true and false" in got["reason"]
+
+
+def test_the_words_of_a_sister_item_are_not_the_rows():
+    labels = ["20. 다음 각 목 가. 팔았거나(판매한 경우만 해당한다) 위반한 경우", "나. 저장한 경우", "2) 약국"]
+    assert calc_except.own(labels)[0] == "20. 다음 각 목"
+    assert calc_except.own(["1. 목 가. 갑", "가. 갑", "1) 을"])[0] == "1. 목 가. 갑"
+
+
+def test_a_bare_item_of_a_clause_is_said_with_its_provision():
+    got = calc_except.clauses("3. 법 제19조제1항제2호에 따른 검사 또는 같은 항 제3호(나목은 제외한다)에 따른 검사")
+    assert got[0]["shown"] == "법 제19조제1항제3호나목에 해당하는 경우"
+
+
+def test_a_cell_nothing_was_read_from_stops_the_answer():
+    rows = [(["가. 갑", "1) 을"], "1차", susp(5)), (["가. 갑", "2) 병"], "1차", susp(5))]
+    tb = table(rows)
+    tb["cells"][1]["value"], tb["cells"][1]["literal"] = None, "1개월 이내 정지"
+    got = ask(None, unit="일", rec=record(tb), row=["가."], column="1차")
+    assert got["status"] == "refused" and "nothing was read from" in got["reason"]
+
+
+def test_a_number_is_not_added_to_a_table_that_leaves_a_group_out():
+    rec = {**record(table([(["가. 총계"], "정원", {"type": "number", "value": "41"})])), "title": "정원표(군인 제외)"}
+    got = ask(None, unit="num", rec=rec, column="정원", compute=["+", "a", {"given": 25, "unit": ""}])
+    assert got["status"] == "refused" and "leaves a group out" in got["reason"]

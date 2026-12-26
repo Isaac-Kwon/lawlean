@@ -413,6 +413,20 @@ def _phrases(raw: dict) -> list[str]:
     return [*(raw.get("conditions") or []), *(raw.get("except") or []), raw.get("limit") or ""]
 
 
+_STATED_SHARE = re.compile(r"\d+분의 ?\d+|\d+(?:\.\d+)? ?(?:%|퍼센트)")
+
+
+def _lost_share(text: str, records: list[dict]) -> str:
+    """Why the records do not hold what the sentence states by a share; "" if they do. A record that only says "summed"
+    or "the heaviest" for "the heaviest plus half of each other" would be computed as the whole."""
+    if not _STATED_SHARE.search(text):
+        return ""
+    held = json.dumps([[r["params"], r.get("limit"), r.get("conditions"), r.get("unless")] for r in records], ensure_ascii=False)
+    if re.search(r'"(?:fraction|rate|percent|multiplier|factor)', held) or _STATED_SHARE.search(held):
+        return ""
+    return "a share the sentence states is held by no record"
+
+
 def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[dict]]:
     """(records, reasons the sentence is not wholly read, refused records) of one model reading of `text`."""
     records, refused = [], []
@@ -472,6 +486,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             rec["sets_aside"] = m[0]
     refused += [{"check": "derogation", "kind": "reference", "detail": d} for d in aside]
     reasons: list[tuple[str, str]] = []
+    if records and _lost_share(text, records):
+        reasons.append(("share", text))     # the sentence stands as unread; the check name says why
     if left:
         reasons.append(("left", left))
     if records or refused:

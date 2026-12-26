@@ -65,7 +65,9 @@ def quoted(node: dict, texts: list) -> tuple:
     # a comma or point before the first digit is punctuation unless a digit stands before it ("..., 700메가바이트")
     edge = (r"(?<!\d)(?<!\d[,.])" if flat[0].isdigit() else "") + re.escape(flat) + (r"(?![\d,]|\.\d)" if flat[-1].isdigit()
                                                                              else "")
-    if not any(re.search(edge, t) for t in texts):
+    # "연간 매출액 / × / 0.07": the words of cells that follow one another, the breaks between them written as " / "
+    broken = "\0".join(sq(p) for p in re.split(r"\s+/\s+", quote))
+    if not any(re.search(edge, t) for t in texts) and not ("\0" in broken and any(broken in t for t in texts)):
         raise Refuse(f"the quote \"{quote[:80]}\" is not in the text of the annex")
     x, found = number(value), stated(quote)
     if x not in found:
