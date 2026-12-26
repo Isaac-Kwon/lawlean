@@ -39,7 +39,9 @@ RE_ACTION = re.compile(r"^(?:(?:등록|허가|지정|인가|면허|승인|자격
 # two measures of one rank side by side, for businesses that are registered and ones that only report
 RE_WITHDRAW_CLOSE = re.compile(r"^(?:등록|허가|지정|신고)\s?(?:취소|말소)\s?[ㆍ·/]?\s?영업소?\s?폐쇄(?:\s?명령)?$")
 # "제조업 (수입업) 허가취소": the business named twice, the other kind in brackets
-RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?(?:\(\s?[가-힣]{1,6}업\s?\)\s?)?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
+# what is cancelled besides a permit: a selection, a recognition, a certificate, a finding, an entrusted office
+CANCELLED = "등록|허가|지정|인가|면허|승인|자격|인증|선정|인정|증명|판정|대행|위탁|임명|영업"
+RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?(?:\(\s?[가-힣]{1,6}업\s?\)\s?)?){0,2}(?:" + CANCELLED + r")(?:의)?\s?(?:취소|말소)|감차\s?명령|"
                          r"시정\s?조치\s?명령)$")
 # "지정ㆍ등록 취소": one sanction over two kinds of permission
 RE_WITHDRAW_BOTH = re.compile(r"^(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?(?:[ㆍ·]\s?(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?)+(?:의\s?)?(?:취소|말소)$")

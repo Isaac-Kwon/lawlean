@@ -8,6 +8,7 @@ with the rules it names (가중, 감경, 합산, 끝수)."""
 from __future__ import annotations
 
 import re
+from fractions import Fraction
 
 from . import cells as cell_forms
 from . import values
@@ -174,6 +175,25 @@ def _sub_header(tbl: dict, idx: list[int], n: int) -> bool:
     return spanned and bool(below) and not any(v and v["type"] in kinds for v in below)
 
 
+def _upper_ends(tbl: dict, idx: list[int], n: int) -> bool:
+    """A header of brackets written on two lines: "20% 이상 | 40% 이상" over "40% 미만 | 60% 미만" in the same columns,
+    with the label of the header merged down both, or nothing under it. Every cell of the second row is an upper end above the lower end of
+    its column, and no row below holds a range."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    i, prev = idx[n], idx[n - 1]
+    own = [j for j in range(len(rows[i])) if anchor[i][j] and rows[i][j]]
+    own = [j for j in own if j]
+    if len(own) < 2 or rows[i][0] and (anchor[i][0] or rows[i][0] != rows[prev][0]):
+        return False
+    for j in own:
+        low, high = values.parse(rows[prev][j]), values.parse(rows[i][j])
+        if not (low and high and low["type"] == high["type"] == "range" and high["upper"] and not high["lower"]
+                and low["lower"] and not low["upper"] and low["unit"] == high["unit"]
+                and Fraction(low["lower"]["value"]) < Fraction(high["upper"]["value"])):
+            return False
+    return not any((v := values.parse(rows[k][j])) and v["type"] == "range" for k in idx[n + 1:] for j in own)
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
@@ -202,6 +222,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
         counts = _count_header(rows[i])
+        if _upper_ends(tbl, idx, n):
+            n += 1
+            continue
         if (any(_typed(c) and c not in counts for c in rows[i]) or not (down or words or counts)) \
                 and not _column_brackets(tbl, idx, n) and not (down and _sub_header(tbl, idx, n)):
             break
@@ -445,15 +468,16 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
 RE_AMOUNT_HEAD = re.compile("금액|과징금|과태료|수수료|부담금")
 
 
-def _amounts_first(tbl: dict, body: list[int], col_head: list[str]) -> int:
+def _amounts_first(tbl: dict, body: list[int], col_head: list[str], caption: tuple[str, str] | None = None) -> int:
     """How many first columns give the amount of a table that lists its brackets after it ("업무정지 1일에 해당하는
     과징금의 금액(단위: 만원) | 총매출금액: 20 이상 | 50 미만"), else 0. Proved by the header naming an amount of money
-    in a declared unit over numbers only, and every later column sharing one name over ranges only, in every row."""
+    in a declared unit (the header's, else the
+    caption's) over numbers only, and every later column sharing one name over ranges only, in every row."""
     rows, width = tbl["rows"], len(col_head)
     got = [[values.parse(rows[i][j]) if rows[i][j] else None for j in range(width)] for i in body]
     n = 0
     while n < width - 1:
-        unit = values.declared_unit(col_head[n])
+        unit = values.declared_unit(col_head[n]) or caption
         if not (unit and unit[0] in values.MONEY_SCALE and RE_AMOUNT_HEAD.search(col_head[n])
                 and all(row[n] and row[n]["type"] in ("number", "money") for row in got)):
             break
@@ -628,6 +652,34 @@ def _beside_equation(row: list[str], j: int, cs: int) -> bool:
     """The cell next to one that is an equation object and hardly anything else."""
     near = [row[k] for k in (j - 1, j + cs) if 0 <= k < len(row)]
     return any("⟦equation" in c and len(RE_EQUATION.sub("", c).strip()) <= 10 for c in near)
+
+
+RE_PERIOD_ALONE = re.compile(r"^\(\s?(\d+)\s?(개월|일|년)\s?\)$")
+RE_SANCTION_NAME = re.compile(rf"^(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:{values.LASTING})$")
+
+
+def _named_above(cells: list[dict]) -> None:
+    """"(90일)" under an item whose cell in the same column names the sanction ("다. … 사업일부정지", "1) … (180일)"):
+    the sanction of the parent item for that period. Only with the parent among the row's own labels and nothing but
+    such periods between the two."""
+    columns: dict[int, list[dict]] = {}
+    for c in cells:
+        if c["role"] == "value":
+            columns.setdefault(c["c"], []).append(c)
+    for column in columns.values():
+        above: tuple[str, list[str], int] | None = None         # name, labels of its row, last row of the run
+        for c in sorted(column, key=lambda c: c["r"]):
+            flat = " ".join(c["literal"].split())
+            m = RE_PERIOD_ALONE.match(flat)
+            if m and above and c["value"] is None and not c.get("doubt") and c["r"] == above[2] + 1 \
+                    and above[1][0] in c.get("row_key", [])[:-1]:
+                c["value"] = {"type": "suspension", "action": above[0].replace(" ", ""),
+                              "period": [{"value": m[1], "unit": m[2]}], "action_from": "parent item"}
+                above = (above[0], above[1], c["r"] + c["rs"] - 1)
+            elif RE_SANCTION_NAME.match(flat) and c.get("row_key"):
+                above = (flat, c["row_key"], c["r"] + c["rs"] - 1)
+            else:
+                above = None
 
 
 def _untype_digit_strings(cells: list[dict]) -> None:
@@ -808,7 +860,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     parents = _parents(tbl, body, n_key)
     formula = _formula_rows(tbl)
     keys = _filled(tbl, body, n_key, carry)
-    given = _amounts_first(tbl, body, col_head)
+    given = _amounts_first(tbl, body, col_head, caption_unit)
     if given:
         value_cols = set(range(given))
     cells = []
@@ -857,7 +909,9 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                 if v is None and role != "header" and unit and unit[0] == "원" and (got := values.range_in_won(literal)):
                     v = dict(got, unit_from={"source": source, "text": unit[1]})
                 if v is None and role == "value":
-                    v = values.parse_expression(literal) or cell_forms.parse(" ".join(literal.split()))
+                    flat = " ".join(literal.split())
+                    v = values.parse_expression(literal) or cell_forms.parse(flat) \
+                        or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j])
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -867,6 +921,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                         cell["value"], cell["doubt"] = None, why
             cells.append(cell)
     _one_amount(tbl, cells, col_head, head)
+    _named_above(cells)
     _untype_digit_strings(cells)
     _mark_ranges(cells)
     found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
@@ -902,6 +957,8 @@ RE_NOTE = re.compile(r"^\s*[※*]?\s*[\[〈<(]?\s*(?:비\s?고|주\s?[:：)])")
 RE_HEADING = re.compile(r"^\s*(?:\d+\.\s*[^.。:]{0,30}기준\s*(?:\(.*\))?$|(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고"
                         r"|[가-하]\.\s*(?:일반|개별)\s?기준\s*$)")
 RE_TITLE_LINE = re.compile(r"^[가-하]\.\s?(?![^.。:]*(?:삭제|경우|것|다)$)[^.。:(]{1,30}$")
+# "1. 사업 수탁수수료의 요율 기준표" as the last line of the cell that also holds the heading of the annex
+RE_TABLE_TITLE = re.compile(r"^\d{1,2}\.\s?[^.。:()]{2,50}(?:기준표|요율표|금액표)$")
 # a long cell that opens a later item ("나. ...", "8. ...") ends the title an earlier cell closed on
 RE_LATER_ITEM = re.compile(r"^(?:\d+|[나-하])\.\s")
 RE_NUMBERED = re.compile(r"^\s*\d+\.\s*[^.。:]{0,30}기준")
@@ -1146,7 +1203,8 @@ def type_annex(blocks: list[dict]) -> dict:
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■"):
                 section, from_note = last, False
             # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
-            elif lines and len(lines) > 1 and RE_TITLE_LINE.match(lines[-1].strip()):
+            elif lines and len(lines) > 1 and (RE_TITLE_LINE.match(lines[-1].strip())
+                                               or RE_TABLE_TITLE.match(lines[-1].strip())):
                 section, from_note = lines[-1].strip(), True
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
@@ -1206,8 +1264,34 @@ def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], s
             if joined[u["row"]]:
                 u["joined"] = joined[u["row"]]
                 part["doubt"] = sorted(set(part.get("doubt", []) + [DOUBT_JOINED]))
+                _untype_unpaired(part, u["row"], joined[u["row"]])
     part["header_rows"] = [origin[i][0] for i in part["header_rows"]]
     part["rows"] = [origin[i][0] for i in part["rows"]]
+
+
+RE_ITEM_MARK = re.compile(r"(?:^|(?<=\s))(?:\d{1,3}(?:의\d+)?[.)]|[가-하][.)])\s")
+
+
+def _untype_unpaired(part: dict, row: int, joined: list[int]) -> None:
+    """A split row whose label cell lists several items and stayed whole: which of the split values belongs to which
+    item is not known. Where the parts of a column differ, and no other key column tells the parts apart, its values are
+    left untyped."""
+    cells = [c for c in part["cells"] if c["r"] == row and c.get("part") is not None]
+    keys = set(part["key_columns"])
+    if not any(c["c"] in keys & set(joined) and c["role"] == "key" and len(RE_ITEM_MARK.findall(c["literal"])) > 1
+               for c in cells):
+        return
+    if any(len({c["literal"] for c in cells if c["c"] == j}) > 1 for j in keys - set(joined)):
+        return
+    columns: dict[int, list[dict]] = {}
+    for c in cells:
+        if c["role"] == "value":
+            columns.setdefault(c["c"], []).append(c)
+    for column in columns.values():
+        if len({c["literal"] for c in column}) > 1:
+            for c in column:
+                if c["value"]:
+                    c["value"], c["doubt"] = None, DOUBT_JOINED
 
 
 def _head_alone(row: list[str]) -> bool:
