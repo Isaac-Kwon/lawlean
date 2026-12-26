@@ -762,6 +762,8 @@ RE_NOTE = re.compile(r"^\s*[※*]?\s*[\[〈<(]?\s*(?:비\s?고|주\s?[:：)])")
 RE_HEADING = re.compile(r"^\s*(?:\d+\.\s*[^.。:]{0,30}기준\s*(?:\(.*\))?$|(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고"
                         r"|[가-하]\.\s*(?:일반|개별)\s?기준\s*$)")
 RE_TITLE_LINE = re.compile(r"^[가-하]\.\s?(?![^.。:]*(?:삭제|경우|것|다)$)[^.。:(]{1,30}$")
+# a long cell that opens a later item ("나. ...", "8. ...") ends the title an earlier cell closed on
+RE_LATER_ITEM = re.compile(r"^(?:\d+|[나-하])\.\s")
 RE_NUMBERED = re.compile(r"^\s*\d+\.\s*[^.。:]{0,30}기준")
 MAX_TITLE = 100
 
@@ -825,6 +827,7 @@ def type_annex(blocks: list[dict]) -> dict:
         run: list[int] = []
         header: list[list[str]] = carried if _continues(block, carried) else []
         section: str | None = None
+        from_note = False                          # the section is the last line of a long note
 
         def flush(cut: bool = False) -> None:
             nonlocal run, header, mode, layout
@@ -875,10 +878,12 @@ def type_annex(blocks: list[dict]) -> dict:
                 text(b, row, s)
             last = " ".join(segments[-1].split())
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■"):
-                section = last
+                section, from_note = last, False
             # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
             elif lines and len(lines) > 1 and RE_TITLE_LINE.match(lines[-1].strip()):
-                section = lines[-1].strip()
+                section, from_note = lines[-1].strip(), True
+            elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
+                section, from_note = None, False
         flush()
         unit = None
         carried = header

@@ -512,3 +512,15 @@ def test_a_part_of_a_split_row_that_holds_only_its_bracket_stays_a_row():
     typed = tables.type_annex([block])
     assert [c["literal"] for t in typed["tables"] for c in t["cells"] if c["role"] == "key"] == keys
     assert all(t["section"] is None for t in typed["tables"]) and not typed["general_rules"] + typed["notes"]
+
+
+def test_a_title_at_the_end_of_a_note_ends_at_the_next_item():
+    def span(row, lines):
+        return (row, 0, 1, 2, " ".join(lines))
+
+    first = ["1. 인력과 장비의 기준은 다음 각 목과 같으며 지정을 받으려는 기관은 모두 갖추어야 한다. " * 2, "가. 기본 인력 및 장비"]
+    second = ["나. 수탁하려는 사업장의 수에 따라 더 갖추어야 하는 인력과 장비", "인력은 다음의 구분에 따라 추가로 확보해야 한다. " * 3]
+    block = grid([span(0, first), (1, 0, 1, 1, "인력"), (1, 1, 1, 1, "1명"), span(2, second), (3, 0, 1, 1, "장비"),
+                  (3, 1, 1, 1, "2대")], {"0,0": first, "2,0": second})
+    got = {c["literal"]: t["section"] for t in tables.type_annex([block])["tables"] for c in t["cells"]}
+    assert got["1명"] == "가. 기본 인력 및 장비" and got["2대"] is None
