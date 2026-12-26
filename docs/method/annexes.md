@@ -319,7 +319,8 @@ several maxima, two rows with different ones) nothing is applied and the candida
 the value could exceed them. A period stated as words (`unit` `action`) is not cut; if it is above, that is an open
 ground.
 
-**Mandatory and discretionary aggravation.** A sentence that raises by its own force ("가중한다", "더하여 처분한다") does
+**Mandatory and discretionary aggravation.** A sentence that raises by its own force (a record of `modality` `must`,
+"가중한다", "더하여 처분한다", whose sentence gives no power to raise) does
 not leave the bare standard as an outcome: the value is `">3..4"` (above 3, up to 4) with `open_below`. A power
 ("가중할 수 있다") keeps it: `"3..4"`. If a ceiling leaves nothing above the standard, the ceiling is the value and a
 doubt says so.
@@ -335,8 +336,25 @@ was under way) is applied only through a rule record of kind `per_repetition`, r
 | `condition` | the words of the case ("절차가 진행되는 기간 중에 반복하여 …"); stating `repetitions` asserts them |
 | `source` | the sentence (the record's `source`) |
 
-The value is standard x (1 + fraction x n), cut to `cap`, to the annex's own ceilings and to the Act. It refuses
-without a usable record, with another adjustment in the same query, or for a value that is not a period.
+The record's `conditions` hold the words of the case; `mode` is `add` (the fraction is added for each repetition) or
+`up_to` (it may be added). With `add` the value is standard x (1 + fraction x n); with `up_to` it is the range from the
+standard up to that. It is cut to `cap`, to the annex's own ceilings and to the Act. It refuses without a usable record,
+with another adjustment in the same query, for a sanction the record's condition does not cover, or for a value that is
+not a period.
+
+**Other record kinds.**
+
+- One amount per ground (a reduction or aggravation of `mode` `per_ground`): the number of grounds is `facts.grounds`,
+  and the value is the standard plus or minus that many amounts. A record that states another amount for a short
+  standard period is used for that period. Without `facts.grounds` the query refuses.
+- A heavier sanction put in place of a suspension (`replacement` with `direction` `heavier`): applied only where every
+  condition of the record is stated to hold; otherwise it stays an entry of `open_grounds`. It is never treated as a
+  reduction.
+- A warning imposed beside the rest (`added_sanction`): it is set aside before the standards are combined and named in
+  `added_sanctions` with its `modality`. An addition limited to standards of one kind (`params.among`) applies when at
+  least two combined standards are of that kind and there is no other kind; a mix refuses.
+- A repeat window in days or months is converted to years. A prior within 1/200 of a year of its end refuses, since
+  `years_ago` does not say on which side it is. A window stated for particular items replaces the general one for them.
 
 **Exclusions by citation.** A condition or exception that only names provisions ("법 제19조제4항제1호에 해당하는 경우")
 is decided by the legal basis the looked-up rows cite: true if all of it is among them, false if none is related, open
@@ -457,6 +475,7 @@ give the amount in `num` or as a `given`.
 | `ceiling` | the statute's maximum, in the unit of the answer; wins over the looked-up one |
 | `round` | `true`: cut as the rounding rule of the annex says |
 | `repetitions` | times the violation was repeated while a disposition was under way (`per_repetition`) |
+| `grounds` | the number of grounds that hold, where the annex adjusts by one amount for each |
 | `unsupported` | words: the case needs a rule the calculator does not have, so the query is refused |
 
 `offence` is `{"count": 2, "priors": [{"years_ago": 0.5, "ordinal": 1}]}`: `ordinal` is which offence the earlier
@@ -485,6 +504,7 @@ A value of the query that is not known (an amount, a row word) is written
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
 | `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
 | `unused_facts` | stated facts that no rule reads and that cannot change the value |
+| `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
 | `reason` | for `refused` |
