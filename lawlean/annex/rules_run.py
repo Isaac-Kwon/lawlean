@@ -58,7 +58,9 @@ def annex_rules(a, cache: Cache, board: Board, dest: Path) -> None:
                 status = rules.status_of(got["segments"])
             stats["sentences.floor_or_cap_word_not_read"] += rules.mark_limits(got["segments"], got["rules"])
             rules_model.check_patterns(r["id"], got, stats, log)
-            rules_forms.hold(r["id"], got, stats, log)
+            for step in (rules_forms.hold, rules_forms.drop_case_windows, rules_forms.drop_set_aside_refs,
+                         rules_forms.resolve_pointers, rules_forms.trim_conditions):
+                step(r["id"], got, stats, log)
             rules_forms.attach(r["id"], got, r, blocks.get(r["id"]), stats, log)
             status = rules.status_of(got["segments"])
             for n, rule in enumerate(got["rules"]):

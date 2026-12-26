@@ -276,3 +276,186 @@ def hold(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                 elif r["kind"] == "cap" and sums and r.get("applies_to") is None:
                     r["applies_to"] = sums[0]           # "합산하는 경우에도 …을 초과할 수 없다": a ceiling on that sum
                     note("ceiling_of_the_sum", text[:80])
+
+
+# ---- a period of a case is no counting window -------------------------------------------------------------------
+# "…N년 … 인 경우에는 …": the period says which case is meant
+_PERIOD_IN_CASE = re.compile(r"\d+ ?(?:년|개월)에?(?: ?간| ?동안| ?이내| ?내)?에?[^.]*?(?:경우|자가)(?:에는)?")
+# a sentence that says over which period the violations of the annex are counted
+_STATES_WINDOW = re.compile(r"경우(?:에)?(?: ?이를)? ?(?:적용|산정|계산)|"
+                            r"(?:부과|처분)[^.]{0,6}기준(?:\([^()]*\))?(?:의 적용)?(?:일)?(?:은|는)(?=[^.]*?\d+ ?(?:년|개월))")
+_EFFECT = {"reduction", "aggravation", "replacement", "exclusion", "cap", "floor", "heaviest", "sum_of_several",
+           "per_unit_addition", "added_sanction", "other"}
+
+
+def _without(got: dict, gone: list[dict]) -> None:
+    """Takes records out; `applies_to` and the kinds listed on each segment follow."""
+    at = {n for n, r in enumerate(got["rules"]) if any(r is g for g in gone)}
+    for r in got["rules"]:
+        to = r.get("applies_to")
+        if to is not None:
+            r["applies_to"] = None if to in at else to - sum(1 for n in at if n < to)
+    got["rules"] = [r for n, r in enumerate(got["rules"]) if n not in at]
+    for s in got["segments"]:
+        for g in gone:
+            if g["source"] == s["text"] and g.get("path") == s["path"] and g["kind"] in s.get("rules", []):
+                kinds = list(s["rules"])
+                kinds.remove(g["kind"])
+                s["rules"] = kinds
+
+
+def drop_case_windows(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A `repeat_window` made of the period in another rule's case is taken out; the case stays on that rule."""
+    for s in got["segments"]:
+        text = s["text"]
+        m = _PERIOD_IN_CASE.search(text)
+        if not m or _STATES_WINDOW.search(text):
+            continue
+        same = [r for r in got["rules"] if r["source"] == text and r.get("path") == s["path"]]
+        windows = [r for r in same if r["kind"] == "repeat_window"]
+        others = [r for r in same if r["kind"] != "repeat_window"]
+        if not windows or not others:
+            continue
+        period = re.match(r"\d+ ?(?:년|개월)", m[0])[0]
+        effects = [r for r in others if r["kind"] in _EFFECT]
+        if effects and not any(period in _texts(r) for r in effects):
+            for r in effects:
+                _limit_on(r, text[:m.end()])
+        _without(got, windows)
+        stats["window.of_a_case"] += len(windows)
+        log.append({"annex": annex, "outcome": "dropped", "check": "window_of_a_case", "detail": period, "text": text})
+
+
+# ---- a provision the sentence sets aside is not what the rule refers to -------------------------------------------
+def drop_set_aside_refs(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        ref = r["params"].get("ref") or (r.get("limit") or {}).get("ref")
+        if not ref or not re.search(re.escape(ref) + r"[^.,]{0,25}?에 ?도 (?:불구|상관)", r["source"]):
+            continue
+        r["params"].pop("ref", None)
+        r.update(limit=None, sets_aside=ref)
+        why = "no ceiling: the provision named is the one the sentence sets aside" if r["kind"] == "cap" else \
+            "not held: reference: the provision named is the one the sentence sets aside"
+        r["unparsed"] = why
+        for s in got["segments"]:
+            if s["text"] == r["source"] and s["path"] == r.get("path"):
+                s.update(status="partial", unparsed=s["text"],
+                         missing=[*(s.get("missing") or []), [r["kind"], s["text"]]])
+        stats["ref.set_aside"] += 1
+        log.append({"annex": annex, "outcome": "refused", "check": "set_aside_ref", "detail": ref, "text": r["source"]})
+
+
+# ---- "이 경우" as a condition says nothing ------------------------------------------------------------------------
+_POINTER = re.compile(r"(?:다만,? ?)?(?:이|그|위의?|그러한|이러한) ?(?:경우|때)(?:에(?:는|도)?)?")
+_CASE_CLAUSE = re.compile(r"^.*?(?:경우|때)(?:에는)?(?=[ ,.]|$)")
+# the kinds whose reach a case changes; a definition or a way of counting goes on from the sentence before as it is
+_REACHED = {"reduction", "aggravation", "replacement", "exclusion", "cap", "floor", "heaviest", "sum_of_several"}
+_QUALIFIED = ("aggravation", "sum_of_several", "reduction")
+
+
+def _is_pointer(c: dict) -> bool:
+    return bool(_POINTER.fullmatch(c.get("text", "").strip(" ,")))
+
+
+def _shared_cases(records: list[dict]) -> list[str]:
+    each = [[c["text"] for c in r.get("conditions") or [] if c.get("of") != "listed" and not _is_pointer(c)
+             and re.search(r"(?:경우|때)(?:에는|에)?$", c["text"].strip(" ,"))] for r in records]
+    return [t for t in each[0] if all(t in x for x in each[1:])] if each else []
+
+
+def resolve_pointers(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Takes "이 경우" out of the conditions. Where the sentence before gives the rule that is qualified, a ceiling is
+    put on that rule (`applies_to`); otherwise the case pointed to is carried. Segments are read in order."""
+    for i, s in enumerate(got["segments"]):
+        text = s["text"]
+        same = [r for r in got["rules"] if r["source"] == text and r.get("path") == s["path"]]
+        pointing = [r for r in same if any(_is_pointer(c) for c in r.get("conditions") or [])]
+        if not pointing:
+            continue
+        head = re.match(r"(?:다만, ?)?(?:이|그) 경우", text)
+        inside = re.match(r"(?P<case>(?:(?!다만)[^.])+?경우)\. ?이 경우", text)     # "…한 경우. 이 경우 …"
+        before, prev = [], None
+        if head:
+            prev = next((p for p in reversed(got["segments"][:i])
+                         if p.get("where") == s.get("where") and p["path"] == s["path"]), None)
+            if prev:
+                before = [r for r in got["rules"] if r["source"] == prev["text"] and r.get("path") == prev["path"]]
+        for r in pointing:
+            r["conditions"] = [c for c in r["conditions"] if not _is_pointer(c)]
+            how, carried = "dropped", []
+            ahead = before or [x for x in same if x is not r and x["kind"] == "aggravation"]   # "…있으며, 이 경우 …"
+            to = None
+            both = {"sum_of_several", "aggravation"} <= {x["kind"] for x in ahead}       # a ceiling on both of them
+            for k in () if both else _QUALIFIED:                        # one rule of the kind, or the one read the same way as this
+                found = [x for x in ahead if x["kind"] == k]
+                found = found if len(found) < 2 else [x for x in found if x.get("origin") == r.get("origin")]
+                if len(found) == 1:
+                    to = found
+                    break
+            if r["kind"] == "cap" and to and r.get("applies_to") is None:
+                r["applies_to"] = next(n for n, x in enumerate(got["rules"]) if x is to[0])
+                how = "applies_to"
+                if not head:
+                    carried = _shared_cases(to)
+            elif inside:
+                carried = [inside["case"]]
+            elif r["kind"] in _REACHED and before:
+                formula = [x for x in before if x["kind"] == "proportional_formula"]
+                if not any(x["kind"] in ("reduction", "aggravation") for x in before):
+                    # "이 경우" after a formula is of what the formula computes
+                    carried = _shared_cases(before) or ([prev["text"]] if formula else [])
+            elif r["kind"] in _REACHED and not head:
+                carried = _shared_cases([x for x in same if x is not r and x["kind"] == "aggravation"])
+            elif r["kind"] in _REACHED and prev and (m := _CASE_CLAUSE.match(prev["text"])):
+                carried = [m[0]]
+            for words in carried:
+                if words not in _texts(r):
+                    r["conditions"].append({"mark": "", "text": words, "of": "carried"})
+                    how = "carried" if how == "dropped" else how
+            stats[f"pointer.{how}"] += 1
+            log.append({"annex": annex, "outcome": how, "check": "pointer", "detail": " / ".join(carried), "text": text})
+
+
+# ---- a condition that does not restrict, and one that takes in too much ------------------------------------------
+# "늘리는 경우에도", "사유가 여러 개 있는 경우라도": the ceiling holds then too, which restricts nothing
+_EVEN_THEN = re.compile(r"(?:경우|때)(?:에도|라도)$")
+_RAISING = re.compile(r"가중|늘리|늘려|가산")
+_SUMMING = re.compile(r"합산|합하")
+# "A 경우에는 무거운 기준에 따르며, B 경우에는": the second case belongs to what follows, not to the heaviest
+_TWO_CLAUSES = re.compile(r"(?P<first>^.*?(?:경우|때)(?:에는|에)?) .*?(?:따르며|따르되|따르고|처분하되|부과하되),? .*(?:경우|때)(?:에는)?$")
+
+
+def trim_conditions(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A ceiling loses an "…경우에도" condition, and is put on the rule it is stated for where its figure is its own;
+    where that rule is not to be told, the condition stays. A heaviest standard keeps only its own case."""
+    order = {(s["text"], tuple(s["path"])): i for i, s in enumerate(got["segments"])}
+
+    def note(how: str, r: dict, detail: str) -> None:
+        stats[f"condition.{how}"] += 1
+        log.append({"annex": annex, "outcome": how, "check": "condition", "detail": detail, "text": r["source"]})
+
+    for r in got["rules"]:
+        for c in list(r.get("conditions") or []):
+            words = c.get("text", "").strip(" ,")
+            if r["kind"] == "heaviest" and (m := _TWO_CLAUSES.match(words)):
+                c["text"] = m["first"]
+                note("first_case", r, words)
+            if r["kind"] != "cap" or not _EVEN_THEN.search(words):
+                continue
+            own = (r.get("limit") or {}).get("kind") == "fixed" and not r["unparsed"]
+            if own and r.get("applies_to") is None:
+                kind = "sum_of_several" if _SUMMING.search(words) else "aggravation" if _RAISING.search(words) else None
+                at = order.get((r["source"], tuple(r.get("path") or ())))
+                near = [(order.get((x["source"], tuple(x.get("path") or ()))), n, x)
+                        for n, x in enumerate(got["rules"]) if x["kind"] == kind and x.get("path") == r.get("path")]
+                near = [t for t in near if at is not None and t[0] is not None and t[0] <= at]
+                if not near:
+                    continue
+                last = max(t[0] for t in near)                  # the nearest sentence before that states such a rule
+                found = [t for t in near if t[0] == last]
+                found = found if len(found) < 2 else [t for t in found if t[2].get("origin") == r.get("origin")]
+                if len(found) != 1:
+                    continue
+                r["applies_to"] = found[0][1]
+            r["conditions"] = [x for x in r["conditions"] if x is not c]
+            note("even_then", r, words)

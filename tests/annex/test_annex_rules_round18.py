@@ -97,3 +97,85 @@ def test_the_step_may_name_items():
     got = _held("제2호가목1)부터 7)까지에 따른 과징금을 산정할 때(국내사업자만 해당한다) 소수점 이하는 버린다.",
                 ("rounding", ""))
     assert "국내사업자만 해당한다" in _said(got["rules"][0])
+
+
+def _made(*parts):
+    """(text, status, [(kind, conditions, params)]) per sentence -> what parse gives."""
+    got = {"segments": [], "rules": []}
+    for text, records in parts:
+        got["segments"].append({"path": [], "where": "notes", "text": text, "status": "full",
+                                "rules": [k for k, _ in records]})
+        got["rules"] += [{**rules._rec(k, conditions=[{"mark": "", "text": c, "of": "inline"} for c in cs]),
+                          "source": text, "path": []} for k, cs in records]
+    return got
+
+
+def test_the_period_of_a_case_is_no_window():
+    case = "최근 3년간 2회 이상 처분을 받는 경우에는"
+    got = _made((case + " 100분의 20을 가산한다.", [("repeat_window", []), ("aggravation", [case])]),
+                ("이 경우 합산 금액은 1억원을 넘을 수 없다.", [("cap", [])]))
+    got["rules"][2]["applies_to"] = 1
+    rules_forms.drop_case_windows("X", got, Counter(), [])
+    assert [r["kind"] for r in got["rules"]] == ["aggravation", "cap"] and got["rules"][1]["applies_to"] == 0
+    assert got["segments"][0]["rules"] == ["aggravation"]
+    stated = _made(("부과기준은 최근 3년간 위반행위로 처분을 받은 경우에 적용한다.",
+                    [("repeat_window", []), ("exclusion", [])]))
+    rules_forms.drop_case_windows("X", stated, Counter(), [])
+    assert len(stated["rules"]) == 2
+
+
+def test_a_provision_set_aside_is_not_referred_to():
+    got = _made(("제2호의 기준에도 불구하고 최고한도액을 정할 수 있다.", [("cap", [])]))
+    got["rules"][0]["params"]["ref"] = "제2호"
+    rules_forms.drop_set_aside_refs("X", got, Counter(), [])
+    r = got["rules"][0]
+    assert "ref" not in r["params"] and r["sets_aside"] == "제2호" and r["unparsed"]
+    assert got["segments"][0]["status"] == "partial"
+
+
+def test_a_pointer_is_replaced_by_what_it_points_to():
+    got = _made(("2분의 1까지 늘릴 수 있다.", [("aggravation", [])]),
+                ("이 경우 상한을 넘을 수 없다.", [("cap", ["이 경우"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert got["rules"][1]["applies_to"] == 0 and got["rules"][1]["conditions"] == []
+    got = _made(("보조자의 잘못으로 발생한 경우에는 그 보조자도 처분할 수 있다.", []),
+                ("이 경우 그 처분은 2분의 1 범위에서 줄일 수 있다.", [("reduction", ["이 경우"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert _said(got["rules"][0]) == ["보조자의 잘못으로 발생한 경우에는"]
+    got = _made(("처분을 감경할 수 있다.", [("reduction", [])]),
+                ("이 경우 1개월은 30일로 본다.", [("unit_conversion", ["이 경우,"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert got["rules"][1]["conditions"] == []
+
+
+def test_a_ceiling_after_a_formula_is_of_what_it_computes():
+    got = _made(("가목의 과징금은 다음의 계산식에 따라 산정한다.", [("proportional_formula", [])]),
+                ("이 경우 계산식에 따른 과징금은 300만원을 초과할 수 없다.", [("cap", ["이 경우"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert _said(got["rules"][1]) == ["가목의 과징금은 다음의 계산식에 따라 산정한다."]
+
+
+def test_even_then_restricts_nothing():
+    got = _made(("2분의 1까지 늘릴 수 있다.", [("aggravation", [])]),
+                ("늘리는 경우에도 6개월을 넘을 수 없다.", [("cap", ["늘리는 경우에도"])]))
+    got["rules"][1]["limit"] = {"kind": "fixed", "value": "6개월"}
+    rules_forms.trim_conditions("X", got, Counter(), [])
+    assert got["rules"][1]["conditions"] == [] and got["rules"][1]["applies_to"] == 0
+    alone = _made(("합산하는 경우에도 6개월을 넘을 수 없다.", [("cap", ["합산하는 경우에도"])]))
+    alone["rules"][0]["limit"] = {"kind": "fixed", "value": "6개월"}
+    rules_forms.trim_conditions("X", alone, Counter(), [])
+    assert _said(alone["rules"][0]) == ["합산하는 경우에도"]
+
+
+def test_a_heaviest_keeps_its_own_case():
+    both = "위반행위가 둘 이상인 경우에는 그 중 무거운 처분기준에 따르며, 처분기준이 같은 사업정지인 경우에는"
+    got = _made((both + " 더하여 처분한다.", [("heaviest", [both])]))
+    rules_forms.trim_conditions("X", got, Counter(), [])
+    assert _said(got["rules"][0]) == ["위반행위가 둘 이상인 경우에는"]
+
+
+def test_a_ceiling_on_a_sum_and_a_raise_is_put_on_neither():
+    got = _made(("각 금액의 2분의 1을 더하고, 2분의 1까지 가중할 수 있다.", [("sum_of_several", []), ("aggravation", [])]),
+                ("이 경우 해당 금액을 넘을 수 없다.", [("cap", ["이 경우"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert got["rules"][2]["applies_to"] is None and got["rules"][2]["conditions"] == []

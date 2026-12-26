@@ -536,6 +536,14 @@ standard that cannot hold the case it is confined to is refused. A sum over two 
 scope, and the ceiling stated with it is a ceiling on that sum. A power to make detailed criteria by a rule is read and
 gives no record.
 
+**What a record must not take from its sentence.** A period that says which case is meant ("최근 3년간 2회 이상 …인
+경우에는") is no `repeat_window`; only a sentence that states over which period violations are counted gives one. A
+provision the sentence sets aside ("…에도 불구하고") is not what the rule refers to (`sets_aside`). "이 경우" is no
+condition: a ceiling is put on the rule of the sentence before it qualifies (`applies_to`), else the case pointed to is
+carried, and a definition or a way of counting goes on without one. A ceiling stated "…경우에도" loses that
+condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
+only its own case.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
