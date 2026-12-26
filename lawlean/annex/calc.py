@@ -113,6 +113,40 @@ def _bracket_columns(tb: dict) -> set:
     return {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
 
 
+def _cell_doubts(tb: dict, c: dict) -> list:
+    """The doubts of the table and what the cell says about its own context."""
+    out = list(tb.get("doubt") or [])
+    if "column" in (c.get("context_missing") or []):
+        out.append("the table has several value columns and the column of this value has no name")
+    for key, what in (("row_key_from", "row"), ("column_from", "column")):
+        if c.get(key):
+            out.append(f"the {what} key of the value was taken from {str(c[key]).replace('_', ' ')}")
+    return out
+
+
+# the units a quantity of one kind is stated in: a price per one of them is not a price per another
+FAMILIES = (("㎎", "g", "㎏", "kg", "톤"), ("㎖", "ℓ", "L", "㎘", "㎥"), ("㎡", "㎢", "㏊", "헥타르"), ("㎾", "㎿"),
+            ("㎾h", "㎿h"), ("㎝", "m", "㎞"))
+
+
+def _priced_per(matched: list, labels: list, query: dict) -> list:
+    """The doubts about a price per unit: what the looked-up money is charged per, a price per unit left in a label of
+    a bare number. A quantity of the case in another unit of the same kind refuses."""
+    out = []
+    for per in sorted({str(v["per"]) for v in matched if v.get("type") == "money" and v.get("per")}):
+        unit = re.sub(r"^.*\d\s*", "", per).rstrip("당").strip()
+        for family in FAMILIES:
+            if other := [u for u in query.get("num", {}) if unit in family and u in family and u != unit]:
+                raise Refuse(f"the amount is per {per} and the case states its quantity in {other[0]}: no unit is "
+                             "converted")
+        out.append(f"the amount is charged per {per}: the answer is for one, unless the computation multiplies it by "
+                   "a quantity counted that way")
+    if any(v.get("type") == "number" for v in matched) \
+            and any(re.search(r"[(（]\s?[가-힣]{0,3}원\s?/", str(x)) for x in sum(labels, [])):
+        out.append("a price per unit is written in a label of the row and is not read into the value")
+    return out
+
+
 def table_rows(tb: dict, untyped: bool = False) -> list:
     """[(keys, value, doubt)] for every typed value cell, merged positions included. With `untyped`, the cells of a
     value column that nothing was read from stand among them."""
@@ -164,7 +198,7 @@ def table_rows(tb: dict, untyped: bool = False) -> list:
                 if words:
                     keys.append(("is", "col", " / ".join(words)))
                 keys += [("range", "colr", typed[x]) for x in cp if x in typed]
-                out.append((keys, c["value"], tb.get("doubt")))
+                out.append((keys, c["value"], _cell_doubts(tb, c)))
     return out
 
 
@@ -754,6 +788,7 @@ def resolve(record: dict, query: dict) -> dict:
                   for p in (k[2].split(" / ") if k[1] == "col" else [k[2] if k[0] == "is" else k[2]["literal"]])]
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["doubts"] = sorted({*out["doubts"], *_left_out(out, [keys for _, m in hit.values() for keys, _, _ in m])})
+    out["doubts"] = sorted({*out["doubts"], *_priced_per(out["matched"], out["labels"], query)})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     out["row_tables"] = [n for n, (_, m) in hit.items() for _ in m]    # the table of each of `labels`
     ref = f"{record['id']}#{ti}"

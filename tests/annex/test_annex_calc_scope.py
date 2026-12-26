@@ -82,3 +82,19 @@ def test_what_no_record_holds_of_a_sentence_is_named():
 ])
 def test_a_second_replacement_within_the_range_of_the_first(params, inside):
     assert calc_rules._within_period(params, "영업정지또는자격정지", 6, "개월") is inside
+
+
+def test_a_price_per_unit_is_named_and_another_unit_refuses():
+    rows = [(["가. 검사"], "수수료", {"type": "money", "value": "840", "unit": "원", "per": "톤"})]
+    got = ask([table(rows)], row=("가.",), column=("수수료",))
+    assert got["value"] == "840" and any("per 톤" in d for d in got["doubts"]), got
+    got = ask([table(rows)], row=("가.",), column=("수수료",), num={"㎏": 500})
+    assert got["status"] == "refused" and "no unit is converted" in got["reason"], got
+
+
+def test_a_value_in_a_column_without_a_name_says_so():
+    rows = [(["가. 검사"], "수수료", {"type": "money", "value": "840", "unit": "원"})]
+    tb = table(rows)
+    tb["cells"][0].update(context_missing=["column"], columns=[])
+    got = ask([tb], row=("가.",), column=())
+    assert got["value"] == "840" and any("has no name" in d for d in got["doubts"]), got
