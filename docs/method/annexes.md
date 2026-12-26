@@ -119,15 +119,36 @@ under a `full` sentence that announces it, kept as quoted text and not interpret
 every segment is read.
 
 A record has `kind` (reduction, aggravation, repeat_window, repeat_count_basis, heaviest, sum_of_several, cap, floor,
-per_unit_addition, unit_conversion, rounding, proportional_formula, exclusion, reference), `params` (strings;
+per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference), `params` (strings;
 fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
 exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
 
 A record whose `unparsed` is not empty is partial, although its own sentence was read: an exception after it
 (다만, 이 경우) was not read, or its list of grounds is incomplete. Each condition says where it comes from: `inline`,
-`listed`, `deleted` (an item the text marks 삭제) or `unread` (a listed item that says more than the name of a case).
+`listed`, `deleted` (an item the text marks 삭제), `unread` (a listed item that says more than the name of a case) or
+`items` (see below).
 A skipped number in a list also makes the rule partial.
 So does a proviso (다만), or a limit (이 경우), on a sentence of the same item that was not read.
+
+Qualifiers have fields of their own, so that a reader of the record does not have to search quoted text:
+
+- `unless`: an exception written in brackets ("…(법 …에 해당하는 경우는 제외한다)") is taken out of the condition or the
+  clause and listed here. A condition and its exception are answered separately.
+- `items`: `only` when the sentence is about certain items of the individual standards ("제2호나목에 따른 처분을 감경"),
+  also on the records of a following "이 경우" sentence; `except` when items are left out. `only` is repeated as a
+  condition with `of: items`, so a reader that does not know the field leaves the question open and does not apply the
+  rule to every item. An exception of items stands in `unless`. A bare mark ("가목에 따른 과징금 금액") that names a
+  general rule computing the amount is not an item limit.
+- `replacement` (a lighter sanction in place of a cancellation, closure or suspension): `from`, `to`, `mode` and
+  `value`, or `min` and `max`. `mode` is `exact`, `up_to`, `at_least`, `range` or `replace` (no amount). With
+  `at_least` the record also says `upper: not stated`; no upper bound is supplied. A sentence that names two
+  dispositions gives one record for each.
+- A ceiling in brackets ("가중(최대 1년으로 한정한다)") is a `cap` with `applies_to` naming the aggravation. A sentence
+  with two ceilings ("합산한 기간 또는 6개월을 넘을 수 없다") gives two `cap` records.
+- A second window for some violations ("최근 1년간(… 위반은 3년간으로 한다)") gives two `repeat_window` records, the
+  first with that case in `unless` and the second with it in `conditions`.
+- `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
+  same violation.
 
 Records carry `origin`: `pattern` or `model`. With `--reading` the stage takes finished model readings of the
 sentences the patterns left unread (`lawlean/annex/rules_model.py`; no model is called by the stage). A sentence read in
@@ -136,13 +157,14 @@ parameters are read from the Korean words of the quote, never from the model's E
 kind is unknown, a number it lists is not in the sentence, or a phrase is not copied from the sentence. It is partial
 when the reading leaves words out (`left`), a 경우/때 or 제외 clause of the sentence is held by no condition, exception,
 limit or `left`, another record of the sentence was refused, a parameter cannot be read, the list of grounds is
-incomplete, or it qualifies a sentence that was not read. Kinds `replacement` (`from`, `to`, `value`) and `base_amount`
-(`of`, `basis`, `years`) come only from readings; `other` is quoted text (`params.text`) and is never computed. A model
+incomplete, or it qualifies a sentence that was not read. Kind `base_amount`
+(`of`, `basis`, `years`) comes only from readings; `other` is quoted text (`params.text`) and is never computed. A model
 record has no `slot`.
 
 A number parameter has to stand in the record's own `quote`; a fraction shared by one coordination (2분의 1 범위에서
 가중하거나 감경) belongs to both. An amount followed by 이하, 이내, 범위 or 까지 is `up_to`; an `exact` amount in words
-that have one of these elsewhere is partial. A replacement by a range has `min`, `max` and `mode: range`. A reduction,
+that have one of these elsewhere is partial. A reading that names nothing taking another's place is
+kept as `other`, not as a replacement. A reduction,
 aggravation or replacement with a number that reaches no parameter is partial. "X에도 불구하고" sets X aside and is
 never a `reference`; the other records of
 that sentence name it in `sets_aside`.
@@ -151,7 +173,8 @@ that sentence name it in `sets_aside`.
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the
 count is a fact the caller supplies), per-unit additions and formulas (expressions), a floor, an exception to another
-rule (a rule's `unless_`), a ceiling given only by reference to an article, and replacement of one sanction by another.
+rule (a rule's `unless_`), a ceiling given only by reference to an article, replacement of one sanction by another, and
+a limit to certain items.
 
 `python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
