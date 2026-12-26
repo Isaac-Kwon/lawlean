@@ -713,6 +713,10 @@ matches a label that starts with a list marker before it ("10퍼센트 이상" m
 label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
+A numbered word that is the title of a table ("2. 안전인증") picks that table as `section` would, where no row fits
+otherwise (not for `unit` `action`). Where a table counts violations only as "N회 위반", "N차" is read as "N회", and the
+other way round.
+
 **Columns for violation counts** are written as the header starts: `"1차"` or `"2차"` matches "1차", "1차 위반";
 `"3차"` matches "3차 이상 위반", but `"3차 위반"` does **not** (the header does not start with these letters). Write only
 the number and `차` (or `회`, as the header has it). The column states which offence this is; `facts.offence` only checks

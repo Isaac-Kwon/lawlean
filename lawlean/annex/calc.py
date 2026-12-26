@@ -328,16 +328,49 @@ def _inside_items(record: dict, query: dict, untyped: bool) -> dict:
     return hit if len(seen) == 1 else {}
 
 
+RE_NTH_WORD = re.compile(r"(\d+) ?([차회])( ?위반)?")
+
+
+def _counted_as(tb: dict, words: list) -> list:
+    """The column words with "N차" written "N회", or the other way, where the table counts violations only the other
+    way: both name the offence number."""
+    heads = sq(json.dumps([c.get("columns") for c in tb.get("cells", [])], ensure_ascii=False))
+    out = []
+    for w in words:
+        m = RE_NTH_WORD.fullmatch(" ".join(str(w).split()))
+        other = m and {"차": "회", "회": "차"}[m[2]]
+        if m and not re.search(rf"\d{m[2]}", heads) and re.search(rf"\d{other}(?:이상)?위반", heads):
+            w = f"{m[1]}{other}{m[3] or ''}"
+        out.append(w)
+    return out
+
+
+def _by_title(record: dict, query: dict) -> dict:
+    """The query with a row word that is the numbered title of a table ("2. 안전인증") read as a `section` word."""
+    titles = [sq(tb.get("section") or "") for tb in record.get("tables", [])]
+    named = [w for w in query.get("row", []) if re.match(r"\s*\d{1,2}\.\s*[^\d\s]", str(w)) and len(sq(w)) >= 4
+             and any(t.startswith(sq(w)) for t in titles)]
+    rest = [w for w in query.get("row", []) if w not in named]
+    if not named or not rest:
+        return query
+    return {**query, "row": rest, "section": [*query.get("section", []), *named]}
+
+
 def find(record: dict, query: dict, untyped: bool = False) -> dict:
     """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
     hit = {}
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], query)
+        asked = {**query, "column": _counted_as(tb, query["column"])} if query.get("column") else query
+        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], asked)
         if match:
             hit[ti] = (rows, match)
-    return hit or _inside_items(record, query, untyped)
+    hit = hit or _inside_items(record, query, untyped)
+    # the last resort; not for "action", which would give back whatever words the cell has
+    if not hit and query.get("unit") != "action" and (titled := _by_title(record, query)) is not query:
+        return find(record, titled, untyped)
+    return hit
 
 
 # ---- cell values ------------------------------------------------------------------------------------------------
@@ -646,6 +679,8 @@ def resolve(record: dict, query: dict) -> dict:
     if not hit:
         if got := _carried_on(record, query):
             return got
+        if not record.get("tables"):
+            raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up")
         raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query)))
     if unread := next((r[1] for _, m in find(record, query, True).values() for r in m if r[1]["type"] == "untyped"),
                       None):
