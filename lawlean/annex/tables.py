@@ -368,7 +368,10 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 same[j] = got
         # a column is values of one type or labels; values with labels among them are not parallel lines
         mixed = any(not _alike(parts) and any(values.parse(x) for x in parts) for parts in same.values())
-        if len(same) < 2 or mixed or any(values.parse(row[j]) is not None for j in cells if j not in same):
+        # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
+        short = any(f"{i},{j}" in places for j in cells) and any(
+            len(ls := paras.get(f"{i},{j}", [])) > n and all(re.search(r"\d", x) for x in ls) for j in cells if j not in same)
+        if len(same) < 2 or mixed or short or any(values.parse(row[j]) is not None for j in cells if j not in same):
             out_rows.append(row)
             out_anchor.append(anchor[i])
             origin.append((i, None))

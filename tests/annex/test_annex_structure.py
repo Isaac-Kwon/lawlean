@@ -524,3 +524,12 @@ def test_a_title_at_the_end_of_a_note_ends_at_the_next_item():
                   (3, 1, 1, 1, "2대")], {"0,0": first, "2,0": second})
     got = {c["literal"]: t["section"] for t in tables.type_annex([block])["tables"] for c in t["cells"]}
     assert got["1명"] == "가. 기본 인력 및 장비" and got["2대"] is None
+
+
+def test_empty_lines_do_not_split_a_row_into_fewer_brackets_than_a_cell_lists():
+    keys = ["9명까지", "10명 이상 29명 이하", "30명 이상"]
+    block = grid([(0, 0, 1, 1, "근무인원"), (0, 1, 1, 1, "대장"), (0, 2, 1, 1, "반장"), (1, 0, 1, 1, " ".join(keys)),
+                  (1, 1, 1, 1, "1명"), (1, 2, 1, 1, "1명 2명")],
+                 {"1,0": keys, "1,2": ["1명", "2명"]})
+    block["places"] = {"1,1": ["", "", "1명"], "1,2": ["", "1명", "2명"]}
+    assert tables.unstack(block)[2] == {}
