@@ -401,3 +401,10 @@ def test_a_marker_word_is_found_inside_a_label_of_two_levels():
 def test_a_limit_of_support_is_a_kind_of_suspension_of_the_heaviest_rule():
     got = rules.parse(["둘 이상의 처분기준이 재정지원 제한인 경우에는 가장 무거운 처분기준에 나머지 각각의 처분기준의 2분의 1 범위에서 가중한다."])
     assert [r["kind"] for r in got["rules"]] == ["aggravation"]
+
+
+def test_a_basis_that_is_a_key_of_the_row_picks_its_maximum():
+    rows = [(["가. 판매한 경우", "법 제10조제1항제1호"], "1차", susp(9))]
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"]}
+    got = calc_rules.answer(q, record(table(rows)), {"segments": [], "rules": []}, True, act_rows("6"))
+    assert got["value"] == "6" and got["ceilings"][0]["ref"] == "법제10조제1항제1호"

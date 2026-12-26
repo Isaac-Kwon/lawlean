@@ -1857,6 +1857,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         periods.append(got["period"])
         if rules.basis is not None:
             named = statute.basis_of(record, got["matched"])
+            # a table whose legal basis is a key of its rows, not a column: the citation as the annex's other rows key it
+            named = named or [str(x) for labels in got["labels"] for x in labels
+                              if (statute.text_key(str(x)), statute.SANCTION) in (rules.ceilings or {})] or None
             rules.basis = None if named is None else [*rules.basis, *named]
         suspends = suspends or "suspension" in got["kinds"]
         out["doubts"] = sorted(set(out["doubts"]) | set(got["doubts"]))

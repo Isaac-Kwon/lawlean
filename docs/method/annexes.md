@@ -408,6 +408,8 @@ band to the whole amount, and `unknown` refuses with both amounts when they diff
 answered). Where the annex is silent and the two cannot be compared (another amount, a bracket of a quantity) the answer
 names that in `open_grounds`. An `excess` rate over other brackets is named, and not computed with.
 
+A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
+
 A column header that is a range of percentages ("4% 이상 5% 미만") is held against `num.ratio` of the query.
 
 A `floor` whose sentence speaks of lowering ("감경 후 … 미만") holds a reduced value only. Any other floor on an amount
@@ -464,7 +466,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 Any other `unit` refuses.
 
 **Words.** A word matches a label that *starts* with it; blanks are ignored. A word of digits only must be the whole
-label. Several row words may together match one joined label. Every word must match, and the matching cells must agree
+label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
 **Columns for violation counts** are written as the header starts: `"1차"` or `"2차"` matches "1차", "1차 위반";
