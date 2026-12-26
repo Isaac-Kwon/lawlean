@@ -345,6 +345,41 @@ without conditions takes those of the other records of its sentence.
 looked-up rows: both ends are cut to it, an open "X.." gets it as its upper end, `ceilings` shows the sentence with
 `source` `act`, and a doubt says when the annex itself went above.
 
+**A maximum that was checked is said too.** A suspension that lies within the maximum of the Act keeps its value and
+status, and `checked_ceilings` records the maximum: the reference, the provision, the amount as the Act states it, the
+sentence and the doubts of the row, one entry per sentence. So "checked, within the maximum" does not read like "no information". Where the
+legal basis of the row does not pick one maximum and the answer is within every candidate, every candidate is listed.
+In a conditional answer an entry is listed only if it holds for every outcome. The run table shows `ceilings` and
+`checked_ceilings` in the column `Maximum`, and the README of the run counts both. A raised amount is held to the cap the
+annex names (`ceilings`); "Money under the Act" below is the rest.
+
+**Money under the Act.** An amount of money is held against the maxima of the articles the annex names, as a
+suspension is. Within every amount stated it is recorded in `checked_ceilings`. Above the one maximum (of the provision,
+or the one the legal basis of the row picks) it is cut to it when the query is one charge; sums of several lookups and
+given `facts.ceiling` are not cut. Otherwise the maxima are named in `open_grounds` and none is applied. A relative
+maximum is said to be unchecked.
+
+**Unread sentences that can bear.** `unread_rules` counts the sentences not read in full. `unread` names those that can
+change this answer: a maximum, an exclusion or a floor; an adjustment unless the query says there is none; several
+violations when the query has more than one lookup or combines; rounding when it rounds. A sentence quoted by the
+computation is not named. A maximum, exclusion or floor marks the answer as a review candidate. The run table has the
+column `Unread sentences that may bear`.
+
+**Bracket columns for different cases.** Where a table has bracket columns under different headers (one per kind of
+business, per year), a number or row word belongs to one of them. A `column` word that stands in one header names it.
+Where none is named and the columns do not give the same answer, the query is refused and the headers are listed.
+Columns under the same header (a lower and an upper end) hold together.
+
+**Formulas quoted from the annex.** Where a quoted rate or amount is worded "이내" the answer is `at_most` (and says so
+in a doubt). Quoted amounts in 달러 or 유로 give the unit of the answer; cents have to be turned into dollars by the
+computation, else it refuses.
+
+**Partly read sentences that change nothing.** No window is needed when the case states no earlier disposition. The
+sentence on which two dates a window is measured between is taken as read, since the query states the time between
+them. "X에도 불구하고 … N원을 초과하는 경우 … N원으로 한다" is the ceiling N. "이 경우 … 기간은 N개월을 초과할 수 없다"
+beside an addition per repetition is its cap. A replacement worded "… 영업폐쇄 대상인 경우" replaces 영업폐쇄; an
+exclusion "… 에 따른 지정취소" or "… 에 해당하는 경우는 제외한다" is decided by the legal basis of the row.
+
 **A maximum that was not read is said.** Where no maximum can be applied (no `annex_ceilings` run, no legal basis named
 for the annex, the basis of the row not found, a provision not read, or several maxima that the value could exceed),
 `open_grounds` holds an entry with the annex id and the reason, and the answer is a review candidate; `facts.ceiling`
@@ -542,6 +577,7 @@ A value of the query that is not known (an amount, a row word) is written
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
 | `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
+| `checked_ceilings` | maxima of the Act that were read and that the answer lies within, with provision and sentence |
 | `unused_facts` | stated facts that no rule reads and that cannot change the value |
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
