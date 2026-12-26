@@ -15,7 +15,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
-from . import rules
+from . import rules, rules_lost
 
 KINDS = ("reduction", "aggravation", "repeat_window", "repeat_count_basis", "heaviest", "sum_of_several", "cap", "floor",
          "per_unit_addition", "unit_conversion", "rounding", "proportional_formula", "replacement", "base_amount",
@@ -355,6 +355,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             p["average"] = "yes" if "평균" in m["basis"] else ""
         why = "" if m else "basis not read"
     elif kind == "exclusion":
+        of = re.search(r"(?:경우|때)(?:에는)?,? (?P<of>[^,.]{2,60}?)에 (?:대하여|대해서)는 [^,.]{0,20}?(?:아니한다|않는다)", quote)
         # "줄일 수 없다" bars the reduction; "…미만으로 줄일 수 없다" is a floor, not a bar
         barred = re.search(r"(?:(?:감경|경감)(?:할|하여 (?:부과|처분)할)?|줄일|줄여 (?:부과|처분)할) ?수(?:는)? ?없", quote) \
             and not re.search(r"(?:미만|이하)(?:으?로)", quote)
@@ -364,7 +365,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             what = "not subject to the table"
         else:
             what = "excluded"
-        p = {"what": what}
+        p = {"what": what, "of": of["of"] if of else ""}
         if m := re.search(r"(?:에는|경우,?) (?P<g>[^,.]{1,30}?)(?:을|를) 사유로 (?:한 )?감경(?:을)? ?(?:받|할) 수 ?없", quote):
             p = {"what": "no reduction on one ground", "ground": m["g"]}     # other grounds are not barred
         if not re.search(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|한정|에만|해서만", quote):
@@ -481,6 +482,7 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             records.append(rec)
             mapped.append((rec, quote))
     _check_numbers(text, mapped)
+    rules_lost.item_scope(records, text)
     for rec in records:
         if m := _DEROGATION.search(text):
             rec["sets_aside"] = m[0]
@@ -656,12 +658,37 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         s["read_by"] = "model"
         got["rules"] += records
     rules.qualify(segments, got["rules"])
+    _check_lost(annex, got, stats, log)
     for i, s in enumerate(segments):              # listed grounds under an announcing sentence that is now read
         if s["status"] == "full" and s.get("read_by") == "model" and rules.RE_ANNOUNCE.search(s["text"]):
             for x in segments:
                 if x["status"] == "none" and x["where"] == s["where"] and len(x["path"]) > len(s["path"]) \
                         and x["path"][:len(s["path"])] == s["path"] and rules._is_ground(x["text"]):
                     x.update(status="ground", unparsed="")
+
+
+def _check_lost(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A sentence that counts as fully read and has a model record, of which the records do not hold everything, is
+    partly read; the pieces are named on the sentence (`missing`) and on its records."""
+    second = any(re.search(r"제[3-9]호(?:[가-하]목)?(?:의)? ?개별 ?기준", s["text"]) for s in got["segments"])
+    for s in got["segments"]:
+        if s["status"] != "full" or s.get("read_by") != "model":
+            continue
+        records = [r for r in got["rules"] if r["source"] == s["text"] and r["path"] == s["path"]]
+        pieces = rules_lost.lost(s["text"], records, second)
+        if not pieces:
+            continue
+        named = "; ".join(f"{kind}: {words}" for kind, words in pieces)
+        s.update(status="partial", unparsed=s["text"], missing=[list(x) for x in pieces])
+        for r in records:
+            _note(r, f"not held: {named}")
+        stats["model.sentences.full"] -= 1
+        stats["model.sentences.partial"] += 1
+        stats["model.lost.sentences"] += 1
+        for kind in {k for k, _ in pieces}:
+            stats[f"model.lost.{kind}"] += 1
+        log.append({"annex": annex, "run": records[0].get("run"), "sentence_id": records[0].get("sentence_id"),
+                    "outcome": "partial", "check": "lost", "detail": named, "text": s["text"]})
 
 
 # ---- the control sentences ------------------------------------------------------------------------------------------

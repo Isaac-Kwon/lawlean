@@ -1653,7 +1653,8 @@ def _spread(s: str) -> str:
         s = s.replace("범위에서 줄이고, ", "범위에서 줄일 수 있고, ").removesuffix("줄인다.") + "줄일 수 있다."
     if m := RE_SHARED.search(s):
         s = s[:m.start()] + "로 감경" + (m["exc"] or "") + "할 수 있고, " + s[m.end():].replace("로 각각 감경", "로 감경")
-    s = re.sub(r"(정지|취소) 인 (?=경우)", r"\1인 ", s)
+    s = re.sub(r"(정지|취소) 인 (?=경우)", r"\1인 ", s)
+
     s = s.replace("경감", "감경").replace("인 경우는 ", "인 경우에는 ").replace("횟수에 따라 가중", "횟수에 따른 가중")
     if "합산" in s:                                     # "the longest period" is the heaviest standard
         s = s.replace("가장 긴 기간의 ", "무거운 처분기준의 ")
@@ -1712,7 +1713,7 @@ def _read_sentence(sentence: str) -> tuple[str, list[dict], str]:
 
 
 RE_ANNOUNCE = re.compile(r"다음(?: 각 [호목])?(?:의|에)? ?(?:(?:가중|감경)(?: ?(?:또는|및|ㆍ) ?감경)? ?)?(?:어느 ?하나|사유|사항|경우|기준|해당 ?하는)|"
-                         r"다음과 같")
+                         r"다음과 같|다음(?: 각)? ?구분에 따른 규정에 해당하는 사유")
 RE_GROUND = re.compile(r"(?:경우|때|여부|사항|사유|정도|결과|능력|상태|자)(?:\([^()]*\))?\.?$")
 
 

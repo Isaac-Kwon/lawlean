@@ -375,6 +375,16 @@ neither a table nor the rules or notes is kept in `other_text`. The run summary 
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
 standards is mostly not read. A record says what a sentence states, not that it applies to a case.
 
+A last check reads every sentence that a model record would count as `full` (`lawlean/annex/rules_lost.py`): each share,
+amount, period, date and count the sentence states, a bound word after one ("이상", "초과", "미만", "이내"), a case
+("경우"), an exception, "한정", "각각", a proviso, the items of the annex a rule is stated for and a ceiling must be held
+by a parameter, a scope, a limit, an inline condition or an exception of some record. The quote and the source of a
+record hold nothing. Whatever no record holds makes the sentence `partial`; the segment names the pieces (`missing`),
+its records carry "not held: …", and the run counts them (`model.lost.*`). The check compares values and phrases, not
+places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Sentences read by
+the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator does
+not restrict a rule by it.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
