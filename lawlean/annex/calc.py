@@ -39,14 +39,47 @@ RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
 PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
 COMPUTED = ("product", "linear", "shares", "period", "per_unit", "stepped")
 # cells stated as their words only
-WORDS = ("action", "shares", "period", "alternatives", "combined")
+WORDS = ("action", "shares", "period", "alternatives", "combined", "several", "sanction_span",
+         "suspension_by_reference", "per_excess", "by_case", "times_previous")
 # cells that name two sanctions: one of them is chosen (alternatives), or both apply (combined)
 TWO = {"alternatives": "the annex names two sanctions and does not say which: neither is chosen",
-       "combined": "the annex names two measures that both apply"}
+       "combined": "the annex names two measures that both apply",
+       "several": "the annex names several measures and does not say whether all apply or one is chosen",
+       "sanction_span": "the annex names a span of disciplinary grades and not which of them applies"}
+# cells with no number to give: a number asked of them is answered with their words
+UNNUMBERED = {"suspension_by_reference": "the annex says the period by reference; there is no number to give",
+              "per_excess": "the charge grows with every step over a threshold and how a part of a step counts is not "
+                            "said: the terms are given, not an amount",
+              "times_previous": "the value is a factor of the one before the violation"}
 
 
 class Refuse(Exception):
     """The query cannot be answered; the message says why."""
+
+
+class ByCase(Refuse):
+    """The cell lists a value for each of its cases and the query names none; `cases`: their names."""
+
+    def __init__(self, cases: list) -> None:
+        super().__init__("the cell lists a value for each case (" + ", ".join(f'"{c}"' for c in cases)
+                         + ") and the case is not named")
+        self.cases = cases
+
+
+def chosen(v: dict, query: dict) -> dict:
+    """The value of a cell for the query: the result of the case it names, the one period of a cell of several
+    measures that is asked for (`_measure`), the base charge of a per-excess cell whose quantity is within the
+    threshold."""
+    if v["type"] == "by_case" and "_case" in query:
+        return next((c["result"] for c in v["cases"] if c["case"] == query["_case"]), v)
+    if v["type"] == "combined" and query.get("_measure"):
+        periods = [m for m in v["measures"] if m["type"] == "suspension"]
+        return periods[0] if len(periods) == 1 else v
+    if v["type"] == "per_excess" and query.get("unit") == "원" and v.get("over"):
+        amount = query.get("num", {}).get(v["over"]["unit"])
+        if amount is not None and number(amount) <= number(v["over"]["value"]):
+            return {"type": "money", "value": v["base"], "unit": "원"}
+    return v
 
 
 def sq(x) -> str:
@@ -88,6 +121,10 @@ def table_rows(tb: dict) -> list:
         if v and v["type"] == "range" and c["role"] in ("key", "header"):
             typed[c["literal"]] = {**v, "literal": c["literal"]}
     bracket = _bracket_columns(tb)
+    halves = tb.get("bracket_columns") or {}
+    # laid out in halves: a value is bracketed by the column of its own half
+    own = {v: x["c"] for x in halves.get("columns", []) for v in x.get("value_columns", [])} \
+        if halves.get("relation") == "side_by_side" else {}
     at = {}
     for c in cells:
         if c["role"] == "value" and c["c"] in bracket:
@@ -106,6 +143,8 @@ def table_rows(tb: dict) -> list:
                 for i, lab in enumerate(rp):
                     keys.append(("range", f"r{i}", typed[lab]) if lab in typed else ("is", f"r{i}", lab))
                 for b in sorted(bracket):
+                    if c["c"] in own and b != own[c["c"]] and b in own.values():
+                        continue
                     bc = at.get((r, c.get("part"), b)) or at.get((r, None, b)) or at.get((c["r"], c.get("part"), b))
                     if bc is not None:
                         v = bc.get("value")
@@ -202,10 +241,16 @@ def _of_one_bracket(tb: dict, rows: list, query: dict) -> tuple:
     in the header of one names it; where none is named and the columns do not give the same answer, the query is
     refused and the columns are listed. Columns under the same header (a lower and an upper end) hold together."""
     bracket = _bracket_columns(tb)
+    relation = (tb.get("bracket_columns") or {}).get("relation")
+    if relation in ("both_ends", "side_by_side"):
+        return _matching(rows, query)
     heads: dict = {}
     for c in tb["cells"]:
         if c["role"] == "value" and c["c"] in bracket:
-            heads.setdefault(tuple(c.get("columns") or []), set()).add(f"b{c['c']}")
+            head = tuple(c.get("columns") or [])
+            if relation == "unknown" and any(n != f"b{c['c']}" for n in heads.get(head, ())):
+                head = (*head, f"column {c['c']}")          # nothing says they hold together
+            heads.setdefault(head, set()).add(f"b{c['c']}")
     if len(heads) < 2:
         return _matching(rows, query)
     names = set().union(*heads.values())
@@ -248,7 +293,7 @@ def find(record: dict, query: dict) -> dict:
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows, match = _of_one_bracket(tb, table_rows(tb), query)
+        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb)], query)
         if match:
             hit[ti] = (rows, match)
     return hit
@@ -477,6 +522,32 @@ def _summed(query: dict) -> dict:
     return out
 
 
+def _carried_on(record: dict, query: dict) -> dict | None:
+    """A scale that a note carries on past the table ("5% 이상인 경우에는 초과 1%마다 … 3일씩 가산"): the value of the
+    last column below the point, with the addition for each step over it."""
+    nums = query.get("num", {})
+    given = nums.get("%") if "%" in nums else number(nums["ratio"]) * 100 if "ratio" in nums else None
+    for note in record.get("beyond_table") or []:
+        if given is None or note.get("unit") != "%" or query.get("unit") != note.get("add_unit") \
+                or number(given) < number(note["from"]):
+            continue
+        steps = (number(given) - number(note["from"])) / number(note["every"])
+        if steps.denominator != 1 and not note.get("round_up"):
+            raise Refuse(f"the table is carried on per whole step (\"{note['source']}\") and how a part of one counts "
+                         "is not said")
+        under = {k: x for k, x in nums.items() if k != "ratio"}
+        under["%"] = show(number(note["from"]) - Fraction(1, 10 ** 6))
+        try:
+            got = resolve({**record, "beyond_table": []}, {**query, "num": under})
+        except Refuse:
+            continue
+        more = -(-steps.numerator // steps.denominator) * number(note["add"])
+        got["value"] = tuple(None if x is None else x + more for x in got["value"])
+        got["doubts"] = sorted({*got["doubts"], f"past the table: \"{note['source']}\""})
+        return got
+    return None
+
+
 def resolve(record: dict, query: dict) -> dict:
     """One lookup: {"value": (lo, hi) | str | {"mo": …, "day": …}, "doubts": […], "table": index}; raises Refuse."""
     query = _summed(query)
@@ -490,6 +561,8 @@ def resolve(record: dict, query: dict) -> dict:
             return {**got, "value": {"mo": got["value"], "day": (Fraction(0), Fraction(0))}}
     hit = find(record, query)
     if not hit:
+        if got := _carried_on(record, query):
+            return got
         raise Refuse("no row fits" + _unread_brackets(record, query))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
@@ -504,12 +577,15 @@ def resolve(record: dict, query: dict) -> dict:
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
             raise Refuse(f"at_cost: actual cost, capped at {v.get('cap')}; the amount is not in the annex")
+        if v["type"] == "by_case":
+            raise ByCase([c["case"] for c in v["cases"]])
         if v["type"] in TWO and unit != "action":
-            chosen = "neither is chosen" if v["type"] == "alternatives" else "both apply"
-            raise Refuse(f"the cell names two sanctions (\"{v.get('value')}\") and {chosen}: ask it as \"action\"")
+            raise Refuse(f"the cell names several sanctions (\"{v.get('value')}\"): {TWO[v['type']]}: ask it as \"action\"")
+        if v["type"] in UNNUMBERED and unit != "action":
+            raise Refuse(f"\"{v.get('value')}\": {UNNUMBERED[v['type']]}")
         if v["type"] == "suspension" and RE_GLUED.search(str(v.get("action"))):
             raise Refuse(f"the cell is typed as one sanction \"{v.get('action')}\" and is two: it is not read yet")
-        if v["type"] not in PLAIN + COMPUTED + tuple(TWO):
+        if v["type"] not in PLAIN + COMPUTED + tuple(TWO) + tuple(UNNUMBERED):
             raise Refuse(f"unknown value type {v['type']}")
     calc = False
     if unit not in ("action", "susp") and any(r[1]["type"] in COMPUTED for r in pool):
