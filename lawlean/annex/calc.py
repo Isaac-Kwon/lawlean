@@ -113,6 +113,65 @@ def _bracket_columns(tb: dict) -> set:
     return {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
 
 
+class Doubts(list):
+    """The doubts of one cell, and the cell and table they are of: the row marks of the cell are read from them."""
+
+    def __init__(self, tb: dict, c: dict) -> None:
+        super().__init__(_cell_doubts(tb, c))
+        self.tb, self.cell = tb, c
+
+
+MARKS = ("row_key_above", "row_runs_on")
+
+
+def _row_of(tb: dict, r: int) -> str:
+    """The value cells of one row as they stand, for a refusal to quote."""
+    cells = sorted((c for c in tb["cells"] if c["role"] == "value" and c["r"] == r), key=lambda c: c["c"])
+    got = " | ".join(x for c in cells if (x := " ".join(str(c.get("literal", "")).split())))
+    return got if len(got) <= 200 else got[:200] + "…"
+
+
+def _unproven_row(record: dict, tb: dict, c: dict) -> str:
+    """Why nothing is taken from the row of this cell, or "". `row_key_above`: the row has no key of its own and
+    nothing shows that it goes on from the row above. `row_runs_on`: rows of that kind follow it, so the row found by
+    its key may be only the first part of its item. The query language has no word for a row beyond its key (a row
+    word starts a label of the key), so nothing in a query can show that the first part is the whole."""
+    marks = c.get("context_missing") or []
+    if not any(m in marks for m in MARKS):
+        return ""
+    tables = record.get("tables") or [tb]
+    at = next((i for i, x in enumerate(tables) if x is tb), 0)
+    if "row_key_above" in marks:
+        above = ""
+        for n in range(at, -1, -1):
+            keyed = [x for x in tables[n].get("cells", []) if x["role"] == "value"
+                     and any(str(k).strip() for k in x.get("row_key") or []) and (n < at or x["r"] < c["r"])]
+            if keyed:
+                last = max(keyed, key=lambda x: x["r"])
+                above = " > ".join(str(k) for k in last["row_key"] if str(k).strip())
+                break
+        return (f"the row the words fit has no proven key: it stands under \"{above[:120] or '(no keyed row)'}\" and "
+                f"nothing shows that it goes on from there; the row says \"{_row_of(tb, c['r'])}\"")
+    follow = []
+    for n in range(at, len(tables)):
+        rows: dict = {}
+        for x in tables[n].get("cells", []):
+            if x["role"] == "value" and (n > at or x["r"] > c["r"]):
+                rows.setdefault(x["r"], []).append(x)
+        for r in sorted(rows):
+            if not any("row_key_above" in (x.get("context_missing") or []) or x.get("row_key_from")
+                       for x in rows[r]):
+                break
+            follow.append(_row_of(tables[n], r))
+        else:
+            continue
+        break
+    listed = "; ".join(f"\"{x[:80]}\"" for x in follow[:3]) + (f" and {len(follow) - 3} more" if len(follow) > 3 else "")
+    return (f"the row found by its key (\"{_row_of(tb, c['r'])}\") may be only the first part of its item: "
+            f"{len(follow) or 'other'} row(s) with no proven key of their own follow it"
+            + (f": {listed}" if follow else ""))
+
+
 def _cell_doubts(tb: dict, c: dict) -> list:
     """The doubts of the table and what the cell says about its own context."""
     out = list(tb.get("doubt") or [])
@@ -264,7 +323,7 @@ def table_rows(tb: dict, untyped: bool = False, nums: dict | None = None) -> lis
                 if words:
                     keys.append(("is", "col", " / ".join(words)))
                 keys += [("range", "colr", typed[x]) for x in cp if x in typed]
-                out.append((keys, c["value"], _cell_doubts(tb, c)))
+                out.append((keys, c["value"], Doubts(tb, c)))
     return out
 
 
@@ -537,7 +596,9 @@ def lookup(rows: list, facts: dict, unit: str, ref: str) -> Fraction:
     if len(live) > 1:
         raise Refuse(f"more than one row of {ref} applies")
     if live[0][2] != unit:
-        raise Refuse(f"the cell of {ref} is in {live[0][2]}, not {unit}")
+        raise Refuse(f"the cell of {ref} is in {live[0][2]}, not {unit}" + (
+            "; it is a bare number and no heading names what it counts: ask it as \"num\""
+            if live[0][2] == "num" else ""))
     return live[0][1]
 
 
@@ -796,6 +857,8 @@ def resolve(record: dict, query: dict) -> dict:
     minimum = None
     if query.get("_minimum"):
         hit, minimum = _minimums(hit)
+    if unit in QUANTITY:
+        hit = _counted(hit, unit, str(record.get("title") or ""))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
@@ -805,6 +868,9 @@ def resolve(record: dict, query: dict) -> dict:
     if not same:
         raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else "")
                      + _unread_brackets(record, query))
+    if why := next((w for r in every if isinstance(r[2], Doubts) and (w := _unproven_row(record, r[2].tb, r[2].cell))),
+                   None):
+        raise Refuse(why)
     pool = match
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
@@ -925,6 +991,24 @@ def _minimums(hit: dict) -> tuple:
     return {t: ([turn(r) for r in rows], [turn(r) for r in m]) for t, (rows, m) in hit.items()}, said
 
 
+def _counted(hit: dict, unit: str, title: str) -> dict:
+    """A bare number whose column heading names what is counted ("추출 개수", "지점(마리)"), or under a title that
+    states the unit, is in that unit."""
+    named = re.compile(rf"(?:\(|단위 ?: ?){re.escape(unit)}\)|(?<![가-힣]){re.escape(unit)} ?수(?= ?(?:$|\())")
+    stated_ = re.compile(rf"단위 ?: ?{re.escape(unit)}\)")
+
+    def bare(v: dict) -> bool:
+        return v["type"] == "number" and not v.get("unit")
+    rows = [r for _, m in hit.values() for r in m]
+    if not rows or not all(bare(v) and (stated_.search(title) or any(
+            k[1] == "col" and named.search(str(k[2]).split(" / ")[-1]) for k in keys)) for keys, v, _ in rows):
+        return hit
+
+    def turn(r):
+        return (r[0], {**r[1], "type": "quantity", "unit": unit}, *r[2:]) if bare(r[1]) else r
+    return {t: ([turn(r) for r in every], [turn(r) for r in m]) for t, (every, m) in hit.items()}
+
+
 def _open_conditions(rows: list, nums: dict) -> list:
     """The conditions the matching cells state beside their value and no bracket of the row has tested."""
     out = []
@@ -1003,7 +1087,11 @@ def _text_cell(record: dict, query: dict) -> dict | None:
     text = " ".join(str(c.get("literal", "")).split())
     labels = [str(x) for x in c.get("row_key") or []]
     if not RE_LETTERS.search(text) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
-            or tb.get("doubt") or c.get("context_missing") or c.get("section_unsure") or _runs_on(tb, c):
+            or tb.get("doubt") or c.get("section_unsure"):
+        return None
+    if why := _unproven_row(record, tb, c):
+        raise Refuse(why)
+    if c.get("context_missing") or _runs_on(tb, c):
         return None
     notes = [str(tb.get("section") or ""), *calc_except.own(labels), *(c.get("columns") or [])]
     cells = rule_cells(tb, [labels])

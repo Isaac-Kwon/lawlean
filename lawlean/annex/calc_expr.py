@@ -78,6 +78,15 @@ def stated(quote: str) -> dict:
     return out
 
 
+# "3. 17과목 이상": the number of a list item, which is no decimal point of the figure after it
+RE_ITEM_NUMBER = re.compile(r"(?<![^\s])(?:\d{1,2})[.)]\s+(?=\d)")
+
+
+def after_item_numbers(raw: str) -> list:
+    """The text that follows each list number standing before a figure, squeezed: what a quote may begin with."""
+    return [sq(raw[m.end():]) for m in RE_ITEM_NUMBER.finditer(raw)]
+
+
 def quoted(node: dict, texts: list) -> tuple:
     """(value, unit, quote) of a quoted constant; refused unless the annex text holds the words and they state it."""
     quote, value = node.get("quote"), node.get("value")

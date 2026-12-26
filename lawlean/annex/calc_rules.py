@@ -304,6 +304,9 @@ RE_DISCRETION = re.compile(r"(?P<what>.*?위반 ?행위(?:자)?의 (?:[가-힣]+
 RE_SHARE_SUMMED = re.compile(r"나머지[^.]{0,30}?(?:\d+분의 ?\d+|%|퍼센트)(?:을|를)? ?합산")
 RE_ON_LEVYING = re.compile(r"^(?:과징금|과태료)[을를] 부과하는 경우에는 ")
 # a disposition condition that names suspensions only ("그 처분이 업무정지인 경우에는"): the looked-up cell decides it
+# "처분이 골재채취중지인 경우": true where the looked-up cell states that very word, whatever kind of sanction it is
+RE_OWN_KIND = re.compile(r"(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 (?P<kind>[가-힣]+(?: [가-힣]+)?)(?:의|인) ?"
+                         r"(?:경우|때)(?:에는|에)?")
 RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 )?(?P<kinds>[가-힣]*? ?정지"
                            r"(?:(?: ?[ㆍ,] ?| 또는 )[가-힣]*?정지)*)(?:의|인) ?(?:경우|때)(?:에는|에)?")
 # a heading of the table that says under which item of the Act its rows come
@@ -713,6 +716,9 @@ class Rules:
             return None if named.endswith(word) else False     # "영업등록 취소" for a cell "등록취소": open
         if (m := RE_SUSPENDING.fullmatch(text)) and (got := self._suspends(m["kinds"])) is not None:
             return got
+        if (m := RE_OWN_KIND.fullmatch(text)) and self.actions \
+                and all(len(a) == 1 and sq(a[0]) == sq(m["kind"]) for a in self.actions):
+            return True
         if RE_NOTWITHSTANDING.fullmatch(text) and not exception:
             return True
         if (got := self._cited(text)) is not None:
@@ -2442,7 +2448,9 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
     leaves: list[tuple] = []
     paragraphs = [s for b in (text or {}).get("blocks", [])
                   for s in ([b["text"]] if b.get("t") == "p" else [])]
-    texts = [sq(s) for s in _strings([(text or {}).get("blocks"), record])]
+    raw = list(_strings([(text or {}).get("blocks"), record]))
+    texts = [sq(s) for s in raw]
+    texts += [t for s in raw for t in calc_expr.after_item_numbers(s)]
     texts += [_cell_run(b) for b in (text or {}).get("blocks", []) if b.get("t") == "tbl"]
     consumed: set = set()
 
@@ -2603,6 +2611,24 @@ def _deemed(word: str, query: dict, rule_record: dict | None, paragraphs: list) 
     return any(key_of(word) in sq(s) and (m := RE_DEEMS.search(s)) and m[1] in looked for s in sentences)
 
 
+# "다음 각 목에 해당하는 사유를 고려하여 그 처분을 가볍게 할 수 있다": the items under it are its grounds
+RE_ANNOUNCES = {"reduce": re.compile(r"다음[^.]*(?:가볍게|감경|경감|줄[이여일])"),
+                "aggravate": re.compile(r"다음[^.]*(?:무겁게|가중|늘[리려릴])")}
+
+
+def _announced_grounds(rule_record: dict | None, flag: str, applied: set) -> list:
+    """The items listed under a sentence that announces the grounds of a reduction (an aggravation), where a rule of
+    the same item was applied."""
+    if flag not in RE_ANNOUNCES:
+        return []
+    segments = (rule_record or {}).get("segments", [])
+    used = [s.get("path") for s in (rule_record or {}).get("rules", []) if s.get("source") in applied]
+    heads = [s["path"] for s in segments if s.get("path") and s["path"] in used
+             and RE_ANNOUNCES[flag].search(s.get("text", "")) and not re.search(r"아니|않|없|제외", s["text"])]
+    return [s.get("text", "") for s in segments
+            if any(len(s.get("path") or []) == len(h) + 1 and s["path"][:len(h)] == h for h in heads)]
+
+
 def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, paragraphs: list,
               query: dict) -> dict:
     """The answer, or a refusal where a stated fact went into no rule; a fact that could not have changed it is
@@ -2620,6 +2646,7 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
         read += [c.get("text", "") for r in records if r["kind"] in READS[flag] for c in r.get("conditions") or []
                  if c.get("of") == "listed"]
         read += [s.get("text", "") for s in (rule_record or {}).get("segments", []) if s["status"] == "ground"]
+        read += _announced_grounds(rule_record, flag, applied)
     flat = [sq(t) for t in read]
 
     def refuse(why: str, word: str = "") -> dict:
@@ -2642,7 +2669,14 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
                 and not _deemed(word, query, rule_record, paragraphs):
             hint = "; the addition per repetition needs their number in facts.repetitions" if any(
                 r["kind"] == "per_repetition" and key_of(word) in sq(r.get("source", "")) for r in records) else ""
-            return refuse(f"the case states \"{word}\" and no rule that was applied reads it" + hint, word)
+            fits = {x["condition"] for x in out.get("row_conditions") or []
+                    if len(key_of(word)) >= 6 and key_of(word) in key_of(x["source"])}
+            full = fits.pop() if len(fits) == 1 else None
+            if full:
+                hint = (f"; the looked-up row has an exception to be named \"{full}\" (facts.holds: the case is that; "
+                        "facts.not_holds: it is not)")
+            return refuse(f"the case states \"{word}\" and no rule that was applied reads it" + hint,
+                          "" if full else word)
     if facts.get("combine_extra") and not facts.get("combine"):
         return refuse("the case asks for the addition to the heaviest standard and states no combination")
     unused = [{"fact": "not_holds", "value": w} for w in facts.get("not_holds", [])
