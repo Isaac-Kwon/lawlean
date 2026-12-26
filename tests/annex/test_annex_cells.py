@@ -445,3 +445,58 @@ def test_a_first_row_that_asks_a_thing_is_not_a_header_and_numbered_rows_are_key
     assert _asked_pair(["납입자본금", "5천만원 이상"]) and not _asked_pair(["구분", "6급 이하"])
     cells = [{"c": 0, "role": "key", "literal": f"{n}. 항목"} for n in (1, 2, 3)]
     assert _numbered_keys(cells) and not _numbered_keys(cells[1:2])
+
+
+def test_a_row_without_a_key_takes_one_only_where_the_source_shows_that_it_goes_on():
+    from lawlean.annex import context
+
+    def cell(r, c, text, key):
+        return {"r": r, "c": c, "role": "value", "literal": text, "row_key": list(key)}
+
+    rows = [["1. 설비공사", "나. 송전공사", "10"], ["", "다. 변전공사", "20"], ["", "가. 도로공사", "30"],
+            ["", "나. 철도공사", "40"]]
+    part = {"block": 0, "section": None,
+            "cells": [cell(0, 2, "10", ["1. 설비공사"])] + [cell(r, 2, rows[r][2], []) for r in (1, 2, 3)]}
+    context.continued_rows([part], [{"rows": rows, "anchor": [[True] * 3 for _ in rows]}])
+    first, gone_on, restart, after = part["cells"]
+    assert gone_on["row_key"] == ["1. 설비공사"] and gone_on["continued_by"] == "series"
+    assert restart["row_key"] == [] and restart["context_missing"] == ["row_key_above"]   # the list starts again
+    assert after["row_key"] == []                               # and what follows it is not attached by position
+    assert first["context_missing"] == gone_on["context_missing"] == ["row_runs_on"]
+
+
+def test_a_merged_first_cell_and_a_chapter_code_show_which_row_a_row_belongs_to():
+    from lawlean.annex import context
+    rows = [["16", "", "a"], ["", "16.03", "b"], ["", "x", "c"], ["2. 단지", "x", "d"]]
+    anchor = [[True] * 3, [True] * 3, [True] * 3, [True, False, True]]
+    keys = [["16"], [], [], ["2. 단지"]]
+    part = {"block": 0, "section": None,
+            "cells": [{"r": r, "c": 2, "role": "value", "literal": rows[r][2], "row_key": k} for r, k in enumerate(keys)]}
+    context.continued_rows([part], [{"rows": rows, "anchor": anchor}])
+    assert [c.get("continued_by") for c in part["cells"]] == [None, "chapter_code", "merged_cell", None]
+    assert part["cells"][2]["row_key"] == ["2. 단지"]
+
+
+def test_a_column_headed_as_a_condition_gives_the_value_its_condition():
+    from lawlean.annex.tables import _condition_column
+
+    def cell(c, head, text, value=None):
+        return {"r": 3, "c": c, "role": "value", "literal": text, "columns": [head], **({"value": value} if value else {})}
+
+    rate = {"type": "rate", "value": "70", "unit": "%", "condition": "4년분부터 9년분까지"}
+    part = {"cells": [cell(1, "감면율", "100분의 70", rate), cell(2, "감면기간", "2029년까지인 건")]}
+    _condition_column(part)
+    assert part["cells"][0]["value"]["condition"] == "4년분부터 9년분까지; 2029년까지인 건"
+    part = {"cells": [cell(1, "정원", "8명", {"type": "quantity", "value": "8"}), cell(2, "평가기간", "2026년까지")]}
+    _condition_column(part)
+    assert "condition" not in part["cells"][0]["value"]
+
+
+def test_an_amount_with_another_one_for_persons_in_brackets_is_one_value_per_case():
+    got = cells.for_persons("3,000 (법인이 아닌 자의 경우 1,500)", "만원", "과태료 금액")
+    assert [(c["case"], c["result"]["value"]) for c in got["cases"]] == [("그 밖의 경우", "30000000"),
+                                                                        ("법인이 아닌 자", "15000000")]
+    assert cells.for_persons("1,500 (임직원인 경우 600)", "만원", "")["cases"][1]["case"] == "임직원"
+    assert cells.for_persons("3,000 (법인이 아닌 자의 경우 1,500)", None, "") is None      # no unit for a bare figure
+    assert cells.for_persons("5억원 (용제정제업자 1억원)", None, "") is None
+    assert cells.for_persons("100 (개인용 컴퓨터 4대 이상)", "만원", "") is None

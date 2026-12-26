@@ -108,6 +108,26 @@ numbered table title that ends the cell of the annex heading ("1. … 기준표"
 `python tests/annex/lookup.py check annex_tables.jsonl tests/annex/lookup_questions.json` repeats the lookup test:
 questions written from source text, answered through row and column keys.
 
+**A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
+individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
+
+**Rows with no key.** A value row with no key under a keyed one (a table broken over pages, a row that goes on under
+a numbered one) takes a key only where the source shows which row it goes on from; its cells then say
+`row_key_from: the_row_it_continues`, and `continued_by` names the evidence:
+
+- `merged_cell`: the first cell of the row is merged with a keyed row (not used in a drawing or form);
+- `series`: the row's numbering (가. 나., 1. 2., circled, "3호", a code "01-02" or of four digits) goes on from a row
+  that belongs to the keyed one, in the same column; a list that starts again shows nothing;
+- `announced`: the keyed row announces "다음 각 목" and the list starts in the next row;
+- `chapter_code`: the row's tariff code begins with the chapter number that is the key.
+
+Position alone is never evidence. Otherwise the row's cells say `row_key_above` in `context_missing`, and the keyed
+row above, which may hold only the first part, says `row_runs_on`. The calculator has to refuse on both.
+
+**Condition columns.** A column of words headed as a condition of the amount beside it (이행·감면·지급·적용·부과 조건, 감면·
+적용·면제 기간, 위반 … 기간) is carried as the value's `condition`, after a limit the value states itself. Other columns
+of periods and times (an evaluation period, the time of a training) are left as columns.
+
 ## Typed cells
 
 A source table is cut into parts as above. Each part has header
@@ -451,6 +471,14 @@ alone (that list is in `rules_lost`). There only attached grounds, figures and a
 (`flag_pattern`), because on annexes the check was not tuned on such flags were standard wording. A scope that names
 items ("제2호의 개별기준") is recorded; the calculator applies the rule only to the rows under them (*Scopes that name
 items*).
+
+**Spellings and exceptions.** "Several violations" is also read when written with a count ("2개 이상") or as
+"동시에 둘 이상의 위반행위가 있는 경우". A sentence that only says which sanction is named in place of a named one
+("견책을 감경하는 경우에는 경고로 감경하고 …") is a `replacement` that may be given, with its ceiling on a raised suspension
+as a `cap`. A listed ground that ends in a proviso saying which record of the person does not count ("… 경력은
+제외한다") is a ground; its quoted text keeps the proviso. A proviso that excepts persons, items or cases is a rule of
+its own and leaves the rule `partial`. A waiver the authority may give ("면제하거나 … 할 수 있다") is never recorded as a
+`must` exclusion.
 
 ## Limits
 
@@ -957,6 +985,10 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
+- a row the words fit is marked `row_key_above`: the refusal names the key above and quotes the row;
+- a row the words fit is marked `row_runs_on`: the row found by its key may be only the first part of its item, and the
+  refusal lists the rows that follow. A query has no word for a row beyond its key (a row word starts a label of the
+  key), so no exception is made for a query that fits the first part;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
 - a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
