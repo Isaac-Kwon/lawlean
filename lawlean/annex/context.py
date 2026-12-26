@@ -309,6 +309,34 @@ def _continued(r: int, k: int, block: dict, keys: list[str], grounded: set[int])
     return None
 
 
+# numbers a row may stand under as an item of its own, beside those of a series: a bare figure, a grade "7급"
+ITEM_NUMBERS = tuple(pattern for pattern, _ in SERIES) + (re.compile(r"^(\d{1,3})$"), re.compile(r"^(\d{1,2})급(?!\S)"),
+                                                        re.compile(r"^(\d{3})\. (?!\d)"))
+
+
+def _begins_an_item(r: int, k: int, block: dict) -> bool:
+    """Row r begins an item of its own: its first cell has the next number after that of the nearest row above numbered
+    the same way in that column, and that row's cell holds one number only. A list inside a cell, carried on in the next
+    row, is no new item."""
+    rows = block["rows"]
+    j = next((j for j, x in enumerate(rows[r]) if x.strip()), None)
+    if j is None:
+        return False
+    text = _one_line(rows[r][j])
+    for style, pattern in enumerate(ITEM_NUMBERS):
+        if not (m := pattern.match(text)):
+            continue
+        number = SERIES[style][1] if style < len(SERIES) else int
+        mine = number(m[1])
+        for q in range(r - 1, -1, -1):
+            other = _one_line(rows[q][j])
+            if other != text and (found := pattern.match(other)):
+                one = style >= len(SERIES) or _ends_at(other, style) == number(found[1])
+                return one and number(found[1]) == mine - 1
+        return False
+    return False
+
+
 def _merged_with(r: int, block: dict, keyed: dict[int, list[str]]) -> list[str] | None:
     """The keys of the keyed row the first cell of row r is merged with, over one border or several."""
     rows, anchor = block["rows"], block["anchor"]
@@ -369,6 +397,9 @@ def continued_rows(parts: list[dict], blocks: list[dict]) -> None:
                 continue
             for c in rows[r]:
                 add_missing(c, "row_key_above")
+            if _begins_an_item(r, k, block):
+                grounded = set()                    # the rows above are complete; what follows belongs to this one
+                continue
             for q in grounded:
                 for c in rows[q]:
                     add_missing(c, "row_runs_on")

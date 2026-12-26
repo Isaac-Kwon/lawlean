@@ -528,3 +528,16 @@ def test_a_row_gets_the_label_of_the_first_column_back_where_no_line_parts_it():
              {"r": 1, "c": 2, "role": "value", "row_key": ["나. 중"]}]
     context.parent_labels([{"block": 0, "section": None, "cells": cells}], [block])
     assert cells[1]["row_key"] == ["5. 위탁", "나. 중"] and cells[1]["parent_from"] == "open_border"
+
+
+def test_a_row_is_complete_where_the_row_after_it_begins_the_next_item():
+    from lawlean.annex import context
+    rows = [["", "가. 소", "1명"], ["", "나. 중", "2명"], ["", "다. 대", "3명"]]
+    cells = [{"r": r, "c": 2, "role": "value", "row_key": ["가. 소"] if not r else []} for r in range(3)]
+    context.continued_rows([{"block": 0, "section": None, "cells": cells[:1] + cells[2:]}],
+                           [{"rows": [rows[0], rows[0], rows[2]], "anchor": [[True] * 3] * 3}])
+    assert "row_runs_on" in cells[0]["context_missing"]                  # "다." after "가.": something may be between
+    cells = [{"r": 0, "c": 2, "role": "value", "row_key": ["나. 중"]}, {"r": 1, "c": 2, "role": "value", "row_key": []}]
+    context.continued_rows([{"block": 0, "section": None, "cells": cells}],
+                           [{"rows": rows[1:], "anchor": [[True] * 3] * 2}])
+    assert "context_missing" not in cells[0] and cells[1]["context_missing"] == ["row_key_above"]
