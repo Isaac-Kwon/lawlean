@@ -367,3 +367,5 @@ def test_a_provision_that_takes_over_another_has_its_maximum():
     assert ceilings.suspension_maxima(st, DECREE, "법 제31조제1항")["value"] == "6"
     assert ceilings.suspension_maxima(st, DECREE, "법 제32조제1항")["reason_code"] == "no_maximum"
     assert ceilings.suspension_maxima(st, DECREE, "법 제33조제1항")["reason_code"] == "no_limit"
+    for both in ("법 제33조제1항 및 제30조제1항", "법 제30조제1항 및 제33조제1항"):       # one limit, one without: not "none"
+        assert ceilings.suspension_maxima(st, DECREE, both)["reason_code"] == "no_maximum"

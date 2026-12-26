@@ -617,8 +617,16 @@ def suspension_maxima(st: Statutes, annex_law: str, text: str) -> dict:
                        "effective": st.laws[x].get("effective")} for x in laws]
         row["doubts"] = date_doubts(st.laws[annex_law], [st.laws[x] for x in laws])
         found: list[dict] = []
+        bare: list[Unresolved] = []
         for _, uid, portion in got:
-            found += [{**c, "provision": uid} for c in _granted(st, uid, portion)]
+            try:
+                found += [{**c, "provision": uid} for c in _granted(st, uid, portion)]
+            except Unresolved as e:
+                if e.code != "no_limit":
+                    raise
+                bare.append(e)
+        if bare:            # "no maximum" only when no cited provision states one; else the row is not read
+            raise bare[0] if not found else Unresolved("no_maximum", "some cited provisions state one and some none")
     except Unresolved as e:
         row.update(reason=str(e), reason_code=e.code)
         return row
