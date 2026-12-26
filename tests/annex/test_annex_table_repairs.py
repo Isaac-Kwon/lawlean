@@ -124,3 +124,14 @@ def test_a_bracket_rate_keeps_the_words_that_say_what_it_is_taken_on():
     assert bands(_fee("※ 비율은 협의하여 정한다.")) == {("unknown", None)}
     years = tables.type_annex([plain(("재직기간", "지급률"), ("5년 이하", "15%"), ("5년 초과", "13%"))])
     assert not any("band" in c for c in cells(years))                       # years are not a bracket of an amount
+
+
+def test_a_clause_after_the_last_table_is_a_general_rule_and_other_text_is_kept():
+    typed = tables.type_annex([plain(("구분", "금액"), ("가", "1만원")),
+                              {"t": "p", "text": "산정된 금액의 2분의 1 범위에서 늘리거나 줄일 수 있다. 총액은 3억원을 초과할 수 없다."},
+                              {"t": "p", "text": "서식은 별지와 같다."}])
+    (rule,) = typed["general_rules"]
+    assert rule["unheaded"] and rule["block"] == 1 and rule["after_table"] == 0
+    assert [x["text"] for x in typed["other_text"]] == ["서식은 별지와 같다."]
+    got = tables.summary_of(typed)
+    assert got["clauses_without_heading"] == 1 and got["texts_unassigned"] == 1

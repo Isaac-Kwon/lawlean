@@ -973,11 +973,23 @@ def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]
             c["band"] = {"basis": got[0], "words": got[1]} if got else {"basis": "unknown", "words": None}
 
 
+# a sentence that says how the amounts or measures of the tables are changed or bounded, wherever it stands
+RE_LIMIT = re.compile(r"초과할\s?수\s?없|넘을\s?수\s?없|넘지\s?(?:못|아니)|초과(?:하는|한)\s?경우.{0,40}?로\s?한다")
+RE_SENTENCE = re.compile(r"(?:다|함|음)\.|(?:한다|없다|있다)$")
+
+
+def _is_clause(s: str) -> bool:
+    return bool(RE_SENTENCE.search(s) and (tags_of(s) or RE_LIMIT.search(s)))
+
+
 def type_annex(blocks: list[dict]) -> dict:
-    """{"tables": [...], "general_rules": [...], "notes": [...]} of one annex."""
+    """{"tables": [...], "general_rules": [...], "notes": [...], "other_text": [...] if any} of one annex. Text outside the
+    tables' cells stands under 일반기준 or 비고; a sentence elsewhere that changes or bounds the amounts is a general rule
+    too (`unheaded`); the rest is kept in `other_text` with its place, so none is dropped silently."""
     parts: list[dict] = []
     general: list[dict] = []
     notes: list[dict] = []
+    other: list[dict] = []
     mode = None                                    # None | "general" | "note"
     unit: tuple[str, str] | None = None
     unit_age = 0
@@ -1012,6 +1024,10 @@ def type_annex(blocks: list[dict]) -> dict:
                 mode = None
         elif mode == "note":
             notes.append(dict(entry, after_table=len(parts) - 1 if parts else None))
+        elif _is_clause(s):
+            general.append(dict(entry, after_table=len(parts) - 1 if parts else None, unheaded=True))
+        else:
+            other.append(dict(entry, after_table=len(parts) - 1 if parts else None))
 
     for b, block in enumerate(blocks):
         if block["t"] == "p":
@@ -1095,7 +1111,12 @@ def type_annex(blocks: list[dict]) -> dict:
         unit = None
         carried = header
     _mark_bands(parts, after, [x["text"] for x in general + notes])
-    return {"tables": parts, "general_rules": general, "notes": notes}
+    named = [" ".join(p["section"].split()) for p in parts if p["section"]]       # a title that names a table is its
+    other = [x for x in other if not any(n.endswith(" ".join(x["text"].split())) for n in named)]
+    if not parts:                       # no table to apply a clause to: the text is kept, not handed on as a rule
+        other += [x for x in general if x.get("unheaded")]
+        general = [x for x in general if not x.get("unheaded")]
+    return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {})}
 
 
 def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
@@ -1158,4 +1179,6 @@ def summary_of(typed: dict) -> dict:
     cells = [c for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
     conditions = sum(1 for t in typed["tables"] for c in t["cells"] if c["value"] and c["value"]["type"] == "range")
     return {"tables": len(typed["tables"]), "value_cells": len(cells), "typed_value_cells": sum(c["value"] is not None
-            for c in cells), "range_cells": conditions}
+            for c in cells), "range_cells": conditions,
+            "clauses_without_heading": sum(bool(x.get("unheaded")) for x in typed.get("general_rules", [])),
+            "texts_unassigned": len(typed.get("other_text", []))}
