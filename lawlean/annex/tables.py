@@ -1304,6 +1304,33 @@ def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
     return dict(v, condition=m["cond"].strip())
 
 
+# a heading that says its column holds a condition of the amount beside it; a period or a time of any other kind
+# (of an assessment, of a training, a time limit that is itself the value) is left as the column it is
+RE_CONDITION_HEAD = re.compile(r"(?:(?:이행|감면|지급|적용|부과)조건|(?:감면|적용|면제)기간|위반[^/]{0,12}기간(?:또는위반횟수)?)$")
+AMOUNTS = ("money", "rate", "suspension", "duration", "quantity", "action", "number")
+
+
+def _condition_column(part: dict) -> None:
+    """A column of words under such a heading states when the value of its row holds: the value keeps it in
+    `condition`. Nothing is taken where a row has two such cells that differ."""
+    said: dict[int, set] = {}
+    for c in part["cells"]:
+        head = (c.get("columns") or [""])[-1].replace(" ", "")
+        text = " ".join(c.get("literal", "").split())
+        if c["role"] == "value" and not c.get("value") and len(text) > 1 and RE_CONDITION_HEAD.search(head):
+            for r in range(c["r"], c["r"] + c.get("rs", 1)):
+                said.setdefault(r, set()).add(text)
+    for c in part["cells"]:
+        v = c.get("value")
+        if c["role"] != "value" or not v or v["type"] not in AMOUNTS:
+            continue
+        found = [said.get(r, set()) for r in range(c["r"], c["r"] + c.get("rs", 1))]
+        texts = set().union(*found)
+        if len(texts) == 1 and all(found):              # a merged value is conditioned only where every row says it
+            # a limit the value states itself ("4년분부터 9년분까지") stays beside what the column says
+            c["value"] = dict(v, condition="; ".join(x for x in (v.get("condition"), texts.pop()) if x))
+
+
 def _state_conditions(part: dict) -> None:
     """A value that holds under a condition names it among its column words too, where a reader of the row sees it.
     Where the cells of one row state the steps of one quantity ("1개월 이하인 경우", "3개월 이하인 경우", "6개월 초과인
@@ -1619,6 +1646,7 @@ def type_annex(blocks: list[dict]) -> dict:
                 part["section"] = None
                 _restore_context(part, block)
                 _band_row(part)
+                _condition_column(part)
                 _state_conditions(part)
                 sections = {i: " ".join(x for x in (title, at_row.get(i, section)) if x) or None for i in run}
                 for piece in _by_section(part, sections):
@@ -1691,6 +1719,7 @@ def type_annex(blocks: list[dict]) -> dict:
         flush()
         unit = None
         carried = header
+    context.continued_rows(parts, blocks)
     _mark_bands(parts, after, [x["text"] for x in general + notes])
     named = [" ".join(p["section"].split()) for p in parts if p["section"]]       # a title that names a table is its
     other = [x for x in other if not any(n.endswith(" ".join(x["text"].split())) for n in named)]
