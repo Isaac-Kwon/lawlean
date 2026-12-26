@@ -1123,7 +1123,8 @@ def _raise_when_no_steps(m):
 @clause(r"(?:이 (?:기준|표)에 )?명시되지 (?:아니한|않은) (?:사항|위반 ?행위)[^.]{0,70}?(?:가장 )?(?:유사한|비슷한) (?:사항|위반 ?행위)"
         r"[^.]{0,30}?(?:에 따라|에 준하여) 처분한다")
 def _by_likeness(m):
-    return _rec("reference", ref=m.group(0))
+    like = re.findall(r"(?:이 (?:기준|표) ?중 )?(?:가장 )?(?:유사한|비슷한) (?:사항|위반 ?행위)", m[0])[-1]
+    return _rec("reference", scope="not named in the standards", ref=like)
 
 
 # ---- a sanction set for a numbered violation. The sentence is held: the segment stays partial for a reader that does
@@ -1586,7 +1587,12 @@ def _delegated(m):
         r"(?:(?!다만|수 있|하며)[^.()]){0,40}?(?:기간|일수)"
         r"(?:\((?:그 (?:기간|일수)을 )?[^()]{0,6}?(?:늘|줄|가중|감경)[^()]{0,60}?(?:기간|일수)(?:을 말한다|를 말한다)?\))?을 말(?:한다|하며)")
 def _which_period(m):
-    return _rec("reference", ref=m.group(0))
+    # `ref` is the source the period is taken from, `scope` the term being said: never the whole sentence
+    said = re.match(r"(?P<term>.*?(?:기간|일수))[”\"]?(?:은|는|이란) (?P<source>.*)(?:에 따(?:라|른)|로 정하는) ",
+                    re.sub(r"\([^()]*\)", "", m[0]))
+    if not said:
+        return None
+    return _rec("reference", scope=said["term"].lstrip("“\""), ref=re.sub(r"^.*(?:고려하여|이후) |으$", "", said["source"]))
 
 
 _ACT = (r"(?P<ref>(?:법|영) 제\d+조(?:의\d+)?(?:(?:의)?제\d+항)?(?:제\d+호)?(?:부터 제\d+항까지| 및 제\d+항| 및 같은 조 제\d+항)?"
@@ -1728,7 +1734,7 @@ def _put_instead(m):
 
 @clause(r"(?:[가-힣ㆍ]{2,20}(?:은|는) )?[가-힣]목에 따라 (?:그 )?처분을 (?:가중하거나 감경|감경하거나 가중|가중 또는 감경|감경 또는 가중)(?:할 때|하는 경우)에는 다음의 구분에 따른다")
 def _by_kind_below(m):
-    return _rec("reference", ref=m.group(0))
+    return _rec("reference", ref="다음의 구분")
 
 
 # the period of the table named twice: "… 제한기간의 2분의 1의 범위에서 입찰참가자격 제한기간을 늘릴 수 있다"

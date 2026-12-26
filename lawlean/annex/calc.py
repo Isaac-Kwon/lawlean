@@ -142,9 +142,15 @@ def _lost_label(tb: dict, c: dict) -> str:
     return str(max(above, key=lambda x: x["r"])["row_key"][0]) if above else ""
 
 
+def _above(tb: dict, c: dict) -> str:
+    """The label above a row that has lost one, as a message names it: nothing where there is none."""
+    got = _lost_label(tb, c)
+    return f" (above it: \"{got[:120]}\")" if got.strip() else ""
+
+
 def _parent_doubts(record: dict, rows: list) -> list:
-    return [f"the row may stand under a label of the first column that it has lost (above it: "
-            f"\"{_lost_label(r[2].tb, r[2].cell)[:80]}\"): given because no other row of the annex has its key"
+    return [f"the row may stand under a label of the first column that it has lost{_above(r[2].tb, r[2].cell)}: given "
+            "because no other row of the annex has its key"
             for r in rows if isinstance(r[2], Doubts) and "parent_label" in (r[2].cell.get("context_missing") or [])]
 
 
@@ -176,8 +182,8 @@ def _unproven_row(record: dict, tb: dict, c: dict) -> str:
     if "row_key_above" not in marks and "row_runs_on" not in marks:
         if _alone(record, c):
             return ""
-        return (f"the row has lost a label of the first column (above it: \"{_lost_label(tb, c)[:120]}\"), and another "
-                f"row has its key: which of them is asked is not shown; the row says \"{_row_of(tb, c['r'])}\"")
+        return (f"the row has lost a label of the first column{_above(tb, c)}, and another row has its key: which of "
+                f"them is asked is not shown; the row says \"{_row_of(tb, c['r'])}\"")
     if "row_key_above" in marks:
         above = ""
         for n in range(at, -1, -1):
@@ -214,9 +220,12 @@ def _cell_doubts(tb: dict, c: dict) -> list:
     out = list(tb.get("doubt") or [])
     # `context_hint` is raised on cells that lost nothing about as often as not: a doubt, never a refusal
     if "column" in (c.get("context_hint") or []):
-        out.append("the table has several value columns and the column of this value has no name")
+        out.append("the column of this value has no name in the table")
     if c.get("section_unsure"):
         out.append("a note stands between the title of the section and this value: the title may not reach it")
+    if c.get("joined_by") == "printed_once":
+        out.append(f"the amount is printed once for a group of {c.get('rs', 1)} numbered rows and read for "
+                   "every row of the group")
     for key, what in (("row_key_from", "row"), ("column_from", "column")):
         if c.get(key):
             out.append(f"the {what} key of the value was taken from {str(c[key]).replace('_', ' ')}")

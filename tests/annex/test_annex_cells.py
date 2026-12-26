@@ -541,3 +541,36 @@ def test_a_row_is_complete_where_the_row_after_it_begins_the_next_item():
     context.continued_rows([{"block": 0, "section": None, "cells": cells}],
                            [{"rows": rows[1:], "anchor": [[True] * 3] * 2}])
     assert "context_missing" not in cells[0] and cells[1]["context_missing"] == ["row_key_above"]
+
+
+def test_an_amount_printed_once_covers_the_numbered_rows_where_lines_fall_only_between_amounts():
+    from lawlean.annex.tables import printed_once, type_annex
+    rows = [["범칙행위", "범칙금액"], ["1. 가 행위", "5만원"], ["2. 나 행위", "3만원"], ["3. 다 행위", ""],
+            ["4. 라 행위", "2만원"]]
+    block = {"t": "tbl", "rows": rows, "anchor": [[True] * 2 for _ in rows], "open_top": [[3, 0], [3, 1]]}
+    assert printed_once(block) == [([2, 3], 1)]
+    cell = next(c for p in type_annex([block])["tables"] for c in p["cells"] if c["r"] == 2 and c["c"] == 1)
+    assert cell["joined_by"] == "printed_once" and cell["covers_rows"] == [2, 3] and cell["rs"] == 2
+    assert printed_once(dict(block, open_top=[[3, 1]])) == []       # a line between the two rows in another column
+    assert printed_once(dict(block, open_top=[[2, 0], [2, 1], [3, 0], [3, 1], [4, 0], [4, 1]])) == []
+    other = [list(x) for x in rows]
+    other[3][0] = "라목의 행위"                                       # not the next number
+    assert printed_once(dict(block, rows=other)) == []
+    other = [list(x) for x in rows]
+    other[4][1] = "3만원"                                            # a line where the amount does not change
+    assert printed_once(dict(block, rows=other)) == []
+
+
+def test_a_row_that_only_heads_numbered_rows_is_not_said_to_have_no_amount():
+    from lawlean.annex import context
+    assert context.heads_rows_below([["하. 신고를 위반한 경우", ""], ["1) 처음", "1만원"]], 0)
+    assert not context.heads_rows_below([["4. 가 5. 나", ""], ["1. 다", "1만원"]], 0)
+    assert not context.heads_rows_below([["1) 처음", ""], ["2) 다음", "1만원"]], 0)
+
+
+def test_a_value_of_a_table_with_no_header_says_that_its_column_is_unnamed():
+    from lawlean.annex.tables import type_annex
+    rows = [["구명부환", "670원"], ["구명줄발사기", "6,450원"]]
+    block = {"t": "tbl", "rows": rows, "anchor": [[True] * 2 for _ in rows]}
+    cells = [c for p in type_annex([block])["tables"] for c in p["cells"] if c["role"] == "value"]
+    assert cells and all("column" in c["context_hint"] for c in cells)

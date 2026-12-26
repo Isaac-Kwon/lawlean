@@ -117,6 +117,15 @@ keyed from the second column only gets the label of the first column back on the
 numbering (`parent_from`); otherwise it says `parent_label` in `context_missing`. An untyped size ("38×13") has
 `kind: size`.
 
+**An amount printed once for numbered rows.** In a table that draws lines only where the amount changes (from the first
+amount of the column down, the lines part two or more groups, each with one amount in its first row, neighbours
+differing, and no line inside a group in any column), a group whose rows are numbered on from the row with the amount
+is read with it as one merged cell; its value says `joined_by: printed_once` and `covers_rows`.
+
+A row that only heads rows numbered afresh under it, with no amount of its own, gets no `not_printed` value. A value
+of a table with no header at all has `context_hint: ["column"]`. A row that begins an item of its own after a keyed
+row does not put `row_runs_on` on that row.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 
@@ -496,6 +505,11 @@ period than its words, or the sentence counts no earlier violations; a reference
 by "…에도 불구하고". The standard 차수 sentence ("…의 다음 차수로 한다") keeps no conditions: its cases are what
 `next` and `window_item` mean. A "limit" that only repeats the share ("2분의 1 범위에서") is no separate ceiling, and
 "각 처분기준을 합산한 기간을 넘지 않는 범위에서" is a `cap` record of the sum.
+A share said as a ceiling ("그 합은 100분의 75의 범위를 초과할 수 없다") is no share to reduce or raise by. A period that says
+which years or how long ("4년분", "1년간 적용"), or that a period is set to ("180일로 한다"), is no amount of change.
+An exclusion needs excluding words outside brackets: "…에만 …한다" says when a rule applies. What a bracket leaves out
+of an offence count is an exception (`unless`) of the `repeat_window` record. A pattern `reference` record names the
+source (`ref`) and the term (`scope`), not its whole sentence.
 
 ## Limits
 
@@ -998,6 +1012,16 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   case with earlier violations; the query gives the earlier ones as they count.
 - A sentence that names a share ("2분의 1", "100분의 50") which no rule read from it holds refuses an answer that
   applies another rule of that sentence, whatever its wording.
+
+**Items named or chosen by the looked-up row.** An exception that names an item of the annex ("제2호파목의 위반행위는
+제외한다") is decided by the item of the looked-up row, as an item-limited rule is; where that item is not known it
+stays open. Under a lead sentence that says "다음의 구분에 따라", an item for one kind of sanction ("영업정지처분의
+경우", "등록취소의 경우") is chosen by the word of the row's sanction: applied where every cell states one of the
+kinds, left out where every cell states a sanction of another family, open otherwise. Such a lead on a mild or special
+ground, itself not read, is read by its items only where `facts.reduce` is true, every item under it is read in full
+and the lead names no items of the table. An item under a lead about several violations applies only where they are
+combined, and under "각각의 처분기준이 다른 경우" only where the standards differ. A value read from an amount printed
+once for numbered rows (`joined_by: printed_once`) says so in a doubt.
 
 #### When it refuses
 

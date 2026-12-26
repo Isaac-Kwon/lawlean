@@ -337,6 +337,37 @@ def _begins_an_item(r: int, k: int, block: dict) -> bool:
     return False
 
 
+def numbered_on(cells: list[str]) -> bool:
+    """Do the cells start with numbers of one style, each the next after the one before ("2. …", "3. …", "4. …")."""
+    cells = [_one_line(x) for x in cells]
+    for style, pattern in enumerate(ITEM_NUMBERS):
+        if not (m := pattern.match(cells[0])):
+            continue
+        number = SERIES[style][1] if style < len(SERIES) else int
+        last, before = number(m[1]), cells[0]
+        for cell in cells[1:]:
+            n = pattern.match(cell)
+            if cell == before or not n \
+                    or number(n[1]) != (_ends_at(before, style) if style < len(SERIES) else last) + 1:
+                break
+            last, before = number(n[1]), cell
+        else:
+            return True
+    return False
+
+
+def heads_rows_below(rows: list[list[str]], r: int) -> bool:
+    """Does the next row start a list of its own under row r: it begins at the first number of a series that the label
+    of row r does not use ("하. … 위반한 경우" over "1) …"; not "… 5. …" over "1. …")."""
+    j = next((j for j, x in enumerate(rows[r]) if x.strip()), None)
+    if j is None or r + 1 >= len(rows):
+        return False
+    label, below = _one_line(rows[r][j]), _one_line(rows[r + 1][j])
+    if not (n := _leading(below)) or n[1] != (1 if SERIES[n[0]][1] is int else 0):
+        return False
+    return not SERIES[n[0]][0].search(label)
+
+
 def _merged_with(r: int, block: dict, keyed: dict[int, list[str]]) -> list[str] | None:
     """The keys of the keyed row the first cell of row r is merged with, over one border or several."""
     rows, anchor = block["rows"], block["anchor"]

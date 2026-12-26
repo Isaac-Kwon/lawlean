@@ -371,7 +371,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         p = {"what": what, "of": of["of"] if of else ""}
         if m := re.search(r"(?:에는|경우,?) (?P<g>[^,.]{1,30}?)(?:을|를) 사유로 (?:한 )?감경(?:을)? ?(?:받|할) 수 ?없", quote):
             p = {"what": "no reduction on one ground", "ground": m["g"]}     # other grounds are not barred
-        if not re.search(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|한정|에만|해서만", quote):
+        # "…에만 …한다" says when a rule applies, not when it does not; a bracketed "(…는 제외한다)" is not the clause
+        if not _excluding(quote, text):
             why = "no words that exclude"
     elif kind == "reference":
         rest = _DEROGATION.sub(" ", quote)
@@ -523,6 +524,38 @@ _OF_THE_STEP = re.compile(r"에 따(?:라|른) [^.()]{0,30}?(?:처분|부과)[�
                           r"둘 이상 있었던 경우(?:에는(?: 높은 차수를 말한다)?)?$")
 
 
+_EXCLUDING = re.compile(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|그렇지|그러하지")
+
+
+def _in_aside(quote: str, text: str) -> bool:
+    """`quote` stands inside brackets in its sentence."""
+    words = _no_asides(quote).strip(" .,")
+    return quote in text and (not words or words not in _no_asides(text))
+
+
+def _excluding(quote: str, text: str) -> bool:
+    return not _in_aside(quote, text) and bool(_EXCLUDING.search(_no_asides(quote)))
+
+
+def _into_the_count(records: list[dict], text: str) -> list[dict]:
+    """"위반행위(X는 제외한다)의 횟수에 따른 … 적용한다": what such brackets leave out is left out of the count, so it is an
+    exception of that rule. Without such a rule the exclusion record stays, marked as not read."""
+    left_out = [b for b in re.findall(r"\((?:[^()]|\([^()]*\))*\)|\[[^\[\]]*\]", text) if "제외" in b]
+    counts = [r for r in records if r["kind"] == "repeat_window"]
+    out = []
+    for r in records:
+        said = r["conditions"]
+        if counts and said and r["kind"] == "exclusion" and r["params"].get("what") == "excluded" \
+                and not _excluding(r["quote"], text) \
+                and all(any(c["text"] in b for b in left_out) for c in said):
+            for c in counts:
+                have = {x["text"] for x in c.get("unless") or []}
+                c["unless"] = [*(c.get("unless") or []), *(x for x in said if x["text"] not in have)]
+            continue
+        out.append(r)
+    return out
+
+
 def _predicates(text: str, quote: str) -> list[str]:
     """"may"/"must" of every predicate from the start of `quote` to the first one at or after its end."""
     bare, words = _no_asides(text), _no_asides(quote).strip(" .,")
@@ -550,11 +583,22 @@ def _is_ceiling(share: str, text: str) -> bool:
     return bool(at) and all(_BANNED.match(text, b) or _SUM_BEFORE.search(text[:a]) for a, b in at)
 
 
+_OF_THE_SUM = re.compile(r"(?:합산한|합한|더한) ?(?:기간|금액)의 ?$")
+
+
+def _of_the_sum(share: str, text: str) -> bool:
+    """"각각의 처분기준을 합산한 기간의 2분의 1까지": a share of the sum, which a share of the standard does not say."""
+    at = [m.start() for m in _FRACTION.finditer(text) if _fraction_text(m[0]) == share]
+    return bool(at) and all(_OF_THE_SUM.search(text[:a]) for a in at)
+
+
 def _misread(rec: dict, text: str, quote: str) -> tuple[str, str]:
     """(check, detail) when a record says something else than the words of its sentence; ("", "") otherwise."""
     kind, p = rec["kind"], rec["params"]
     if kind in ("reduction", "aggravation") and (share := p.get("fraction")) and _is_ceiling(share, text):
         return "ceiling", f"{share} is the most it may come to there, not a share it is changed by"
+    if kind in ("reduction", "aggravation") and (share := p.get("fraction")) and _of_the_sum(share, text):
+        return "base", f"{share} is a share of the sum of the standards there, which the record does not say"
     said = _predicates(text, quote)
     waiver = kind == "exclusion" and re.search(r"면제(?:하거나|할 수)", text)
     if said and (kind in _PERMISSIBLE or waiver):
@@ -571,6 +615,15 @@ def _misread(rec: dict, text: str, quote: str) -> tuple[str, str]:
                 after = text[text.find(f) + len(f):] if f in text else ""
                 if re.match(r"(?:씩)?(?:의)? ?(?:(?:기간|금액)(?:의)? ?)?(?:을|를)? ?(?:이상|미만|초과(?!하지))", after):
                     return "bound", f"{f} is a lower or an open bound there, not the amount"
+    if kind in ("reduction", "aggravation") and re.fullmatch(r"\d+ ?(?:년|개월|일)", v := str(p.get("value") or "")):
+        after = [text[m.end():] for m in re.finditer(re.escape(v), text)]
+        if after and all(re.match(r"분|간 ?(?:적용|유효)", a) for a in after):
+            return "bound", f"{v} is which years or how long it applies there, not an amount taken off or added"
+        if after and all(re.match(r"(?:으)?로 (?:한다|하며|하되|정한다)", a) for a in after):
+            return "kind", f"the period is set to {v} there, not changed by it"
+    if kind == "reduction" and (v := str(p.get("value") or "")) \
+            and re.search(re.escape(v) + r"(?:을|를) 제외한 나머지[^.]{0,20}?추가로", text):
+        return "kind", f"{v} is what is not paid again there, not a reduction by it"
     if kind == "repeat_window":
         stated = re.findall(r"(\d+) ?(년|개월)", quote)
         for key, unit in (("years", "년"), ("months", "개월")):
@@ -677,7 +730,7 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
                 extra.update(source=text, quote=quote, _note=[])
                 records.append(extra)
                 mapped.append((extra, quote))
-    records = _without_bare_twins(records)
+    records = _into_the_count(_without_bare_twins(records), text)
     mapped = [(r, q) for r, q in mapped if any(r is x for x in records)]
     _check_numbers(text, mapped)
     rules_lost.item_scope(records, text)

@@ -1597,6 +1597,39 @@ def joined_by_borders(block: dict) -> tuple[dict, list[tuple[int, int]]]:
     return dict(block, rows=new_rows, anchor=new_anchor), found
 
 
+def _money_or_figure(text: str) -> bool:
+    text = text.strip()
+    return bool(RE_GROUP_AMOUNT.match(text)) and ("원" in text or len(re.sub(r"\D", "", text)) >= 2)
+
+
+def printed_once(block: dict) -> list[tuple[list[int], int]]:
+    """(rows, column) of each group whose amount is printed once, at its top, in a table that draws lines only where the
+    amount changes: the group is a run of rows with no drawn line between them; its first row holds the amount and the
+    others are blank and numbered on from it in one label column; and from the first amount of the column to the end of
+    the table the drawn lines part two or more groups, each with one amount in its first row, no two neighbours the same,
+    with no line drawn in any column inside a group."""
+    open_top = {(r, c) for r, c in block.get("open_top") or []}
+    if not open_top:
+        return []
+    rows, anchor = block["rows"], block["anchor"]
+    found = []
+    for j in range(1, len(rows[0])):
+        groups = _open_groups(block, j, open_top)
+        first = next((n for n, g in enumerate(groups) if any(_money_or_figure(rows[r][j]) for r in g)), None)
+        if first is None or len(groups) - first < 2:
+            continue
+        body = groups[first:]
+        tops = [rows[g[0]][j] for g in body]
+        if not all(_money_or_figure(x) for x in tops) \
+                or any(" ".join(a.split()) == " ".join(b.split()) for a, b in zip(tops, tops[1:])) \
+                or any(anchor[r][j] and rows[r][j].strip() for g in body for r in g[1:]) \
+                or any(anchor[r][c] and (r, c) not in open_top for g in body for r in g[1:] for c in range(len(rows[r]))):
+            continue
+        found += [(g, j) for g in body if any(anchor[r][j] for r in g[1:])
+                  and any(context.numbered_on([rows[r][c] for r in g]) for c in range(j))]
+    return found
+
+
 def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
     """A blank cell of a value column that no line parts from the cell above or below, and that nothing joins to an
     amount: the row says that no amount is printed in it, so that no neighbour's amount is taken for it."""
@@ -1619,6 +1652,9 @@ def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
             if c["role"] == "value" and (c.get("value") or {}).get("type") in ("money", "rate"):
                 columns.setdefault(c["c"], c.get("columns") or [])
         for r, key in sorted(keys.items()):
+            if r < len(rows) and not any(rows[r][j].strip() for j in columns if j < len(rows[r])) \
+                    and context.heads_rows_below(rows, r):
+                continue                    # no amount of its own: the rows under it, numbered afresh, have them
             label = " ".join(str(key[-1]).split())
             if RE_SENTENCE.search(label) or any(len(other) > len(key) and other[:len(key)] == key
                                                for other in keys.values()):
@@ -1649,10 +1685,19 @@ def type_annex(blocks: list[dict]) -> dict:
     after: dict[int, list[str]] = {}               # table -> the text between it and the next one
     joined: set[tuple[int, int, int]] = set()      # (block, row, column) of a cell merged because no line parts it
     blocks = list(blocks)
+    once: dict[tuple[int, int, int], list[int]] = {}   # the same, for an amount printed once for numbered rows
     for n, block in enumerate(blocks):
         if block.get("open_top"):
+            groups = printed_once(block)
             blocks[n], found = joined_by_borders(block)
             joined.update((n, r, j) for r, j in found)
+            if groups:
+                rows, anchor = [list(x) for x in blocks[n]["rows"]], [list(x) for x in blocks[n]["anchor"]]
+                for g, j in groups:
+                    for r in g[1:]:
+                        rows[r][j], anchor[r][j] = rows[g[0]][j], False
+                    once[n, g[0], j] = [g[0], g[-1]]
+                blocks[n] = dict(blocks[n], rows=rows, anchor=anchor)
     titles = _nested_titles(blocks)
     earlier: list = []                             # (header, layout) of the runs of the table with headers of their own
 
@@ -1833,9 +1878,18 @@ def type_annex(blocks: list[dict]) -> dict:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":
                 c["joined_by"] = "open_border"
+            elif (part["block"], c["r"], c["c"]) in once and c["role"] == "value":
+                c.update(joined_by="printed_once", covers_rows=once[part["block"], c["r"], c["c"]])
             elif c["role"] == "value" and not c.get("value") and RE_SIZE.match(c["literal"].strip()):
                 c["kind"] = "size"
     _not_printed(parts, blocks)
+    for part in parts:
+        if part.get("header"):
+            continue                    # no header over this table: nothing says what its values are
+        for c in part["cells"]:
+            if c["role"] == "value" and c.get("value") and c.get("range_as") != "condition" \
+                    and not any(str(x).strip() for x in c.get("columns") or []):
+                context.add_missing(c, "column")
     _mark_bands(parts, after, [x["text"] for x in general + notes])
     named = [" ".join(p["section"].split()) for p in parts if p["section"]]       # a title that names a table is its
     other = [x for x in other if not any(n.endswith(" ".join(x["text"].split())) for n in named)]
