@@ -284,6 +284,26 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A segment read in part whose every unread clause begins with its own case ("지정취소인 경우…") has `unread_when`
   (`text`, `when`), also set on the records read from it; a reader may then refuse only where such a case applies.
   `unparsed` is unchanged.
+- **A sanction set for a numbered violation, or as a multiple of the step before.** Two kinds that a reader may not
+  know. The record is complete (`unparsed` empty) but its segment stays `partial`, so a reader that does not apply the
+  kind keeps refusing; a reader that applies it may treat that clause as read.
+  - `step_sanction`: `count` (the number of the violation), `or_more` (`yes` where "N차 이상"), `years` (the window).
+    Then either `sanction` ("4회 위반인 경우에는 지정 취소한다"), or `use_step` (the standard of that violation is used)
+    with `times` for the sanction named in `times_for` ("영업정지의 경우 … 2배"); a sanction not named there takes the
+    standard of `use_step` as it is.
+  - `step_replacement` ("취소 전 차수의 행정처분이 정지이면 그 처분기준의 2배 이하의 정지로 감경"): `from` (the cancellation),
+    `to` (the suspension), `of_step: previous`, `previous` (what that step has to be), `times`, `mode` (`up_to`: at most
+    `times` x the period of the previous step; `at_least`). Excluded grounds stand in `unless`. To compute: period =
+    `times` x the standard of the violation number one below the case's; if that standard is not a suspension named in
+    `previous`, the rule does not apply.
+- Others added by a share ("가장 무거운 처분기준에 나머지 … 의 각 2분의 1을 합산") are `heaviest` with `aggravation`
+  (`fraction_of: each other standard`) and the `cap` of the sentence, never a sum. "각각의 처분기준의 2분의 1 범위에서"
+  keeps `fraction_of: each standard`: the sentence does not set the heaviest one apart. A model record of a sentence that
+  states a share none of its records holds is partial.
+- `repeat_count_basis` may also say `counted_per` (offences counted for each field), `once_per` (several detections in
+  one day count once), `include_found_later` (earlier violations found after a disposition are counted within that
+  time), `earlier_combined`. `repeat_window` says `counted` where violations count whether or not a disposition
+  followed. A ceiling of each part of a fee is a `cap` with `part_cap` and `each_of` and no `limit`.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
