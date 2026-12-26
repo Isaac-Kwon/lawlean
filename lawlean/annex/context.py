@@ -86,6 +86,10 @@ def name_columns(part: dict, block: dict) -> None:
                 break
 
 
+# "500W 이상 5kW 미만" whose unit nothing reads: a bracket of the row all the same
+RE_WORDED_BRACKET = re.compile(r"^[\d,.]+\s?[^\s\d]{0,6}\s?(?:이상|초과|이하|미만)(?:\s?[\d,.]+\s?[^\s\d]{0,6}\s?(?:이하|미만))?$")
+
+
 def name_keys(part: dict, block: dict) -> None:
     """`row_key_of`, beside `row_key`: what a key that is only a number or a bracket counts or measures, from the
     header over its column. `row_bracket`: the brackets that stand left of the value in its row and are not in the key
@@ -145,6 +149,10 @@ def name_keys(part: dict, block: dict) -> None:
         sole = counted and len(own) == 1 and c.get("range_as") != "condition" and c["c"] not in ends
         said = [b["literal"] for b in own if b is not c and b["literal"] not in keys
                 and (b["c"] < c["c"] or sole) and (not half or c["c"] in half.get(b["c"], ()))]
+        said += [x["literal"] for x in part["cells"]
+                 if x["role"] == "value" and x["r"] == c["r"] and x["c"] < c["c"] and not x.get("value")
+                 and x.get("line") == c.get("line") and RE_WORDED_BRACKET.match(_clean(x["literal"]))
+                 and x["literal"] not in keys and x["literal"] not in said]
         if said:
             c["row_bracket"] = said
 

@@ -182,6 +182,16 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
   that look like two cells run together stay untyped. A price per area written out ("제곱미터당 4,000", and the
   ditto under it) is money with `per`. Amounts listed beside numbered conditions ("1. 승용차 2. 이륜차") are a
   `by_case` value. In a numbered list with a column of names (품명, 명칭), the name is added to the row key.
+- **An amount with its condition.** "… 3개월 이하인 경우 25" (one condition, then the amount) and "100분의 70
+  (4년분부터 9년분까지)" (an amount, then what limits it) are typed with `condition`, and the words are added to
+  `columns`; "(매품목당)" becomes `per`. A second amount in the words ("… 경우에는 2,000") leaves the cell untyped.
+  Where the cells of a row state the steps of one quantity, each step starts where the one before ends and the words
+  also stand as a header cell with that range.
+- **Brackets as a header row.** A row of brackets under one title over all value columns, with only figures below,
+  names the columns.
+- **No header.** A row "납입자본금 | 5천만원 이상" followed by another such row or by a sentence is data.
+- **Keys by numbering.** A text table whose first column numbers its rows (1. 2. 3. …) with a name each does not
+  carry the doubt `keys_unproven`.
 - A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
   "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
   `doubts`.

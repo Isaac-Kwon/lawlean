@@ -199,6 +199,16 @@ def _upper_ends(tbl: dict, idx: list[int], n: int) -> bool:
     return not any((v := values.parse(rows[k][j])) and v["type"] == "range" for k in idx[n + 1:] for j in own)
 
 
+def _asked_pair(row: list[str]) -> bool:
+    """A name and what is asked of it, and nothing else in the row: a bounded amount, area or count of things (a grade is
+    not one)."""
+    pair = _distinct(row)
+    if len(pair) != 2 or row[0] != pair[0] or pair[0].strip() == "구분":
+        return False
+    v = values.parse(" ".join(pair[1].split()))
+    return bool(v) and v["type"] == "range" and v.get("unit") not in (None, "급")
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
@@ -206,6 +216,8 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     first = rows[idx[0]]
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
         return 1                                    # the next strip of names over values
+    if not header and _asked_pair(first) and (_asked_pair(rows[idx[1]]) or max(map(len, rows[idx[1]][1:]), default=0) > 20):
+        return 0                                    # "자본금 | 5천만원 이상" over "창고면적 | 22㎡ 이상": no header
     if not header and idx[0] == 0 and len(idx) >= 3 and _numbers_scale(first):
         return 1                                    # "등급 | 10 | 9 | ... | 2": the figures name the columns
     # "1) 40명 이상 | 감차명령 (10대 감차)" under a header is a row of its list, not a new header
@@ -1134,7 +1146,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                         or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j]) \
                         or cell_forms.sum_capped(flat, unit[0] if unit else None, col_head[j]) \
                         or values.parse_measured(literal) or _measure_words(flat, col_head[j]) \
-                        or _by_items(flat, cell["row_key"])
+                        or _by_items(flat, cell["row_key"]) \
+                        or _conditioned(flat, unit[0] if unit else None, col_head[j])
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -1150,7 +1163,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     _untype_digit_strings(cells)
     _band_heads(cells)
     _mark_ranges(cells)
-    found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
+    found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2 and not _numbered_keys(cells)) + [DOUBT_HEADER] * misfit
     doubt = {"doubt": found} if found else {}
     if own:
         layout = {"placed": _placed(tbl, body, own) or {}, "kinds": _kinds(tbl, body)}
@@ -1240,6 +1253,15 @@ def _by_items(flat: str, labels: list[str]) -> dict | None:
 RE_NAME_HEAD = re.compile(r"^(?:품\s?명|명\s?칭|물\s?질\s?명|품\s?목\s?명?|성\s?분\s?명)$")
 
 
+def _numbered_keys(cells: list[dict]) -> bool:
+    """The first column numbers its rows with a name each (1. 2. 3. … in turn) and no column beside it lists items of
+    its own: the number and name are the key of the row, with no typed column to show it."""
+    first = [re.match(r"(\d{1,3})\.\s?\D", c["literal"].strip()) for c in cells if c["c"] == 0 and c["role"] == "key"]
+    if len(first) < 2 or not all(first) or [int(m[1]) for m in first] != list(range(int(first[0][1]), int(first[0][1]) + len(first))):
+        return False
+    return not any(c["c"] == 1 and c["role"] == "value" and RE_SUB_ITEM.match(c["literal"]) for c in cells)
+
+
 def _name_rows(tbl: dict, cells: list[dict], col_head: list[str], n_key: int) -> None:
     """A list that numbers its rows and names them in the next column: the name is a key of the row too."""
     if n_key != 1 or len(col_head) < 2 or not RE_NAME_HEAD.match(col_head[1].strip()):
@@ -1250,6 +1272,86 @@ def _name_rows(tbl: dict, cells: list[dict], col_head: list[str], n_key: int) ->
             name = " ".join(tbl["rows"][c["r"]][1].split())
             if name and len(name) <= 2 * MAX_NAME:
                 c["row_key"] = [key[0], name]
+
+
+# "… 3개월 이하인 경우 25": one condition and its amount; "100분의 70 (4년분부터 9년분까지)": an amount and its limit
+RE_WHEN = re.compile(r"^(?P<cond>.{2,90}?(?:경우|때))\s?[:：]?\s?(?P<amount>\d[\d,]*(?:\.\d+)?\s?(?:[만억천백]*\s?원|퍼센트|일|개월)?)"
+                     r"\.?$")
+RE_BRACKETED = re.compile(r"^(?P<amount>[^()（）]{1,40}?)\s?[(（](?P<cond>[^()（）]{2,80})[)）]$")
+RE_HOLDS_ONLY = re.compile(r"(?:부터|까지|한정|한정한다|한정함|한함|경우에만(?: [가-힣]+)?|경우만 해당한다|경우에 한[가-힣]+)$")
+RE_EACH = re.compile(r"^(?:매\s?)?(?P<per>[^,.]{1,30}?)(?:당|마다)$")
+RE_OTHERWISE = re.compile(r"가산|추가|감경|경우(?:에)?[는은]")
+
+
+def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
+    """The amount of a cell that states beside it when it holds, kept in `condition` (or `per`). None where the words
+    give a second amount, or a bare figure has no unit to be read in."""
+    when = RE_WHEN.match(flat)
+    m = when or RE_BRACKETED.match(flat)
+    if not m or when and len(re.findall(r"경우|때", flat)) != 1 or RE_OTHERWISE.search(m["cond"]):
+        return None
+    each = None if when else RE_EACH.match(m["cond"].strip())
+    if not when and not each and not RE_HOLDS_ONLY.search(m["cond"].strip()):
+        return None
+    v = values.parse(m["amount"].strip())
+    if v and v["type"] == "number" and unit:
+        v = values.apply_unit(v, unit, header)
+    if not v or v["type"] not in ("money", "rate", "suspension", "duration", "quantity", "action", "number") \
+            or when and v["type"] == "number":
+        return None
+    if each:
+        return dict(v, per=each["per"].strip()) if v["type"] == "money" and not v.get("per") else None
+    return dict(v, condition=m["cond"].strip())
+
+
+def _state_conditions(part: dict) -> None:
+    """A value that holds under a condition names it among its column words too, where a reader of the row sees it.
+    Where the cells of one row state the steps of one quantity ("1개월 이하인 경우", "3개월 이하인 경우", "6개월 초과인
+    경우"), each step begins where the one before ends, and the words are typed as the range that selects it."""
+    steps: dict[tuple, list] = {}
+    for c in part["cells"]:
+        v = c.get("value")
+        if c["role"] == "value" and v and v.get("condition"):
+            c["columns"] = [*c.get("columns", []), v["condition"]]
+            got = values.sentence_range(v["condition"])
+            if got:
+                steps.setdefault((c["r"], got["unit"], got.get("of")), []).append((c, got))
+    for found in steps.values():
+        if len(found) < 2:
+            continue
+        below = None
+        for c, got in found:
+            if below and not got["lower"]:
+                got = dict(got, lower=dict(below, closed=False, word="implied"))
+            below = got["upper"]
+            part["cells"].append({"r": c["r"], "c": c["c"], "rs": 1, "cs": 1, "role": "header",
+                                  "literal": c["value"]["condition"], "value": got})
+
+
+def _band_row(part: dict) -> None:
+    """The row under a title that spans every value column, when it holds one bracket per column and the rows below
+    hold only figures: the brackets name the columns, as a second header row."""
+    by_row: dict[int, list] = {}
+    for c in part["cells"]:
+        if c["role"] == "value" and c.get("value"):
+            by_row.setdefault(c["r"], []).append(c)
+    if len(by_row) < 3:
+        return
+    top, *rest = [by_row[r] for r in sorted(by_row)]
+    below = [c for row in rest for c in row]
+    if len(top) < 3 or len(below) < 2 * len(top) or len({c["literal"] for c in top}) != len(top) \
+            or any(c["value"]["type"] != "range" for c in top) or len({c["value"].get("unit") for c in top}) != 1 \
+            or len({tuple(c.get("columns") or []) for c in top}) != 1 or not top[0].get("columns") \
+            or any(c["value"]["type"] not in ("number", "money", "duration", "suspension") for c in below):
+        return
+    bands = {c["c"]: c["literal"] for c in top}
+    for c in top:
+        c["role"] = "header"
+        for key in ("row_key", "columns"):
+            c.pop(key, None)
+    for c in part["cells"]:
+        if c["role"] == "value" and c["r"] > top[0]["r"] and c["c"] in bands:
+            c["columns"] = [*c.get("columns", []), bands[c["c"]]]
 
 
 DOUBT_FORMULA = "formula_fragment"    # numbers of a formula laid out in cells are left untyped
@@ -1514,6 +1616,8 @@ def type_annex(blocks: list[dict]) -> dict:
                         earlier.append((header, got))
                 part["section"] = None
                 _restore_context(part, block)
+                _band_row(part)
+                _state_conditions(part)
                 sections = {i: " ".join(x for x in (title, at_row.get(i, section)) if x) or None for i in run}
                 for piece in _by_section(part, sections):
                     context.stand_under(piece, under)
