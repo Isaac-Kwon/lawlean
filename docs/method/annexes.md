@@ -542,6 +542,14 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+**An exception the row states about itself** (in its labels, column header or section title: "(… 제외한다)",
+"… 경우만 해당한다", "… 한정한다", "다만, …") is not passed over (`calc_except`). It is settled by a `holds` / `not_holds`
+word that is the phrase, its id or six letters or more of it, or by the row (a citation against its legal basis, "영업정지의
+경우" against its sanction). A case the row leaves out is refused. Otherwise the answer is `conditional` with the
+exception in `assume`; only the case the row covers is listed, since the row says nothing about the other. Words that
+only describe ("유도선을 제외한 유도로", "외의", "아닌") are no exception. A query with no lookup (a formula from the text)
+has no row and nothing to check.
+
 For a condition that only names provisions the basis column may also be titled "해당 조항"; "법19조의4" and "법 제 19조의4"
 are read as "법 제19조의4", and "같은 조" keeps the article of the citation before it.
 

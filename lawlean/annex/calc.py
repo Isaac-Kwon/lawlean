@@ -642,6 +642,12 @@ def resolve(record: dict, query: dict) -> dict:
                       for r in (x for _, m in hit.values() for x in m)],
            "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"}),
            "kinds": sorted({r[1]["type"] for r in pool})}
+    # what is written about the looked-up rows: their labels, column headers and section titles (`calc_except`)
+    notes = [str(record["tables"][n].get("section") or "") for n in hit]
+    for keys, _, _ in (x for _, m in hit.values() for x in m):
+        notes += [p for k in keys for p in (k[2].split(" / ") if k[1] == "col" else
+                                           [k[2] if k[0] == "is" else k[2]["literal"]])]
+    out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
 

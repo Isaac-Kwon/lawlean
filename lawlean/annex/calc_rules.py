@@ -58,7 +58,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_expr, values
+from . import calc_bands, calc_except, calc_expr, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, evaluate, find, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -338,6 +338,7 @@ class Rules:
         self.actions: list = []     # per lookup, the kinds of suspension its cells state
         self.open_caps: list[dict] = []     # ceilings and floors left undecided because they change nothing
         self.calendar_cap: dict | None = None   # a ceiling of months that binds a number of days
+        self.row_open: list[dict] = []      # exceptions the looked-up rows state about themselves, not settled
         self.assume = assume or {}          # {key: bool}: the outcome being computed
         self.words = ""                     # the looked-up words, when the answer is a disposition
         self.ceilings = ceilings            # {(ref, kind): annex_ceilings row} of the annex; None: not given
@@ -363,6 +364,33 @@ class Rules:
         self.open_below = False             # a mandatory aggravation: the lower bound is not a possible value
         self.found_grounds: list[dict] = []
         self.annex = ""                     # the annex id, for a note that names it
+
+    def row_exceptions(self, notes: list) -> None:
+        """Settles what the looked-up rows leave out or are limited to: by a `holds` / `not_holds` word, by the legal
+        basis of the row, else it is kept open. A case the row leaves out refuses."""
+        for note in notes:
+            for c in calc_except.clauses(note):
+                key = key_of(c["condition"])
+                got = self._row_fact(key)
+                if got is None:
+                    got = self._cited(c["condition"])
+                if got is None and (m := RE_SUSPENDING.fullmatch(c["condition"])):
+                    got = self._suspends(m["kinds"])
+                item = {"id": id_of(key), "condition": c["condition"], "source": note, "holds": c["applies"]}
+                if got is None:
+                    if item not in self.row_open:
+                        self.row_open.append(item)
+                elif got != c["applies"]:
+                    raise Refuse(f"the row does not cover this case: \"{c['clause']}\"")
+
+    def _row_fact(self, key: str) -> bool | None:
+        """`said` for the exception of a row: the whole phrase, its id, or six letters or more of it."""
+        def names(w) -> bool:
+            flat = key_of(str(w))
+            return str(w) == id_of(key) or flat == key or len(flat) >= 6 and flat in key
+        yes, no = ([w for w in self.facts.get(k, []) if names(w)] for k in ("holds", "not_holds"))
+        self.consumed.update(yes + no)
+        return None if bool(yes) == bool(no) else bool(yes)
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
@@ -1672,6 +1700,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
                                                          if g not in out["open_grounds"]]
             out["review_candidate"] = out["review_candidate"] or bool(rules.found_grounds)
         if out["status"] != "refused":
+            out["row_conditions"] = rules.row_open
             out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
             out["ceilings"] = rules.used_ceilings
             out["checked_ceilings"] = rules.checked_ceilings
@@ -1696,9 +1725,10 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         if unknown := sorted(set(stated) - FACTS):
             raise Refuse(f"the query states facts no rule reads: {', '.join(unknown)}")
         facts_first(_unknowns(query), [], {})
-        return _all_read(_together(leaves), stated, consumed, rule_record, paragraphs, query)
+        return _on_row(_all_read(_together(leaves), stated, consumed, rule_record, paragraphs, query))
     except Refuse as e:
-        return {**(leaves[0][1] if leaves else _empty(query)), "status": "refused", "value": None, "unit": None,
+        return {**{k: v for k, v in (leaves[0][1] if leaves else _empty(query)).items() if k != "row_conditions"},
+                "status": "refused", "value": None, "unit": None,
                 "reason": str(e), "applied": [], "open_caps": [], "ruled_out": [], "unadjusted": [], "cases": [],
                 "otherwise": None}
 
@@ -1786,6 +1816,23 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
     return {**out, "unused_facts": unused}
 
 
+def _on_row(out: dict) -> dict:
+    """An answer that passes an open exception of its own row is conditional on it: every case states that the row
+    covers it. What holds otherwise is not in the row, so no other case is listed."""
+    items = out.pop("row_conditions", None)
+    if not items or out["status"] == "refused":
+        return out
+    if out["status"] == "conditional":
+        cases = [{**c, "assume": [*c["assume"], *items]} for c in out["cases"]]
+    else:
+        cases = [{"assume": items, **{k: out[k] for k in ("value", "unit", "disposition", "open_above", "otherwise",
+                                                          "open_below")}}]
+    said = "the looked-up row states an exception that the query does not settle: the answer is for the case it covers"
+    return {**out, "status": "conditional", "value": None, "unit": None, "disposition": None, "open_above": False,
+            "otherwise": None, "open_below": False, "cases": cases, "review_candidate": True,
+            "doubts": sorted(set(out["doubts"]) | {said})}
+
+
 def _empty(query: dict) -> dict:
     return {"id": query.get("id"), "annex": query.get("annex"), "review_candidate": False, "unread_rules": 0,
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
@@ -1830,11 +1877,11 @@ def _together(leaves: list[tuple]) -> dict:
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
     gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
-                              "constants", "open_grounds", "added_sanctions", "unread")}
+                              "constants", "open_grounds", "added_sanctions", "unread", "row_conditions")}
     out["formula_from_text"] = any(leaf["formula_from_text"] for _, leaf in leaves)
     for _, leaf in leaves:
         for k, seen in gather.items():
-            seen += [x for x in leaf[k] if x not in seen]
+            seen += [x for x in leaf.get(k) or [] if x not in seen]
     out = {**out, **gather, "review_candidate": True}
     # "within the maximum" is said of a conditional answer only where it holds for every outcome
     out["checked_ceilings"] = [c for c in leaves[0][1]["checked_ceilings"]
@@ -2347,6 +2394,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                 except Refuse:
                     raise e from None
         looked.append((name, got))
+        rules.row_exceptions(got.get("notes") or [])
         if two := next((k for k in TWO if k in got["kinds"]), None):
             if any(facts.get(k) for k in ("reduce", "aggravate", "combine")):
                 raise Refuse("the cell names two sanctions and no general rule is applied to the two")
