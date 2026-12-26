@@ -39,7 +39,10 @@ RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
 PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
 COMPUTED = ("product", "linear", "shares", "period", "per_unit", "stepped")
 # cells stated as their words only
-WORDS = ("action", "shares", "period", "alternatives")
+WORDS = ("action", "shares", "period", "alternatives", "combined")
+# cells that name two sanctions: one of them is chosen (alternatives), or both apply (combined)
+TWO = {"alternatives": "the annex names two sanctions and does not say which: neither is chosen",
+       "combined": "the annex names two measures that both apply"}
 
 
 class Refuse(Exception):
@@ -358,6 +361,16 @@ def period_words(v: dict) -> str:
     return " ".join(f"{p.get('value')}{p.get('unit')}" for p in v.get("period") or [])
 
 
+def _per_bracket(pool: list, labels: list) -> str:
+    """The quantity of a rate per unit that is also the quantity its rows are bracketed by ("1GB당 10원" in the row
+    "100GB 이상 ～ 1TB 미만"): the cell does not say whether it is charged on the whole or on the part above the floor."""
+    for _, v, _ in pool:
+        unit = re.sub(r"^.*\d\s*", "", str(v.get("per") or "")).strip()
+        if unit and any(re.search(rf"\d\s*{re.escape(unit)}\s*(?:이상|초과|이하|미만)", str(x)) for x in sum(labels, [])):
+            return unit
+    return ""
+
+
 def _summed(query: dict) -> dict:
     """A number of the query given as a list is the sum of the amounts the case states."""
     def total(x):
@@ -401,12 +414,12 @@ def resolve(record: dict, query: dict) -> dict:
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
             raise Refuse(f"at_cost: actual cost, capped at {v.get('cap')}; the amount is not in the annex")
-        if v["type"] == "alternatives" and unit != "action":
-            raise Refuse(f"the cell names two sanctions (\"{v.get('value')}\") and neither is chosen: ask it as "
-                         "\"action\"")
+        if v["type"] in TWO and unit != "action":
+            chosen = "neither is chosen" if v["type"] == "alternatives" else "both apply"
+            raise Refuse(f"the cell names two sanctions (\"{v.get('value')}\") and {chosen}: ask it as \"action\"")
         if v["type"] == "suspension" and RE_GLUED.search(str(v.get("action"))):
             raise Refuse(f"the cell is typed as one sanction \"{v.get('action')}\" and is two: it is not read yet")
-        if v["type"] not in PLAIN + COMPUTED + ("alternatives",):
+        if v["type"] not in PLAIN + COMPUTED + tuple(TWO):
             raise Refuse(f"unknown value type {v['type']}")
     calc = False
     if unit not in ("action", "susp") and any(r[1]["type"] in COMPUTED for r in pool):
@@ -445,6 +458,7 @@ def resolve(record: dict, query: dict) -> dict:
                       for r in (x for _, m in hit.values() for x in m)],
            "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"}),
            "kinds": sorted({r[1]["type"] for r in pool})}
+    out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
 
     if unit in ("action", "날짜"):

@@ -49,7 +49,7 @@ from fractions import Fraction
 
 from . import ceilings as statute
 from . import calc_expr, values
-from .calc import Refuse, evaluate, number, resolve, show, show_span, sq
+from .calc import TWO, Refuse, evaluate, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -67,6 +67,9 @@ RE_MONEY_WORDS = re.compile(r"\d[\d,.]*(?: ?[십백천]?[만억])* ?[십백천]?
 RE_IMPOSES = re.compile(r"(?:(?:취소|말소|폐쇄|해임|해지)(?: ?처분)?|정지(?: ?처분)?(?: ?\d+ ?(?:개월|일))?)(?:을|를|으로|로)? ?"
                         r"(?:해야|하여야|한다|하고|하며|하되|함(?![께가-힣])|할 수 (?:있|없)?|처분(?:한다|해야|하여야|할)|"
                         r"명(?:해야|하여야|한다|할)|부과한다)")
+# a sentence that waives an amount ("수수료를 무료로 한다"): the answer may be nothing
+RE_WAIVES = re.compile(r"(?:수수료|사용료|요금|점용료|과태료|과징금|부담금|통행료|입장료|관람료|이용료)[^.]{0,40}?"
+                       r"(?:무료|면제|감면|징수하지 ?(?:아니|않)|부과하지 ?(?:아니|않)|받지 ?(?:아니|않))")
 # a sentence that adds a second sanction to the one of the table ("경고를 함께 부과한다")
 RE_ADDS = re.compile(r"(?:경고|주의|시정 ?명령|개선 ?명령|과태료|과징금)[^.]{0,20}?(?:함께|같이|병과|병행)\S* ?(?:부과|처분|명|할|한)")
 RE_GRANTS_LOWERING = re.compile(r"(?:감경|경감|줄일|낮출)(?:하여)?(?:할)? ?(?:수 있|한다|해야|하여야|할 필요)")
@@ -668,7 +671,8 @@ def _open_grounds(rules: Rules, words: list) -> list[dict]:
     out = []
     for flat, (text, conditions) in found.items():
         adds = bool(RE_ADDS.search(text))
-        if flat in used or not (adds or RE_IMPOSES.search(text) and not RE_GRANTS_LOWERING.search(text)):
+        waives = rules.money and bool(RE_WAIVES.search(text))
+        if flat in used or not (adds or waives or RE_IMPOSES.search(text) and not RE_GRANTS_LOWERING.search(text)):
             continue
         if RE_OF_SEVERAL.search(text) and not rules.facts.get("combine"):
             continue
@@ -681,7 +685,8 @@ def _open_grounds(rules: Rules, words: list) -> list[dict]:
             continue
         if said[0] or conditions and all(said[1:]):
             raise Refuse(f"a sentence that applies to the case is not read: \"{text[:200]}\"")
-        out.append({"source": text, "why": ("may add a sanction" if adds else "may replace the sanction")
+        out.append({"source": text, "why": ("may add a sanction" if adds else "may waive the amount" if waives
+                                            else "may replace the sanction")
                     + "; it is not applied"})
     return out
 
@@ -1183,6 +1188,8 @@ def _bounds_read(rules: Rules) -> None:
 
 def _unit_of(e, units: dict, query: dict) -> str:
     """The unit of what an expression computes. "" is a bare number."""
+    if isinstance(e, (int, float)):
+        e = str(e)
     if isinstance(e, str):
         if e in units:
             return "" if units[e] == "num" else units[e] or ""
@@ -1317,11 +1324,14 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                 got, word = resolve(record, {**q, "unit": "action"}), True
             except Refuse:
                 raise e from None
-        if "alternatives" in got["kinds"]:
+        if two := next((k for k in TWO if k in got["kinds"]), None):
             if any(facts.get(k) for k in ("reduce", "aggravate", "combine")):
-                raise Refuse("the cell names two sanctions and no general rule is applied to a choice between them")
-            out["doubts"] = sorted(set(out["doubts"]) | {"the annex names two sanctions and does not say which: "
-                                                          "neither is chosen"})
+                raise Refuse("the cell names two sanctions and no general rule is applied to the two")
+            out["doubts"] = sorted(set(out["doubts"]) | {TWO[two]})
+        if got["per_bracket"] and query.get("compute", "a") != name:
+            raise Refuse(f"the rate of the cell is per {got['per_bracket']} and its rows are bracketed in "
+                         f"{got['per_bracket']}: whether it is charged on the whole quantity or on the part above the "
+                         "bracket floor is not said, so it is not put into a computation")
         if "per_unit" in got["kinds"]:
             _bounds_read(rules)
             if rules.of("cap"):

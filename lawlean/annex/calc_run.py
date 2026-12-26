@@ -107,7 +107,7 @@ def coverage(record: dict) -> Counter:
             elif t == "action" or t in calc.COMPUTED:
                 ok = True
             else:
-                ok = t in calc.PLAIN and calc.cell_value(v, v.get("unit") or "num") is not None
+                ok = t in calc.TWO or t in calc.PLAIN and calc.cell_value(v, v.get("unit") or "num") is not None
             n["cells"] += 1
             n["stated"] += ok
             n[f"refused.{t}"] += not ok
