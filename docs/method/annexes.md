@@ -150,6 +150,33 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
+the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
+
+| `value.type` | From | Value |
+|---|---|---|
+| `alternatives` | also "A, B 또는 C", "사업 정지 또는 제한 20일" (one period, two kinds) | `options` |
+| `combined` | also "A, B 및 C", "영업정지 1개월과 해당 제품 폐기" | `measures` |
+| `several` | a comma alone, or 또는 and 및 together | `measures`, `relation: unclear` |
+| `sanction_span` | "파면-해임", "강등∼정직": a span of disciplinary grades | `from`, `to` |
+| `by_case` | "국내: … 국제: …", "1차: … 2차: …", "1) … 경우: 1.4 2) … 경우: …" | `cases` of `case` and `result`; one named group alone is such a cell too |
+| `per_excess` | "5천원에 2천제곱미터를 초과할 때마다 1천원을 가산한 금액", late-filing fines "3일 초과 시마다" | `base`, `per`, `every`, `over` (null: the case names the threshold) |
+| `suspension_by_reference` | "인정정지(… 기간으로 한정한다)", "시설보완 시까지 업무정지" | `action`, `reference`; no period |
+| `times_previous` | inside `by_case`: "그 위반직전의 부과계수에 1.4를 곱한 값" | `factor` |
+
+"… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
+where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
+words by a narrow column ("영업" / "정지" / "1개월") is put together before a row is split, and beside a numbered list
+with as many bare amounts a cell that says one quantity ("1점") does not stop the split.
+
+**A scale carried on by a note** ("… 5% 이상인 경우에는 초과 1%마다 … 3일씩 가산") is listed in the record's
+`beyond_table` (`of`, `from`, `unit`, `every`, `add`, `add_unit`, `round_up`, `source`).
+
+**Two or more bracket columns.** A part has `bracket_columns`: `relation` and, per column, `c`, `header` and
+`value_columns`. `both_ends`: lower and upper end of one scale. `side_by_side`: the table is laid out in halves.
+`per_case`: each column is the scale of its own case and the value columns are shared. `unknown`: not shown by these
+signs, often because the ranges are what the row gives and do not bracket it; no `value_columns` then.
+
 **Rate beside an amount bracket.** A `rate`, a `product`, or money per unit of the bracketed quantity, in a row
 bracketed by money or quantity, has `band`: `{"basis": "excess"|"whole"|"unknown", "words": …}`. `excess` means the
 text says the rate applies to the part within or above the band (초과하는 금액, 초과분, 누진, 구간별), `whole` that it
