@@ -150,6 +150,33 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
+the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
+
+| `value.type` | From | Value |
+|---|---|---|
+| `alternatives` | also "A, B 또는 C", "사업 정지 또는 제한 20일" (one period, two kinds) | `options` |
+| `combined` | also "A, B 및 C", "영업정지 1개월과 해당 제품 폐기" | `measures` |
+| `several` | a comma alone, or 또는 and 및 together | `measures`, `relation: unclear` |
+| `sanction_span` | "파면-해임", "강등∼정직": a span of disciplinary grades | `from`, `to` |
+| `by_case` | "국내: … 국제: …", "1차: … 2차: …", "1) … 경우: 1.4 2) … 경우: …" | `cases` of `case` and `result`; one named group alone is such a cell too |
+| `per_excess` | "5천원에 2천제곱미터를 초과할 때마다 1천원을 가산한 금액", late-filing fines "3일 초과 시마다" | `base`, `per`, `every`, `over` (null: the case names the threshold) |
+| `suspension_by_reference` | "인정정지(… 기간으로 한정한다)", "시설보완 시까지 업무정지" | `action`, `reference`; no period |
+| `times_previous` | inside `by_case`: "그 위반직전의 부과계수에 1.4를 곱한 값" | `factor` |
+
+"… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
+where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
+words by a narrow column ("영업" / "정지" / "1개월") is put together before a row is split, and beside a numbered list
+with as many bare amounts a cell that says one quantity ("1점") does not stop the split.
+
+**A scale carried on by a note** ("… 5% 이상인 경우에는 초과 1%마다 … 3일씩 가산") is listed in the record's
+`beyond_table` (`of`, `from`, `unit`, `every`, `add`, `add_unit`, `round_up`, `source`).
+
+**Two or more bracket columns.** A part has `bracket_columns`: `relation` and, per column, `c`, `header` and
+`value_columns`. `both_ends`: lower and upper end of one scale. `side_by_side`: the table is laid out in halves.
+`per_case`: each column is the scale of its own case and the value columns are shared. `unknown`: not shown by these
+signs, often because the ranges are what the row gives and do not bracket it; no `value_columns` then.
+
 **Rate beside an amount bracket.** A `rate`, a `product`, or money per unit of the bracketed quantity, in a row
 bracketed by money or quantity, has `band`: `{"basis": "excess"|"whole"|"unknown", "words": …}`. `excess` means the
 text says the rate applies to the part within or above the band (초과하는 금액, 초과분, 누진, 구간별), `whole` that it
@@ -206,6 +233,18 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A note that puts a heavier sanction in place of another has `replacement` with `direction: heavier`. "…처분에 갈음하여"
   without a number is read as a reduction only under a parent item that says 감경할 수 있다.
 - Items left out of a rule by a following proviso ("제N호… 해당하는 경우는 제외한다") stand in its `unless`.
+- Alternatives of one sentence ("A인 경우에는 …, B인 경우에는 X로, C인 경우에는 Y로 각각 감경") give one record each; a shared
+  bracketed exception stands in the `unless` of each replacement. "줄이고 … 줄인다" of a "이 경우" sentence is read as the
+  extent of the reduction above it (`modality: may`). A sentence that leaves detailed criteria to a rule is a
+  `reference`.
+- A ceiling named by the Act ("법 제N조에 따른 … 기간/상한을 넘을 수 없다") is a `cap` by reference; "법 …에 따라 6개월" is
+  fixed. "합산한 기간(1년을 초과하는 경우에는 1년)" gives the sum and the fixed ceiling.
+- "…에 해당하는 자에 대해서는 줄일 수 없다" is an `exclusion` (`no reduction`) conditional on the group.
+- A raise of the heaviest surcharge is read only where the standards are surcharges or surcharge amounts that differ;
+  one that speaks of suspensions replaced by surcharges stays unread.
+- A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
+  is not.
+- An annex of a sanction that has no table is read from its running text.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
@@ -368,7 +407,34 @@ column `Unread sentences that may bear`.
 **Bracket columns for different cases.** Where a table has bracket columns under different headers (one per kind of
 business, per year), a number or row word belongs to one of them. A `column` word that stands in one header names it.
 Where none is named and the columns do not give the same answer, the query is refused and the headers are listed.
-Columns under the same header (a lower and an upper end) hold together.
+Columns under the same header (a lower and an upper end) hold together. The typed `relation` of the columns goes before
+that reading: `both_ends` and `side_by_side` columns are matched together (in halves, a value is bracketed by the column
+of its own half), and `unknown` columns under one header are not taken to hold together.
+
+**Cells that say more than one thing.** Asked as `action`, `alternatives`, `combined`, `several` and `sanction_span`
+give the words of the cell and `parts`: every measure, with the relation (`one of`, `all`, `not stated`, `span`). One is
+never picked; a number asked of such a cell is refused. A `by_case` cell takes the case the facts name; otherwise the
+answer is conditional on the cases, and a single case has to be stated. A period by reference, a charge per step over a
+threshold and a factor of an earlier value give their words and no number, except the base of a per-excess charge for a
+quantity within the threshold. A cell of measures that all apply, one of them a period, asked with repetitions, gives
+the computed period together with the other measures.
+
+**Scales carried on by a note.** For a percentage past the table (`beyond_table`), the value just below the point is
+taken and the addition made for each step. A part of a step is refused unless the note says to round it up.
+
+**Maxima tied to addressees.** Where one sentence of the Act gives each maximum to its own kind of person
+("X에게는 N원 이하, Y에게는 M원 이하") and the query or the section of the table names exactly one of them, that maximum
+applies; else both are named and neither is applied. The pinned Acts have this form in 3 Acts.
+
+**Conditions the row or the facts decide.** A condition that names only suspensions ("그 처분이 업무정지인 경우") is
+decided by the sanction of the looked-up cell: true for a named one, false for a cancellation, closure, warning or
+order, open for another word for a suspension. A condition that only names provisions is decided by the basis column of
+the rows, else by the heading of the table that says under which item of the Act the row comes. The list of what an
+authority weighs ("위반행위의 내용 및 정도 … 사유를 고려하여") is what `reduce` / `aggravate` states.
+
+**Another word for the suspensions of the table.** Where a rule about several violations names a suspension that no
+cell of the table has, and the table has one word only (영업정지 in the table, "모두 업무정지인 경우" in the rule), the
+answer is given for both readings: the rule applies, or it does not. 29 annexes of the typed tables have such a rule.
 
 **Formulas quoted from the annex.** Where a quoted rate or amount is worded "이내" the answer is `at_most` (and says so
 in a doubt). Quoted amounts in 달러 or 유로 give the unit of the answer; cents have to be turned into dollars by the

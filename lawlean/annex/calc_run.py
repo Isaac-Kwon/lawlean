@@ -70,9 +70,15 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 "formula_from_text": False, "open_grounds": [], "unread": []}
 
 
+PARTS = {"one of": "one of these; which is not said", "all": "all of these apply",
+         "not stated": "whether all apply is not stated", "span": "a span of grades; which is not said"}
+
+
 def _said(got: dict) -> str | None:
     """A value with what goes with it: the other side of a power, or that nothing was adjusted."""
     value = got["value"]
+    if parts := got.get("parts"):
+        value = f"{value} ({PARTS[parts['relation']]})"
     if got.get("at_most"):
         value = f"at most {value}"
     if got.get("otherwise"):
@@ -120,10 +126,10 @@ def coverage(record: dict) -> Counter:
             t = v["type"]
             if t == "suspension":
                 ok = calc.span(v.get("period"), "개월") is not None
-            elif t == "action" or t in calc.COMPUTED:
+            elif t in calc.WORDS or t in calc.COMPUTED:
                 ok = True
             else:
-                ok = t in calc.TWO or t in calc.PLAIN and calc.cell_value(v, v.get("unit") or "num") is not None
+                ok = t in calc.PLAIN and calc.cell_value(v, v.get("unit") or "num") is not None
             n["cells"] += 1
             n["stated"] += ok
             n[f"refused.{t}"] += not ok

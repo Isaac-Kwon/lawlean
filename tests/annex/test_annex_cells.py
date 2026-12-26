@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Cells that hold more than one thing (round 10), each form with a near miss. Small synthetic cells and tables."""
+import pytest
+
+from lawlean.annex import cells, tables, values
+
+
+def typed(s):
+    return values.parse_expression(s) or cells.parse(s)
+
+
+@pytest.mark.parametrize("cell,kind,n", [
+    ("시정명령,업무정지명령 6개월 또는 지원중단 3년", "alternatives", 3),
+    ("사업 정지 또는 제한 20일", "alternatives", 2),
+    ("시정명령 또는 업무정지 명령 3개월", "alternatives", 2),
+    ("직무정지 6개월, 면직 또는 해임 요구", "alternatives", 3),
+    ("영업정지 1개월과 해당 제품 폐기", "combined", 2),
+    ("영업정지 1개월, 영업장 폐쇄", "several", 2),
+])
+def test_several_sanctions_keep_how_they_relate(cell, kind, n):
+    got = typed(cell)
+    assert got["type"] == kind
+    assert len(got.get("options") or got.get("measures")) == n
+
+
+@pytest.mark.parametrize("cell", ["경고 영업정지 10일", "취소 또는 정지", "지정취소 지정취소", "해당 제품 폐기"])
+def test_cells_that_stay_words(cell):
+    assert typed(cell) is None
+
+
+def test_a_span_of_grades_is_not_a_choice_of_the_two_ends():
+    assert typed("강등∼정직") == {"type": "sanction_span", "value": "강등∼정직", "from": "강등", "to": "정직"}
+    assert typed("강등∼강등") is None
+
+
+def test_values_by_named_group_and_by_listed_case():
+    got = typed("국내: 영업소 폐쇄 국제: 등록취소")
+    assert [c["case"] for c in got["cases"]] == ["국내", "국제"]
+    assert typed("국제: 영업정지 3월")["cases"][0]["case"] == "국제"       # one group only: not a plain suspension
+    assert typed("국내: 영업소 폐쇄 국제: 따로 정한다") is None
+    assert typed("과태료: 100만원") is None                              # names the value, not a case
+    got = typed("1) 처음 위반한 경우: 1.4 2) 2회 이상 위반한 경우: 그 위반직전의 부과계수에 1.4를 곱한 값")
+    assert got["cases"][1]["result"] == {"type": "times_previous", "factor": "1.4"}
+    assert typed("1) 처음 위반한 경우: 1.4 2) 2회 이상 위반한 경우: 장관이 정한다") is None
+
+
+def test_a_charge_for_every_further_step_and_a_period_by_reference():
+    got = typed("3만원 (신고기간 만료일부터 30일을 초과하는 경우 3일 초과 시마다 1만원을 가산한다)")
+    assert (got["base"], got["per"], got["every"]["value"], got["over"]["value"]) == ("30000", "10000", "3", "30")
+    got = typed("인정정지(「국가기술자격법」 제16조에 따른 자격정지 기간으로 한정한다)")
+    assert got["type"] == "suspension_by_reference" and "period" not in got
+    assert typed("인정정지(다만, 경고로 갈음하는 기간까지)") is None
+
+
+def test_a_bare_cancel_takes_only_a_named_object():
+    assert cells.object_of_cancel([], "허가 취소 및 정지 기준")["value"] == "허가취소"
+    assert cells.object_of_cancel(["처분기준", "원양어업허가"], "행정처분 기준")["value"] == "허가취소"
+    assert cells.object_of_cancel(["1차"], "행정처분 기준") is None
+    assert cells.object_of_cancel([], "허가취소 및 등록취소의 기준") is None
+
+
+def test_wrapped_words_of_a_narrow_cell_are_put_together_and_the_row_split():
+    assert tables._rejoined(["영업", "정지", "1개월", "경고"]) == ["영업 정지 1개월", "경고"]
+    assert tables._rejoined(["영업", "장소", "경고"]) == ["영업", "장소", "경고"]
+
+
+def test_one_quantity_beside_a_numbered_list_speaks_of_every_item():
+    def block(unit):
+        return {"rows": [["1) 입도 2) 산도", unit, "14,800 10,800"]], "anchor": [[True] * 3],
+                "paras": {"0,0": ["1) 입도", "2) 산도"], "0,2": ["14,800", "10,800"]}}
+    assert len(tables.unstack(block("1점"))[0]["rows"]) == 2
+    assert len(tables.unstack(block("5만원"))[0]["rows"]) == 1
+
+
+def _table(head, rows):
+    cell = lambda r, c, s: {"r": r, "c": c, "role": "value", "columns": head[c], "value": values.parse(s), "literal": s}
+    return {"cells": [cell(r, c, s) for r, row in enumerate(rows) for c, s in enumerate(row) if s]}
+
+
+def test_bracket_columns_say_what_they_belong_to():
+    money = ["과징금"]
+    got = cells.bracket_columns(_table([["저장량"], ["취급량"], money],
+                                       [["50배 이하", "30배 이하", "3만원"], ["50배 초과", "30배 초과", "10만원"]]))
+    assert got["relation"] == "per_case" and [x["value_columns"] for x in got["columns"]] == [[2], [2]]
+    got = cells.bracket_columns(_table([["매출"], ["매출"], money],
+                                       [["5억원 초과", "10억원 이하", "3만원"], ["10억원 초과", "15억원 이하", "5만원"]]))
+    assert got["relation"] == "both_ends"
+    # ranges that are what the row gives, beside a column that names no amount: not said
+    got = cells.bracket_columns(_table([["길이"], ["폭"], ["반지름"]],
+                                       [["5m 이하", "3m 이하", "10m"], ["5m 초과", "3m 초과", "20m"]]))
+    assert got["relation"] == "unknown" and all("value_columns" not in x for x in got["columns"])
+
+
+def test_a_scale_carried_on_by_a_note():
+    note = "부당비율이 5% 이상인 경우에는 초과 1%마다 업무정지기간을 3일씩 가산하되, 소수점 이하의 부당비율은 올림한다."
+    got = cells.beyond_table([note])
+    assert (got[0]["from"], got[0]["every"], got[0]["add"], got[0]["round_up"]) == ("5", "1", "3", True)
+    assert cells.beyond_table(["부당비율이 5% 이상인 경우에는 가중한다."]) == []
