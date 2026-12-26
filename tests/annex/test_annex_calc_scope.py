@@ -95,6 +95,6 @@ def test_a_price_per_unit_is_named_and_another_unit_refuses():
 def test_a_value_in_a_column_without_a_name_says_so():
     rows = [(["가. 검사"], "수수료", {"type": "money", "value": "840", "unit": "원"})]
     tb = table(rows)
-    tb["cells"][0].update(context_missing=["column"], columns=[])
+    tb["cells"][0].update(context_hint=["column"], columns=[])
     got = ask([tb], row=("가.",), column=())
     assert got["value"] == "840" and any("has no name" in d for d in got["doubts"]), got

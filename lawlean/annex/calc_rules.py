@@ -59,7 +59,7 @@ from fractions import Fraction
 
 from . import ceilings as statute
 from . import calc_bands, calc_except, calc_expr, calc_query, calc_scope, calc_steps, values
-from .calc import TWO, UNNUMBERED, ByCase, Refuse, evaluate, find, number, resolve, show, show_span, sq
+from .calc import TWO, UNNUMBERED, ByCase, Refuse, action_guard, evaluate, find, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -3194,6 +3194,18 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             out["disposition"] = got["matched"][0]["action"]
         looked.append((name, got))
         rules.row_exceptions(got.get("notes") or [])
+        adjusted = any(facts.get(k) for k in ("reduce", "aggravate", "combine"))
+        if "compute" in query and (open_ := [x for x in got.get("rule_cells") or [] if rules.said(x) is None]):
+            raise Refuse("the table states a sentence in a cell of its own, over the looked-up row, that may limit or "
+                         "change what is computed, and no reading applies it (facts.holds / not_holds with the whole "
+                         f"sentence or its id {id_of(key_of(open_[0]))} says the computation takes it into account): "
+                         f"\"{open_[0][:300]}\"")
+        if "text" in got["kinds"] and (adjusted or "compute" in query):
+            raise Refuse("the cell is read as words only: no computation and no general rule is applied to it")
+        if adjusted and any(v["type"] == "action" and action_guard(v.get("value") or "") == "sequence"
+                            for v in got["matched"]):
+            raise Refuse(f"the cell states a sequence or a condition with the measure (\"{got['value']}\"): no "
+                         "general rule is applied to the measure it ends in")
         if two := next((k for k in TWO if k in got["kinds"]), None):
             if any(facts.get(k) for k in ("reduce", "aggravate", "combine")):
                 raise Refuse("the cell names two sanctions and no general rule is applied to the two")
