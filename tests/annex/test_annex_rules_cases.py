@@ -232,3 +232,8 @@ def test_total_of_an_operation_suspension_without_a_comma():
 def test_a_basis_that_says_when_it_does_not_apply_is_not_read():
     not_read("이 경우 기준의 적용일은 행정처분을 받은 날과 다시 같은 위반행위를 적발한 날을 기준으로 하되, 품목이 다를 때에는 "
              "이 기준을 적용하지 않는다.", "repeat_count_basis")
+
+
+def test_an_exception_holds_for_both_fractions():
+    got = rules.parse([GROUNDS[0] + " 다만, 과태료를 체납하고 있는 위반행위자의 경우에는 그렇지 않다.", *GROUNDS[1:]])["rules"]
+    assert all(texts(r, "unless") for r in got if r["kind"] == "reduction")

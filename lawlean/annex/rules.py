@@ -1228,7 +1228,11 @@ def parse(lines: list[str]) -> dict:
                             r["applies_to"] = rules.index(x) if x in rules else None
                             break
                 if r["kind"] == "exclusion" and r["applies_to"] is not None:
-                    rules[r["applies_to"]].setdefault("unless", []).extend(r["conditions"])
+                    target = rules[r["applies_to"]]
+                    for x in rules:                 # a sentence read as two fractions is excepted as a whole
+                        if x is target or ("of_grounds" in x and x["source"] == target["source"]
+                                           and x["kind"] == target["kind"]):
+                            x.setdefault("unless", []).extend(r["conditions"])
             listed = [r for r in got if r.pop("grounds_announced", False)]
             if RE_ANNOUNCE.search(s):
                 announced[i] = "full" if status == "full" else status
