@@ -142,8 +142,9 @@ under a `full` sentence that announces it, kept as quoted text and not interpret
 every segment is read.
 
 A record has `kind` (reduction, aggravation, repeat_window, repeat_count_basis, heaviest, sum_of_several, cap, floor,
-per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference), `params` (strings;
-fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
+per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference,
+added_sanction, per_repetition), `params` (strings;
+fractions as "1/2"), `scope`, `modality` (`must`: "가중한다"; `may`: "할 수 있다"; every record has it), `conditions` (quoted), `limit`, `applies_to` (the record an
 exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
 
 A record whose `unparsed` is not empty is partial, although its own sentence was read: an exception after it
@@ -170,6 +171,18 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
   with two ceilings ("합산한 기간 또는 6개월을 넘을 수 없다") gives two `cap` records.
 - A second window for some violations ("최근 1년간(… 위반은 3년간으로 한다)") gives two `repeat_window` records, the
   first with that case in `unless` and the second with it in `conditions`.
+- A window may be counted in `days` or `months` instead of `years`; one for certain items has `items.only`, and
+  `other_items` marks the "그 밖의 경우" window.
+- `added_sanction` ("경고를 함께 부과할 수 있다"): `sanction`, and `included` (what has to be among the standards). Where
+  the same sentence speaks of "둘 이상의 기준이 동일한 업무정지", the kind is `params.among` and not a scope over all the
+  violations.
+- `per_repetition` ("그 위반 횟수마다 처분기준의 2분의 1씩 더하여"): `fraction`, `base` (처분기준), `mode` (`add` or
+  `up_to`), `cap` and `cap_unit` where the sentence or the one after it gives a total.
+- A raise or reduction by one amount per ground that holds has `mode: per_ground`, `value` and `money`. A second
+  fraction for some listed grounds ("2분의 1[1) 및 2)의 경우에는 4분의 3]") gives two records with `ground_marks`.
+- A note that puts a heavier sanction in place of another has `replacement` with `direction: heavier`. "…처분에 갈음하여"
+  without a number is read as a reduction only under a parent item that says 감경할 수 있다.
+- Items left out of a rule by a following proviso ("제N호… 해당하는 경우는 제외한다") stand in its `unless`.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
