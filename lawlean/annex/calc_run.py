@@ -56,18 +56,41 @@ def ceiling_rows(path: Path, wanted: set) -> dict:
     return out
 
 
+MOST_PARTS = 8
+
+
 def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rules_given: bool,
                 ceilings: dict | None = None, text: dict | None = None) -> dict:
-    """`calc_rules.answer`; a query or a record of an unexpected shape refuses that query and not the run."""
+    """`calc_rules.answer`; a query or a record of an unexpected shape refuses that query and not the run.
+
+    `also`: further results asked over the same annex and facts, each a query of its own (lookup, unit, compute, and
+    `facts` where they differ) answered or refused on its own, listed under `also` of the answer."""
+    if "also" in query:
+        parts = query["also"]
+        first = {k: v for k, v in query.items() if k != "also"}
+        got = safe_answer(first, record, rule_record, rules_given, ceilings, text)
+        shared = {k: first[k] for k in ("annex", "facts") if k in first}
+        if not isinstance(parts, list) or not parts or len(parts) > MOST_PARTS \
+                or not all(isinstance(p, dict) and not {"id", "annex", "also"} & set(p) for p in parts):
+            parts = [None]
+        got["also"] = [safe_answer({**shared, "id": f"{query.get('id')}#{n}", **p}, record, rule_record, rules_given,
+                                   ceilings, text) if p is not None else
+                       _refused({"id": f"{query.get('id')}#{n}", "annex": query.get("annex")},
+                                f"\"also\" is a list of 1 to {MOST_PARTS} queries without id, annex or also of their own")
+                       for n, p in enumerate(parts, 2)]
+        return got
     try:
         return calc_rules.answer(query, record, rule_record, rules_given, ceilings, text)
     except Exception as e:      # noqa: BLE001
-        return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
-                "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
-                "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
-                "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
-                "ceilings": [], "checked_ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-                "formula_from_text": False, "open_grounds": [], "unread": [], "established": None}
+        return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
+
+
+def _refused(query: dict, reason: str) -> dict:
+    return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
+            "review_candidate": False, "reason": reason, "applied": [], "open_caps": [], "unread_rules": 0,
+            "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
+            "ceilings": [], "checked_ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False,
+            "constants": [], "formula_from_text": False, "open_grounds": [], "unread": [], "established": None}
 
 
 ESTABLISHED = {"looked_up": "looked up in a cell", "computed": "computed by the query's expression",
@@ -200,8 +223,11 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
                               None if looked is None else looked.get(q["annex"], {}), texts.get(q["annex"]))
             got["law"], got["title"] = (r or {}).get("law"), (r or {}).get("title")
             answers.append(got)
+            shown = _shown(got)
+            for more in got.get("also") or []:
+                shown = f"{shown or 'refused'}; also {(_shown(more) + ' ' + (more['unit'] or '')) if more['status'] != 'refused' else 'refused: ' + more['reason']}"
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
-                         "title": got["title"], "answer": _shown(got), "unit": got["unit"], "reason": got["reason"],
+                         "title": got["title"], "answer": shown, "unit": got["unit"], "reason": got["reason"],
                          "established": ESTABLISHED.get(got.get("established")),
                          "maximum": _maximum(got), "unread": _unread(got), "review_candidate": got["review_candidate"]})
             stats["queries"] += 1
