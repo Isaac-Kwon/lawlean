@@ -159,6 +159,26 @@ def listed(s: str) -> dict | None:
     return None
 
 
+RE_PROVISO = re.compile(rf"^(?P<a>\d[\d,]*(?:\.\d+)?|{WON})\.?\s?다만,\s?(?P<who>(?:(?!다만)[^.]){{2,80}}?)(?:의)?\s?"
+                        rf"경우(?:에)?(?:는|은)\s(?P<b>{WON})(?:으로|로)\s한다\.?$")
+
+
+def proviso(s: str, unit: str | None, header: str) -> dict | None:
+    """"1,000 다만, 법인이 아닌 자의 경우에는 500만원으로 한다.": the amount of the column, and another one for the case
+    the proviso names. A bare first figure needs the unit of the column."""
+    m = RE_PROVISO.match(s)
+    if not m:
+        return None
+    first = values.atom(m["a"])
+    if first and first["type"] == "number":
+        first = values.apply_unit(first, unit, header) if unit in values.MONEY_SCALE else None
+    other = values.atom(m["b"])
+    if not (first and other and first["type"] == other["type"] == "money"):
+        return None
+    return {"type": "by_case", "value": s, "cases": [{"case": "그 밖의 경우", "result": first},
+                                                     {"case": m["who"], "result": other}]}
+
+
 def referred(s: str) -> dict | None:
     """A suspension whose period is said by reference ("… 기간으로 한정한다", "보완 시까지"): no number to read."""
     m = RE_REF_BRACKET.match(s) or RE_REF_AHEAD.match(s)

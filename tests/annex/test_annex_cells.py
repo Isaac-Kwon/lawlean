@@ -96,3 +96,81 @@ def test_a_scale_carried_on_by_a_note():
     got = cells.beyond_table([note])
     assert (got[0]["from"], got[0]["every"], got[0]["add"], got[0]["round_up"]) == ("5", "1", "3", True)
     assert cells.beyond_table(["부당비율이 5% 이상인 경우에는 가중한다."]) == []
+
+
+# ---- round 11 ----------------------------------------------------------------------------------------------------
+def _grid(*rows, paras=None):
+    out = {"t": "tbl", "rows": [list(r) for r in rows], "anchor": [[True] * len(rows[0]) for _ in rows]}
+    if paras:
+        out["paras"] = paras
+    return out
+
+
+def _cells(*blocks):
+    return [c for t in tables.type_annex(list(blocks))["tables"] for c in t["cells"]]
+
+
+def _by_literal(found, literal):
+    return next(c for c in found if c["literal"] == literal)
+
+
+@pytest.mark.parametrize("cell,kind", [("선정취소", "선정취소"), ("운항증명 취소", "운항증명취소"),
+                                       ("해당 분야 인정취소", "해당분야인정취소"), ("위탁 취소", "위탁취소")])
+def test_what_is_cancelled_besides_a_permit(cell, kind):
+    assert values.parse(cell) == {"type": "action", "value": kind}
+
+
+@pytest.mark.parametrize("cell", ["계약 해지", "인정 신청 제한", "취소할 수 있다"])
+def test_words_that_are_no_cancellation(cell):
+    assert values.parse(cell) is None
+
+
+def test_the_amount_for_another_case_named_in_the_cell():
+    got = cells.proviso("1,000 다만, 법인이 아닌 자의 경우에는 500만원으로 한다.", "만원", "금액")
+    assert [(c["case"], c["result"]["value"]) for c in got["cases"]] == [("그 밖의 경우", "10000000"), ("법인이 아닌 자", "5000000")]
+    assert cells.proviso("1,000 다만, 법인이 아닌 자의 경우에는 500만원으로 한다.", None, "금액") is None
+    assert cells.proviso("10억원. 다만, 지정을 신청한 경우에는 별표의 금액으로 한다.", "원", "금액") is None
+    assert cells.proviso("5천원. 다만, 다시 발급하는 경우는 무료로 한다.", "원", "수수료") is None
+
+
+def test_the_amount_left_of_its_brackets_takes_the_unit_of_the_caption():
+    head = ["1일 과징금의 금액", "전년도 총생산금액"]
+    rows = [["1.5", "2,000 미만"], ["5.3", "2,000 이상 5,000 미만"], ["9", "5,000 이상"]]
+    found = _cells({"t": "p", "text": "(단위: 만원)"}, _grid(head, *rows))
+    assert _by_literal(found, "5.3")["role"] == "value" and _by_literal(found, "2,000 미만")["role"] == "key"
+    # a column that is not ranges only: the usual reading stays
+    found = _cells({"t": "p", "text": "(단위: 만원)"}, _grid(head, *rows, ["12", "그 밖의 경우"]))
+    assert _by_literal(found, "5.3")["role"] == "key"
+
+
+def test_bracket_ends_written_on_two_lines_are_one_header():
+    block = _grid(["초과율", "20% 미만", "20% 이상", "40% 이상"], ["", "", "40% 미만", "60% 미만"], ["부과계수", "1.0", "1.5", "2.0"])
+    found = _cells(block)
+    assert _by_literal(found, "40% 미만")["role"] == "header"
+    assert _by_literal(found, "1.5")["columns"] == ["20% 이상", "40% 미만"]
+    # an upper end that does not lie above the lower end of its column is a row of its own
+    block = _grid(["초과율", "20% 미만", "50% 이상", "70% 이상"], ["", "", "40% 미만", "60% 미만"], ["부과계수", "1.0", "1.5", "2.0"])
+    assert _by_literal(_cells(block), "40% 미만")["role"] == "value"
+
+
+def test_a_period_in_brackets_takes_the_sanction_of_the_parent_item():
+    head = ["위반내용", "처분기준"]
+    found = _cells(_grid(head, ["다. 다음 사고가 발생한 경우", "사업일부정지"], ["1) 40명 이상", "(180일)"],
+                         ["2) 20명 이상", "(90일)"], ["라. 부정한 방법으로 받은 경우", "면허취소"]))
+    assert _by_literal(found, "(90일)")["value"] == {"type": "suspension", "action": "사업일부정지",
+                                                   "period": [{"value": "90", "unit": "일"}], "action_from": "parent item"}
+    found = _cells(_grid(head, ["다. 다음 사고", "사업일부정지"], ["라. 다른 경우", "(180일)"], ["마. 또 다른 경우", "면허취소"]))
+    assert _by_literal(found, "(180일)")["value"] is None
+
+
+def test_values_of_a_row_whose_items_stayed_in_one_cell_are_not_typed():
+    part = {"key_columns": [0], "cells": [{"r": 1, "c": 0, "part": 0, "role": "key", "literal": "1. 갑 2. 을", "value": None}]
+            + [{"r": 1, "c": 1, "part": k, "role": "value", "literal": s, "value": values.parse(s)}
+               for k, s in enumerate(["업무정지 3개월", "업무정지 6개월"])]}
+    tables._untype_unpaired(part, 1, [0])
+    assert [(c["value"], c.get("doubt")) for c in part["cells"][1:]] == [(None, "lines_left_joined")] * 2
+
+
+def test_a_numbered_table_title_that_ends_the_heading_cell():
+    assert tables.RE_TABLE_TITLE.match("1. 사업 수탁수수료의 요율 기준표")
+    assert not tables.RE_TABLE_TITLE.match("1. 다음 각 호의 기준표.")

@@ -97,7 +97,13 @@ blocks keeps its header when only blank paragraphs lie between and the first row
 
 A part may carry `doubt`: `drawing_or_form` (pictures or mostly blank cells), `keys_unproven` (no typed column shows
 where the keys of a text table end), `lines_left_joined` (a split row has a cell whose lines could not be paired; the
-columns are in `unstacked[].joined`). Check the source before relying on such a part.
+columns are in `unstacked[].joined`). Check the source before relying on such a part. Where a joined key cell lists several
+items, the values split out of the other cells cannot be attributed to an item: unless another key column tells the
+parts apart, those that differ within a column are untyped, each with `doubt: lines_left_joined`.
+
+Brackets written on two lines of a header (lower ends over upper ends in the same columns) are both header rows.
+An amount column left of the bracket column may take its unit from the caption when its header names an amount. A
+numbered table title that ends the cell of the annex heading ("1. … 기준표") is the first table's `section`.
 
 `python tests/annex/lookup.py check annex_tables.jsonl tests/annex/lookup_questions.json` repeats the lookup test:
 questions written from source text, answered through row and column keys.
@@ -163,6 +169,12 @@ the cell stays untyped). `value` keeps the words, so a reader that does not know
 | `per_excess` | "5천원에 2천제곱미터를 초과할 때마다 1천원을 가산한 금액", late-filing fines "3일 초과 시마다" | `base`, `per`, `every`, `over` (null: the case names the threshold) |
 | `suspension_by_reference` | "인정정지(… 기간으로 한정한다)", "시설보완 시까지 업무정지" | `action`, `reference`; no period |
 | `times_previous` | inside `by_case`: "그 위반직전의 부과계수에 1.4를 곱한 값" | `factor` |
+
+A cell with an amount and a proviso for another case ("1,000 다만, 법인이 아닌 자의 경우에는 500만원으로 한다") is
+`by_case` with the cases "그 밖의 경우" and the one the proviso names. A period in brackets ("(90일)") under an item
+whose cell in the same column names the sanction ("사업일부정지") is a `suspension` of that name, with `action_from:
+"parent item"`. A cancellation may be of a permit, selection, recognition, certificate, finding, entrusted office or
+appointment.
 
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
