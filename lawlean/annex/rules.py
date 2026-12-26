@@ -395,7 +395,7 @@ def _cap_fixed(m):
     return _rec("cap", object=m["what"], value=m["v"], limit={"kind": "fixed", "value": m["v"]})
 
 
-@clause(r"(?:다만,? |이 경우,? )?(?:각 )?(?:위반 ?행위(?:에 대한|별) )?(?:처분 ?기준(?:일수)?|부과 ?금액|과태료 ?금액|과징금 ?금액)(?:을|를) (?:합산한|합한|더한) (?P<what>기간|금액)(?:을|를) (?:넘을|초과할) 수 없다")
+@clause(r"(?:다만,? |이 경우,? )?(?:(?:가중|늘리)(?:하)?는 경우(?:에도|라도)? )?(?:각 )?(?:위반 ?행위(?:에 대한|별) )?(?:처분 ?기준(?:일수)?|부과 ?금액|과태료 ?금액|과징금 ?금액)(?:을|를) (?:합산한|합한|더한) (?P<what>기간|금액)(?:을|를) (?:넘을|초과할) 수 없다")
 def _cap_sum(m):
     return _rec("cap", object=m["what"], value="sum of the separate standards", limit={"kind": "sum_of_parts"})
 
@@ -733,8 +733,8 @@ def _cap_raised_period(m):
 
 
 # ---- floors and ceilings that were not read: they are on record as partial, so that nothing is computed past them
-RE_FLOOR_WORD = re.compile(r"하한|최저 ?(?:한도|금액|액)|최소 ?(?:금액|한도)|(?:원|금액) 미만으로 (?:할|줄|감경|낮|부과)|미만으로 (?:할|줄일|감경할|낮출) 수 없")
-RE_CAP_WORD = re.compile(r"(?<!부담)상한(?!일수|연령|제|액기준|기준|압력| ?대수)|최고 ?(?:한도|금액|액)|원(?:을|를)? ?(?:초과할|넘을) 수 없|원(?:을|를)? ?(?:초과하지|넘지) 못")
+RE_FLOOR_WORD = re.compile(r"(?<![투지이인저강])하한|최저 ?(?:한도|금액|액)|최소 ?(?:금액|한도)|(?:원|금액) 미만으로 (?:할|줄|감경|낮|부과)|미만으로 (?:할|줄일|감경할|낮출) 수 없")
+RE_CAP_WORD = re.compile(r"(?<![배보부수입계이예인감변손담대])상한(?!일수|연령|제|액기준|기준|압력| ?대수)|최고 ?(?:한도|금액|액)|원(?:을|를)? ?(?:초과할|넘을) 수 없|원(?:을|를)? ?(?:초과하지|넘지) 못")
 
 
 def mark_limits(segments: list[dict], rules: list[dict]) -> int:

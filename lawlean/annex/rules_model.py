@@ -343,6 +343,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             if p["mode"] == "at_least":
                 p["upper"] = "not stated"
         why = "no replacement sanction" if not to else ""
+        if to and "전 차수" in quote:       # the case of the earlier offence is not the sanction replaced
+            why = "what is replaced depends on an earlier disposition"
     elif kind == "base_amount":
         m = re.search(r"(?P<of>[^.,]*?(?:금액|액|량|수입|매출|가격|면적|수))(?:은|는|이란) (?P<basis>[^.]+?)(?:을|를) "
                       r"(?:기준으로|말한다|말하며)", _bare(quote))

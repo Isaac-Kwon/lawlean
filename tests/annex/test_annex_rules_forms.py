@@ -189,3 +189,16 @@ def test_the_second_sentence_takes_the_conditions_of_the_reduction_before():
     rules.qualify(got["segments"], got["rules"])
     second = got["rules"][-1]
     assert any("사소한 부주의" in t for t in phrases(second))
+
+
+@pytest.mark.parametrize("text", ["신체장해가 둘 이상 있는 경우에는 한 등급 높게 배상한다.", "그 비용은 따로 계상한다.",
+                                  "표를 투하한 후 끌줄을 잡는다."])
+def test_a_verb_with_the_same_syllables_is_no_floor_or_ceiling(text):
+    got = rules.parse([text])
+    assert rules.mark_limits(got["segments"], got["rules"]) == 0
+
+
+def test_the_sum_as_ceiling_of_a_raise():
+    got = read("다만, 가중하는 경우에도 각 처분기준을 합산한 기간을 초과할 수 없다.")
+    assert got[0]["limit"] == {"kind": "sum_of_parts"}
+    not_read("다만, 가중하는 경우에도 각 처분기준을 곱한 기간을 초과할 수 없다.", "cap")

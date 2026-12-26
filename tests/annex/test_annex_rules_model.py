@@ -311,3 +311,9 @@ def test_a_clause_the_patterns_did_not_read_keeps_the_model_record_of_it():
     rules_model.merge("A", got, readings, Counter(), [])
     assert got["segments"][0]["status"] == "full"
     assert any(r["origin"] == "model" and r["source"] == second for r in got["rules"])
+
+
+def test_the_disposition_of_an_earlier_offence_is_not_what_is_replaced():
+    text = "등록취소인 경우 전 차수의 처분이 영업정지일 경우 영업정지 처분으로 감경할 수 있다."
+    records, reasons, _ = one(text, raw("replacement", text, conditions=["등록취소인 경우"]))
+    assert ("params", "what is replaced depends on an earlier disposition") in records[0]["_note"]
