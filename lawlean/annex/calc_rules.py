@@ -811,10 +811,15 @@ class Rules:
                  if len(x.get("path") or []) > len(path) and x["path"][:len(path)] == path]
         items = [s for s in (self.record or {}).get("segments", [])
                  if len(s.get("path") or []) > len(path) and s["path"][:len(path)] == path]
-        return bool(under) and all(s.get("status") == "full" for s in items) and all(
+        read = bool(under) and all(s.get("status") == "full" for s in items) and all(
             x["kind"] in ("reduction", "replacement") and not x.get("unparsed")
             and any(RE_KIND_ITEM.fullmatch(" ".join(c.get("text", "").split()).rstrip(" .,"))
                     for c in x.get("conditions") or []) for x in under)
+        said = ("this sentence is read by the items under it; that the case is as mild or special as it says is the "
+                f"query's statement: \"{text}\"")
+        if read and said not in self.doubts:
+            self.doubts.append(said)
+        return read
 
     def _cancels(self, named: str) -> bool:
         """Do the looked-up cells state the cancellation a condition names? The condition may word it more fully
