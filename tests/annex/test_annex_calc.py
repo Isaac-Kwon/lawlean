@@ -15,7 +15,7 @@ from lawlean.annex import calc_rules, rules  # noqa: E402
 from lawlean.annex.calc import evaluate, Refuse  # noqa: E402
 from test_annex_stages import lines, rows_of, script  # noqa: E402
 
-TABLES_RUN, RULES_RUN = "20261226-061155-annex_tables-1478", "20261226-061206-annex-rules-aabc"
+TABLES_RUN, RULES_RUN = "20261227-024315-annex-tables-36ab", "20261226-061206-annex-rules-aabc"      # the tables keep headings
 MODEL_RULES_RUN = "20261226-070407-annex-rules-13ba"       # with the records read by a model
 CEILINGS_RUN = "20261226-083833-annex-ceilings-b45a"
 AT_LEAST = {(RULES_RUN, True): 26, (RULES_RUN, False): 19, (MODEL_RULES_RUN, True): 30, (MODEL_RULES_RUN, False): 21}
@@ -90,13 +90,13 @@ MORE = ["부과권자는 다음의 어느 하나에 해당하는 경우에는 �
 
 
 def test_general_rules():
-    got = ask([table(FINES)], rule_lines=[LESS, "1) 사소한 부주의인 경우"], facts={"reduce": True})
+    got = ask([table(FINES, "2. 개별기준")], rule_lines=[LESS, "1) 사소한 부주의인 경우"], facts={"reduce": True})
     assert (got["value"], [r["kind"] for r in got["applied"]], got["review_candidate"]) == \
         ("1000000..2000000", ["reduction"], True)
     assert got["applied"][0]["origin"] == "pattern" and got["applied"][0]["source"] == LESS
-    got = ask([table(FINES)], rule_lines=MORE, facts={"aggravate": True})
+    got = ask([table(FINES, "2. 개별기준")], rule_lines=MORE, facts={"aggravate": True})
     assert got["status"] == "refused" and "법 제9조" in got["reason"]
-    got = ask([table(FINES)], rule_lines=MORE, facts={"aggravate": True, "ceiling": "2500000"})
+    got = ask([table(FINES, "2. 개별기준")], rule_lines=MORE, facts={"aggravate": True, "ceiling": "2500000"})
     assert got["value"] == "2000000..2500000"
 
 
@@ -137,7 +137,7 @@ def test_the_stage(tmp_path):
                        "--dest", str(tmp_path / "out")]) == 0
     got = rows_of(tmp_path / "out/calc_answers.jsonl")
     assert [(a["status"], a["value"]) for a in got] == [("value", "1000000"), ("refused", None), ("refused", None)]
-    assert "not in the tables" in got[1]["reason"] and "converter error" in got[2]["reason"]
+    assert "not in the tables" in got[1]["reason"] and "\"facts\" is an object" in got[2]["reason"]
     assert (tmp_path / "out/view.json").is_file()
     assert stage.main([*common, "--dest", str(tmp_path / "count")]) == 0
     (row,) = rows_of(tmp_path / "count/rows.jsonl")

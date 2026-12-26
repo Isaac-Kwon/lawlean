@@ -312,7 +312,7 @@ def test_a_clause_the_patterns_did_not_read_keeps_the_model_record_of_it():
     assert got["segments"][1]["status"] == "partial"
     for x in got["segments"] + got["rules"]:
         x["where"] = "general"
-    readings = _Reading({first: [raw("exclusion", first)],
+    readings = _Reading({first: [raw("exclusion", first, conditions=["100원 미만의 끝자리 금액은"])],
                          second: [raw("cap", second, limit="법 제9조에 적힌 만큼까지만")]})
     rules_model.merge("A", got, readings, Counter(), [])
     assert got["segments"][0]["status"] == "full"
