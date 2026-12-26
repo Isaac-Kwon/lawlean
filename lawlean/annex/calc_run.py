@@ -67,7 +67,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
                 "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
                 "ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-                "formula_from_text": False}
+                "formula_from_text": False, "open_grounds": []}
 
 
 def _said(got: dict) -> str | None:
@@ -78,13 +78,19 @@ def _said(got: dict) -> str | None:
     return value
 
 
+def _grounds(got: dict) -> str:
+    """The sentences left open, quoted."""
+    return "".join(f" (open, {g['why']}: \"{g['source']}\")" for g in got.get("open_grounds") or [])
+
+
 def _shown(got: dict) -> str | None:
     """The answer in one cell of the table: a conditional one lists its outcomes."""
     if got["status"] != "conditional":
         value = f"{_said(got)} (formula taken from the text)" if got.get("formula_from_text") else _said(got)
-        return f"{value} (unadjusted standard)" if got.get("unadjusted") else value
+        value = f"{value} (unadjusted standard)" if got.get("unadjusted") else value
+        return None if value is None else value + _grounds(got)
     return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
-                      + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"])
+                      + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"]) + _grounds(got)
 
 
 def coverage(record: dict) -> Counter:
