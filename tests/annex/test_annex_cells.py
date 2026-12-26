@@ -360,7 +360,7 @@ def test_what_stands_around_a_value_and_is_not_in_its_key_is_said():
             "cells": [{"role": "value", "r": 1, "c": 1, "literal": "5", "value": {"type": "number"},
                        "row_key": [], "columns": []}]}
     check(part, block, lambda text: text.isdigit())
-    assert part["cells"][0]["context_missing"] == ["column", "row_key"]
+    assert part["cells"][0]["context_hint"] == ["column", "row_key"] and "context_missing" not in part["cells"][0]
 
 
 def test_a_bracket_key_is_named_and_a_bracket_beside_the_value_is_kept():

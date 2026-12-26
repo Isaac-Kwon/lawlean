@@ -962,7 +962,7 @@ def _column_name(rows: list[list[str]], k: int, j: int, columns: list[int]) -> s
 
 def _restore_context(part: dict, block: dict) -> None:
     """What a value cell lost of its place is read again from the table. A cell of a table with several value columns
-    that nothing names gets "context_missing": ["column"]. Row and column numbers are those of `block`."""
+    that nothing names gets "context_hint": ["column"]. Row and column numbers are those of `block`."""
     rows = block["rows"]
     typed = [c for c in part["cells"] if c["role"] == "value" and c.get("value")]
     if not typed:

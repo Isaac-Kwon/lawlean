@@ -2,7 +2,7 @@
 """What stands around a typed value in the source table, and what of it the cell holds.
 
 A value is not used alone. `name_columns` and `name_keys` add names the typing did not take over; `check` reads the
-texts above a value and to its left once more, apart from the typing, and says in `context_missing` which of them the
+texts above a value and to its left once more, apart from the typing, and says in `context_missing` or `context_hint` which of them the
 cell holds none of. All row and column numbers are those of the block's grid."""
 from __future__ import annotations
 
@@ -162,8 +162,14 @@ def stand_under(part: dict, under: dict[int, list[str]]) -> None:
             c["under"] = left
 
 
+# the kinds of flag that are too often raised on a cell that lost nothing to refuse on (about half, measured on annexes
+# the rules were not adjusted on): they are only information, in `context_hint`
+HINTS = frozenset({"column", "row_key"})
+
+
 def add_missing(cell: dict, what: str) -> None:
-    cell["context_missing"] = sorted({*cell.get("context_missing", []), what})
+    field = "context_hint" if what in HINTS else "context_missing"
+    cell[field] = sorted({*cell.get(field, []), what})
 
 
 def _norm(text: str) -> str:
