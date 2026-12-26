@@ -242,6 +242,11 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - "…에 해당하는 자에 대해서는 줄일 수 없다" is an `exclusion` (`no reduction`) conditional on the group.
 - A raise of the heaviest surcharge is read only where the standards are surcharges or surcharge amounts that differ;
   one that speaks of suspensions replaced by surcharges stays unread.
+- A ceiling written as a period times the amount for one day has no `limit`: `times_period`, `days` and `times` are kept
+  and no amount is stated. A raise by a fraction of the lighter standard has `fraction_of: lighter standard`. A fee
+  raised for when a service is done is an `aggravation` with `mode: add` (and `times` for "N배").
+- A lead-in "그 처분을 다음의 구분에 따라 감경" with one item per kind of sanction gives one record per item, only when every
+  item is read.
 - A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
   is not.
 - An annex of a sanction that has no table is read from its running text.
