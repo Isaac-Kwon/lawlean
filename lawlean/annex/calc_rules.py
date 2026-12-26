@@ -115,10 +115,24 @@ RE_ITEM_TOKEN = re.compile(r"(?:(?P<mok>[가-힣])목)?(?P<subs>(?:\d+\))*)")
 # conditions that only restate what the query states; each is matched against the whole condition
 _END = r"(?:\s*(?:경우|때)(?:에는|에도|에)?)"
 RE_ANNOUNCED = re.compile(r"(?:위반행위(?:자)?(?:가|의 행위가)? )?다음(?: 각 [목호])?의 어느 하나에 해당(?:하는|되는)" + _END)
-RE_SEVERAL = re.compile(r"(?:위반행위가 )?둘 이상(?:인|일)" + _END + r"|(?:위반행위가 둘 이상인 경우로서 )?"
+RE_SEVERAL = re.compile(r"(?:(?:(?:과태료|과징금|처분)(?: ?부과)?의? ?(?:사유|대상)에 해당하는 )?위반행위가 )?(?:동시에 )?"
+                        r"둘 이상 ?(?:있는|인|일)" + _END + r"|(?:위반행위가 둘 이상인 경우로서 )?"
                         r"그에 해당하는 각각의 처분 ?(?:기준|내용)이 다른" + _END)
 RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:(?:둘|2) ?이상의 )?(?:"
                        r"(?:각각의 )?처분 ?기준이 (?:모두|같은)|각각의 처분 ?기준이) ((?:[가-힣]+ ){0,2}[가-힣]*?정지)(?:인|일)" + _END)
+# "그 처분기준이 모두 영업정지 또는 반입정지인 경우": every standard is one of the kinds named
+RE_ALL_KINDS = re.compile(r"(?:다만, )?(?:그 |(?:(?:둘|2) ?이상의 )?(?:각각의 )?)처분 ?기준이 모두 "
+                          r"(?P<kinds>(?:[가-힣]*?정지)(?:(?: 또는 |[ㆍ,] ?)[가-힣]*?정지)+)(?:인|에 해당하는)" + _END)
+RE_STANDARDS_CASE = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:그에 해당하는 )?(?:각각의 )?"
+                               r"처분 ?(?:기준|내용)이 (?:각각 |서로 )?(?:다른|같은|동일한) ?(?:경우|때)(?:에는|에)?")
+# a clause that names the standards anew as alike ("둘 이상이 같은 영업정지인", "둘 이상의 처분기준이 모두 업무정지인"): it is
+# not inside the case of the standards that differ. "각각의 처분기준이 모두 …" after "다른 경우" is, and settles nothing more
+RE_ALIKE_ANEW = re.compile(r"(?:둘|2) ?(?:개 )?이상(?:의)?(?:(?!다른)[^,.]){0,20}?(?:모두 |같은 |동일한 )")
+RE_OVER_ITSELF = re.compile(r"(?:[가-힣 ]*?(?:금액|기간)[이은] )?(?P<n>[\d,]+(?:억|만)?원|\d+(?:년|개월|일))[을를]? ?"
+                            r"(?:초과하(?:면|는 (?:경우|때)(?:에는|에)?)|넘(?:으면|는 (?:경우|때)(?:에는|에)?))")
+# the kinds of rule that adjust a standard: what `reduce` / `aggravate` false leaves out
+ADJUSTING = ("reduction", "replacement", "aggravation", "cap", "floor")
+RE_KINDS_JOINED = re.compile(r" 또는 |이거나 |, |(?<=정지)[와과] ")
 RE_RAISING = re.compile(r"(?:(?:과태료|과징금|처분)[을를]? )?(?:늘리는|늘려 (?:부과|처분)하는|가중(?:하여 (?:부과|처분))?하는)" + _END)
 RE_ARREARS = re.compile(r"(?:(?:과태료|과징금)[를을] )?(?:체납|미납)하고 있는 (?:위반행위자|" + _END.strip() + r")")
 RE_SAME = re.compile(r"같은 (?:유형의 )?위반행위로 [^,]{0,20}?(?:처분|부과)[^,]{0,8}?받은" + _END)
@@ -357,6 +371,9 @@ class Rules:
         self.checked_ceilings: list[dict] = []     # maxima of the Act that were read and do not cut the answer
         self.day_cut = ""           # an unread sentence that drops a fraction of a day from an adjusted period
         self.doubts: list[str] = []         # of the ceilings used
+        self.month: int | None = None       # days of a month tried; 0: tried and they do not agree
+        self.standards: str | None = ""     # the standards combined: "equal", "differ", None (unclear), "" (not)
+        self.unsettled: list[dict] = []     # rules on several violations stated only for the other case
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
         self.rows: list = []                # the item of every looked-up row (None: not shown)
         self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
@@ -502,9 +519,25 @@ class Rules:
             out += [got] if got not in out else []
         return out
 
+    def excluded_by_query(self, text: str) -> bool:
+        """Is the sentence only about an adjustment the query says there is none of?"""
+        said = {"reduce": re.search(r"감경|경감|줄[이여일]", text), "aggravate": re.search(r"가중(?!평균)|늘[리려릴]", text)}
+        if re.search(r"합산|더하여|둘 ?이상의 ?(?:위반|처분)", text):
+            return False
+        named = [flag for flag, found in said.items() if found]
+        return bool(named) and all(self.facts.get(flag) is False for flag in named)
+
+    def left_unread(self, text: str) -> None:
+        note = f"a sentence not read in full is left out, the case stating no such ground: \"{text[:160]}\""
+        if note not in self.doubts:
+            self.doubts.append(note)
+
     def check_read(self, kind: str) -> None:
         for text in self.unread():
             if re.search(TOPICS[kind], text):
+                if kind in ADJUSTING and self.excluded_by_query(text):
+                    self.left_unread(text)
+                    continue
                 # a rule that drops a fraction of a day only when a period is reduced or raised is no rule of how
                 # much; the period then has to be whole (`_whole_days`)
                 if kind in ("reduction", "aggravation") and RE_DAY_CUT.search(text) \
@@ -531,7 +564,11 @@ class Rules:
             return kind in ([said] if isinstance(said, str) else said)
         if len(self.actions) > 1 and all(len(a) == 1 and a[0] for a in self.actions):     # what the cells say
             # "해당 명칭의 비료 영업정지": the words before the kind name what is stopped, not another kind
-            return all(covers(kind, RE_OBJECT_NAMED.sub("", a[0])) for a in self.actions)
+            # "업무정지 또는 영업정지": each standard is one of the kinds joined
+            kinds = [sq(k) for k in RE_KINDS_JOINED.split(kind)]
+            if not all(re.search(r"(?:정지|제한|중단|중지|금지)$", k) for k in kinds):
+                kinds = [sq(kind)]
+            return all(any(covers(k, RE_OBJECT_NAMED.sub("", a[0])) for k in kinds) for a in self.actions)
         return None
 
     def _other_word(self, kind: str) -> str | None:
@@ -605,8 +642,18 @@ class Rules:
             return got
         if RE_SEVERAL.fullmatch(text):
             return bool(f.get("combine"))
+        # the case of the standards that differ (or are equal): `state` has held the rule against the looked-up values
+        if RE_STANDARDS_CASE.fullmatch(text) and r["params"].get("standards") and f.get("combine"):
+            return True
+        if r["kind"] == "cap" and (m := RE_OVER_ITSELF.fullmatch(text)) and sq(m["n"]) == sq(str(r["params"].get("value"))):
+            return True                 # "500만원을 초과하면 500만원": a ceiling changes nothing where it is not exceeded
         if m := RE_ALL_OF.fullmatch(text):
             return self._disposition(sq(m[1]))
+        if (m := RE_ALL_KINDS.fullmatch(text)) and f.get("combine"):
+            named = [sq(x) for x in re.split(r" 또는 |[ㆍ,]", m["kinds"])]
+            if self.actions and all(len(a) == 1 and a[0] for a in self.actions):
+                return all(any(covers(n, RE_OBJECT_NAMED.sub("", a[0])) for n in named) for a in self.actions)
+            return None
         if RE_RAISING.fullmatch(text):
             return bool(f.get("aggravate") or f.get("combine"))
         if RE_ARREARS.fullmatch(text) and "arrears" in f:
@@ -690,6 +737,30 @@ class Rules:
             return None
         open_: list[tuple] = []
         source = r.get("source", "")
+        if r.get("unparsed") and r["kind"] in ADJUSTING and self.excluded_by_query(source):
+            self.left_unread(source)
+            return None
+        standards = r["params"].get("standards")
+        if standards and self.standards != "":
+            if self.standards is None:
+                words = f"the standards combined {'are equal' if standards == 'equal' else 'differ'}"
+                got = self.said(words)
+                if got is None:
+                    got = self.assume.get(key_of(words))
+                if got is None:
+                    open_.append((key_of(words), words, source))
+                elif not got:
+                    self._ruled_out(r)
+                    return None
+            elif standards != self.standards and not (
+                    # a clause that names the standards anew speaks of this case too: a raise stands, and a clause
+                    # not read in full is not passed over with the rest of the sentence
+                    standards == "differ" and RE_ALIKE_ANEW.search(source)
+                    and (r["kind"] != "heaviest" or r.get("unparsed"))):
+                self._ruled_out(r)
+                if r not in self.unsettled:
+                    self.unsettled.append(r)
+                return None
         at = r.get("applies_to")
         if at is not None:
             every = (self.record or {}).get("rules", [])
@@ -734,8 +805,11 @@ class Rules:
                                                 "not under it"] if d not in self.doubts]
                     return None
         if scope.startswith("several violations"):
-            every_one = sq(scope.removeprefix("several violations").removeprefix(" all "))
+            # "several violations all 업무정지"; "… with the same standard" names no kind (`params.standards` has it)
+            every_one = scope.removeprefix("several violations all ") if scope.startswith("several violations all ") else ""
+            every_one = every_one.strip() if RE_KINDS_JOINED.search(every_one) else sq(every_one)
             got = self._disposition(every_one) if every_one else bool(self.facts.get("combine"))
+            every_one = sq(every_one)
             if got is False and (word := self._other_word(every_one)) and one_sanction(every_one, word):
                 got = True
                 self.doubts.append(f"the \"{every_one}\" of the rule is read as the \"{word}\" of the table, its "
@@ -808,7 +882,11 @@ class Rules:
             if kind == "repeat_window" and RE_DATE_BASIS.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
                 r = {**r, "unparsed": ""}
             if r.get("unparsed"):
-                raise self.partial(r)
+                why = self.partial(r)
+                if open_:
+                    why = Refuse(f"{why}; it would apply only where \"{open_[0][1]}\" (facts.not_holds says it does "
+                                 "not)")
+                raise why
             if fits and not fits(r):
                 continue
             if open_:
@@ -886,10 +964,23 @@ class Rules:
             self.use(r)
         return got.pop()
 
+    def not_settled(self) -> Refuse:
+        """The annex states its rule only for standards that differ (or only for equal ones) and these are not."""
+        other = {"differ": "standards that differ, and these are equal",
+                 "equal": "equal standards, and these differ"}[self.unsettled[0]["params"]["standards"]]
+        return Refuse(f"the annex does not settle this case: its rule on several violations is stated for {other}: "
+                      f"\"{self.unsettled[0].get('source', '')[:220]}\"")
+
     def month_days(self) -> Fraction:
-        self.check_read("unit_conversion")
-        return self.one("unit_conversion", self.usable("unit_conversion", lambda r: r["params"].get("month_days")),
-                        lambda r: number(r["params"]["month_days"]))
+        try:
+            self.check_read("unit_conversion")
+            return self.one("unit_conversion",
+                            self.usable("unit_conversion", lambda r: r["params"].get("month_days")),
+                            lambda r: number(r["params"]["month_days"]))
+        except Refuse:
+            if not self.month:
+                raise
+            return Fraction(self.month)     # one of the four lengths tried (`_solve`)
 
     def number_rule(self, name: str) -> Fraction:
         return self.month_days()
@@ -2045,7 +2136,14 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
     more = rules.usable("aggravation", about_heaviest)
     if other := next((r for r in more if not (of_heaviest(r) or of_others(r) or of_each(r) or of_lighter(r) and len(parts) == 2)),
                      None):
-        raise Refuse(f"an addition to the heaviest standard is not applied: \"{other.get('source', '')[:120]}\"")
+        unsaid = "which amount is the base of the addition is not said: " \
+            if str(other["params"].get("object", "")).startswith("one ") else ""
+        raise Refuse(f"an addition to the heaviest standard is not applied: {unsaid}"
+                     f"\"{other.get('source', '')[:160]}\"")
+    if not more and facts.get("combine_extra") and rules.unsettled:
+        raise rules.not_settled()
+    if not heaviest and not more and rules.unsettled:
+        raise rules.not_settled()
     if not more:
         if not heaviest or facts.get("combine_extra") and not rules.denied:
             raise rules.missing("heaviest" if not heaviest else "addition to the heaviest standard")
@@ -2193,6 +2291,8 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
         if len(leaves) >= MOST_LEAVES:
             raise Refuse(f"the answer depends on more conditions than {MOST_LEAVES} outcomes hold")
 
+    month: int | None = None
+
     def explore(assume: dict, asked: list, filled: dict) -> None:
         out = {**_empty(query), "status": "refused", "value": None, "unit": None, "reason": None, "applied": [],
                "open_caps": [], "ruled_out": []}
@@ -2201,6 +2301,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings, consumed)
             rules.texts, rules.paragraphs, rules.annex = texts, paragraphs, q.get("annex") or ""
+            rules.month = month
             out["unread_rules"] = len(rules.unread())
             if record is None:
                 raise Refuse("annex not in the tables")
@@ -2252,8 +2353,27 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
         if unknown := sorted(set(stated) - FACTS):
             raise Refuse(f"the query states facts no rule reads: {', '.join(unknown)}")
         query = calc_query.normalise(query)
-        facts_first(_unknowns(query), [], {})
-        return _on_row(_all_read(_together(leaves), stated, consumed, rule_record, paragraphs, query))
+        unknowns = _unknowns(query)
+
+        def whole(days: int | None) -> dict:
+            nonlocal month
+            month = days
+            leaves.clear()
+            facts_first(unknowns, [], {})
+            return _on_row(_all_read(_together(leaves), stated, consumed, rule_record, paragraphs, query))
+        try:
+            return whole(None)
+        except NeedsMonth:
+            tried = []
+            for days in MONTHS:
+                try:
+                    tried.append(whole(days))
+                except Refuse:
+                    break
+            if len(tried) == len(MONTHS) and len({_outcome(x) for x in tried}) == 1 and tried[0]["status"] != "refused":
+                got = tried[0]
+                return {**got, "doubts": sorted({*got["doubts"], SAME_EVERY_MONTH}), "review_candidate": True}
+            return whole(0)
     except Refuse as e:
         return {**{k: v for k, v in (leaves[0][1] if leaves else _empty(query)).items() if k != "row_conditions"},
                 "status": "refused", "value": None, "unit": None,
@@ -2503,12 +2623,47 @@ def _longer(spans: list) -> int | None:
     return None
 
 
+def _compared(parts: list, units: list, periods: list) -> str | None:
+    """"equal" or "differ" for the standards combined; None where it depends on the days of a month."""
+    if all(isinstance(v, str) for v in parts):
+        if len({sq(v) for v in parts}) > 1:
+            return "differ"
+        said = {sq(str(p)) for p in periods}
+        if len(said) == 1:
+            return "equal"
+        return None if len({re.sub(r"[\d ]", "", x) for x in said}) > 1 else "differ"
+    if any(isinstance(v, str) for v in parts):
+        return "differ"
+    if len(set(units)) == 1:
+        return "equal" if len(set(parts)) == 1 else "differ"
+    if not set(units) <= {"일", "개월"}:
+        return ""
+    same = [len({(x[0] * (n if u == "개월" else 1), x[1] * (n if u == "개월" else 1)) for x, u in zip(parts, units)}) == 1
+            for n in range(28, 32)]
+    return None if any(same) else "differ"
+
+
+class NeedsMonth(Exception):
+    """Standards in months and in days are combined and no rule of the annex states the days of a month."""
+
+
+MONTHS = (28, 29, 30, 31)
+SAME_EVERY_MONTH = "a month is not stated in days: the result is the same for every month of 28 to 31 days"
+
+
+def _outcome(x: dict) -> str:
+    """What has to agree between two assumed lengths of a month."""
+    return json.dumps([x.get(k) for k in ("status", "value", "unit", "otherwise", "open_above", "open_below")]
+                      + [[c.get("value"), c.get("unit"), [w.get("holds") for w in c.get("when") or []]]
+                         for c in x.get("cases") or []], ensure_ascii=False, default=str)
+
+
 def _no_addition(rules: Rules, why: str) -> None:
     """The heaviest standard alone: refused if an addition to it may still apply."""
     rules.check_read("heaviest")
     heaviest = rules.usable("heaviest")
     if not heaviest:
-        raise rules.missing("heaviest")
+        raise rules.not_settled() if rules.unsettled else rules.missing("heaviest")
     if rules.usable("aggravation", lambda r: r["params"].get("object") == "heaviest standard"):
         raise Refuse(f"an addition to the heaviest standard may apply and {why}")
     for r in heaviest:
@@ -3096,6 +3251,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         parts, parts_units = [parts[i] for i in kept], [parts_units[i] for i in kept]
         kinds, periods = [kinds[i] for i in kept], [periods[i] for i in kept]
         rules.kinds = kinds
+        rules.standards = _compared(parts, parts_units, periods) if len(parts) > 1 else ""
         worded = [isinstance(v, str) for v in parts]
         if len(parts) == 1:                             # the others are only added beside it
             vals["a"], unit = parts[0], parts_units[0]
@@ -3115,16 +3271,29 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         elif len(set(parts_units)) > 1:
             if not set(parts_units) <= {"일", "개월"}:
                 raise Refuse("only numbers of one unit can be combined")
+            n = _longer(list(zip(parts, parts_units))) if combining == "heaviest" else None
             try:
-                md = rules.month_days()
+                month, rules.month = rules.month, None
+                try:
+                    md = rules.month_days()
+                finally:
+                    rules.month = month
             except Refuse:
-                n = _longer(list(zip(parts, parts_units))) if combining == "heaviest" else None
                 missing = f"{' and '.join(sorted(set(parts_units)))} need the days of a month, which no rule of this " \
                           "annex states"
-                if n is None:
+                if month is None:
+                    raise NeedsMonth from None
+                if month:       # the answer is kept in the unit of the longer standard, to be compared across lengths
+                    want = parts_units[n] if n is not None else "개월"
+                    days = [(x[0] * month, x[1] * month) if u == "개월" else x for x, u in zip(parts, parts_units)]
+                    got = _combine(combining, days, facts, rules)
+                    vals["a"] = tuple(y / month for y in got) if want == "개월" else got
+                    unit = want
+                elif n is None:
                     raise Refuse(missing) from None
-                _no_addition(rules, missing)
-                vals["a"], unit = parts[n], parts_units[n]
+                else:
+                    _no_addition(rules, missing)
+                    vals["a"], unit = parts[n], parts_units[n]
             else:
                 parts = [(x[0] * md, x[1] * md) if u == "개월" else x for x, u in zip(parts, parts_units)]
                 vals["a"], unit = _combine(combining, parts, facts, rules), "일"

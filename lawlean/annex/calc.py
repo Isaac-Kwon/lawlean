@@ -708,9 +708,12 @@ def resolve(record: dict, query: dict) -> dict:
         raise Refuse(f"unknown unit {unit!r}")
     if unit == "susp":
         matched = [r for _, m in find(record, query).values() for r in m]
-        if matched and all(r[1]["type"] == "duration" for r in matched):     # a bare duration: months
-            got = resolve(record, {**query, "unit": "개월"})
-            return {**got, "value": {"mo": got["value"], "day": (Fraction(0), Fraction(0))}}
+        if matched and all(r[1]["type"] == "duration" for r in matched):     # a bare duration: months, or days
+            zero = (Fraction(0), Fraction(0))
+            days = {r[1].get("unit") for r in matched} == {"일"}
+            got = resolve(record, {**query, "unit": "일" if days else "개월"})
+            return {**got, "value": {"mo": zero, "day": got["value"]} if days
+                    else {"mo": got["value"], "day": zero}}
     hit = find(record, query)
     if not hit:
         if got := _carried_on(record, query):

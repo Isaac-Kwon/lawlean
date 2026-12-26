@@ -398,9 +398,17 @@ amount, period, date and count the sentence states, a bound word after one ("이
 by a parameter, a scope, a limit, an inline condition or an exception of some record. The quote and the source of a
 record hold nothing. Whatever no record holds makes the sentence `partial`; the segment names the pieces (`missing`),
 its records carry "not held: …", and the run counts them (`model.lost.*`). The check compares values and phrases, not
-places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Sentences read by
-the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator applies the rule only to
-the rows under them (*Scopes that name items*).
+places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Article references
+are compared as well, and the ceiling of a record must cite the articles the words name for its own part ("물류창고업자의
+경우 법 제21조의9…"); a reading run takes the article after the record's own case and a whole list of provisions. A
+sentence that announces grounds ("다음 … 사유") whose records have none attached is `partial` too.
+
+The same comparison runs over the sentences the patterns read, where a record states much standard wording by its kind
+alone (that list is in `rules_lost`). There only attached grounds, figures and article parts change the status; a case,
+"한정", an exception, "각각", a proviso or an item found missing is only written to `model_checks.jsonl`
+(`flag_pattern`), because on annexes the check was not tuned on such flags were standard wording. A scope that names
+items ("제2호의 개별기준") is recorded; the calculator applies the rule only to the rows under them (*Scopes that name
+items*).
 
 ## Limits
 
@@ -650,6 +658,25 @@ exception in `assume`; only the case the row covers is listed, since the row say
 only describe ("유도선을 제외한 유도로", "외의", "아닌") are no exception. A query with no lookup (a formula from the text)
 has no row and nothing to check.
 
+**Standards that differ, or are equal.** A rule on several violations whose record says it is for standards that differ
+(or are equal) is held against the looked-up values: same unit, equal numbers are equal; 일 against 개월, equal if some
+month of 28 to 31 days makes them equal (the answer is then conditional), else different; two words differ if they are
+not the same word. A rule stated for the other case is not applied. Where nothing else is left the query is refused: "the
+annex does not settle this case", with the sentence. A clause that names the standards anew ("둘 이상의 처분기준이 모두
+업무정지인", "둘 이상이 같은 영업정지인") speaks of equal standards too; "각각의 처분기준이 …" after "다른 경우" does not. Such a
+clause not read in full is not passed over with the rest of its sentence. A clause for "영업정지, 업무정지 또는 자격정지"
+covers standards of each of the kinds.
+
+**Months against days.** Where 일 and 개월 are combined and no rule states the days of a month, the whole answer is
+computed with months of 28, 29, 30 and 31 days, in the unit of the longer standard. It is given only if all four agree
+(a ceiling of one year then usually decides it), and `doubts` says so. Else the heaviest standard alone is given when no
+addition to it may apply, and otherwise the query is refused.
+
+**Partly read sentences of an excluded kind.** With `reduce` false, a sentence only about a reduction that is not read in
+full does not refuse the query (the same for `aggravate` and a raise); it is named in `doubts`. Rules on how violations
+are counted or combined are never left out this way. A ceiling conditioned on exceeding itself ("500만원을 초과하면
+500만원으로") is applied without asking.
+
 **Sentences that say which case they are about.** A sentence not read in full is no obstacle to another case: one about
 the n-th or a later violation when every lookup asks an earlier one, and one marked `unread_when` when no looked-up
 disposition is of its kind. Where the kind is not settled the answer is conditional and names the case. A suspension asked
@@ -718,7 +745,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 |---|---|---|
 | `원` | money, or a formula that gives money (`of` is then needed) | `원` |
 | `ratio` | a rate; `%` and `‰` are turned into a plain ratio (7% is `7/100`) | `ratio` |
-| `susp` | a suspension period (or a bare duration, read as months) | `개월`, `일`, or `개월;일` if it has both |
+| `susp` | a suspension period (or a bare duration of months or of days) | `개월`, `일`, or `개월;일` if it has both |
 | `action` | a sanction in words ("경고", "지정취소"), or a suspension cell to be stated as words | `action` |
 | `날짜` | a period of a year (needs `year`) | `"YYYY-MM-DD..YYYY-MM-DD"` |
 | `개월`, `일`, `년`, `주`, `시간`, `분` | a duration | the same unit |
@@ -931,3 +958,5 @@ proof connects the two.
 
 `python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl [annex_ceilings.jsonl]] [--no-ceiling]` runs the
 benchmark fixture (`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).
+
+Rules for several violations are read form by form: the longest period plus shares of the others, one amount plus shares of the others (the annex may not say which amount is the base, and the record says so), the heaviest standard raised within the standards added up (with further fixed ceilings), a share for each repetition during a procedure, one act that is several violations, and each violation imposed separately. "가중한다" and "가중하되" are recorded as `must`, "가중할 수 있다" as `may`. A record of a rule for standards that differ carries `standards: differ`, one for equal standards `standards: equal`; a reader of the records has to check the field, because a rule for differing standards does not settle the case of equal ones.
