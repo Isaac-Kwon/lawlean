@@ -280,7 +280,7 @@ Annexes of decrees name the ceiling of a raised penalty only by article ("법 �
 behind it allows a suspension of at most 3 or 6 months. For every annex with a suspension cell, rows of kind
 `처분기간` give that maximum per legal-basis cell (근거 법조문; `ref` is the cell without blanks). Only provisions of an
 Act count, only a sentence that grants a suspension ("6개월 이내의 기간을 정하여 … 정지를 명할 수 있다"), and every
-cited provision has to state the same one; an item is read with its paragraph. A provision that only takes over others
+cited provision has to state the same one; an item is read with its paragraph. Months written "6월" are read as months. A provision that only takes over others
 ("…에 관하여는 제40조의3제4항 및 제5항을 준용한다") has the maximum of those, unless it rewords them ("…로 본다"). An annex without a basis column uses the
 one article of the Act its title names ("법 제N조 관련", `ref` `*`). Nothing is taken from a citation in a row label.
 `annex_over` lists cells and replacement sentences of the annex that go above the maximum of their provision: review
