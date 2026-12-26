@@ -30,23 +30,29 @@ RE_PARTS = re.compile(r"^(?P<whole>1,000|1000|100|1천|백|천|[1-9]\d*(?:만|�
 ATOM = rf"(?:(?:100|1천|1,000|\d+(?:만|억)?)\s?분의\s?\d[\d,.]*|(?:\d[\d,.]*|[십백천만억])(?:\s?[십백천만억조]|(?:\s|(?<![\d,.]))\d[\d,.]*)*\s?(?:{UNIT})?)"
 BW = "이상|초과|이하|미만|이내|까지"
 RE_RANGE = re.compile(rf"^(?P<of>[^\d]{{0,30}}?)\s*(?P<a>{ATOM})\s*(?P<aw>{BW})"
-                      rf"(?:\s*(?:[~∼～]\s*)?(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
-RE_SPAN = re.compile(rf"^(?P<a>{ATOM})\s*[~∼～]\s*(?P<b>{ATOM})$")
+                      rf"(?:\s*(?:[~∼～〜]\s*)?(?P<b>{ATOM})\s*(?P<bw>{BW}))?(?P<tail>\s*(?:인\s*(?:경우|것|자|사람)|일\s*때|의\s*경우)?)$")
+RE_SPAN = re.compile(rf"^(?P<a>{ATOM})\s*[~∼～〜]\s*(?P<b>{ATOM})$")
 # "40년 (30년∼50년)": a value with the span it may be chosen from
-RE_ALLOWED = re.compile(rf"^(?P<a>{ATOM})\s?\(\s?(?P<lo>{ATOM})\s?[~∼～]\s?(?P<hi>{ATOM})\s?\)$")
+RE_ALLOWED = re.compile(rf"^(?P<a>{ATOM})\s?\(\s?(?P<lo>{ATOM})\s?[~∼～〜]\s?(?P<hi>{ATOM})\s?\)$")
 RE_ACTION = re.compile(r"^(?:(?:등록|허가|지정|인가|면허|승인|자격|신고|인증)(?:의)?\s?(?:취소|말소)|경고|주의|시정\s?명령|개선\s?명령|"
                        r"시정\s?권고|(?:영업소?\s?|시설\s?)?폐쇄(?:\s?명령)?|견책|감봉|정직|강등|해임|파면)$")
 # two measures of one rank side by side, for businesses that are registered and ones that only report
 RE_WITHDRAW_CLOSE = re.compile(r"^(?:등록|허가|지정|신고)\s?(?:취소|말소)\s?[ㆍ·/]?\s?영업소?\s?폐쇄(?:\s?명령)?$")
-RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
+# "제조업 (수입업) 허가취소": the business named twice, the other kind in brackets
+RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?(?:\(\s?[가-힣]{1,6}업\s?\)\s?)?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
                          r"시정\s?조치\s?명령)$")
 # "지정ㆍ등록 취소": one sanction over two kinds of permission
 RE_WITHDRAW_BOTH = re.compile(r"^(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?(?:[ㆍ·]\s?(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?)+(?:의\s?)?(?:취소|말소)$")
 RE_COMPARE = re.compile(rf"^(?P<sign>≤|≥|<|>)\s?(?P<a>{ATOM})$")
 COMPARE = {"≤": "이하", "≥": "이상", "<": "미만", ">": "초과"}
 RE_PER = re.compile(r"^(?P<per>(?:[가-힣㎏㎡㎥ℓ]{1,6}|kg|m|t|\d+\s?(?:KB|MB|GB|TB))\s?(?:\d[\d,]*\s?(?:[가-힣㎏㎡㎥ℓ]{1,3}|kg|m|t)?)?)\s?당\s?(?P<a>\S.*?원)$")
-RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:정지|중단|감봉|정직))\s*(?P<a>\d+)\s?(?P<au>개월|월|일|년)"
-                        r"(?:\s*(?P<b>\d+)\s?(?P<bu>개월|일))?$")
+# the period may stand in brackets: "효력정지(180일)"
+RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:정지|중단|감봉|정직))\s*(?P<open>\(\s?)?(?P<a>\d+)\s?(?P<au>개월|월|일|년)"
+                        r"(?:\s*(?P<b>\d+)\s?(?P<bu>개월|일))?(?(open)\s?\))$")
+# an action of a suspension that holds a whole measure before it, or a word joining two, is not one suspension:
+# "경고 영업정지 10일" (two lines run together), "자격취소 또는 자격정지 6개월" (a choice)
+# "제조 또는 판매업무 정지" names two businesses and stays one suspension: nothing before "또는" is a measure
+RE_NOT_ONE = re.compile("(?:취소|말소|폐쇄|폐지|경고|주의|명령|정지|중단)(?:또는|및)|^(?:경고|주의|시정명령|개선명령)(?=.)|(?:취소|폐쇄).*(?:정지|중단)")
 
 
 def fmt(v: Fraction) -> str:
@@ -135,7 +141,7 @@ def parse(text: str) -> dict | None:
             return dict(a, allowed={"lower": lo["value"], "upper": hi["value"]})
         return None
     m = RE_SUSPEND.match(s)
-    if m:
+    if m and not RE_NOT_ONE.search(m["action"].replace(" ", "")):
         parts = [{"value": m["a"], "unit": "개월" if m["au"] == "월" else m["au"]}] + ([{"value": m["b"], "unit": m["bu"]}] if m["b"] else [])
         return {"type": "suspension", "action": m["action"].replace(" ", ""), "period": parts}
     m = RE_PER.match(s)
@@ -236,7 +242,7 @@ def apply_to_range(value: dict, unit: str) -> dict:
 WON = r"\d[\d,]*(?:\s?[십백천만억]+(?:\s?\d[\d,]*)?)*\s?원"
 PART = r"(?:100|1000|1,000|1천|백|천|1만)\s?분의\s?\d+(?:\.\d+)?"
 RE_MULTIPLE = re.compile(rf"^(?:(?P<cap>{WON})(?:의\s?(?:범위|범위\s?내)|\s?한도)에서\s)?(?P<of>.{{2,60}}?)"
-                         rf"(?:의\s?(?P<of_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％])"
+                         rf"(?:의\s?(?P<of_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?(?:[%％]|퍼센트))"
                          rf"|\s?(?:×|\s[xX]\s)\s?(?P<x_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％]|0\.\d+))"
                          r"(?P<most>\s?(?:이하|이내)(?:의\s?(?:금액|과태료))?)?(?:에\s?(?:해당|상당)하는\s?금액)?$")
 RE_BASE = re.compile(r"(?:액|가액|가격|원가|정가|요금|사용료|수수료|임대료|대가|비용|임금|사업비|공사비|수익)(?:\([^()]*\))?$")
@@ -266,8 +272,8 @@ def _factor(s: str) -> str | None:
     s = s.replace(" ", "")
     if s.endswith("배"):
         v = _number(s[:-1])
-    elif s.endswith(("%", "％")):
-        v = Fraction(s[:-1].replace(",", "")) / 100
+    elif s.endswith(("%", "％", "퍼센트")):
+        v = Fraction(s.rstrip("%％퍼센트").replace(",", "")) / 100
     elif "분의" in s:
         whole, n = s.split("분의")
         w = _number(whole)
@@ -285,7 +291,19 @@ def _won(s: str | None) -> str | None:
     return got["value"] if got and got["type"] == "money" else None
 
 
+# "상담소 업무의 폐지": closing a business, as a sanction (in value cells only)
+RE_CLOSE_BUSINESS = re.compile(r"^(?:[가-힣]{1,12}(?:[ㆍ·][가-힣]{1,12})?\s?)?(?:업무|사업)의?\s?폐지$")
+
+
+def range_in_won(text: str) -> dict | None:
+    """A range of money whose amounts leave out "원" because the table declares it: "1억 초과 ~ 2억 이하"."""
+    got = parse(re.sub(r"(?<=[십백천만억조])(?=\s*(?:이상|초과|이하|미만))", "원", text or ""))
+    return got if got and got["type"] == "range" and got["unit"] == "원" else None
+
+
 def _sanction(s: str) -> dict | None:
+    if RE_CLOSE_BUSINESS.match(s):
+        return {"type": "action", "value": s.replace(" ", "")}
     m = RE_PERIOD_FIRST.match(s)
     if m:
         return {"type": "suspension", "action": m["action"].replace(" ", ""),
@@ -308,6 +326,9 @@ def parse_expression(text: str) -> dict | None:
     if len(options) > 1 and all(options) and not any(re.search("(?:취소|폐쇄).*(?:정지|중단)", o.get("action", ""))
                                                      for o in options):
         return {"type": "alternatives", "value": s, "options": options}
+    measures = [_sanction(x) for x in s.split(" 및 ")]
+    if len(measures) > 1 and all(measures):                  # both at once
+        return {"type": "combined", "value": s, "measures": measures}
     m = RE_PER_ONE.match(s)
     if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]):
         # its own type, not a product: the bounds of such a charge ("과징금 하한은 150만원") stand in the general rules,
