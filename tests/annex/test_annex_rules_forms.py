@@ -104,7 +104,7 @@ def test_heaviest_and_raised_in_one_clause():
 def test_a_proviso_about_a_warning_leaves_the_sentence_partial():
     status, got, rest = rules.parse_sentence(
         "다만, 둘 이상의 처분기준이 모두 업무정지인 경우에는 무거운 처분기준의 2분의 1 범위에서 가중할 수 있고, "
-        "둘 이상의 처분기준 중 경고가 포함되어 있는 경우에는 경고를 함께 부과할 수 있다.")
+        "둘 이상의 처분기준 중 경고가 포함되어 있는 경우에는 경고를 따로 정하여 부과할 수 있다.")
     assert status == "partial" and "경고" in rest and all(r["unparsed"] for r in got)
 
 
