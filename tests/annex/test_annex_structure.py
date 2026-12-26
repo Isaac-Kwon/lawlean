@@ -441,3 +441,46 @@ def test_a_fraction_is_a_given_only_in_a_column_of_rates():
                                        ["30억원 초과", "1/1,000", "1일 평균수입금액 × 1/1,000"])])["tables"]
     assert part["key_columns"] == [0]
     assert values.parse("등록취소 영업폐쇄")["type"] == "action"
+
+
+def test_two_measures_in_one_cell_are_a_choice_both_at_once_or_left_untyped():
+    assert values.parse("경고 영업정지 10일") is None                    # two lines run together: which is meant is not told
+    assert values.parse_expression("경고 영업정지 10일") is None
+    got = values.parse_expression("자격취소 또는 자격정지 6개월")
+    assert [o["type"] for o in got["options"]] == ["action", "suspension"]
+    assert values.parse_expression("개선명령 및 사용정지 2일")["type"] == "combined"
+    assert values.parse("면허 또는 자격정지 1개월")["type"] == "suspension"     # one suspension of either
+    got = values.parse_expression("상담소 업무의 폐지 또는 보호시설의 인가취소")
+    assert got["type"] == "alternatives" and got["options"][0]["value"] == "상담소업무의폐지"
+    assert values.parse("제조업 (수입업) 허가취소")["type"] == "action"
+    assert values.parse("효력정지(180일)")["period"] == [{"value": "180", "unit": "일"}]
+
+
+def test_a_bracket_without_its_unit_is_read_in_the_declared_won():
+    assert values.range_in_won("1억 초과 〜 2억 이하")["upper"]["value"] == "200000000"
+    assert values.range_in_won("10명 이하") is None
+    (part,) = tables.type_annex([plain(["연간매출액(단위: 원)", "1일 과징금(단위: 원)"], ["1억 이하", "23,000"],
+                                       ["1억 초과 〜 2억 이하", "68,000"])])["tables"]
+    assert [c["value"]["type"] for c in part["cells"] if c["role"] == "key"] == ["range", "range"]
+
+
+def test_a_later_item_does_not_carry_its_sibling_in_the_parent_label():
+    cell = ["바. 진열한 때", "1) 제작한 때"]
+    block = grid([(0, 0, 1, 1, "위반행위"), (0, 1, 1, 1, "1차"), (1, 0, 1, 1, " ".join(cell)), (1, 1, 1, 1, "영업정지 3월"),
+                  (2, 0, 1, 1, "2) 유통한 때"), (2, 1, 1, 1, "영업정지 1월")], {"1,0": cell})
+    keys = [c["row_key"] for t in tables.type_annex([block])["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert keys[1] == ["바. 진열한 때", "2) 유통한 때"]
+
+
+def test_empty_lines_of_a_cell_say_which_brackets_its_values_stand_beside():
+    places = readers._places([(0, 0, ["가", "1) 갑", "2) 을", "3) 병"]), (0, 1, ["", "1원", "2원", "3원"]),
+                              (0, 2, ["", "", "4원", "5원"])], [["x", "y", "z"]])
+    assert places == {"0,1": ["", "1원", "2원", "3원"], "0,2": ["", "", "4원", "5원"]}
+    items = ["나. 자료", "1) 갑", "2) 을", "3) 병"]
+    block = grid([(0, 0, 1, 1, "구분"), (0, 1, 1, 1, "수수료"), (0, 2, 1, 1, "가산"), (1, 0, 1, 1, " ".join(items)),
+                  (1, 1, 1, 1, "1원 2원 3원"), (1, 2, 1, 1, "4원 5원")],
+                 {"1,0": items, "1,1": ["1원", "2원", "3원"], "1,2": ["4원", "5원"]})
+    block["places"] = {"1,1": ["", "1원", "2원", "3원"], "1,2": ["", "", "4원", "5원"]}
+    got = [(c["c"], c.get("part"), c["literal"]) for t in tables.type_annex([block])["tables"] for c in t["cells"]
+           if c["role"] == "value" and c["c"] == 2]
+    assert got == [(2, 1, "4원"), (2, 2, "5원")]

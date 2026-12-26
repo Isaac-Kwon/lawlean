@@ -86,7 +86,7 @@ def _given(cell: str) -> bool:
     if _typed(cell):
         return True
     got = values.parse_expression(cell)
-    return bool(got) and got["type"] in ("product", "linear", "stepped", "per_unit", "alternatives", "suspension")
+    return bool(got) and got["type"] in ("product", "linear", "stepped", "per_unit", "alternatives", "combined", "suspension")
 
 
 def _fraction_rate(cell: str, head: str) -> bool:
@@ -264,18 +264,19 @@ def _declares_another(tbl: dict, unit: str) -> bool:
                for m in values.RE_DECLARED.finditer(c))
 
 
-SAME_COLUMN = {"suspension": "action", "stepped": "money"}       # one column holds both: "경고, 영업정지 1월"
+# one column holds both: "경고, 영업정지 1월"; "4만원, ... 수수료액의 50퍼센트"
+SAME_COLUMN = {"suspension": "action", "stepped": "money", "product": "money"}
 
 
 def _alike(lines: list[str]) -> bool:
     """Every paragraph is a value of one type, a dash standing for none."""
-    got = [values.parse(x) or _stepped(x) for x in lines if x not in ("-", "－", "·", "ㆍ")]
+    got = [values.parse(x) or _computed(x) for x in lines if x not in ("", "-", "－", "·", "ㆍ")]
     return bool(got) and all(got) and len({SAME_COLUMN.get(v["type"], v["type"]) for v in got}) == 1
 
 
-def _stepped(line: str) -> dict | None:
+def _computed(line: str) -> dict | None:
     got = values.parse_expression(line)
-    return got if got and got["type"] == "stepped" else None
+    return got if got and got["type"] in ("stepped", "product") else None
 
 
 def _rejoined(lines: list[str]) -> list[str]:
@@ -291,7 +292,24 @@ def _rejoined(lines: list[str]) -> list[str]:
 
 
 def _per_unit(lines: list[str]) -> bool:
-    return all((v := values.parse(x)) and v.get("per") for x in lines if x not in ("-", "－", "·", "ㆍ"))
+    return all((v := values.parse(x)) and v.get("per") for x in lines if x not in ("", "-", "－", "·", "ㆍ"))
+
+
+def _beside(multi: dict[int, list[str]], places: dict[int, list[str]]) -> dict[int, list[str]]:
+    """A column of values with fewer lines than a fuller one, laid beside it by the empty lines the file keeps: every
+    line of its own stands on a line of the other, over the same number of lines. It gets "" where it has none."""
+    out = dict(multi)
+    for j, own in places.items():
+        at = {p for p, x in enumerate(own) if x}
+        if not _alike([x for x in own if x]):
+            continue
+        for k, ls in sorted(multi.items()):
+            full = places.get(k, ls)
+            beside = [p for p, x in enumerate(full) if x]
+            if k != j and len(full) == len(own) and at < set(beside) and _alike(ls):
+                out[j] = [own[p] for p in beside]
+                break
+    return out
 
 
 # how a list inside one cell numbers its items
@@ -325,10 +343,12 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     known). A cell that is one value as a whole ("10만원 이상 / 50만원 미만" on two lines) is not cut. Returns the block
     with those rows expanded, (source row, part or None) per row, and source row -> number of parts."""
     rows, anchor, paras = block["rows"], block["anchor"], block.get("paras") or {}
+    places = block.get("places") or {}
     out_rows, out_anchor, origin, done = [], [], [], {}
     for i, row in enumerate(rows):
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
+        multi = _beside(multi, {j: places[f"{i},{j}"] for j in cells if f"{i},{j}" in places})
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
             counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
@@ -519,9 +539,20 @@ def _path(parents: dict[int, list[str]], row: list[str], n_key: int) -> list[str
     return _distinct(x for k in range(n_key) for x in [*parents.get(k, []), row[k]])
 
 
+def _before_items(label: str, lines: dict[str, list[str]], level: int | None) -> str:
+    """A parent's label without the items of its own that stand in its cell: "바. ... 때 / 1) ... 때" heads "4) ..." of a
+    later row as "바. ... 때" only, for "1)" is that item's sibling."""
+    got = lines.get(" ".join(label.split()))
+    if level is None or not got:
+        return label
+    at = next((n for n, x in enumerate(got[1:], 1) if _level(x) == level), None)
+    return label if at is None else " ".join(" ".join(got[:at]).split())
+
+
 def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, dict[int, list[str]]]:
     """Row -> the items above it in the list its own item belongs to: "1) ..." under "가. ..." in an earlier row."""
     rows, anchor = tbl["rows"], tbl["anchor"]
+    lines = {" ".join(" ".join(x).split()): x for x in (tbl.get("paras") or {}).values()}
     stack: list[tuple[int, int, str]] = []                     # (column, level, label)
     out: dict[int, dict[int, list[str]]] = {}
     for i in body:
@@ -529,7 +560,8 @@ def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, dict[int, list
             label = rows[i][k]
             level = next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
             stack = [s for s in stack if s[0] < k or s[0] == k and level is not None and s[1] < level]
-            out.setdefault(i, {})[k] = [s[2] for s in stack if s[0] == k]
+            later = level if level is not None and _goes_on(label) else None
+            out.setdefault(i, {})[k] = [_before_items(s[2], lines, later) for s in stack if s[0] == k]
             if level is not None:
                 stack.append((k, level, label))
     # a row that only continues a merged label keeps that label's parents
@@ -670,6 +702,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                             v = dict(got, unit_from={"source": source, "text": unit[1]})
                     elif v["type"] == "range" and v["unit"] is None:
                         v = dict(values.apply_to_range(v, unit[0]), unit_from={"source": source, "text": unit[1]})
+                if v is None and role != "header" and unit and unit[0] == "원" and (got := values.range_in_won(literal)):
+                    v = dict(got, unit_from={"source": source, "text": unit[1]})
                 if v is None and role == "value":
                     v = values.parse_expression(literal)
                 cell["value"] = v
@@ -710,6 +744,7 @@ RE_NOTE = re.compile(r"^\s*[※*]?\s*[\[〈<(]?\s*(?:비\s?고|주\s?[:：)])")
 # a paragraph that opens a section inside one long cell: "1. 일반기준", "2. 과징금 기준", "비고"
 RE_HEADING = re.compile(r"^\s*(?:\d+\.\s*[^.。:]{0,30}기준\s*(?:\(.*\))?$|(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고"
                         r"|[가-하]\.\s*(?:일반|개별)\s?기준\s*$)")
+RE_TITLE_LINE = re.compile(r"^[가-하]\.\s?(?![^.。:]*(?:삭제|경우|것|다)$)[^.。:(]{1,30}$")
 RE_NUMBERED = re.compile(r"^\s*\d+\.\s*[^.。:]{0,30}기준")
 MAX_TITLE = 100
 
@@ -822,6 +857,9 @@ def type_annex(blocks: list[dict]) -> dict:
             last = " ".join(segments[-1].split())
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■"):
                 section = last
+            # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
+            elif lines and len(lines) > 1 and RE_TITLE_LINE.match(lines[-1].strip()):
+                section = lines[-1].strip()
         flush()
         unit = None
         carried = header

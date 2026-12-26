@@ -4,7 +4,8 @@
 A file is read into a `Doc`: `blocks` is a list of paragraphs `{"t": "p", "text": ...}` and tables
 `{"t": "tbl", "rows": [[cell text, ...], ...], "anchor": [[bool, ...], ...]}` (merged cells repeat their text over the
 cells they cover, so every row has the full width; `anchor` is true on the first cell of each merged cell; `paras` holds
-the paragraphs of the cells that have two or more, keyed "row,column"). PDF is not read (no parser is installed): the
+the paragraphs of the cells that have two or more, keyed "row,column"; `places` their lines with the empty ones, where
+those tell which lines of a fuller neighbour they stand beside). PDF is not read (no parser is installed): the
 status says so. Files are untrusted data and are
 never executed; sizes are bounded; failures return a status, they do not raise."""
 from __future__ import annotations
@@ -139,9 +140,27 @@ def _paras(cells: list[tuple[int, int, list[str]]], rows: list[list[str]]) -> di
     return out
 
 
-def _tbl(rows, anchor, paras, inner: bool) -> dict:
+def _places(cells: list[tuple[int, int, list[str]]], rows: list[list[str]]) -> dict[str, list[str]]:
+    """The lines of a cell with its empty ones ("" holds the place of a bracket that has no charge), kept only where
+    they say which lines of a fuller cell of the row its own lines stand beside: an empty line before or between its
+    text, and another cell of the row with more lines of text over the same number of lines."""
+    full = []
+    for r, c, parts in cells:
+        lines = [x.strip() for p in parts for x in p.split("\n")]
+        while lines and not lines[-1]:
+            lines.pop()
+        full.append((r, c, lines))
+    most: dict[tuple[int, int], int] = {}                # (row, lines) -> the most lines of text among its cells
+    for r, _, lines in full:
+        most[r, len(lines)] = max(most.get((r, len(lines)), 0), sum(map(bool, lines)))
+    return {f"{r},{c}": lines for r, c, lines in full
+            if r < len(rows) and c < len(rows[r]) and 0 < sum(map(bool, lines)) < most[r, len(lines)]
+            and "" in lines}
+
+
+def _tbl(rows, anchor, paras, inner: bool, places: dict | None = None) -> dict:
     return {"t": "tbl", "rows": rows, "anchor": anchor, **({"paras": paras} if paras else {}),
-            **({"nested": True} if inner else {})}
+            **({"places": places} if places else {}), **({"nested": True} if inner else {})}
 
 
 def _cell_parts(tc: ET.Element, marks: _Marks | None = None) -> list[str]:
@@ -152,9 +171,7 @@ def _cell_parts(tc: ET.Element, marks: _Marks | None = None) -> list[str]:
         for c in e:
             n = _local(c.tag)
             if n == "p":
-                t = _para_text(c, marks).strip()
-                if t:
-                    parts.append(t)
+                parts.append(_para_text(c, marks).strip())
             elif n != "tbl":
                 walk(c)
 
@@ -202,10 +219,10 @@ def _hwpx_table(tbl: ET.Element, nested: list, marks: _Marks | None = None) -> t
             elif n == "cellSpan":
                 cs, rs = int(ch.get("colSpan", 1)), int(ch.get("rowSpan", 1))
         parts = _cell_parts(tc, marks)
-        cells.append((r, c, rs, cs, " ".join(parts)))
+        cells.append((r, c, rs, cs, " ".join(x for x in parts if x)))
         lines.append((r, c, parts))
     rows, anchor = _grid(cells)
-    return rows, anchor, _paras(lines, rows)
+    return rows, anchor, _paras(lines, rows), _places(lines, rows)
 
 
 def _top_tables(e: ET.Element):
@@ -228,9 +245,9 @@ def _hwpx_blocks(root: ET.Element, marks: _Marks | None = None) -> list[dict]:
         while todo:
             e, inner = todo.pop(0)
             nested: list = []
-            rows, anchor, paras = _hwpx_table(e, nested, marks)
+            rows, anchor, paras, places = _hwpx_table(e, nested, marks)
             if rows:
-                blocks.append(_tbl(rows, anchor, paras, inner))
+                blocks.append(_tbl(rows, anchor, paras, inner, places))
             todo[:0] = [(n, True) for n in nested]
 
     for p in root:
@@ -370,7 +387,8 @@ def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None) -> tuple[
             cur[4].append(_text_of(k, marks))
             nested.extend(c for c in k.kids if c.tag == TAG_CTRL_HEADER and c.payload[:4] == b" lbt")
     rows, anchor = _grid([(r, c, rs, cs, " ".join(x.strip() for x in parts if x.strip())) for r, c, rs, cs, parts in cells])
-    return rows, anchor, _paras([(r, c, parts) for r, c, _, _, parts in cells], rows)
+    lines = [(r, c, parts) for r, c, _, _, parts in cells]
+    return rows, anchor, _paras(lines, rows), _places(lines, rows)
 
 
 def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
@@ -387,9 +405,9 @@ def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
                 while todo:
                     e, inner = todo.pop(0)
                     nested: list = []
-                    rows, anchor, paras = _hwp_table(e, nested, marks)
+                    rows, anchor, paras, places = _hwp_table(e, nested, marks)
                     if rows:
-                        blocks.append(_tbl(rows, anchor, paras, inner))
+                        blocks.append(_tbl(rows, anchor, paras, inner, places))
                     todo[:0] = [(n, True) for n in nested]
     return blocks
 
