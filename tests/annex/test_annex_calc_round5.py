@@ -307,3 +307,14 @@ def test_repetitions_assert_the_condition_of_the_record():
     assert ask([r], facts={"repetitions": 2})["value"] == "6"
     hint = ask([r], facts={"holds": ["반복"]})
     assert hint["status"] == "refused" and "facts.repetitions" in hint["reason"]
+
+
+def test_a_limit_also_read_as_a_cap_of_its_own_does_not_hang_on_the_partly_read_sentence():
+    half = rec("aggravation", "2분의 1 범위에서 가중할 수 있고, 6개월을 넘을 수 없다.", params={"fraction": "1/2", "mode": "up_to"},
+               limit={"kind": "fixed", "value": "6개월"}, unparsed="and another thing")
+    cap = rec("cap", "가중하는 경우에도 6개월을 초과할 수 없다.", params={"value": "6개월"},
+              limit={"kind": "fixed", "value": "6개월"}, applies_to=0)
+    add = rec("sum_of_several", "각 처분기준을 합산한다.", params={"mode": "summed"})
+    q = {"b": {"row": ["나."]}, "facts": {"combine": "sum"}}
+    assert ask([half, add, cap], **q)["value"] == "4"
+    assert ask([half, add], **q)["status"] == "refused"

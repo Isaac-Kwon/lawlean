@@ -937,9 +937,14 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     if raised:
         rules.check_read("cap")
     every = (rules.record or {}).get("rules", [])
-    for r in every:
+    for i, r in enumerate(every):
         p, limit = r["params"], r.get("limit")
         if r["kind"] not in ("cap", "aggravation") or r["kind"] == "aggravation" and not (limit and raised):
+            continue
+        # the limit a partly read aggravation carries is also on record as a cap of its own, read in full
+        if r["kind"] == "aggravation" and r.get("unparsed") and any(
+                c["kind"] == "cap" and not c.get("unparsed") and c.get("applies_to") == i and c.get("limit") == limit
+                for c in every):
             continue
         if not limit and p.get("value"):             # a conditional ceiling of a model reading
             limit = {"kind": "fixed", "value": p["value"]}
