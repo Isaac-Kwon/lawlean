@@ -489,6 +489,14 @@ as a `cap`. A listed ground that ends in a proviso saying which record of the pe
 its own and leaves the rule `partial`. A waiver the authority may give ("면제하거나 … 할 수 있다") is never recorded as a
 `must` exclusion.
 
+**A model reading against its sentence.** A model record is refused, and its sentence stays `partial` or unread, when:
+`may` or `must` is not what the clause says (for reductions, aggravations, replacements, waivers and the rules for
+several violations); a fraction or amount is followed by "이상", "초과" or "미만"; a `repeat_window` states another
+period than its words, or the sentence counts no earlier violations; a reference is part of another word or is set aside
+by "…에도 불구하고". The standard 차수 sentence ("…의 다음 차수로 한다") keeps no conditions: its cases are what
+`next` and `window_item` mean. A "limit" that only repeats the share ("2분의 1 범위에서") is no separate ceiling, and
+"각 처분기준을 합산한 기간을 넘지 않는 범위에서" is a `cap` record of the sum.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)

@@ -40,7 +40,7 @@ _EXCEPTED_BY_SUM = re.compile(r"제외한 (?:나머지 )?(?:금액|액)")       
 _COMPUTED = re.compile(r"에 ?따(?:라 산정(?:된|한)|른) (?:과징금|과태료)")
 _STOCK = tuple((frozenset(k.split()), re.compile(v)) for k, v in (
     ("repeat_window", r"(?:같은|동일한)[^,.()]{0,25}?(?:위반|처분)[^,.]{0,45}?(?:(?:받은|받는|하는|한|적발된) 경우|받았을 때)"),
-    ("repeat_window repeat_count_basis", r"(?:가중(?:된|한)? ?)?(?:행정|부과)? ?(?:처분|업무 ?정지|영업 ?정지)을? (?:를 )?(?:하는|할|한) 경우"),
+    ("repeat_window repeat_count_basis", r"(?:가중(?:된|한)? ?)?(?:행정|부과)? ?(?:처분|업무 ?정지|영업 ?정지)(?: ?등)?을? (?:를 )?(?:하는|할|한) 경우"),
     ("repeat_count_basis", r"(?:처분|위반)[^,.()]{0,30}?둘 이상(?: ?이)? ?(?:있었던|있는|인) 경우"),
     ("heaviest sum_of_several aggravation cap",
      r"위반 ?행위가 (?:둘|2) ?(?:(?:가지|개) )?이상(?:인|일|이 적발된|이 있는)? ?(?:경우|때)"),
@@ -254,6 +254,10 @@ def _uncovered_cases(text: str, spans: list) -> list[tuple[int, str]]:
     return out
 
 
+# the sentence that counts the offence number, with or without the words "적용 차수는" for its subject
+STEP = re.compile(r"적용 ?차수는|차수[^.]{0,90}?의 다음 ?차수")
+
+
 def lost(text: str, records: list[dict], second_table: bool = False, pattern: bool = False) -> list[tuple[str, str]]:
     """(kind of piece, the words) for everything `text` states that `records` do not hold. `second_table`: the annex
     has individual standards beside those of 제2호, so that "제2호" alone narrows a rule."""
@@ -261,7 +265,10 @@ def lost(text: str, records: list[dict], second_table: bool = False, pattern: bo
     text = text.replace("·", "ㆍ")
     held = [_ASIDE.sub(lambda m: " " * len(m[0]), x).replace("·", "ㆍ") for x in _held(records)]
     spans = _spans(text, held)
-    if pattern:
+    # the standard sentence that counts the offence number: its two cases are what its parameters mean
+    step = any(r["kind"] == "repeat_count_basis" and r["params"].get("next") for r in records) \
+        and STEP.search(text)
+    if pattern or step:
         spans += _stock(text, records)
     kinds = {r["kind"] for r in records}
     out: list[tuple[str, str]] = []
