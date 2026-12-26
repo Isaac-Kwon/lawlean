@@ -4,7 +4,7 @@ offence number keeps no conditions of its own."""
 
 import pytest
 
-from lawlean.annex import rules_model
+from lawlean.annex import rules, rules_model
 
 
 def mapped(text, *raw):
@@ -41,3 +41,50 @@ def test_step_sentence_keeps_no_conditions():
     assert not checks
     assert records[0]["conditions"] == []
     assert records[0]["params"] == {"next": "highest_prior_in_window_plus_1", "window_item": "가목"}
+
+
+def read(text):
+    status, records, _ = rules._read_sentence(text)
+    return status, records
+
+
+def test_cancellation_said_beside_the_reduction():
+    status, records = read("위반행위가 다음 각 호의 어느 하나에 해당하는 경우에는 그 행정처분 기준이 업무정지에 해당하는 때에는 해당 "
+                           "업무정지기간의 2분의 1의 범위에서 그 기간을 줄일 수 있고, 지정취소에 해당하는 때에는 3개월 이상 6개월 "
+                           "이하의 업무정지로 줄일 수 있다.")
+    assert status == "full"
+    lighter = records[1]
+    assert (lighter["kind"], lighter["modality"]) == ("replacement", "may")
+    assert lighter["params"] == {"from": "지정취소", "to": "업무정지", "mode": "range", "min": "3개월", "max": "6개월"}
+
+
+@pytest.mark.parametrize("text,kinds", [
+    ("다만, 과징금의 총액은 3천만원을 초과할 수 없다.", ["cap"]),
+    ("이 경우 합산한 훈련정지 기간이 1년을 초과할 때에는 1년으로 한다.", ["cap"]),
+    ("다만, 1년을 넘지 않는 범위에서 각 처분기준을 합산하여 처분할 수 있다.", ["sum_of_several", "cap"]),
+])
+def test_ceiling_sentences(text, kinds):
+    status, records = read(text)
+    assert status == "full"
+    assert [r["kind"] for r in records] == kinds
+
+
+def test_share_that_is_its_own_range():
+    text = "처분권자는 특별한 사유가 있다고 인정되는 경우에는 처분기준의 2분의 1 범위에서 감경할 수 있다."
+    raw = {"kind": "reduction", "number": ["2분의 1"], "quote": text, "limit": "2분의 1 범위에서",
+           "conditions": ["특별한 사유가 있다고 인정되는 경우에는"]}
+    records, _ = mapped(text, raw)
+    assert records[0]["_note"] == []
+    records, _ = mapped(text.replace("2분의 1 범위", "과태료의 상한의 범위"), dict(
+        raw, quote=text.replace("2분의 1 범위", "과태료의 상한의 범위"), limit="과태료의 상한의 범위", number=[]))
+    assert records[0]["_note"]
+
+
+def test_standards_added_up_is_a_ceiling_of_its_own():
+    text = ("다만, 둘 이상의 처분기준이 모두 업무정지인 경우에는 각 처분기준을 합산한 기간을 넘지 않는 범위에서 무거운 처분기준의 "
+            "2분의 1 범위에서 가중한다.")
+    records, _ = mapped(text, {"kind": "aggravation", "number": ["2분의 1"], "quote": text,
+                               "limit": "각 처분기준을 합산한 기간을 넘지 않는 범위에서",
+                               "conditions": ["둘 이상의 처분기준이 모두 업무정지인 경우에는"]})
+    assert [r["kind"] for r in records] == ["aggravation", "cap"]
+    assert records[1]["limit"] == {"kind": "sum_of_parts"}

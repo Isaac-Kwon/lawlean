@@ -326,7 +326,7 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             scope = m["what"] or ""
         why = "" if m else "formula not read"
     elif kind == "replacement":
-        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종|활동|허가|등록|면허|인증|운영|조업|표시|사용)?(?:일부|전부)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
+        to = re.search(r"((?:(?:영업|업무|자격) ?정지 (?:또는|및) )?(?:업무|영업|자격|사업|효력|지정|업종|활동|허가|등록|면허|인증|운영|운행|조업|표시|사용)?(?:일부|전부)? ?(?:정지|제한|취소|말소)(?: ?처분)?|과징금(?: ?부과)?|과태료(?: ?부과)?|경고|시정 ?명령)"
                        r"(?:으로|로) ", quote)
         before = _bare(quote[:to.start()]) if to else ""
         # the sanction replaced is the one the words name as the case or the object
@@ -344,6 +344,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
             if p["mode"] == "at_least":
                 p["upper"] = "not stated"
         why = "no replacement sanction" if not to else ""
+        if to and to[1] in ("정지", "제한", "취소") and re.search(r"(?<![의한는은])(?<=[가-힣]) $", quote[:to.start()]):
+            why = "the sanction it becomes is not read whole"       # "… 운행 제한": the word before is part of it
         if to and "전 차수" in quote:       # the case of the earlier offence is not the sanction replaced
             why = "what is replaced depends on an earlier disposition"
     elif kind == "base_amount":
@@ -481,6 +483,42 @@ def _no_asides(text: str) -> str:
         text = out
 
 
+_RANGE_OF = (r"(?:(?:그|해당) )?(?:(?:처분 ?기준|정지 ?처분 ?기간|처분 ?기간|금액)(?:의)? )?{amount}(?:의)?(?: 이하의?)? ?"
+             r"(?:기간 )?(?:범위(?: ?안)?(?:에서| 내에서)?|까지)")
+
+
+def _restates(ceiling: str, kind: str, params: dict) -> bool:
+    """The "limit" a reading gives a share or an amount is only its own "…의 범위에서": no separate ceiling."""
+    if kind not in ("reduction", "aggravation") or params.get("mode") != "up_to":
+        return False
+    words = ceiling.strip(" .,")
+    for m in _FRACTION.finditer(words):
+        if _fraction_text(m[0]) == params.get("fraction"):
+            return bool(re.fullmatch(_RANGE_OF.format(amount=re.escape(m[0])), words))
+    value = params.get("value")
+    return bool(value and re.fullmatch(_RANGE_OF.format(amount=re.escape(value)), words))
+
+
+# "각 처분기준을 합산한 기간을 넘지 않는 범위에서": the ceiling is the standards added up
+_UP_TO_THE_SUM = re.compile(r"각 (?:각의 )?(?:처분|부과) ?기준(?:에 따른 [가-힣]{2,4})?(?:을|를) (?:합산한|합한|더한) (?:기간|금액)(?:을|를)? ?"
+                            r"(?:넘지|초과하지) (?:않는|아니하는|아니한) 범위(?: ?안)?(?:에서)?")
+
+
+def _ceiling_record(kind: str, params: dict, ceiling: str, scope: str, conditions: list[dict]) -> dict | None:
+    """The `cap` record of the ceiling a reading put beside a rule for several violations, where the words are one of
+    the two plain ones: the standards added up, or a figure "의 범위에서"."""
+    words = ceiling.strip(" .,")
+    added = kind == "aggravation" and params.get("object") == "heaviest standard" and _UP_TO_THE_SUM.fullmatch(words)
+    figure = kind == "sum_of_several" and re.fullmatch(r"(\d+ ?(?:개월|년|일))(?:의)? 범위(?: ?안)?(?:에서)?", words)
+    if added:
+        return rules._rec("cap", scope=scope, conditions=list(conditions), value="sum of the separate standards",
+                          limit={"kind": "sum_of_parts"})
+    if figure:
+        return rules._rec("cap", scope=scope, conditions=list(conditions), value=figure[1],
+                          limit={"kind": "fixed", "value": figure[1]})
+    return None
+
+
 _OF_THE_STEP = re.compile(r"에 따(?:라|른) [^.()]{0,30}?(?:처분|부과)[가-힣]{0,2}(?:을|를)? ?(?:하는|받는) 경우(?:에는)?$|"
                           r"둘 이상 있었던 경우(?:에는(?: 높은 차수를 말한다)?)?$")
 
@@ -537,6 +575,17 @@ def _misread(rec: dict, text: str, quote: str) -> tuple[str, str]:
     return "", ""
 
 
+def _without_bare_twins(records: list[dict]) -> list[dict]:
+    """A reading that gives one rule twice, once with its conditions and once without any: the bare one would apply the
+    rule in every case."""
+    def same(a: dict, b: dict) -> bool:
+        return (a["kind"], a["modality"], a["params"]) == (b["kind"], b["modality"], b["params"]) \
+            and (a["quote"] in b["quote"] or b["quote"] in a["quote"])
+
+    return [r for r in records
+            if r["conditions"] or r.get("unless") or not any(same(r, x) and x["conditions"] for x in records)]
+
+
 def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[dict]]:
     """(records, reasons the sentence is not wholly read, refused records) of one model reading of `text`."""
     records, refused = [], []
@@ -581,8 +630,13 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
                     limit = {"kind": "fixed", "value": params["value"]}       # the conditions say whom it binds
             elif ceiling and "상한" in ceiling and _ref(ceiling):
                 limit = {"kind": "statutory_maximum", "ref": _ref(ceiling)}
-            elif ceiling and kind not in ("other", "replacement", "floor"):
+            elif ceiling and kind not in ("other", "replacement", "floor") and not _restates(ceiling, kind, params):
                 note.append(("params", "the limit is not expressed"))
+            extra = None
+            unexpressed = ("params", "the limit is not expressed")
+            if unexpressed in note and (extra := _ceiling_record(kind, params, ceiling, scope, conditions)):
+                note.remove(unexpressed)
+                limit = extra["limit"] if kind == "aggravation" else limit
             where = quote if "수 " in quote else text
             # a waiver the authority may give ("면제하거나 ... 할 수 있다") is not one it must give
             waiver = kind == "exclusion" and re.search(r"면제(?:하거나|할 수)", where)
@@ -604,6 +658,12 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
                 del rec["unless"]
             records.append(rec)
             mapped.append((rec, quote))
+            if extra:
+                extra.update(source=text, quote=quote, _note=[])
+                records.append(extra)
+                mapped.append((extra, quote))
+    records = _without_bare_twins(records)
+    mapped = [(r, q) for r, q in mapped if any(r is x for x in records)]
     _check_numbers(text, mapped)
     rules_lost.item_scope(records, text)
     for rec in records:
