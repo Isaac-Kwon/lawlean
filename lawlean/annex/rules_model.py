@@ -558,6 +558,10 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         added[i], whys[i] = records, reasons
         s["model"] = {"run": entry["run"], "id": entry["id"], "records": len(records)}
 
+    def _whole(s: dict) -> bool:
+        """Every clause of the sentence matched a pattern: the context note did not replace an unread clause."""
+        return rules.parse_sentence(s["text"])[0] == "full"
+
     def same_item(j: int, i: int) -> bool:
         return segments[j]["path"] == segments[i]["path"] and segments[j]["where"] == segments[i]["where"]
 
@@ -589,7 +593,7 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         if i not in added:
             # a pattern sentence that was partial only for want of the sentence before it
             if s["status"] == "partial" and s["unparsed"] == CONTEXT_NOTES[0] and before is not None \
-                    and segments[before]["status"] == "full":
+                    and segments[before]["status"] == "full" and _whole(s):
                 s.update(status="full", unparsed="")
                 for r in got["rules"]:
                     if r["source"] == s["text"] and r["path"] == s["path"] and r["unparsed"] == CONTEXT_NOTES[0]:
@@ -598,7 +602,7 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
             continue
         # a pattern sentence that was partial only for want of a sentence the model has now read
         if s["status"] == "partial" and s["unparsed"] == CONTEXT_NOTES[0] and before is not None \
-                and segments[before]["status"] == "full":
+                and segments[before]["status"] == "full" and _whole(s):
             s.update(status="full", unparsed="")
             for r in got["rules"]:
                 if r["source"] == s["text"] and r["path"] == s["path"] and r["unparsed"] == CONTEXT_NOTES[0]:

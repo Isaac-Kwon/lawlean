@@ -147,6 +147,8 @@ def test_a_proviso_needs_the_sentence_before_it(tmp_path):
     assert [s["status"] for s in got["segments"]] == ["full", "full"] and not any(r["unparsed"] for r in got["rules"])
     got, _, _ = merged(tmp_path / "unread", ["가. " + UNREAD + " " + PROVISO], entries)
     assert got["segments"][1]["status"] == "partial"
+    for x in got["segments"] + got["rules"]:
+        x["where"] = "general"
 
 
 def test_listed_grounds_are_joined_and_a_gap_is_partial(tmp_path):
@@ -284,3 +286,28 @@ def test_a_bar_on_one_ground_does_not_bar_every_reduction():
     text = "체납한 경우에는 줄일 수 없다."
     got = one(text, raw("exclusion", text, conditions=["체납한 경우"]))[0]
     assert got[0]["params"] == {"what": "no reduction"}
+
+
+class _Reading:
+    """The readings of two constructed sentences."""
+
+    def __init__(self, by_text):
+        self.by_text = by_text
+
+    def get(self, annex, text):
+        records = self.by_text.get(text)
+        return records and {"run": "r", "id": text[:2], "reading": {"rules": records, "left": ""}}
+
+
+def test_a_clause_the_patterns_did_not_read_keeps_the_model_record_of_it():
+    first = "100원 미만의 끝자리 금액은 이를 세지 아니하고 버린다 할 것이다."
+    second = "다만, 각 부과금액을 합한 금액을 넘을 수 없으며, 법 제9조에 적힌 만큼까지만 부과한다."
+    got = rules.parse([f"{first} {second}"])
+    assert got["segments"][1]["status"] == "partial"
+    for x in got["segments"] + got["rules"]:
+        x["where"] = "general"
+    readings = _Reading({first: [raw("exclusion", first)],
+                         second: [raw("cap", second, limit="법 제9조에 적힌 만큼까지만")]})
+    rules_model.merge("A", got, readings, Counter(), [])
+    assert got["segments"][0]["status"] == "full"
+    assert any(r["origin"] == "model" and r["source"] == second for r in got["rules"])
