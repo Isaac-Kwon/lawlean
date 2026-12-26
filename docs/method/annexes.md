@@ -999,3 +999,15 @@ proof connects the two.
 benchmark fixture (`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).
 
 Rules for several violations are read form by form: the longest period plus shares of the others, one amount plus shares of the others (the annex may not say which amount is the base, and the record says so), the heaviest standard raised within the standards added up (with further fixed ceilings), a share for each repetition during a procedure, one act that is several violations, and each violation imposed separately. "가중한다" and "가중하되" are recorded as `must`, "가중할 수 있다" as `may`. A record of a rule for standards that differ carries `standards: differ`, one for equal standards `standards: equal`; a reader of the records has to check the field, because a rule for differing standards does not settle the case of equal ones.
+
+**What the calculator reads of a cell's context.** A column named in `context_hint` and a `section_unsure` value are
+named as doubts and refuse nothing by themselves. A `row_bracket` of one bracket, or of a lower and an upper end, takes
+a row out when a figure of the query in the same unit lies outside it. `row_key_of` is not used to choose between rows:
+rows that give different values are refused as before. A sentence a table states in a cell of its own (the label of no
+value), over the rows it stands above, is applied by no reading: it is named as a doubt beside a looked-up value, and a
+computation over such a row is refused unless the query gives the whole sentence in `facts.holds` / `facts.not_holds`.
+A sanction cell that runs two entries of the source together is refused; one that states a sequence or a condition
+("… 후 미시정 시 …") is given whole, and no general rule is applied to the measure it ends in. A cell of words that
+nothing typed is given only for unit `action`, with a row and a column named, where exactly one cell fits, it is not a
+mark or a repeat of its row label, and nothing flags its table, section or keys; the answer says it is the text as it
+stands.

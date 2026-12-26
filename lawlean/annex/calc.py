@@ -30,7 +30,7 @@ import re
 from fractions import Fraction
 
 from .values import DURATION, QUANTITY
-from . import calc_except
+from . import calc_except, values as cell_values
 
 # units a query may ask in; anything else is refused
 UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY}
@@ -116,8 +116,11 @@ def _bracket_columns(tb: dict) -> set:
 def _cell_doubts(tb: dict, c: dict) -> list:
     """The doubts of the table and what the cell says about its own context."""
     out = list(tb.get("doubt") or [])
-    if "column" in (c.get("context_missing") or []):
+    # `context_hint` is raised on cells that lost nothing about as often as not: a doubt, never a refusal
+    if "column" in (c.get("context_hint") or []):
         out.append("the table has several value columns and the column of this value has no name")
+    if c.get("section_unsure"):
+        out.append("a note stands between the title of the section and this value: the title may not reach it")
     for key, what in (("row_key_from", "row"), ("column_from", "column")):
         if c.get(key):
             out.append(f"the {what} key of the value was taken from {str(c[key]).replace('_', ' ')}")
@@ -149,7 +152,68 @@ def _priced_per(matched: list, labels: list, query: dict) -> list:
     return out
 
 
-def table_rows(tb: dict, untyped: bool = False) -> list:
+# ---- what the table says outside its row labels ------------------------------------------------------------------
+RE_RULE_SENTENCE = re.compile(r"(?:한다|않는다|아니한다|본다|없다|있다)\.")
+
+
+def rule_cells(tb: dict, labels: list) -> list:
+    """The sentences a table states in a cell of its own, beside the rows they are about, that govern one of the rows
+    with these labels. Such a cell is the label of no value, so no row carries it: a reader of the row does not see the
+    condition under which its value is taken. It governs the rows under the labels it stands under itself."""
+    def flat(x) -> str:
+        return " ".join(str(x).split())
+    carried = {flat(k) for c in tb["cells"] if c["role"] == "value" for k in c.get("row_key") or []}
+    rows = [[flat(x) for x in row] for row in labels]
+    out = []
+    for c in tb["cells"]:
+        text = flat(c.get("literal", ""))
+        if c["role"] != "key" or len(text) <= 40 or text in carried or not RE_RULE_SENTENCE.search(text):
+            continue
+        above = [w for w in (flat(x) for x in c.get("row_key") or []) if w != text]
+        if any(row[:len(above)] == above for row in rows):
+            out.append(text)
+    return list(dict.fromkeys(out))
+
+
+def _outside(brackets: list, nums: dict) -> bool:
+    """Is a figure of the question outside the bracket the row states beside its key (`row_bracket`)? Only one
+    bracket, or a lower and an upper end, is read; more are the steps of a scale and no bracket of the row. A figure is
+    held against a bracket of its own unit."""
+    if not nums or not 0 < len(brackets) <= 2:
+        return False
+    read = [cell_values.parse(str(x)) for x in brackets]
+    if any(not v or v.get("type") != "range" or v.get("unit") not in nums for v in read):
+        return False
+    try:
+        return any(not inside(v, number(nums[v["unit"]])) for v in read)
+    except (Refuse, KeyError, TypeError, ValueError):
+        return False
+
+
+# a sanction cell that runs two entries of the source together: nothing says which of the two it states
+_TERM = r"(?:[가-힣]*(?:취소|경고|폐쇄|폐쇄명령|개선명령|시정명령)|(?:조업|사용|영업|업무)(?:정지|중지)(?: ?명령)?)"
+RE_RUN_TOGETHER = re.compile(rf"(?<![가-힣]){_TERM} (?!또는|및){_TERM}(?![가-힣])")
+# a sanction that follows another step or holds only in some case: the words are the value, not the last measure
+RE_IN_SEQUENCE = re.compile(r"(?<![가-힣])(?:후|뒤)(?![가-힣])|미 ?시정|미 ?이행|않[는으]|아니하[는면]|경우|(?<![가-힣])시(?![가-힣])|"
+                            r"완료|한정")
+
+
+def action_guard(word: str) -> str:
+    """"run_together", "sequence", "marked" (a bullet or a heading stands before the words) or ""."""
+    text = " ".join(str(word).split()).replace("명 령", "명령")
+    if re.fullmatch(r"(.{2,}?) \1", text) or RE_RUN_TOGETHER.search(text):
+        return "run_together"
+    if RE_IN_SEQUENCE.search(text):
+        return "sequence"
+    return "marked" if re.match(r"[-○●ㆍ·<〈]", text) else ""
+
+
+ACTION_DOUBTS = {"sequence": "the cell states a sequence or a condition with the measure: the words are the value, "
+                             "whole, and not the measure they end in",
+                 "marked": "the words of the cell are given as they stand, with the mark or heading before them"}
+
+
+def table_rows(tb: dict, untyped: bool = False, nums: dict | None = None) -> list:
     """[(keys, value, doubt)] for every typed value cell, merged positions included. With `untyped`, the cells of a
     value column that nothing was read from stand among them."""
     cells = tb["cells"]
@@ -172,7 +236,7 @@ def table_rows(tb: dict, untyped: bool = False) -> list:
     valued = {c["c"] for c in cells if c["role"] == "value" and c.get("value")} if untyped else set()
     read = [c for c in cells if c["role"] == "value" and c.get("value")] if untyped else []
     for c in cells:
-        if c["role"] != "value" or c["c"] in bracket:
+        if c["role"] != "value" or c["c"] in bracket or _outside(c.get("row_bracket") or [], nums or {}):
             continue
         if not c.get("value"):
             if c["c"] not in valued or not str(c.get("literal", "")).strip() or any(
@@ -349,7 +413,7 @@ def _inside_items(record: dict, query: dict, untyped: bool) -> dict:
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows = [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)]
+        rows = [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped, query.get("num"))]
         rows = _matching(rows, {**query, "row": []})[1]
         match = []
         for r in rows:
@@ -359,7 +423,7 @@ def _inside_items(record: dict, query: dict, untyped: bool) -> dict:
                 match.append(r)
                 seen.add((ti, tuple(labels)))
         if match:
-            hit[ti] = (_matching([(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)],
+            hit[ti] = (_matching([(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped, query.get("num"))],
                                  {**query, "row": []})[0], match)
     return hit if len(seen) == 1 else {}
 
@@ -399,7 +463,8 @@ def find(record: dict, query: dict, untyped: bool = False) -> dict:
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
         asked = {**query, "column": _counted_as(tb, query["column"])} if query.get("column") else query
-        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], asked)
+        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d)
+                                          for k, v, d in table_rows(tb, untyped, query.get("num"))], asked)
         if match:
             hit[ti] = (rows, match)
     hit = hit or _inside_items(record, query, untyped)
@@ -716,7 +781,7 @@ def resolve(record: dict, query: dict) -> dict:
                     else {"mo": got["value"], "day": zero}}
     hit = find(record, query)
     if not hit:
-        if got := _carried_on(record, query):
+        if got := _carried_on(record, query) or _text_cell(record, query):
             return got
         if not record.get("tables"):
             raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up")
@@ -744,6 +809,9 @@ def resolve(record: dict, query: dict) -> dict:
             raise Refuse(f"the cell names several sanctions (\"{v.get('value')}\"): {TWO[v['type']]}: ask it as \"action\"")
         if v["type"] in UNNUMBERED and unit != "action":
             raise Refuse(f"\"{v.get('value')}\": {UNNUMBERED[v['type']]}")
+        if v["type"] == "action" and action_guard(v.get("value") or "") == "run_together":
+            raise Refuse(f"the cell runs two entries together (\"{v.get('value')}\"): which of them it states is not "
+                         "said")
         if v["type"] == "suspension" and RE_GLUED.search(str(v.get("action"))):
             raise Refuse(f"the cell is typed as one sanction \"{v.get('action')}\" and is two: it is not read yet")
         if v["type"] not in PLAIN + COMPUTED + tuple(TWO) + tuple(UNNUMBERED):
@@ -794,6 +862,13 @@ def resolve(record: dict, query: dict) -> dict:
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["doubts"] = sorted({*out["doubts"], *_left_out(out, [keys for _, m in hit.values() for keys, _, _ in m])})
     out["doubts"] = sorted({*out["doubts"], *_priced_per(out["matched"], out["labels"], query)})
+    out["doubts"] = sorted({*out["doubts"], *(ACTION_DOUBTS[g] for r in pool if r[1]["type"] == "action"
+                                              if (g := action_guard(r[1].get("value") or "")))})
+    out["rule_cells"] = [x for n, (_, m) in hit.items() for x in rule_cells(
+        record["tables"][n], [[k[2] if k[0] == "is" else k[2]["literal"] for k in keys if k[1].startswith("r")]
+                              for keys, _, _ in m])]
+    out["doubts"] = sorted({*out["doubts"], *(f"the table states a sentence in a cell of its own, over this row, that "
+                                              f"is not applied: \"{x[:200]}\"" for x in out["rule_cells"])})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     out["row_tables"] = [n for n, (_, m) in hit.items() for _ in m]    # the table of each of `labels`
     ref = f"{record['id']}#{ti}"
@@ -822,6 +897,44 @@ def resolve(record: dict, query: dict) -> dict:
         values[u] = (ends[0], ends[-1])
     out["value"] = {"mo": values["개월"], "day": values["일"]} if unit == "susp" else values[unit]
     return out
+
+
+RE_LETTERS = re.compile(r"[가-힣A-Za-z]{2}")
+
+
+def _text_cell(record: dict, query: dict) -> dict | None:
+    """A cell of words nothing typed, given as it stands: asked for as words ("action"), with a row and a column named,
+    where exactly one cell of the annex fits both. A mark (○), a cell that only repeats the label of its row, or a cell
+    of a table or row with a doubt about what belongs to what says nothing on its own and is not given."""
+    if query.get("unit") != "action" or not query.get("row") or not query.get("column") or query.get("num"):
+        return None
+    found = []
+    for ti, tb in enumerate(record.get("tables", [])):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+            continue
+        for c in tb["cells"]:
+            if c["role"] != "value" or c.get("value"):
+                continue
+            keys = [("is", f"r{i}", x) for i, x in enumerate(c.get("row_key") or [])]
+            keys += [("is", "col", " / ".join(c.get("columns") or []))]
+            if _fits(keys, query):
+                found.append((ti, tb, c))
+    if len(found) != 1:
+        return None
+    ti, tb, c = found[0]
+    text = " ".join(str(c.get("literal", "")).split())
+    labels = [str(x) for x in c.get("row_key") or []]
+    if not RE_LETTERS.search(text) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
+            or tb.get("doubt") or c.get("context_missing") or c.get("section_unsure"):
+        return None
+    notes = [str(tb.get("section") or ""), *calc_except.own(labels), *(c.get("columns") or [])]
+    cells = rule_cells(tb, [labels])
+    doubts = [*_cell_doubts(tb, c), "the answer is the text of one cell as it stands: nothing was read from it as a "
+              "value", *(f"the table states a sentence in a cell of its own, over this row, that is not applied: "
+                         f"\"{x[:200]}\"" for x in cells)]
+    return {"value": text, "period": "", "doubts": sorted(set(doubts)), "table": ti,
+            "matched": [{"type": "text", "value": text}], "labels": [labels], "row_tables": [ti], "actions": [],
+            "kinds": ["text"], "notes": [n for n in notes if n], "per_bracket": "", "rule_cells": cells}
 
 
 def _word(rows, match, query, unit, facts, pad, ref) -> tuple[str, str]:
