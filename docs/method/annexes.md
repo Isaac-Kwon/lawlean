@@ -126,6 +126,12 @@ A row that only heads rows numbered afresh under it, with no amount of its own, 
 of a table with no header at all has `context_hint: ["column"]`. A row that begins an item of its own after a keyed
 row does not put `row_runs_on` on that row.
 
+**A row of brackets inside a table.** A row whose cells beside its name are all brackets of one quantity, over figures
+in the same columns, is read as their header when the brackets cut one scale step by step, or when its name is carried
+down from a header row. It stays a row of values where the columns have names of their own, since it may say what each
+name is. A label written low in its cell (a drawn line above the cell, none between the rows above the label and the
+label) keys those rows where one of them had been keyed by the label over the line.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 

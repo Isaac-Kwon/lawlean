@@ -436,6 +436,165 @@ def continued_rows(parts: list[dict], blocks: list[dict]) -> None:
                     add_missing(c, "row_runs_on")
 
 
+def labels_below(parts: list[dict], blocks: list[dict]) -> None:
+    """A label of the first column written low in its cell: a drawn line parts the cell from the label above, no line
+    parts the rows above the label from it. Where a row there was keyed by the label above, the rows of the cell are
+    keyed by the label the cell holds."""
+    by_block: dict[int, list[dict]] = {}
+    for part in parts:
+        by_block.setdefault(part["block"], []).append(part)
+    for b, pieces in by_block.items():
+        block = blocks[b]
+        rows, anchor = block.get("rows"), block.get("anchor")
+        open_top = {(r, c) for r, c in block.get("open_top") or []}
+        if not open_top:
+            continue
+        cells: dict[int, list[dict]] = {}
+        for part in pieces:
+            for c in part["cells"]:
+                if c["role"] != "header" and c.get("row_key"):
+                    cells.setdefault(c["r"], []).append(c)
+        for low in range(1, len(rows)):
+            label = _one_line(rows[low][0])
+            if not label or not anchor[low][0] or (low, 0) not in open_top:
+                continue
+            top = low
+            while top > 0 and ((top, 0) in open_top or not anchor[top][0]):
+                top -= 1
+            if not top or any(rows[r][0].strip() for r in range(top, low)):
+                continue
+            above = next((_one_line(rows[r][0]) for r in range(top - 1, -1, -1) if rows[r][0].strip()), None)
+            own = next((x for r, got in cells.items() if r >= low for c in got for x in c["row_key"]
+                        if _one_line(x) == label), label)
+            if above is None or not any(above in map(_one_line, c["row_key"]) for r in range(top, low)
+                                        for c in cells.get(r, [])):
+                continue
+            for r in range(top, low):
+                for c in cells.get(r, []):
+                    c["row_key"] = [own, *[x for x in c["row_key"] if _one_line(x) not in (above, label)]]
+                    c["parent_from"] = "open_border"
+
+
+# ---- a row of brackets inside a table: the header of the amounts under it ----------------------------------------
+RE_AMOUNT_TEXT = re.compile(r"^`?(?:[\d,.]+|(?:[\d,.]+[십백천만억])+[\d,.]*[십백천]?)\s?(?:원|%|퍼센트)?$")
+
+
+RE_COUNTED_BRACKET = re.compile(r"^(\d[\d,]*)(천|만)?\s?(이상|초과|이하|미만)$")
+
+
+def _bracket(text: str) -> dict | None:
+    got = values.parse(text)
+    if got and got["type"] == "range":
+        return got
+    if not (m := RE_COUNTED_BRACKET.match(_one_line(text))):       # "1만 미만": the unit stands in the row's name
+        return None
+    n = int(m[1].replace(",", "")) * {"천": 1000, "만": 10000, None: 1}[m[2]]
+    end = {"value": str(n), "closed": m[3] in ("이상", "이하")}
+    low = m[3] in ("이상", "초과")
+    return {"type": "range", "unit": None, "lower": end if low else None, "upper": None if low else end}
+
+
+def _next_step(a: dict, b: dict) -> bool:
+    """Does bracket b begin where a ends ("45 미만" | "45 이상 …", "800명 이하" | "801명 ∼ …")."""
+    upper, lower = a.get("upper"), b.get("lower")
+    if not upper or not lower:
+        return False
+    if upper["value"] == lower["value"]:
+        return upper["closed"] != lower["closed"]
+    both = upper["value"].isdigit() and lower["value"].isdigit()
+    return bool(both and upper["closed"] and lower["closed"] and int(lower["value"]) - int(upper["value"]) == 1)
+
+
+def _one_scale(brackets: list[dict]) -> bool:
+    return all(_next_step(a, b) for a, b in zip(brackets, brackets[1:])) \
+        or all(_next_step(b, a) for a, b in zip(brackets, brackets[1:]))
+
+
+def _figure(text: str) -> bool:
+    """A figure or a bracket of figures, not a name ("1만5천", "1만 미만")."""
+    s = _one_line(text)
+    return bool(_bracket(s) or RE_AMOUNT_TEXT.match(s) or re.match(r"\d.*(?:이상|이하|미만|초과)$", s))
+
+
+def _names_over(cells: list[dict]) -> set[str]:
+    """The column names of the cells that are words, not figures or brackets."""
+    return {" ".join(names) for c in cells
+            if (names := [_one_line(x) for x in c.get("columns") or []
+                          if not _figure(x)])}
+
+
+def bracket_rows(parts: list[dict], blocks: list[dict]) -> None:
+    """A row inside a table whose cells beside its name are all brackets of one quantity, over a row of figures in the
+    same columns: it is the header of those figures, when the brackets cut one scale step by step, or when its name is
+    the cell of a header row carried down. Not where the columns already have names of their own (a grade, a class):
+    then the row may be what the table says of each, and stays a row of values."""
+    for part in parts:
+        block = blocks[part["block"]]
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], []).append(c)
+        earlier = None                  # (the last bracket, the name of the row under) of the strip before
+        for r in sorted(rows):
+            own = sorted(rows[r], key=lambda c: c["c"])
+            brackets = [c for c in own if _bracket(c["literal"])]
+            names = [c for c in own if c not in brackets]
+            picked = [c for c in brackets if c["role"] == "value"]
+            if len(picked) < 2 or len({_one_line(c["literal"]) for c in picked}) < 2 \
+                    or any(re.match(r"\s*[`\d]", c["literal"]) for c in names) \
+                    or brackets != own[len(names):]:
+                continue
+            found = [_bracket(c["literal"]) for c in brackets]
+            if len({x.get("of_kind") for x in found}) != 1:
+                continue
+            carried = r - 1 in part["header_rows"] and not all(block["anchor"][r][:brackets[0]["c"]])
+            over = [_one_line(block["rows"][r - 1][c["c"]]) for c in picked] if r else []
+            if over and len(set(over)) == len(over) and all(x and not _bracket(x) and not RE_AMOUNT_TEXT.match(x) for x in over):
+                continue                                    # a name over each: the row says what each name is
+            if any(x in ("～", "~", "∼") for x in over):
+                continue                                    # one end of brackets written over three rows
+            if not (_one_scale(found) or carried):
+                continue
+            spans = {c["c"]: c["cs"] for c in brackets}
+            below = []
+            for k in range(r + 1, len(block["rows"])):
+                under = {c["c"]: c for c in rows.get(k, [])}
+                got = [under.get(j) for j in spans]
+                if not all(x and x["cs"] == spans[x["c"]] and RE_AMOUNT_TEXT.match(_one_line(x["literal"]))
+                           for x in got):
+                    break
+                below.append(got)
+            values_under = [c for row in below for c in row if c["role"] == "value"]
+            if not below or len(_names_over(values_under)) > 1:
+                continue
+            lead = brackets[0]["role"] == "key"                     # a strip: the first column is one more bracket
+            label = None
+            if lead and earlier and _next_step(earlier[0], found[0]):
+                label = earlier[1]
+            for got in below:
+                for head, c in zip(brackets, got):
+                    kept = c.get("columns") or []
+                    kept = kept if len(kept) == 1 and _names_over([c]) else []
+                    c["role"], c["columns"] = "value", [*kept, _one_line(head["literal"])]
+                    c.pop("columns_covered", None)
+                    c.pop("column_from", None)
+                    if c.get("context_hint"):
+                        c["context_hint"] = [x for x in c["context_hint"] if x != "column"]
+                        if not c["context_hint"]:
+                            del c["context_hint"]
+                    if lead:
+                        c["row_key"] = [label] if label else []
+                        if not c.get("value"):
+                            c["value"] = values.parse(c["literal"])
+            under_name = _one_line(below[0][0]["row_key"][-1]) if below[0][0].get("row_key") else None
+            earlier = found[-1], label or under_name
+            for c in own:
+                c["role"], c["value"] = "header", None
+                for field in ("row_key", "columns", "range_as", "under", "context_hint", "context_missing",
+                              "columns_covered", "row_keys_covered"):
+                    c.pop(field, None)
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
