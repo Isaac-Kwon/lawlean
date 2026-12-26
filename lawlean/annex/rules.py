@@ -11,6 +11,7 @@ Records are review candidates read from the text, not legal conclusions."""
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from fractions import Fraction
 
 KINDS = ("reduction", "aggravation", "repeat_window", "repeat_count_basis", "heaviest", "sum_of_several", "cap",
@@ -105,13 +106,13 @@ ACTOR = (r"(?:(?:과태료의?|과징금의?)? ?(?:부과권자|(?:행정)?처�
          r"(?:등)?(?:은|는)")
 SANCTION = (r"(?:과태료 ?부과 ?처분|과태료 ?처분|과태료|과징금 ?부과 ?처분|과징금 ?처분|과징금|행정 ?처분|부과 ?처분|업무 ?정지 ?처분|"
             r"영업 ?정지 ?처분|업무 ?정지|영업 ?정지|자격 ?정지|처분)")
-OBJ = (r"(?:(?:그 )?(?:과태료|과징금)(?: ?부과)?(?: ?금액)?|(?:(?:그|해당) )?(?:업무|영업|자격|사업|효력|지정|운영|조업|운행|사용|입찰 ?참가 ?자격)? ?(?:정지|제한)? ?(?:처분)? ?기간|"
+OBJ = (r"(?:(?:그 )?(?:과태료|과징금)(?: ?부과)?(?: ?금액)?|(?:(?:그|해당) )?(?:업무|영업|자격|사업|효력|지정|운영|조업|운행|사용|입찰 ?참가 ?자격)? ?(?:정지|제한)? ?(?:처분)? ?기간|(?:해당 )?제재 ?기간|(?:입찰 ?참가 ?)?자격 ?제한 ?기간|"
        r"(?:그 )?(?:행정)?처분(?: ?기준)?|그 ?(?:금액|기간))")
 STOP = r"(?:일|개월|년)"
 # free text of a condition: quoted, never interpreted, and barred from swallowing a second statement
 COND = r"(?:(?!다만|다\. |하되|따르되|따르고|따르며|있되|있고,|하고,|그러하지|그렇지).)+?"
 
-SRC = r"(?:(?P<src>(?:제\d+호|[" + _HANGUL + r"]목|같은 호)(?:(?: |ㆍ|, | 및 )?(?:제\d+호|[" + _HANGUL + r"]목))*(?:(?:의)? ?(?:개별 ?)?기준)?|(?:[ⅠⅡⅢ]\.? ?)?개별 ?기준|위 (?:제\d+호의 )?개별 ?기준|위반행위별 [가-힣 ]{2,12}기준)(?:에 ?따른|에서? ?정한|에 ?정한|의|에 ?의한) |위반 ?행위에 해당하는 )?"
+SRC = r"(?:(?P<src>(?:제\d+호|[" + _HANGUL + r"]목|같은 호)(?:(?: |ㆍ|, | 및 )?(?:제\d+호|[" + _HANGUL + r"]목))*(?:(?:의)? ?(?:개별 ?)?기준)?|(?:[ⅠⅡⅢ]\.? ?)?개별 ?기준|위 (?:제\d+호의 )?개별 ?기준|(?:제\d+호에 ?따른 )?위반행위별 [가-힣 ]{2,12}기준)(?:에 ?따른|에서? ?정한|에 ?정한|의|에 ?의한) |별표(?: ?\d+)?에 ?따른 |위반 ?행위에 해당하는 )?"
 UP = r"(?:늘려|늘릴|가중)"
 DOWN = r"(?:줄여|줄일|감경|경감)"
 
@@ -172,7 +173,8 @@ def _stops(text: str) -> str:
 
 # ---- repeat: window, counting basis, next count
 _WHICH = (r"(?P<pre>(?:제\d+호 ?)?[" + _HANGUL + r"]목(?:\d+\))?(?:(?:ㆍ|, | 및 )[" + _HANGUL + r"]목(?:\d+\))?)*에 따른 |그 밖의 경우(?:의|에)?,? )?")
-_SINCE = r"(?:(?:그|해당) 위반 ?행위(?:가 있(?:는|은)|를 한) 날 이전 )?"
+_SINCE = (r"(?:(?:(?:그|해당) )?위반 ?행위(?:가 있(?:는|은|던|었던)|를 한) 날 이전 |"
+          r"(?:(?:그|해당) )?위반 ?행위를 한 날(?:을 기준으로|부터 소급하여) )?")
 
 
 def _for_items(rec: dict, pre: str | None) -> dict:
@@ -244,15 +246,16 @@ def _next(m):
                 window_item=m["w"])
 
 
-@clause(r"(?:다만,? )?(?:적발된 날(?:부터)? ?(?:을 기준으로 )?소급하여) (?P<n>\d+)(?P<u>년|개월)이 되는 날 전에 (?:한|받은) (?:" + SANCTION + r")(?:은|는) "
-        r"가중(?:처분)?의 (?:적용 )?차수 (?:산정|계산)(?: ?대상)?에서 제외한다")
+@clause(r"(?:다만,? )?적발(?:된)? ?날(?:로)?(?:부터)? ?(?:을 기준으로 )?(?:소급하여 )?(?P<n>\d+)(?P<u>년|개월)(?:이 되는 날)? ?(?:전|이전)에 (?:한|받은) "
+        r"(?:" + SANCTION + r")(?:은|는) (?:가중(?:처분)?의 (?:적용 )?차수 (?:산정|계산|선정)(?: ?대상)?에서 제외한다|"
+        r"위반 ?행위의 횟수를 (?:정|산정|계산)할 때(?:에)? (?:반영|산입|포함)하지 (?:않는다|아니한다))")
 def _lookback(m):
     return _rec("exclusion", what="older disposition not counted",
                 years=m["n"] if m["u"] == "년" else "", months=m["n"] if m["u"] == "개월" else "")
 
 
-@clause(r"(?:다만,? )?(?:(?:위의 )?(?:행정)?처분(?: ?기준)?이 (?P<first>경고|시정 ?명령|개선 ?명령|주의)인 경우(?:에는)?|(?:제\d+호의 개별기준에 따른 )?(?P<first2>경고)를 할 때에는) (?P<n>\d+)(?P<u>개월|일) 이상의 기간을 정하여 "
-        r"(?:개선|시정)(?:할 것을 알리고|을 명하고),? 그 기간 (?:동안|내에|안에) (?:그 )?(?:위반 ?행위|위반 ?사항|위반 ?상태)(?:가|이) (?:개선|시정)되지 (?:않으면|아니하면|않은 경우) "
+@clause(r"(?:다만,? )?(?:(?:위의 )?(?:행정)?처분(?: ?기준)?이 (?P<first>(?:경고|시정 ?명령|시정 ?권고|개선 ?명령|주의)(?: 또는 [가-힣 ]{2,12}명령)?)인 경우(?:에는)?|(?:제\d+호의 개별기준에 따른 )?(?P<first2>경고)를 할 때에는) (?P<n>\d+)(?P<u>개월|일) 이상의 기간을 정하여 "
+        r"(?:(?:개선|시정|보완)(?:할 것을 알리고|을 명하고)|시정 또는 변경을 명하고),? 그 기간 (?:동안|내에|안에) (?:그 )?(?:위반 ?행위|위반 ?사항|위반 ?상태)(?:가|이) (?:개선|시정|보완)되지 (?:않으면|아니하면|않은 경우) "
         r"(?P<k>\d+)(?:차|회)(?:를)? 위반한 것으로 본다")
 def _deemed(m):
     return _rec("repeat_count_basis", conditions=[{"mark": "", "text": m.group(0), "of": "inline"}],
@@ -568,7 +571,7 @@ def _leftover(m):
     return _rec("rounding", scope=m["what"], below=m["u"], mode="down")
 
 
-@clause(r"(?:이 (?:표|기준)에서 |위 표의 |(?:(?:법|영) ?)?" + REF + r"에 따른 )?(?:\"|“)?(?P<what>(?:업무|영업|자격|사업|효력|지정)? ?(?:정지)? ?(?:처분)? ?(?:기간(?:의)? )?)?1(?:개)?월(?:\"|”)?(?:은|이란) (?P<n>30)일(?:을 기준으로 (?:한다|산정한다|계산한다)|로 (?:본다|한다|계산한다|산정한다)|을 말한다)")
+@clause(r"(?:이 (?:표|기준)에서 |위 표의 |(?:(?:법|영) ?)?" + REF + r"에 따른 )?(?:\"|“)?(?P<what>(?:업무|영업|자격|사업|효력|지정|운영|조업|사용|금지|제한)? ?(?:정지|금지|제한)? ?(?:처분)? ?(?:기간(?:의)? )?)?1(?:개)?월(?:\"|”)?(?:은|이란) (?P<n>30)일(?:을 기준으로 (?:한다|산정한다|계산한다)|로 (?:본다|한다|계산한다|산정한다)|을 말한다)")
 def _month(m):
     return _rec("unit_conversion", scope=(m["what"] or "").strip(), month_days=m["n"])
 
@@ -835,6 +838,74 @@ def _fee_more(m):
                 fraction=f, mode="add", times=m["times"] or "")
 
 
+_WON = r"(?:\d[\d,]*(?:억|천|백|만)* ?){1,3}원"
+
+
+@clause(r"(?:(?:다만|이 경우),? )?(?:제\d+호(?:[가-하]목)?에 따라 (?:산출|산정)한 )?(?P<what>(?:지정분야별 )?(?:과태료|과징금)(?: 부과)?(?: ?산정)? ?(?:금액|액))"
+        r"(?:이|은) (?P<v>" + _WON + r")을 (?:초과하는|넘는) 경우(?:에는)? (?:(?:법|영) 제\d+조(?:의\d+)?(?:제\d+항)?에 따라 )?"
+        r"(?:(?:과태료|과징금)(?: 부과)? ?(?:금액|액)(?:을|은) )?(?P=v)(?:으로 한다|을 부과한다|로 한다)")
+def _cap_over_same(m):
+    return _rec("cap", object=m["what"], value=m["v"], limit={"kind": "fixed", "value": m["v"]})
+
+
+@clause(r"(?:(?:다만|이 경우),? )?(?P<what>(?:과태료|과징금)(?:의)?(?: 부과)? ?(?:총액|합계액|총 ?금액))(?:은|는) "
+        r"(?:(?:법|영) 제\d+조(?:의\d+)?(?:제\d+항)?에 따라 )(?P<v>" + _WON + r")을 (?:초과할|넘을) 수 없다")
+def _cap_total_by_law(m):
+    return _rec("cap", object=m["what"], value=m["v"], limit={"kind": "fixed", "value": m["v"]})
+
+
+# a ceiling of the base amount is not a ceiling of the result: no limit is stated, the amount is kept
+@clause(r"(?:(?:다만|이 경우),? )?(?:산출한 )?기준 ?금액은 (?P<v>" + _WON + r")을 (?:초과할|넘을) 수 없다")
+def _cap_base(m):
+    return _rec("cap", object="기준금액", base_amount_cap=m["v"])
+
+
+@clause(r"(?:(?:다만|이 경우),? )?(?:(?:[^.]{0,30}?)(?:처분 ?기준|위반 ?행위)(?:이|가) )?모두 (?P<s>" + _STOPS + r")(?:에 해당(?:하는|할) (?:경우|때)에는|인 경우에는) "
+        r"(?:가장 )?(?:무거운|중한) (?:[가-힣]{0,6}정지)? ?(?:처분)? ?(?:기간|기준)(?:\(처분 ?기준이 같을 때에는 그 중 하나의 처분 ?기준\))?에 나머지 "
+        r"[^.,]{0,30}?(?:기간|기준)의 (?P<f>" + FRAC + r")(?:을|를)? ?(?:각각 )?(?:더하여 처분한다|"
+        r"합산한 기간을 가중하여 (?:처분한다|처분하되, 그 기간은 (?P<v>\d+(?:개월|년|일))(?:을|를) (?:초과할|넘을) 수 없다))")
+def _add_each_other(m):
+    scope = f"several violations all {_stops(m['s'])}"
+    raised = _rec("aggravation", "must", scope=scope, object="heaviest standard", fraction=_frac(m["f"]),
+                  fraction_of="each other standard", mode="add")
+    base = _rec("heaviest", scope="several violations", by="heaviest standard",
+                conditions=[{"mark": "", "text": f"위반행위가 모두 {_stops(m['s'])}인 경우", "of": "inline"}])
+    if not m["v"]:
+        return [base, raised]
+    cap = _rec("cap", scope=scope, object="period", value=m["v"], limit={"kind": "fixed", "value": m["v"]})
+    cap["of_raise"] = True
+    return [base, raised, cap]
+
+
+# one actor's discretion both ways, with a fraction stated for the raise only
+@clause(_GIVEN + SRC + r"(?P<obj>" + OBJ + r")(?:을|를) 감경하거나 (?P<frac>" + FRAC + r")(?:의)? ?범위에서 가중할 수 있다")
+def _cut_or_raise(m):
+    actor = (m["actor"] or "").rstrip("은는")
+    cond = _quoted(m["lead"])
+    return [_rec("reduction", "may", scope=m["src"] or "", conditions=list(cond), object=m["obj"].strip(), actor=actor,
+                 mode="unstated"),
+            _rec("aggravation", "may", scope=m["src"] or "", conditions=list(cond), object=m["obj"].strip(), actor=actor,
+                 fraction=_frac(m["frac"]), mode="up_to")]
+
+
+@clause(r"(?P<cond>[^.]{10,200}?때에는) (?P<from>[가-힣]{2}취소)(?:는|은) (?P<to>[가-힣]{2}정지) (?P<v>\d+(?:개월|일))(?:으)?로, "
+        r"그 밖의 (?P<k>[가-힣]{2}정지)는 그 처분 ?기준의 (?P<f>" + FRAC + r")까지 감경할 수 있다")
+def _cut_by_kind_when(m):
+    return [_rec("replacement", "may", conditions=_quoted(m["cond"]), mode="exact", value=m["v"], to=m["to"],
+                 **{"from": m["from"]}),
+            _rec("reduction", "may", conditions=[{"mark": "", "text": f"그 처분이 {m['k']}인 경우", "of": "inline"}]
+                 + _quoted(m["cond"]), object="그 처분기준", fraction=_frac(m["f"]), mode="up_to")]
+
+
+# a warning that was given and not obeyed counts as a repeat
+@clause(r"(?P<of>(?:개별 ?기준에|제\d+호(?:[가-하]목)?(?:의 개별 ?기준)?에) 따른 (?:행정 ?처분 ?기준이 경고인 경우|"
+        r"(?:경고|업무 ?정지|영업 ?정지|경고 또는 영업 ?정지)(?:를|을)? 할 때에)),? 처분권자가 (?P<in>[^.]{2,45}?)"
+        r"(?:개선할 것을 알렸으나|개선을 요구하였으나) 그 위반 ?상태가 개선되지 (?:않았|아니하였)을 때에는 반복하여 위반한 것으로 본다")
+def _uncured(m):
+    return _rec("repeat_count_basis", conditions=[{"mark": "", "text": m.group(0), "of": "inline"}],
+                deemed_repeat="not cured after notice")
+
+
 # ---- a sanction put beside the heaviest one
 @clause(r"(?:(?:다만|이 경우),? )?(?P<cond>(?:위반 ?행위가 (?:둘|2) ?이상인 경우(?:로서)?,? )?(?:그에 (?:해당|따)(?:하|른)는? )?(?:둘|2) ?이상의 (?:행정 ?)?(?:처분 ?)?(?:기준)? ?중(?:에)? "
         r"(?P<inc>경고|시정 ?명령|주의)(?:\(또는 (?P<inc2>경고|시정 ?명령)\))?(?:이|가) 포함되어 있는 (?:경우|때))(?:에는)? (?P<add>경고|시정 ?명령|주의)(?:을|를) (?:함께 |병과하여 )(?:부과|처분)?"
@@ -1092,9 +1163,9 @@ def _delegated(m):
 
 
 # which period a surcharge is counted from: the one of the table, as raised or lowered
-@clause(r"(?:(?:업무|영업) ?정지 ?)?(?:기간|일수)(?:은|는) [^.]{0,80}?에 따(?:라 산정된|른) (?:(?:업무|영업) ?정지 ?)?(?:기간|일수)"
-        r"\(그 (?:기간|일수)을 (?:늘리거나 줄인|늘이거나 줄인|줄이거나 늘린|가중 또는 감경한) 경우에는 [^()]{0,40}?(?:기간|일수)을 말한다\)"
-        r"을 말(?:한다|하며)")
+@clause(r"(?:[가-힣ㆍ0-9)“”\" ]{0,30}?)(?:기간|일수)[”\"]?(?:은|는|이란) (?:(?!다만|수 있|하며)[^.]){0,110}?(?:에 따(?:라|른)|로 정하는) "
+        r"(?:(?!다만|수 있|하며)[^.()]){0,40}?(?:기간|일수)"
+        r"(?:\((?:그 (?:기간|일수)을 )?[^()]{0,6}?(?:늘|줄|가중|감경)[^()]{0,60}?(?:기간|일수)(?:을 말한다|를 말한다)?\))?을 말(?:한다|하며)")
 def _which_period(m):
     return _rec("reference", ref=m.group(0))
 
@@ -1242,7 +1313,8 @@ def _by_kind_below(m):
 
 
 # the period of the table named twice: "… 제한기간의 2분의 1의 범위에서 입찰참가자격 제한기간을 늘릴 수 있다"
-@clause(_GIVEN + SRC + r"(?P<obj>(?:입찰 ?참가 ?자격 )?제한 ?기간)의 (?P<frac>" + FRAC + r")(?:의)? ?범위에서 (?:그 )?(?P<obj2>(?:입찰 ?참가 ?자격 )?제한 ?기간)(?:을|를) "
+_PERIOD = r"(?:해당 )?(?:제재|(?:(?:입찰 ?참가 ?)?자격 ?)?제한|업무 ?정지|영업 ?정지) ?기간"
+@clause(_GIVEN + SRC + r"(?P<obj>" + _PERIOD + r")의 (?P<frac>" + FRAC + r")(?:의)? ?범위에서 (?:그 )?(?P<obj2>" + _PERIOD + r")(?:을|를) "
         + _VERB2)
 def _named_twice(m):
     return _after(m, m["obj2"])
@@ -1279,6 +1351,75 @@ def _match(part: str):
     return _match_clause(part)
 
 
+RE_ITEM_REFS = (r"제\d+호(?:[가-하]목)?\d{0,2}\)?(?:(?:, | 및 |ㆍ| 또는 )(?:(?:제\d+호(?:[가-하]목)?|[가-하]목)\d{0,2}\)?))*")
+RE_WINDOW_ADDED = re.compile(r"(?P<who>[^.]{4,60}?받은 경우)에는 그 기간을 (?:합한|더한|합산한) 기간(?:으로 한다|을 말한다)")
+RE_WINDOW_HEAD = re.compile(r"최근 ?(?P<n>\d+) ?(?P<u>년|개월) ?(?:간|동안)? ?(?=[\(\[])")
+RE_WINDOW_AFTER = re.compile(r"(?:간| 동안)? ?(?=(?:같은|동일한))")
+RE_WINDOW_ENTRY = re.compile(r"(?P<who>(?:(?!다만|하되|최근)[^.])+?)(?:에는|의 경우에는|인 경우에는|의 경우|은|는) (?:최근 )?"
+                             r"(?P<n>\d+) ?(?P<u>년|개월) ?(?:간| 동안)?(?:으로 한다)?")
+
+
+def _bracket(text: str, at: int) -> int:
+    """The end (after it) of the bracket that opens at `at`; "1)" of an item does not close one. -1: none."""
+    close = {"(": ")", "[": "]"}[text[at]]
+    depth = 0
+    for i in range(at, len(text)):
+        if text[i] == text[at]:
+            depth += 1
+        elif text[i] == close:
+            if close == ")" and depth == 1 and text[i - 1].isdigit():
+                continue
+            depth -= 1
+            if not depth:
+                return i + 1
+    return -1
+
+
+def _window_excepted(part: str) -> list | None:
+    """"최근 1년(제2호가목의 경우에는 2년)간": the window of the sentence, and one for each case the bracket names."""
+    head = RE_WINDOW_HEAD.search(part)
+    end = _bracket(part, head.end()) if head else -1
+    after = RE_WINDOW_AFTER.match(part, end) if end > 0 else None
+    if not after:
+        return None
+    inner = part[head.end() + 1:end - 1]
+    entries = [RE_WINDOW_ENTRY.fullmatch(x.strip()) for x in re.split(r"(?<=[년월]), |(?<=한다), ", inner)]
+    if not all(entries) and not RE_WINDOW_ADDED.fullmatch(inner):
+        return None
+    added = RE_WINDOW_ADDED.fullmatch(inner)
+    base = _match_clause(part[:head.start()] + f"최근 {head['n']}{head['u']}간 " + part[after.end():])
+    if added and base and len(base) == 1 and base[0]["kind"] == "repeat_window":   # a suspension does not run the window
+        other, longer = base[0], deepcopy(base[0])
+        longer["params"]["plus"] = "period of the suspension"
+        _add(longer, "conditions", added["who"])
+        _add(other, "unless", added["who"])
+        return [longer, other]
+    if not base or base[0]["kind"] != "repeat_window" or any(r["kind"] != "repeat_window" for r in base):
+        return None
+    if len(base) != 1:
+        return None
+    out, items = [], []
+    for e in entries:
+        r = deepcopy(base[0])
+        r["params"] = {k: v for k, v in r["params"].items() if k not in ("years", "months")}
+        r["params"]["years" if e["u"] == "년" else "months"] = e["n"]
+        who = e["who"].strip()
+        if re.fullmatch(RE_ITEM_REFS + r"(?:의 위반(?: ?행위)?)?", who):
+            who = re.sub(r"의 위반(?: ?행위)?$", "", who)
+            r["items"] = {"only": who}
+            items.append(who)
+            _add(r, "conditions", who, "items")
+        else:
+            _add(r, "conditions", who)
+        out.append(r)
+    other = base[0]
+    for e in entries:
+        _add(other, "unless", e["who"].strip())
+    if len(items) == len(entries):
+        other["items"] = {"except": ", ".join(items)}
+    return [*out, other]
+
+
 def _match_clause(part: str):
     if m := RE_BY_GROUND.search(part):
         return _by_ground(part, m)
@@ -1288,6 +1429,8 @@ def _match_clause(part: str):
             got = fn(m)
             if got is not None:
                 return got if isinstance(got, list) else [got]
+    if "최근" in part and ("(" in part or "[" in part):
+        return _window_excepted(part)
     return None
 
 
@@ -1379,6 +1522,9 @@ def _spread(s: str) -> str:
         s = s.replace("범위에서 줄이고, ", "범위에서 줄일 수 있고, ").removesuffix("줄인다.") + "줄일 수 있다."
     if m := RE_SHARED.search(s):
         s = s[:m.start()] + "로 감경" + (m["exc"] or "") + "할 수 있고, " + s[m.end():].replace("로 각각 감경", "로 감경")
+    s = s.replace("경감", "감경").replace("인 경우는 ", "인 경우에는 ").replace("횟수에 따라 가중", "횟수에 따른 가중")
+    if "합산" in s:                                     # "the longest period" is the heaviest standard
+        s = s.replace("가장 긴 기간의 ", "무거운 처분기준의 ")
     if "무거운 처분 내용" in s:                 # the same thing as "처분기준", where the heaviest is named
         s = s.replace("처분 내용", "처분기준")
     return s
@@ -1447,12 +1593,15 @@ def missing_marks(marks: list[str]) -> list[int]:
 
 
 # "… 감경할 필요가 있다고 인정되는 경우에는 … 그 처분을 다음의 구분에 따라 감경할 수 있다." and an item per kind of sanction
-RE_KIND_LEAD = re.compile(r"(?:(?P<actor>" + ACTOR + r") )?(?P<cond>[^.]*?(?:경우|때))(?:에는)? (?:(?P<src>제\d+호의 개별 ?기준)에도 불구하고 )?"
-                          r"그 처분(?: ?기준)?을 다음의 구분에 따라 (?:감경|경감)할 수 있다\.")
-RE_KIND_FRACTION = re.compile(r"(?P<kind>[가-힣 ]{0,12}?정지) ?: ?(?:그 )?처분 ?기준(?: ?일수)?의 (?P<f>" + FRAC + r")(?:의)? ?범위(?:에서)? ?"
-                              r"(?:경감|감경)\.?")
-RE_KIND_PUT = re.compile(r"(?P<kind>[가-힣 ]{0,12}?(?:취소|말소|폐쇄)) ?: ?(?:(?P<to>(?:업무|영업|사업|자격) ?정지) )?"
-                         r"(?P<v>\d+(?:개월|일))(?P<b> 이상)?의 (?:(?P<to2>(?:업무|영업|사업|자격) ?정지) ?)?(?:처분)?(?:으)?로 (?:경감|감경)\.?")
+RE_KIND_LEAD = re.compile(r"(?:(?P<actor>" + ACTOR + r") )?(?P<cond>[^.]*?(?:경우|때|고려하여))(?:에는)? "
+                          r"(?:(?P<src>제\d+호의 개별 ?기준)에도 불구하고 )?(?:(?:그 )?처분(?: ?기준)?을 다음의 구분에 따라|"
+                          r"다음과 같이 (?:그 )?처분을) 감경할 수 있다\.")
+_KIND_OF = r"(?:(?:그 )?(?:행정)?처분(?: ?기준)?이 )?"
+RE_KIND_FRACTION = re.compile(_KIND_OF + r"(?P<kind>[가-힣 ]{0,12}?정지(?: 또는 [가-힣]{0,6}정지)?)(?:인 경우)? ?: ?(?:그 )?처분 ?기준(?: ?일수)?의 "
+                              r"(?P<f>" + FRAC + r")(?:의)? ?범위(?:에서)? ?감경\.?")
+RE_KIND_PUT = re.compile(_KIND_OF + r"(?P<kind>[가-힣 ]{0,12}?(?:취소|말소|폐쇄))(?:인 경우)? ?: ?(?:(?P<to>(?:업무|영업|사업|자격|면허) ?정지) )?"
+                         r"(?P<v>\d+(?:개월|일))(?P<b> 이상)?의 (?:(?P<to2>(?:업무|영업|사업|자격|면허) ?정지) ?)?(?:처분)?(?:으)?로 감경"
+                         r"(?:\((?P<exc>[^()]*(?:\([^()]*\))?[^()]*?)(?:은|는)? 제외한다\))?\.?")
 
 
 def _by_listed_kind(its: list[dict], i: int, sentence: str) -> tuple[list[dict], list[int]]:
@@ -1463,7 +1612,7 @@ def _by_listed_kind(its: list[dict], i: int, sentence: str) -> tuple[list[dict],
         return [], []
     got = []
     for j in kids:
-        text = _clean(its[j]["text"])
+        text = _clean(its[j]["text"]).replace("경감", "감경")
         lead = {"mark": "", "text": m["cond"], "of": "inline"}
         if x := RE_KIND_FRACTION.fullmatch(text):
             r = _rec("reduction", "may", scope=m["src"] or "", object="그 처분기준", fraction=_frac(x["f"]), mode="up_to",
@@ -1474,11 +1623,30 @@ def _by_listed_kind(its: list[dict], i: int, sentence: str) -> tuple[list[dict],
             if x["b"]:
                 p["upper"] = "not stated"
             r = _rec("replacement", "may", scope=m["src"] or "", conditions=[lead], **p)
+            if x["exc"]:
+                _add(r, "unless", x["exc"])
         else:
             return [], []
         r["path"], r["source"], r["unparsed"], r["origin"] = its[j]["path"], f"{sentence} {its[j]['text']}", "", "pattern"
         got.append(r)
     return got, kids
+
+
+def _own_ceiling(sentence: str, got: list[dict]) -> bool:
+    """"다만, 늘리는 경우에도 … 상한을 넘을 수 없다" says what it limits: it needs no sentence before it."""
+    return bool(re.match(r"(?:(?:다만|이 경우),? )?" + _RAISED, _clean(sentence))) \
+        and all(r["kind"] == "cap" and r.get("limit") for r in got)
+
+
+# the disposition a clause begins with: "지정취소인 경우에는", "그 처분이 업무정지일 때"
+RE_OWN_CASE = re.compile(r"(?:(?:다만|이 경우),? )?(?:그 )?(?:처분(?: ?기준)?이 )?[가-힣 ]{0,10}(?:취소|정지|경고|폐쇄|말소|과태료|과징금)"
+                         r"(?: 처분)?(?:인|일|에 해당하는|에 해당할) (?:경우|때)")
+
+
+def _unread_when(rest: str) -> list[dict]:
+    """The unread clauses of a sentence, each with the case it begins with; empty if one of them names none."""
+    found = [(p.strip(), RE_OWN_CASE.match(p.strip())) for p in rest.split(" / ")]
+    return [{"text": p, "when": m.group(0)} for p, m in found] if all(m for _, m in found) else []
 
 
 def parse(lines: list[str]) -> dict:
@@ -1572,7 +1740,7 @@ def parse(lines: list[str]) -> dict:
                     for r in got:
                         r["unparsed"] = rest
             # a proviso, or a limit, on a sentence of the same item that was not read has nothing to apply to
-            if got and len(segments) > first and segments[-1]["status"] == "none" and (
+            if got and len(segments) > first and segments[-1]["status"] == "none" and not _own_ceiling(s, got) and (
                     s.startswith("다만") or (s.startswith("이 경우") and any(r["kind"] in ("cap", "exclusion") for r in got))):
                 status, rest = "partial", "the sentence it qualifies was not read"
                 for r in got:
@@ -1593,6 +1761,11 @@ def parse(lines: list[str]) -> dict:
                         r["unparsed"] = f"{r['unparsed']} / {s}" if r["unparsed"] else s
             segments.append({"path": it["path"], "text": s, "status": status, "rules": [r["kind"] for r in got],
                              "unparsed": rest})
+            when = _unread_when(rest) if status == "partial" and got else []
+            if when:                        # the reader of the records may refuse only where such a case applies
+                segments[-1]["unread_when"] = when
+                for r in got:
+                    r["unread_when"] = when
         # an item of an announced list that is more than the name of a case, and not a rule of its own
         if p is not None and owner.get(p) and any(x["status"] != "full" for x in segments[first:]):
             for r in owner[p]:
