@@ -89,6 +89,11 @@ def _given(cell: str) -> bool:
     return bool(got) and got["type"] in ("product", "linear", "stepped", "alternatives", "suspension")
 
 
+def _fraction_rate(cell: str, head: str) -> bool:
+    """A fraction ("2/100") in a column the header calls a rate; elsewhere a fraction can be a condition of the row."""
+    return "율" in head and bool(re.fullmatch(r"\d+\s?/\s?[\d,]+", cell))
+
+
 def _column_brackets(tbl: dict, idx: list[int], n: int) -> bool:
     """Whether row idx[n] is a further header level of ranges ("1년 미만 | 1년 이상 3년 미만 ..." under one merged
     "피보험기간"), decided by structure: a header cell above spans the columns of the ranges, another column's header
@@ -274,14 +279,19 @@ def _stepped(line: str) -> dict | None:
 
 
 def _rejoined(lines: list[str]) -> list[str]:
-    """Lines of a cell with a sanction and its period, broken apart by wrapping ("영업정지" / "180일"), put together."""
+    """Lines of a cell with a sanction and its period, broken apart by wrapping ("영업정지" / "180일"), put together,
+    when that leaves lines which are all values; otherwise the lines as they are."""
     out: list[str] = []
     for x in lines:
         if out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(r"(?:정지|중단|감봉|정직)$", out[-1]):
             out[-1] += " " + x
         else:
             out.append(x)
-    return out
+    return out if _alike(out) else lines
+
+
+def _per_unit(lines: list[str]) -> bool:
+    return all((v := values.parse(x)) and v.get("per") for x in lines if x not in ("-", "－", "·", "ㆍ"))
 
 
 # how a list inside one cell numbers its items
@@ -320,6 +330,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
+        if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
+            counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
         for j, ls in multi.items() if n else []:
@@ -579,7 +591,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     ordinal = [bool(ORDINAL_HEAD.search(h.replace(" ", ""))) for h in col_head]
     span = _key_span(head, width, [rows[i] for i in body])
     value_col = next((j for j in range(span, width) if not ordinal[j]
-                      and any(anchor[i][j] and _given(rows[i][j]) for i in body)), None)
+                      and any(anchor[i][j] and (_given(rows[i][j]) or _fraction_rate(rows[i][j], col_head[j]))
+                              for i in body)), None)
     n_key = value_col or span
     # brackets under the same header cell as the key column before them ("구분": business | number of workers)
     while value_col and n_key < width - 1 and head \

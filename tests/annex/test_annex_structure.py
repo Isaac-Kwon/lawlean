@@ -416,3 +416,27 @@ def test_general_rules_headed_by_a_letter_inside_one_cell():
                   (2, 1, 1, 1, "경고")], {"0,0": text})
     got = tables.type_annex([block])["general_rules"]
     assert any("감경" in e["text"] and e["rules"] == ["mitigation"] for e in got)
+
+
+def test_lines_of_a_cell_stay_as_they_are_unless_rejoining_leaves_only_values():
+    lines = ["해당 품목제조업무정지 1개월 또는", "업무정지", "7일"]
+    assert tables._rejoined(lines) == lines
+
+
+def test_a_column_of_charges_per_unit_does_not_stop_the_split_of_the_others():
+    items = ["가. 전산자료", "1) 1GB 미만", "2) 1GB 이상 100GB 미만", "3) 100GB 이상"]
+    rates = ["1GB당 10원", "1GB당 20원"]
+    block = grid([(0, 0, 1, 1, "구분"), (0, 1, 1, 1, "기본수수료"), (0, 2, 1, 1, "가산수수료"),
+                  (1, 0, 1, 1, " ".join(items)), (1, 1, 1, 1, "1,800원 1,810원 2,800원"), (1, 2, 1, 1, " ".join(rates))],
+                 {"1,0": items, "1,1": ["1,800원", "1,810원", "2,800원"], "1,2": rates})
+    got = [c["value"]["value"] for t in tables.type_annex([block])["tables"] for c in t["cells"]
+           if c["role"] == "value" and c["c"] == 1]
+    assert got == ["1800", "1810", "2800"]
+
+
+def test_a_fraction_is_a_given_only_in_a_column_of_rates():
+    head = ["1일 평균수입금액", "부과 비율", "1일당 부과금액"]
+    (part,) = tables.type_annex([plain(head, ["15억원 이하", "1/500", "1일 평균수입금액 × 1/500"],
+                                       ["30억원 초과", "1/1,000", "1일 평균수입금액 × 1/1,000"])])["tables"]
+    assert part["key_columns"] == [0]
+    assert values.parse("등록취소 영업폐쇄")["type"] == "action"

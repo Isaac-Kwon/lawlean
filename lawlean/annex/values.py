@@ -36,6 +36,8 @@ RE_SPAN = re.compile(rf"^(?P<a>{ATOM})\s*[~∼～]\s*(?P<b>{ATOM})$")
 RE_ALLOWED = re.compile(rf"^(?P<a>{ATOM})\s?\(\s?(?P<lo>{ATOM})\s?[~∼～]\s?(?P<hi>{ATOM})\s?\)$")
 RE_ACTION = re.compile(r"^(?:(?:등록|허가|지정|인가|면허|승인|자격|신고|인증)(?:의)?\s?(?:취소|말소)|경고|주의|시정\s?명령|개선\s?명령|"
                        r"시정\s?권고|(?:영업소?\s?|시설\s?)?폐쇄(?:\s?명령)?|견책|감봉|정직|강등|해임|파면)$")
+# two measures of one rank side by side, for businesses that are registered and ones that only report
+RE_WITHDRAW_CLOSE = re.compile(r"^(?:등록|허가|지정|신고)\s?(?:취소|말소)\s?[ㆍ·/]?\s?영업소?\s?폐쇄(?:\s?명령)?$")
 RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
                          r"시정\s?조치\s?명령)$")
 # "지정ㆍ등록 취소": one sanction over two kinds of permission
@@ -123,7 +125,7 @@ def parse(text: str) -> dict | None:
     a = atom(s)
     if a:
         return a
-    if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s):
+    if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s) or RE_WITHDRAW_CLOSE.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
     m = RE_ALLOWED.match(s)
     if m:
