@@ -306,7 +306,7 @@ SAME_COLUMN = {"suspension": "action", "stepped": "money", "product": "money"}
 
 def _alike(lines: list[str]) -> bool:
     """Every paragraph is a value of one type, a dash standing for none."""
-    got = [values.parse(x) or _computed(x) for x in lines if x not in ("", "-", "－", "·", "ㆍ")]
+    got = [values.parse(x) or values.parse_measured(x) or _computed(x) for x in lines if x not in ("", "-", "－", "·", "ㆍ")]
     return bool(got) and all(got) and len({SAME_COLUMN.get(v["type"], v["type"]) for v in got}) == 1
 
 

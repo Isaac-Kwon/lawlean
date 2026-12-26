@@ -291,3 +291,24 @@ def test_a_parent_is_read_without_the_sister_of_its_child():
                   paras={"1,0": joined})
     cell = _by_literal(_cells(block), "시정명령")
     assert cell["row_key"] == ["20. 준수사항을 위반한 경우", "나. 저장만 한 경우"]
+
+
+def test_both_ends_of_brackets_in_one_unit_per_group_of_rows():
+    def cell(r, c, value):
+        return {"role": "value", "r": r, "c": c, "columns": ["용량"] if c < 2 else ["수수료"], "value": value}
+
+    def end(unit, side):
+        return {"type": "range", "of_kind": "quantity", "unit": unit, "lower": None, "upper": None,
+                side: {"value": "1", "closed": True}}
+    found = [cell(r, c, v) for r, unit in enumerate(("t/h", "MW"))
+             for c, v in enumerate((end(unit, "lower"), end(unit, "upper"), {"type": "money", "value": "1"}))]
+    assert cells.bracket_columns({"cells": found})["relation"] == "both_ends"
+
+
+def test_brackets_in_a_measure_split_a_stacked_row_even_where_they_start_like_item_numbers():
+    lines = [["0.5t/h 이상", "1.0t/h 이상"], ["0.5t/h 미만", "1.0t/h 미만", "2.0t/h 미만", "2.0t/h 이상"],
+             ["100", "200", "300", "400"]]
+    found = _cells(_grid(["용량", "용량", "수수료(원)"], [" ".join(x) for x in lines],
+                         paras={f"1,{j}": x for j, x in enumerate(lines)}))
+    assert _by_literal(found, "300")["value"]["value"] == "300"
+    assert [c["literal"] for c in found if c.get("part") == 2 and c["role"] != "header"] == ["1.0t/h 이상", "2.0t/h 미만", "300"]
