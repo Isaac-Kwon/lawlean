@@ -493,6 +493,25 @@ An exclusion needs excluding words outside brackets: "…에만 …한다" says 
 of an offence count is an exception (`unless`) of the `repeat_window` record. A pattern `reference` record names the
 source (`ref`) and the term (`scope`), not its whole sentence.
 
+**Two forms built from lists** (`rules_forms.py`, kinds no calculator reads yet; the sentence stays unread for it,
+with the kind named in the segment's `missing`, and the record carries `unparsed`).
+
+* `by_ground`: a share or an amount chosen by the ground, under "… 다음의 구분에 따른 …". `params`: `direction`
+  (`raise`, `lower`, `both`), `of` (what is changed), `cases` (each `mark`, `direction`, `ground` as quoted words,
+  `share` or `amount`, `base` = `table_amount` / `previous_imposed` / `none` with `base_words`, `mode`,
+  `excluded_marks`), `exceptions` (sentences), `combine` (`how` = `summed` / `not_stated`, `at_most`, `source`) and
+  `incomplete` (what the text does not give, such as a list that begins at 2)). A list in which any item has neither
+  a share nor an amount gives no record.
+* `application_order`: "… 다음의 순서에 따라 … 가중하거나 감경한다". `params`: `of`, `steps` in order (each `mark`,
+  `item`, `by`, `direction`) and `incomplete`.
+
+**A limit of a sentence.** "…에만", "…만 해당한다", "…에 한정하여" and "…에 한하여" are held on every record they
+limit: a limit that opens the sentence, or one in brackets on the step it begins with, is a condition of each record;
+one that says which thing is meant is also a condition of the later records about that thing. A record of the heaviest
+standard that cannot hold the case it is confined to is refused. A sum over two kinds of damage of one case has its own
+scope, and the ceiling stated with it is a ceiling on that sum. A power to make detailed criteria by a rule is read and
+gives no record.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
