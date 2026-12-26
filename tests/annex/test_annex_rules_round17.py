@@ -2,7 +2,7 @@
 """A share that is a ceiling is not a share something is reduced or raised by."""
 import pytest
 
-from lawlean.annex import rules_model
+from lawlean.annex import rules, rules_model
 
 
 @pytest.mark.parametrize("text, kind, fraction", [
@@ -28,3 +28,23 @@ def test_share_up_to_which_it_is_changed_stays(text, kind):
         text, {"rules": [{"kind": kind, "quote": text, "fraction": "2분의 1"}]})
     assert [r["kind"] for r in records if r["kind"] == kind] == [kind]
     assert not refused
+
+
+@pytest.mark.parametrize("text, ref, scope", [
+    ("사업정지기간은 제8조 및 별표 3에 따른 사업정지 기준에 따라 부과되는 기간을 말하며, 사업정지 1개월은 30일을 기준으로 한다.",
+     "제8조 및 별표 3에 따른 사업정지 기준", "사업정지기간"),
+    ("영업정지기간은 별표 2에 따라 산정된 기간(그 기간을 늘리거나 줄인 경우에는 그에 따라 늘어나거나 줄어든 기간을 말한다)을 "
+     "말한다.", "별표 2", "영업정지기간"),
+    ("이 기준에 명시되지 아니한 사항으로 처분의 대상이 되는 사항이 있을 때에는 이 기준 중 가장 유사한 사항에 따라 처분한다.",
+     "이 기준 중 가장 유사한 사항", "not named in the standards"),
+])
+def test_reference_names_a_source_not_its_sentence(text, ref, scope):
+    _, records, _ = rules._read_sentence(text)
+    got = [r for r in records if r["kind"] == "reference"]
+    assert [(r["params"]["ref"], r["scope"]) for r in got] == [(ref, scope)]
+
+
+def test_reference_to_an_ordinance_by_its_name_alone():
+    _, records, _ = rules._read_sentence("영업정지기간은 위반행위의 종류와 위반정도 등을 고려하여 보건복지부령으로 정하는 기간"
+                                         "(늘리거나 줄이는 경우에는 늘거나 줄어든 기간을 말한다)을 말한다.")
+    assert [r["params"]["ref"] for r in records] == ["보건복지부령"]
