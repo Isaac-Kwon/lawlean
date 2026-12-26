@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """A ceiling on the base of a rate, a ceiling of named items and a quote that holds only a number."""
-from lawlean.annex import calc_base, calc_expr, calc_run
+from lawlean.annex import calc_base, calc_expr, calc_rules, calc_run
 
 BASE = "매각금액이 12억원을 초과하는 경우에는 12억원으로 한다."
 
@@ -60,3 +60,12 @@ def test_a_number_that_stands_alone_is_refused_and_one_in_a_line_shows_the_line(
     assert "does not say in words" in drawing("4mm 이상")["reason"]
     got = drawing("글자는 4mm 이상으로 한다")
     assert got["status"] == "range" and any("글자는 4mm" in d for d in got["doubts"])
+
+
+def test_a_reduction_of_named_items_says_so_where_the_row_is_not_one():
+    rec = {"kind": "reduction", "path": ["1.", "다."], "source": "제2호나목 및 다목의 금액은 2분의 1의 범위에서 줄일 수 있다.",
+           "items": {"only": "제2호나목 및 다목"}, "params": {"fraction": "1/2"}, "modality": "may",
+           "conditions": [{"text": "제2호나목 및 다목", "of": "items"}]}
+    rules = calc_rules.Rules({"rules": [rec], "segments": []}, False, {"reduce": True})
+    rules.rows = [("가",)]
+    assert rules.state(rec) is None and any("only" in d for d in rules.doubts)

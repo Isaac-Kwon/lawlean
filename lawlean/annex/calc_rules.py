@@ -1038,6 +1038,12 @@ class Rules:
                 self.said(" ".join(c["text"].split()).rstrip(" .,"))
             if got is False:
                 self._ruled_out(r)
+                flag = {"reduction": "reduce", "aggravation": "aggravate"}.get(r["kind"])
+                if c.get("of") == "items" and flag and self.facts.get(flag):
+                    note = (f"the {r['kind']} holds for {c['text']} only, and the row asked is not one of them: "
+                            f"\"{source}\"")
+                    if note not in self.doubts:
+                        self.doubts.append(note)
                 return None
             if got is None:
                 open_.append((key_of(c["text"]), c["text"], source))
