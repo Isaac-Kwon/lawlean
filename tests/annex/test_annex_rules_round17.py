@@ -48,3 +48,43 @@ def test_reference_to_an_ordinance_by_its_name_alone():
     _, records, _ = rules._read_sentence("영업정지기간은 위반행위의 종류와 위반정도 등을 고려하여 보건복지부령으로 정하는 기간"
                                          "(늘리거나 줄이는 경우에는 늘거나 줄어든 기간을 말한다)을 말한다.")
     assert [r["params"]["ref"] for r in records] == ["보건복지부령"]
+
+
+def one(text, **raw):
+    records, _, refused = rules_model.map_sentence(text, {"rules": [{"quote": text, **raw}]})
+    return records, [r["check"] for r in refused]
+
+
+@pytest.mark.parametrize("text, kind, value, check", [
+    ("신탁을 설정하는 경우에만 4년분부터의 특허료를 감경한다.", "reduction", "4년", "bound"),
+    ("특별재난지역으로 선포된 날부터 1년간 적용하고 수수료를 감면한다.", "reduction", "1년", "bound"),
+    ("제출명령에 위반한 경우에는 업무정지기간을 180일로 한다.", "reduction", "180일", "kind"),
+])
+def test_period_that_is_not_an_amount_of_change(text, kind, value, check):
+    records, checks = one(text, kind=kind, value=value)
+    assert not [r for r in records if r["kind"] == kind] and checks == [check]
+
+
+@pytest.mark.parametrize("text", [
+    "일반조종면허와 요트조종면허를 모두 소지한 사람의 경우에는 사용한 기구에 필요한 면허에 대해서만 취소해야 한다.",
+    "처분권자는 행정처분(허가를 취소하여야 하는 경우는 제외한다) 전에 위반사항의 개선을 권고할 수 있다.",
+])
+def test_only_if_and_aside_are_not_exclusions(text):
+    quote = "허가를 취소하여야 하는 경우는 제외한다" if "(" in text else text
+    records, _, _ = rules_model.map_sentence(text, {"rules": [{"kind": "exclusion", "quote": quote}]})
+    assert all(r["_note"] for r in records if r["kind"] == "exclusion")
+
+
+def test_aside_of_the_count_is_an_exception_of_it():
+    text = "위반행위(제2호파목의 위반행위는 제외한다)의 횟수에 따른 과태료의 가중된 부과기준은 최근 2년간 같은 위반행위로 과태료 부과처분을 받은 경우에 적용한다."
+    records, _, _ = rules_model.map_sentence(text, {"rules": [
+        {"kind": "repeat_window", "quote": text, "number": []},
+        {"kind": "exclusion", "quote": "제2호파목의 위반행위는 제외한다", "conditions": ["제2호파목의 위반행위는 제외한다"]}]})
+    assert [r["kind"] for r in records] == ["repeat_window"]
+    assert [c["text"] for c in records[0]["unless"]] == ["제2호파목의 위반행위는 제외한다"]
+
+
+def test_amount_not_paid_again_is_not_a_reduction():
+    records, checks = one("재검사를 받는 경우에는 산정된 검사수수료에서 2만원을 제외한 나머지 금액을 추가로 내야 한다.",
+                          kind="reduction", value="2만원")
+    assert not [r for r in records if r["kind"] == "reduction"] and checks == ["kind"]

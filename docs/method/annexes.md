@@ -487,6 +487,11 @@ period than its words, or the sentence counts no earlier violations; a reference
 by "…에도 불구하고". The standard 차수 sentence ("…의 다음 차수로 한다") keeps no conditions: its cases are what
 `next` and `window_item` mean. A "limit" that only repeats the share ("2분의 1 범위에서") is no separate ceiling, and
 "각 처분기준을 합산한 기간을 넘지 않는 범위에서" is a `cap` record of the sum.
+A share said as a ceiling ("그 합은 100분의 75의 범위를 초과할 수 없다") is no share to reduce or raise by. A period that says
+which years or how long ("4년분", "1년간 적용"), or that a period is set to ("180일로 한다"), is no amount of change.
+An exclusion needs excluding words outside brackets: "…에만 …한다" says when a rule applies. What a bracket leaves out
+of an offence count is an exception (`unless`) of the `repeat_window` record. A pattern `reference` record names the
+source (`ref`) and the term (`scope`), not its whole sentence.
 
 ## Limits
 
