@@ -117,6 +117,15 @@ keyed from the second column only gets the label of the first column back on the
 numbering (`parent_from`); otherwise it says `parent_label` in `context_missing`. An untyped size ("38×13") has
 `kind: size`.
 
+**An amount printed once for numbered rows.** In a table that draws lines only where the amount changes (from the first
+amount of the column down, the lines part two or more groups, each with one amount in its first row, neighbours
+differing, and no line inside a group in any column), a group whose rows are numbered on from the row with the amount
+is read with it as one merged cell; its value says `joined_by: printed_once` and `covers_rows`.
+
+A row that only heads rows numbered afresh under it, with no amount of its own, gets no `not_printed` value. A value
+of a table with no header at all has `context_hint: ["column"]`. A row that begins an item of its own after a keyed
+row does not put `row_runs_on` on that row.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 
