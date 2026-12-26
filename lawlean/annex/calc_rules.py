@@ -365,6 +365,7 @@ class Rules:
         self.taken: set = set()             # unread sentences that were applied all the same
         self.part_quotes: set = set()       # the amounts a computation quotes from the annex
         self.table_record: dict = {}        # the annex_tables record
+        self.looked_labels: list = []       # the row labels of the looked-up rows
         self.kinds: list = []               # the kinds of the standards being combined
         self.table_basis: list = []         # every legal-basis cell of the annex
         self.open_below = False             # a mandatory aggravation: the lower bound is not a possible value
@@ -1547,6 +1548,21 @@ def _calendar_words(x: tuple, unit: str, rules: Rules) -> tuple[str, str | None]
     return f"{show(cap['lower'])}일..{cap['text']}", None
 
 
+RE_CAP_OF = re.compile(r"(?P<thing>[가-힣]{2,}?)의 (?:검사)?(?:수수료|과태료|과징금|부담금)(?:는|은) ")
+
+
+def _of_other_rows(source: str, rules: Rules) -> bool:
+    """"10㎥ 이상인 압력용기의 검사수수료는 … 25만원을 초과할 수 없다": a row of the annex is named, and the looked-up row is
+    another one."""
+    m = RE_CAP_OF.search(source)
+    if not m or not rules.looked_labels:
+        return False
+    thing = m["thing"]
+    cells = [c for tb in rules.table_record.get("tables", []) for c in tb.get("cells", [])]
+    named = any(sq(k).startswith(thing) for c in cells for k in c.get("row_key") or [])
+    return named and not any(thing in sq(x) for x in rules.looked_labels)
+
+
 def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     """Ceilings of the annex: fixed ones on money always, on periods when the value was raised or combined; a
     statutory ceiling only when raised, and it has to be given. A ceiling with an open condition, or one only partly
@@ -1555,6 +1571,8 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         rules.check_read("cap")
     every = (rules.record or {}).get("rules", [])
     for i, r in enumerate(every):
+        if r["kind"] == "cap" and _of_other_rows(r.get("source", ""), rules):
+            continue
         p, limit = r["params"], r.get("limit")
         if r["kind"] not in ("cap", "aggravation") or r["kind"] == "aggravation" and not (limit and raised):
             continue
@@ -2950,6 +2968,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             elif banded:
                 vals[name] = banded[0]
                 rules.applied.append({"kind": "rate_by_band", "origin": "pattern", "source": banded[1]})
+    rules.looked_labels = [x for _, got in looked for labels in got["labels"] for x in labels]
+    rules.taken |= {s for s in (" ".join(t.split()) for t in rules.unread())
+                    if re.search(TOPICS["cap"], s) and _of_other_rows(s, rules)}
     _own_case(rules, lookups, any(q.get("unit") == "원" for q in lookups))
     _beside(record, rules, {got["table"] for _, got in looked}, query.get("compute"))
     _added_to_a_part(record, {got["table"] for _, got in looked}, query.get("compute"))

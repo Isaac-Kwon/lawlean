@@ -92,3 +92,27 @@ def test_how_violations_are_counted_is_named_with_earlier_ones():
     got = ask(rules_=[how, rule("repeat_window", "최근 1년간 적용한다.", years="1", same="same violation")], column="2차",
               facts={"offence": {"count": 2, "priors": [{"years_ago": 0.1, "ordinal": 1}]}})
     assert any("apart by field" in g["why"] for g in got["open_grounds"]), got
+
+
+def test_a_ceiling_of_a_named_row_does_not_stand_over_another_row():
+    money = {"type": "money", "value": "63000", "unit": "원"}
+    rec = record(table([(["압력용기"], "금액", money), (["가열로"], "금액", money)]))
+    cap = {"kind": "cap", "params": {}, "source": "10㎥ 이상인 압력용기의 검사수수료는 6만원에 1만원을 더하되, 25만원을 초과할 수 없다.",
+           "unparsed": "not read", "origin": "mark"}
+    other = ask(rec, [cap], row="가열로", column="금액", unit="원")
+    assert (other["status"], other["value"]) == ("value", "63000"), other
+    assert ask(rec, [cap], row="압력용기", column="금액", unit="원")["status"] == "refused"
+
+
+def test_a_word_of_an_inner_item_picks_one_row_only():
+    money = lambda n: {"type": "money", "value": str(n), "unit": "원"}
+    rec = record(table([(["가. 시설 1) 세차장 설비"], "금액", money(10)), (["나. 장비 2) 정비소 설비"], "금액", money(20))]))
+    assert ask(rec, column="금액", row="세차장 설비", unit="원")["value"] == "10"
+    two = record(table([(["가. 시설 1) 세차장 설비"], "금액", money(10)), (["나. 장비 1) 세차장 설비"], "금액", money(10))]))
+    assert ask(two, column="금액", row="세차장 설비", unit="원")["status"] == "refused"
+
+
+def test_what_a_bare_value_leaves_out_is_named():
+    rec = record(table([(["가. 액화가스(원/톤)", ""], "금액", {"type": "money", "value": "5", "unit": "원"})]))
+    got = ask(rec, column="금액", row="가.", unit="원")
+    assert any("원/톤" in d for d in got["doubts"]) and any("empty" in d for d in got["doubts"]), got

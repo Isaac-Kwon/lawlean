@@ -297,6 +297,37 @@ def _of_one_bracket(tb: dict, rows: list, query: dict) -> tuple:
     return joint
 
 
+RE_INNER_ITEM = re.compile(r"(?<=\S) (?=(?:\(?(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.|\d{1,2}\.) )")
+
+
+def _inside_items(record: dict, query: dict, untyped: bool) -> dict:
+    """No label begins with the words: they may name an item inside a label that joins an item and the ones above it.
+    Taken only where exactly one row has such an item; with two, nothing fits."""
+    def items(labels):
+        parts = [p for x in labels for p in RE_INNER_ITEM.split(" ".join(str(x).split()))]
+        return [*parts, *(re.sub(r"^(?:\d{1,2}\.|\S{1,3}\)|[가-힣]\.) ", "", p) for p in parts)]
+    words = query.get("row", [])
+    if not words or any(len(sq(w)) < 4 for w in words):
+        return {}
+    hit, seen = {}, set()
+    for ti, tb in enumerate(record.get("tables", [])):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+            continue
+        rows = [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)]
+        rows = _matching(rows, {**query, "row": []})[1]
+        match = []
+        for r in rows:
+            labels = [k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1] not in ("col", "colr")]
+            inner = items(labels)
+            if all(_has(inner, w) for w in words):
+                match.append(r)
+                seen.add((ti, tuple(labels)))
+        if match:
+            hit[ti] = (_matching([(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)],
+                                 {**query, "row": []})[0], match)
+    return hit if len(seen) == 1 else {}
+
+
 def find(record: dict, query: dict, untyped: bool = False) -> dict:
     """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
     hit = {}
@@ -306,7 +337,7 @@ def find(record: dict, query: dict, untyped: bool = False) -> dict:
         rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], query)
         if match:
             hit[ti] = (rows, match)
-    return hit
+    return hit or _inside_items(record, query, untyped)
 
 
 # ---- cell values ------------------------------------------------------------------------------------------------
@@ -578,6 +609,28 @@ def _carried_on(record: dict, query: dict) -> dict | None:
     return None
 
 
+RE_PER_IN_LABEL = re.compile(r"원\s*/\s*[^\s,)\]]+")
+
+
+def _left_out(out: dict, rows: list) -> list:
+    """What the table says about a value and its cell does not hold: named, so that the value is not read as bare."""
+    said = []
+    labels = [str(k[2] if k[0] == "is" else k[2]["literal"]) for keys in rows for k in keys if k[1].startswith("r")]
+    if any(not x.strip() for x in labels):
+        said.append("a label of the looked-up row is empty: what tells this row from the others is not read")
+    if per := next((m[0] for x in labels if (m := RE_PER_IN_LABEL.search(x))), None):
+        said.append(f"a label of the row says \"{per}\": the amount may be for one unit of it")
+    for v in out["matched"]:
+        if v.get("type") == "number" and not v.get("unit"):
+            said.append("the cell states a number with no unit: the unit is not read from the table")
+        for end in (v, v.get("upper") or {}, v.get("lower") or {}):
+            if step := end.get("in_steps"):
+                said.append(f"granted in steps: each for a term of {step.get('value')}{step.get('unit')} "
+                            f"({step.get('word')}), the value is the total")
+                break
+    return said
+
+
 def resolve(record: dict, query: dict) -> dict:
     """One lookup: {"value": (lo, hi) | str | {"mo": …, "day": …}, "doubts": […], "table": index}; raises Refuse."""
     query = _summed(query)
@@ -665,6 +718,7 @@ def resolve(record: dict, query: dict) -> dict:
         notes += [p for k in keys if not k[1].startswith("r")
                   for p in (k[2].split(" / ") if k[1] == "col" else [k[2] if k[0] == "is" else k[2]["literal"]])]
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
+    out["doubts"] = sorted({*out["doubts"], *_left_out(out, [keys for _, m in hit.values() for keys, _, _ in m])})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
 
