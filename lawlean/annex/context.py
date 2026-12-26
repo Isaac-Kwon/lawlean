@@ -101,6 +101,9 @@ def name_keys(part: dict, block: dict) -> None:
     for c in part["cells"]:
         if c["role"] == "value" and c["c"] in ends and c.get("value") and c.get("range_as") != "condition":
             brackets.setdefault(c["r"], []).append(c)
+    # a table laid out in halves: a bracket is of the columns of its own half
+    half = {x["c"]: {x["c"], *x["value_columns"]} for x in found["columns"]} \
+        if found and found["relation"] == "side_by_side" else {}
     typed = [c for c in part["cells"] if c["role"] == "value" and c.get("value")]
     valued = {c["c"] for c in typed}
     named: dict[tuple[int, int], str | None] = {}
@@ -135,11 +138,13 @@ def name_keys(part: dict, block: dict) -> None:
             c["row_key_of"] = of
         if unnamed:
             add_missing(c, "row_key_of")
-        # a bracket right of the value is the row's too where the key is only a number
+        # a bracket right of the value is the row's too where the key is only a number and the row has that one only:
+        # two of them may be of two halves of the table, or of two cases
         counted = bool(keys) and all(RE_NUMBER_ONLY.fullmatch(_clean(k)) for k in keys)
         own = sorted(brackets.get(c["r"], []), key=lambda b: b["c"])
+        sole = counted and len(own) == 1 and c.get("range_as") != "condition" and c["c"] not in ends
         said = [b["literal"] for b in own if b is not c and b["literal"] not in keys
-                and (b["c"] < c["c"] or counted and c.get("range_as") != "condition" and c["c"] not in ends)]
+                and (b["c"] < c["c"] or sole) and (not half or c["c"] in half.get(b["c"], ()))]
         if said:
             c["row_bracket"] = said
 
