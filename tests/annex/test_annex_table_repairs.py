@@ -124,6 +124,9 @@ def test_a_bracket_rate_keeps_the_words_that_say_what_it_is_taken_on():
     assert bands(_fee("※ 비율은 협의하여 정한다.")) == {("unknown", None)}
     years = tables.type_annex([plain(("재직기간", "지급률"), ("5년 이하", "15%"), ("5년 초과", "13%"))])
     assert not any("band" in c for c in cells(years))                       # years are not a bracket of an amount
+    per = lambda what: tables.type_annex([plain(("구분", "가산금"), ("100GB 이상", what), ("1TB 이상", what))])
+    assert all(c["band"]["basis"] == "unknown" for c in cells(per("1GB당 20원")))
+    assert not any("band" in c for c in cells(per("1대당 20원")))             # per vehicle, not per bracketed unit
 
 
 def test_a_clause_after_the_last_table_is_a_general_rule_and_other_text_is_kept():

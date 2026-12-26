@@ -937,8 +937,13 @@ RE_ON_EXCESS = re.compile(r"초과\s?(?:분|액)|초과하는\s?(?:금액|부분
 RE_ON_WHOLE = re.compile(r"누진[^.。]{0,10}?(?:않|아니)|전체\s?(?:금액|용량|물량|수량|면적|거래\s?금액)에[^.。]{0,20}?(?:적용|곱)")
 
 
-def _rated(value: dict | None) -> bool:
-    return bool(value) and (value["type"] in ("rate", "product") or "per" in value)
+def _rated(value: dict | None, labels: list[str]) -> bool:
+    """A rate, a share of an amount, or a charge per unit of the quantity the row is bracketed in ("1GB당 20원" beside
+    "100GB 이상"); a fee per vehicle beside a weight bracket is none."""
+    if not value or value["type"] not in ("rate", "product") and "per" not in value:
+        return False
+    unit = re.sub(r"^.*\d\s*", "", value.get("per") or "").strip()
+    return "per" not in value or bool(unit) and any(re.search(rf"\d\s*{re.escape(unit)}", x) for x in labels)
 
 
 def _basis(texts: list[str], pattern_for_excess: list) -> tuple[str, str] | None:
@@ -968,7 +973,8 @@ def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]
         rows: dict[int, list[dict]] = {}
         for c in part["cells"]:
             rows.setdefault(c["r"], []).append(c)
-        cells = [c for c in part["cells"] if c["role"] == "value" and _rated(c["value"]) and (
+        cells = [c for c in part["cells"] if c["role"] == "value"
+                 and _rated(c["value"], [*c.get("row_key", []), *(x["literal"] for x in rows[c["r"]] if x is not c)]) and (
             any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity")
                 or RE_BRACKET_LABEL.search(x["literal"])
                 for x in rows[c["r"]] if x is not c)
