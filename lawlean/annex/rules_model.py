@@ -537,9 +537,24 @@ def _predicates(text: str, quote: str) -> list[str]:
     return out
 
 
+# a share said as the most something may come to: "그 합은 100분의 75의 범위를 초과할 수 없다", "2분의 1을 넘을 수 없다",
+# "100분의 2를 초과하지 않는 범위에서 해당 금액의 2배를 더한다"
+_BANNED = re.compile(r"(?:의)? ?(?:범위)?(?:를|을|는)? ?(?:(?:초과|넘)(?:할 수 없|을 수 없|하여서는|해서는|어서는|길 수 없)|"
+                     r"(?:초과하여|넘어) [^.,]{0,20}?수 ?없|(?:초과하지|넘지) (?:않는|아니하는) 범위[^.]{0,30}?\d ?배)")
+_SUM_BEFORE = re.compile(r"합(?:은|이|계는|계가)[^.,]{0,30}$")
+
+
+def _is_ceiling(share: str, text: str) -> bool:
+    """Every place the sentence says `share` says it as a ceiling, so no reduction or raise is by that share."""
+    at = [(m.start(), m.end()) for m in _FRACTION.finditer(text) if _fraction_text(m[0]) == share]
+    return bool(at) and all(_BANNED.match(text, b) or _SUM_BEFORE.search(text[:a]) for a, b in at)
+
+
 def _misread(rec: dict, text: str, quote: str) -> tuple[str, str]:
     """(check, detail) when a record says something else than the words of its sentence; ("", "") otherwise."""
     kind, p = rec["kind"], rec["params"]
+    if kind in ("reduction", "aggravation") and (share := p.get("fraction")) and _is_ceiling(share, text):
+        return "ceiling", f"{share} is the most it may come to there, not a share it is changed by"
     said = _predicates(text, quote)
     waiver = kind == "exclusion" and re.search(r"면제(?:하거나|할 수)", text)
     if said and (kind in _PERMISSIBLE or waiver):
