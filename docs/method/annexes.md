@@ -430,7 +430,7 @@ of its own half), and `unknown` columns under one header are not taken to hold t
 
 **Cells that say more than one thing.** Asked as `action`, `alternatives`, `combined`, `several` and `sanction_span`
 give the words of the cell and `parts`: every measure, with the relation (`one of`, `all`, `not stated`, `span`). One is
-never picked; a number asked of such a cell is refused. A `by_case` cell takes the case the facts name; otherwise the
+never picked; a number asked of such a cell is refused. A `by_case` cell (also for its 근거 법조문, when one case is taken) takes the case the facts name, a "그 밖의 경우" being asked last; otherwise the
 answer is conditional on the cases, and a single case has to be stated. A period by reference, a charge per step over a
 threshold and a factor of an earlier value give their words and no number, except the base of a per-excess charge for a
 quantity within the threshold. A cell of measures that all apply, one of them a period, asked with repetitions, gives

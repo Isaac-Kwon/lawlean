@@ -2147,13 +2147,18 @@ def _part_above(got: dict, q: dict) -> str:
 RELATION = {"alternatives": "one of", "combined": "all", "several": "not stated", "sanction_span": "span"}
 
 
+RE_OTHERWISE = re.compile(r"\s*(?:그 ?밖|그 ?외|기타|이 ?외)")
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
     try:
         return resolve(record, q)
     except ByCase as e:
-        for i, label in enumerate(e.cases):
+        # "그 밖의 경우" is the case when the named ones are not: asked last, wherever the cell lists it
+        cases = sorted(e.cases, key=lambda c: bool(RE_OTHERWISE.match(c)))
+        for i, label in enumerate(cases):
             words = f"the case is \"{label}\""
             got = rules.said(label)
             if got is None:
@@ -2161,9 +2166,9 @@ def _looked(record: dict, q: dict, rules: Rules) -> dict:
             if got is None:
                 got = rules.assume.get(key_of(words))
             if got is None:
-                if len(e.cases) == 1:
+                if len(cases) == 1:
                     raise
-                if i == len(e.cases) - 1:
+                if i == len(cases) - 1:
                     got = True
                 else:
                     raise Branch(key_of(words), words, "the cell lists a value for each of the cases "

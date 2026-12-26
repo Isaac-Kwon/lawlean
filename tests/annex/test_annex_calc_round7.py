@@ -2,7 +2,7 @@
 """The typed cells that say more than one thing (several measures, a value per case, a period by reference, a charge
 per step over a threshold), the typed relation of bracket columns, a scale carried on by a note, maxima tied to named
 addressees, and a period asked together with the measure beside it. Hand-made tables."""
-from lawlean.annex import calc_rules
+from lawlean.annex import calc_rules, ceilings
 from test_annex_calc import record, table
 from test_annex_calc_round6 import PLAIN, ask as money, bracketed, money_row
 
@@ -339,3 +339,21 @@ def test_a_ceiling_of_days_times_the_daily_amount():
     rules = calc_rules.Rules({"rules": [cap], "segments": []}, True, {})
     rules.daily = 1
     assert calc_rules._cap_times_days((100, 200), cap, rules) == (100, 180)
+
+
+def test_the_named_case_is_asked_wherever_the_other_case_stands():
+    """"그 밖의 경우" is what is left, also when the cell lists it first."""
+    turned = {**CASES, "cases": CASES["cases"][::-1]}
+    got = ask(turned, unit="개월")
+    assert got["status"] == "conditional"
+    assert {a["condition"] for c in got["cases"] for a in c["assume"]} == {'the case is "국내"'}
+    assert ask(turned, unit="개월", facts={"holds": ["국내"]})["value"] == "3"
+
+
+def test_the_legal_basis_of_a_row_is_found_from_the_value_of_one_case():
+    v = {"type": "by_case", "value": "", "cases": [{"case": "그 밖의 경우", "result": {"type": "amount"}}]}
+    rec = {"tables": [{"cells": [
+        {"r": 0, "role": "value", "value": v, "literal": "1,000", "columns": ["과태료"]},
+        {"r": 0, "role": "text", "literal": "법 제5조", "columns": ["근거 법조문"]}]}]}
+    assert ceilings.basis_of(rec, [v["cases"][0]["result"]]) == ["법 제5조"]
+    assert ceilings.basis_of(rec, [{"type": "amount"}]) is None

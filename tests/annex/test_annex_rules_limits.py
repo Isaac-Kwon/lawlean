@@ -101,3 +101,11 @@ def test_the_heading_of_the_next_section_is_no_listed_ground():
     assert got["segments"][0]["status"] == "full" and not got["rules"][0]["unparsed"]
     lines[-1] = "Ⅱ. 위원회는 처분을 달리 정할 수 있다."
     assert rules.parse(lines)["rules"][0]["unparsed"]
+
+
+def test_a_range_of_days_written_with_the_hanja_and_the_cap_on_the_raised_days():
+    got = rules.parse(["장관은 피해 정도를 고려하여 제2호에 따른 해당 처분기준의 2분의 1 범위에서 그 일수(日數)를 줄이거나 늘릴 수 있다.",
+                       "가목에 따라 일수를 늘리는 경우 그 기간은 6개월을 넘을 수 없다."])
+    assert [s["status"] for s in got["segments"]] == ["full", "full"]
+    assert [x["kind"] for x in got["rules"]] == ["aggravation", "reduction", "cap"]
+    assert got["rules"][0]["params"]["fraction"] == "1/2" and got["rules"][2]["params"]["value"] == "6개월"

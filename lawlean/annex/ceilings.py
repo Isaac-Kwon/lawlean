@@ -527,11 +527,18 @@ def basis_of(record: dict, values: list[dict], header: re.Pattern = _BASIS_HEADE
     """The legal-basis texts of the rows whose value cells are `values`; None when one of them shows none. A row
     without its own takes that of the row of the item it is numbered under (its `row_key`)."""
     wanted = {id(v) for v in values}
+
+    def holds(v) -> bool:
+        """A cell's value, or one inside it (the value of one case, one measure of several)."""
+        if not isinstance(v, dict):
+            return False
+        parts = [x.get("result") for x in v.get("cases") or []] + (v.get("measures") or []) + (v.get("options") or [])
+        return id(v) in wanted or any(holds(x) for x in parts)
     out: list[str] = []
     for tb in record.get("tables", []):
         named = None
         for c in tb.get("cells", []):
-            if c.get("role") != "value" or id(c.get("value")) not in wanted:
+            if c.get("role") != "value" or not holds(c.get("value")):
                 continue
             named = basis_cells(tb, header) if named is None else named
 
