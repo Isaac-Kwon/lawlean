@@ -607,3 +607,19 @@ def test_a_label_written_low_in_its_cell_keys_the_rows_above_it():
              {"r": 2, "c": 1, "role": "value", "row_key": ["3. 부문", "나. 그다음"]}]
     context.labels_below([{"block": 0, "cells": cells}], [block])
     assert cells[0]["row_key"] == ["3. 부문", "가. 다음"] and cells[0]["parent_from"] == "open_border"
+
+
+def test_the_next_item_ends_the_item_named_inside_a_title():
+    from lawlean.annex.tables import _item_of, _Titles
+    assert _item_of("(4의2) 운영자") == (4, 4) and _item_of("가의2. 검사") == (1, 1) and _item_of("12의2) 위반") == (2, 12)
+    titles = _Titles()
+    titles.open((0, 2), "2. 개별기준 (1) 설치자")
+    titles.open((4, 2), "(2) 운영자")
+    assert titles.chain() == ["2. 개별기준", "(2) 운영자"]
+    titles.open((4, 4), "(4) 건설자")
+    titles.open(_item_of("(4의2) 시설 운영자"), "(4의2) 시설 운영자")
+    assert titles.chain() == ["2. 개별기준", "(4의2) 시설 운영자"]        # put in between: the titles above stay
+    titles.open((4, 5), "(5) 사용자")
+    assert titles.chain() == ["2. 개별기준", "(5) 사용자"]
+    titles.open((0, 3), "3. 기준 (단위: 1. 원)")
+    assert titles.chain() == ["3. 기준 (단위: 1. 원)"]

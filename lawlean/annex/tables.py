@@ -39,6 +39,7 @@ MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, 
 _LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후]"
 ITEM_LEVELS = tuple(re.compile(p) for p in (r"\d{1,2}\.(?!\s?\d)", _LETTER + r"\.", r"\d{1,2}\)", _LETTER + r"\)",
                                             r"\(\d{1,2}\)", r"\(" + _LETTER + r"\)"))
+RE_INSERTED = re.compile(r"^(\(?(?:\d{1,2}|[가-힣](?=의\d)))의\d{1,2}")   # an item put in between: "4의2"
 RE_REMARK = re.compile(r"^(?:비\s?고|참\s?고)$")
 # what a column must say before a unit declared by a caption is given to its bare numbers
 UNIT_WORDS = {"money": re.compile("금액|과태료|과징금|수수료|수당|액|요금|사용료|점용료|부담금|보상|급여|연금|가격|단가|비용|벌금|료$|료[ (（]"),
@@ -2029,13 +2030,24 @@ def _head_alone(row: list[str]) -> bool:
 
 
 def _item_of(label: str) -> tuple[int, int] | None:
-    """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2)."""
-    s = label.strip()
+    """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2). "(4의2) …" is at the level and number of
+    "(4)": it ends that item and the next number ends it."""
+    s = RE_INSERTED.sub(r"\1", label.strip(), count=1)
     level = _level(s)
     if level is None:
         return None
     mark = re.match(r"\(?(\d+|[가-힣])", s)[1]
     return level, int(mark) if mark.isdigit() else _LETTER[1:-1].find(mark) + 1
+
+
+def _before_inner(words: str, item: tuple[int, int]) -> str:
+    """A title may name a list item of its own inside it: "2. 개별기준 (1) 설치자". The item "(2) …" ends the "(1) 설치자"
+    of it, and what stands before is still in force."""
+    for m in re.finditer(r"(?<=\s)(?<!\d\.\s)", words):
+        inner = _item_of(words[m.start():])
+        if inner and inner[0] == item[0] and inner[1] < item[1]:
+            return words[:m.start()].rstrip()
+    return words
 
 
 class _Titles:
@@ -2068,6 +2080,7 @@ class _Titles:
         # at its level ("1." under "2. 개별기준"), not after it.
         self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
                       or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
+        self._open = [(t[0], _before_inner(t[1], item), *t[2:]) for t in self._open]
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
 
