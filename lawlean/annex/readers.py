@@ -6,7 +6,8 @@ A file is read into a `Doc`: `blocks` is a list of paragraphs `{"t": "p", "text"
 cells they cover, so every row has the full width; `anchor` is true on the first cell of each merged cell; `paras` holds
 the paragraphs of the cells that have two or more, keyed "row,column"; `lead`, on a table nested in a cell, the lines of
 that cell since the nested table before it; `places` their lines with the empty ones, where
-those tell which lines of a fuller neighbour they stand beside). PDF is not read (no parser is installed): the
+those tell which lines of a fuller neighbour they stand beside; `open_top` (HWP 5) the grid positions [row, column]
+where no line is drawn between a cell and the one above, absent where the lines are not read). PDF is not read (no parser is installed): the
 status says so. Files are untrusted data and are
 never executed; sizes are bounded; failures return a status, they do not raise."""
 from __future__ import annotations
@@ -307,6 +308,7 @@ def read_hwpx(data: bytes, marks: bool = False) -> Doc:
 
 # ---- HWP 5 ----------------------------------------------------------------------------------------------------
 TAG_PARA_HEADER, TAG_PARA_TEXT, TAG_CTRL_HEADER, TAG_LIST_HEADER, TAG_TABLE = 0x42, 0x43, 0x47, 0x48, 0x4D
+TAG_BORDER_FILL = 0x14                                  # DocInfo: the lines and fill of a cell, numbered from 1
 _INLINE_EXT = set(range(1, 4)) | set(range(4, 10)) | {11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}
 
 
@@ -404,13 +406,38 @@ def _text_of(p: _Node, marks: _Marks | None = None) -> str:
     return text + _objects(p, marks) if marks else text
 
 
-def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None) -> tuple[list, list, dict]:
-    cells, cur = [], None
+def _hwp_lines(doc_info: bytes) -> list[tuple[int, int]]:
+    """(top, bottom) line type of every border fill, in the order cells name them; 0 is no line. A fill is two bytes of
+    flags and then type, width and colour of the left, right, top and bottom line."""
+    return [(p[14], p[20]) for tag, _, p in records(doc_info) if tag == TAG_BORDER_FILL and len(p) >= 26]
+
+
+def _open_tops(cells: list[list], fills: list[int], lines: list[tuple[int, int]]) -> list[list[int]] | None:
+    """The grid positions (row, column) where no line is drawn between a cell and the cell above it: neither of the two
+    draws one. None where the file does not say for some cell."""
+    if not fills or any(not 0 < f <= len(lines) for f in fills):
+        return None
+    at = {}
+    for n, (r, c, rs, cs, _) in enumerate(cells):
+        if r + max(rs, 1) > 2000 or c + max(cs, 1) > 200:
+            return None
+        for i in range(r, r + max(rs, 1)):
+            for j in range(c, c + max(cs, 1)):
+                at.setdefault((i, j), n)
+    return [[r, c] for (r, c), n in sorted(at.items())
+            if (up := at.get((r - 1, c))) is not None and up != n
+            and not lines[fills[n] - 1][0] and not lines[fills[up] - 1][1]]
+
+
+def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None,
+               lines_of: list | None = None) -> tuple[list, list, dict, list | None]:
+    cells, cur, fills = [], None, []
     for k in ctrl.kids:
         if k.tag == TAG_LIST_HEADER and len(k.payload) >= 16:
             col, row, cs, rs = struct.unpack_from("<HHHH", k.payload, 8)
             cur = [row, col, rs, cs, []]
             cells.append(cur)
+            fills.append(struct.unpack_from("<H", k.payload, 32)[0] if len(k.payload) >= 34 else 0)
             lead: list[str] = []                            # lines since the last table nested in this cell
         elif k.tag == TAG_PARA_HEADER and cur is not None:
             cur[4].append(_text_of(k, marks))
@@ -421,10 +448,10 @@ def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None) -> tuple[
                     lead = []
     rows, anchor = _grid([(r, c, rs, cs, " ".join(x.strip() for x in parts if x.strip())) for r, c, rs, cs, parts in cells])
     lines = [(r, c, parts) for r, c, _, _, parts in cells]
-    return rows, anchor, _paras(lines, rows), _places(lines, rows)
+    return rows, anchor, _paras(lines, rows), _places(lines, rows), _open_tops(cells, fills, lines_of or [])
 
 
-def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
+def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None, lines_of: list | None = None) -> list[dict]:
     blocks: list[dict] = []
     for p in nodes:
         if p.tag != TAG_PARA_HEADER:
@@ -438,9 +465,11 @@ def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
                 while todo:
                     e, inner, lead = todo.pop(0)
                     nested: list = []
-                    rows, anchor, paras, places = _hwp_table(e, nested, marks)
+                    rows, anchor, paras, places, open_top = _hwp_table(e, nested, marks, lines_of)
                     if rows:
                         blocks.append(_tbl(rows, anchor, paras, inner, places, lead))
+                        if open_top is not None:
+                            blocks[-1]["open_top"] = open_top
                     todo[:0] = [(n, True, x) for n, x in nested]
     return blocks
 
@@ -460,12 +489,16 @@ def read_hwp5(data: bytes, marks: bool = False) -> Doc:
             return Doc("hwp5", "unsupported", why="no BodyText streams")
         blocks: list[dict] = []
         found = _Marks(marks)
+        info = cf.stream("DocInfo")
+        if flags & 1:
+            info = zlib.decompressobj(-15).decompress(info, MAX_SECTION)
+        lines_of = _hwp_lines(info)
         for name in sections[:MAX_SECTIONS]:
             raw = cf.stream("BodyText/" + name)
             if flags & 1:
                 d = zlib.decompressobj(-15)
                 raw = d.decompress(raw, MAX_SECTION)
-            blocks += _hwp_blocks(_tree(raw), found)
+            blocks += _hwp_blocks(_tree(raw), found, lines_of)
         return Doc("hwp5", "ok", blocks, objects=found.count)
     except (CfbError, zlib.error, struct.error, IndexError, ValueError, RecursionError) as e:
         return Doc("hwp5", "error", why=f"{type(e).__name__}: {e}"[:200])
