@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rules for several violations: what is must and what is may, standards that differ and standards that are equal."""
 
 from __future__ import annotations

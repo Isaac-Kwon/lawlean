@@ -658,6 +658,25 @@ exception in `assume`; only the case the row covers is listed, since the row say
 only describe ("유도선을 제외한 유도로", "외의", "아닌") are no exception. A query with no lookup (a formula from the text)
 has no row and nothing to check.
 
+**Standards that differ, or are equal.** A rule on several violations whose record says it is for standards that differ
+(or are equal) is held against the looked-up values: same unit, equal numbers are equal; 일 against 개월, equal if some
+month of 28 to 31 days makes them equal (the answer is then conditional), else different; two words differ if they are
+not the same word. A rule stated for the other case is not applied. Where nothing else is left the query is refused: "the
+annex does not settle this case", with the sentence. A clause that names the standards anew ("둘 이상의 처분기준이 모두
+업무정지인", "둘 이상이 같은 영업정지인") speaks of equal standards too; "각각의 처분기준이 …" after "다른 경우" does not. Such a
+clause not read in full is not passed over with the rest of its sentence. A clause for "영업정지, 업무정지 또는 자격정지"
+covers standards of each of the kinds.
+
+**Months against days.** Where 일 and 개월 are combined and no rule states the days of a month, the whole answer is
+computed with months of 28, 29, 30 and 31 days, in the unit of the longer standard. It is given only if all four agree
+(a ceiling of one year then usually decides it), and `doubts` says so. Else the heaviest standard alone is given when no
+addition to it may apply, and otherwise the query is refused.
+
+**Partly read sentences of an excluded kind.** With `reduce` false, a sentence only about a reduction that is not read in
+full does not refuse the query (the same for `aggravate` and a raise); it is named in `doubts`. Rules on how violations
+are counted or combined are never left out this way. A ceiling conditioned on exceeding itself ("500만원을 초과하면
+500만원으로") is applied without asking.
+
 **Sentences that say which case they are about.** A sentence not read in full is no obstacle to another case: one about
 the n-th or a later violation when every lookup asks an earlier one, and one marked `unread_when` when no looked-up
 disposition is of its kind. Where the kind is not settled the answer is conditional and names the case. A suspension asked
@@ -726,7 +745,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 |---|---|---|
 | `원` | money, or a formula that gives money (`of` is then needed) | `원` |
 | `ratio` | a rate; `%` and `‰` are turned into a plain ratio (7% is `7/100`) | `ratio` |
-| `susp` | a suspension period (or a bare duration, read as months) | `개월`, `일`, or `개월;일` if it has both |
+| `susp` | a suspension period (or a bare duration of months or of days) | `개월`, `일`, or `개월;일` if it has both |
 | `action` | a sanction in words ("경고", "지정취소"), or a suspension cell to be stated as words | `action` |
 | `날짜` | a period of a year (needs `year`) | `"YYYY-MM-DD..YYYY-MM-DD"` |
 | `개월`, `일`, `년`, `주`, `시간`, `분` | a duration | the same unit |
