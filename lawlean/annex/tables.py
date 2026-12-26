@@ -1313,6 +1313,8 @@ def _state_conditions(part: dict) -> None:
         v = c.get("value")
         if c["role"] == "value" and v and v.get("condition"):
             c["columns"] = [*c.get("columns", []), v["condition"]]
+            if c.get("columns_covered"):               # a merged cell is read through what it covers
+                c["columns_covered"] = [[*x, v["condition"]] for x in c["columns_covered"]]
             got = values.sentence_range(v["condition"])
             if got:
                 steps.setdefault((c["r"], got["unit"], got.get("of")), []).append((c, got))
