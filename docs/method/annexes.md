@@ -382,8 +382,8 @@ by a parameter, a scope, a limit, an inline condition or an exception of some re
 record hold nothing. Whatever no record holds makes the sentence `partial`; the segment names the pieces (`missing`),
 its records carry "not held: …", and the run counts them (`model.lost.*`). The check compares values and phrases, not
 places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Sentences read by
-the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator does
-not restrict a rule by it.
+the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator applies the rule only to
+the rows under them (*Scopes that name items*).
 
 ## Limits
 
@@ -610,6 +610,14 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+**Scopes that name items.** A reduction, raise or replacement stated for some items ("제2호의 개별기준에 따른 …",
+"제2호나목 및 다목", "제2호다목부터 사목까지") is applied only to a looked-up row under them. The 호 of a row is that of the
+numbered heading of the annex it stands under, its 목 the mark of its row label or section title. A row outside the
+scope is not given the rule, and `doubts` says so. Where the place of the row is not shown, or the words of the scope
+are not fully read, the answer is conditional on "the looked-up row is under … of the annex", which `facts.holds` /
+`facts.not_holds` may answer. A 목 named without a 호 or "개별기준" in a general rule ("나목에 따른 과징금") points at a
+sibling sentence and limits no row, and neither does a scope in an annex without a table.
+
 **An exception the row states about itself** (in its labels, column header or section title: "(… 제외한다)",
 "… 경우만 해당한다", "… 한정한다", "다만, …") is not passed over (`calc_except`). It is settled by a `holds` / `not_holds`
 word that is the phrase, its id or six letters or more of it, or by the row (a citation against its legal basis, "영업정지의
@@ -678,7 +686,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `of` | the amount or count a computed cell is taken of (turnover, quantity, days). A list is summed |
 | `share` | the name of one share, where a cell splits a sum between named parties |
 | `year` | the year, for a cell that states a period of the year (`unit` `날짜`) |
-| `b` | a second lookup: an object with only the keys that differ from the first. A list of objects for `b`, `c`, ... (`h` at most) |
+| `b`, `c`, ... `h` | further lookups, each an object with only the keys that differ from the first (of those above: `row`, `column`, `section`, `num`, `of`, `share`, `year`, `unit`). Either one object under each name, without a gap, or one list of objects under `b` |
 | `compute` | arithmetic over the looked-up values; default `"a"` (the first lookup). See below |
 | `facts` | which general rules the case calls for. See below |
 
@@ -694,6 +702,11 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `num` | a bare number | `num` |
 
 Any other `unit` refuses.
+
+**No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in
+the query, in a further lookup, in `facts`, in `facts.offence` or one of its `priors`, or in a `compute` node. A known
+key that the answer of the case does not depend on (`of` of a cell that is not computed, `share`, `year`, a `num` whose
+unit brackets no row, `ceiling`, `round`, `repetitions`, `combine` with one lookup) is listed in `unused_facts`.
 
 **Words.** A word matches a label that *starts* with it; blanks are ignored. A word that begins with a number also
 matches a label that starts with a list marker before it ("10퍼센트 이상" matches "나) 10퍼센트 이상 …"). A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole

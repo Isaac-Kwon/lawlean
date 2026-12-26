@@ -720,6 +720,7 @@ def resolve(record: dict, query: dict) -> dict:
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["doubts"] = sorted({*out["doubts"], *_left_out(out, [keys for _, m in hit.values() for keys, _, _ in m])})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
+    out["row_tables"] = [n for n, (_, m) in hit.items() for _ in m]    # the table of each of `labels`
     ref = f"{record['id']}#{ti}"
 
     if unit in ("action", "날짜"):
