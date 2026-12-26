@@ -484,3 +484,20 @@ def test_empty_lines_of_a_cell_say_which_brackets_its_values_stand_beside():
     got = [(c["c"], c.get("part"), c["literal"]) for t in tables.type_annex([block])["tables"] for c in t["cells"]
            if c["role"] == "value" and c["c"] == 2]
     assert got == [(2, 1, "4원"), (2, 2, "5원")]
+
+
+def test_digit_strings_that_write_codes_are_not_quantities():
+    def numbers(*rows):
+        (part,) = tables.type_annex([plain(*rows)])["tables"]
+        return [c["literal"] for c in part["cells"] if c["role"] != "header" and c["value"]]
+
+    # the item numbers of a budget classification
+    block = grid([(0, 0, 1, 4, "과목"), (0, 4, 2, 1, "인원"), (1, 0, 1, 2, "관"), (1, 2, 1, 2, "항"),
+                  (2, 0, 1, 1, "11"), (2, 1, 1, 1, "사무비"), (2, 2, 1, 1, "111"), (2, 3, 1, 1, "급여"),
+                  (2, 4, 1, 1, "7")])
+    (part,) = tables.type_annex([block])["tables"]
+    assert [c["literal"] for c in part["cells"] if c["role"] != "header" and c["value"]] == ["7"]
+    # a column that writes a leading zero: rates without their point, codes
+    assert numbers(["내용연수", "상각률"], ["2", "500"], ["42", "024"]) == ["2", "42"]
+    assert numbers(["품목", "수량"], ["갑", "1,000"], ["을", "05"]) == ["1,000"]
+    assert numbers(["품목", "수량"], ["갑", "0.5"], ["을", "0"]) == ["0.5", "0"]

@@ -16,6 +16,9 @@ HEADER_WORDS = re.compile(r"\d차|위반")
 # a lone first-column cell that opens a section of the annex rather than a group of rows
 SECTION = re.compile(r"^\s*(?:(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고|\(?\s*단위|[■□])")
 ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|^호$")
+RE_DIGITS = re.compile(r"\d+")
+RE_LEADING_ZERO = re.compile(r"0\d+")
+BUDGET_ITEMS = ("과목", "관", "항", "세항", "목", "세목")
 TAGS = (("aggravation", re.compile("가중")), ("mitigation", re.compile("감경|감면|줄여|줄일")),
         ("aggregation", re.compile("합산|합한|더한")), ("rounding", re.compile("끝수|절사|반올림|버린다|버림")))
 MAX_HEADER = 4
@@ -587,6 +590,19 @@ def _beside_equation(row: list[str], j: int, cs: int) -> bool:
     return any("⟦equation" in c and len(RE_EQUATION.sub("", c).strip()) <= 10 for c in near)
 
 
+def _untype_digit_strings(cells: list[dict]) -> None:
+    """Bare digits that write a code, not a quantity, are left untyped: the item numbers of a budget classification
+    ("과목" over 관, 항, 목), and every run of digits in a column that writes some with a leading zero ("06", "051"; a
+    rate written without its point, "500" beside "024")."""
+    zeros = {c["c"] for c in cells if c["role"] != "header" and RE_LEADING_ZERO.fullmatch(c["literal"].strip())}
+    for c in cells:
+        if c["value"] and c["value"]["type"] in ("number", "quantity", "money", "rate") \
+                and RE_DIGITS.fullmatch(c["literal"].strip()):
+            names = ["".join(x.split()) for x in c.get("columns") or []]
+            if c["c"] in zeros or "과목" in names and names[-1] in BUDGET_ITEMS:
+                c["value"] = None
+
+
 def _mark_ranges(cells: list[dict]) -> None:
     """Say of every range whether it picks the row ("condition") or is what the row gives ("answer").
 
@@ -714,6 +730,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     if why:
                         cell["value"], cell["doubt"] = None, why
             cells.append(cell)
+    _untype_digit_strings(cells)
     _mark_ranges(cells)
     found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
     doubt = {"doubt": found} if found else {}
