@@ -63,7 +63,8 @@ def test_months_against_days_answer_only_where_every_month_length_agrees():
     assert any("28 to 31" in d for d in got["doubts"])
     open_ = both(DIFFER + "둘 이상의 처분기준이 모두 업무정지인 경우에는 무거운 처분기준의 2분의 1까지 가중할 수 있다.",
                  (3, "개월"), (15, "일"))
-    assert open_["status"] == "refused" and "days of a month" in open_["reason"], open_
+    assert open_["value"] == "3..9/2", open_           # no sum limits it, so no month has to be counted in days
+    assert any("3개월 + 15일" in d for d in open_["doubts"]), open_
 
 
 def test_a_bare_duration_in_days_asked_as_a_suspension():

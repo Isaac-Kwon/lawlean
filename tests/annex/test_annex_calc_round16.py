@@ -77,7 +77,7 @@ def test_what_was_established():
     assert ask(tb, column=["3차"])["established"] is None
 
 
-def test_the_own_ceiling_of_an_annex_that_speaks_of_no_sum_bounds_its_raise():
+def test_no_limit_is_added_that_the_annex_does_not_state():
     def susp(n):
         return {"type": "suspension", "action": "검사중지", "period": [{"value": str(n), "unit": "개월"}],
                 "value": f"검사중지 {n}개월"}
@@ -90,13 +90,24 @@ def test_the_own_ceiling_of_an_annex_that_speaks_of_no_sum_bounds_its_raise():
     raised = rule("aggravation", top, modality="may", scope="several violations",
                   params={"object": "heaviest standard", "fraction": "1/2", "mode": "up_to"},
                   conditions=[{"text": on, "of": "inline"}])
-    cap = rule("cap", "가중된 검사중지 기간은 6개월을 초과할 수 없다.", params={"object": "기간", "value": "6개월"},
-               limit={"kind": "fixed", "value": "6개월"})
     q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"],
          "b": {"row": ["나."], "column": ["1차"]}, "facts": {"combine": "heaviest"}}
-    for records, value in (([rule("heaviest", top), raised, cap], "3..9/2"), ([rule("heaviest", top), raised], "3..4")):
-        got = calc_rules.answer(q, rec(tb), {"segments": [], "rules": records}, True)
-        assert got["value"] == value, got
+
+    def got(*more):
+        return calc_rules.answer(q, rec(tb), {"segments": [], "rules": [rule("heaviest", top), raised, *more]}, True)
+    free = got()
+    assert free["value"] == "3..9/2" and any("together (4개월)" in d for d in free["doubts"]), free
+    stated = rule("cap", "각 처분기준을 합산한 기간을 초과할 수 없다.", limit={"kind": "sum_of_parts"})
+    assert got(stated)["value"] == "3..4"
+
+
+@pytest.mark.parametrize("sentence, states", [
+    ("다만, 각 처분기준을 합산한 기간을 초과할 수 없다.", True), ("각 처분기준을 더한 기간을 넘지 않는 범위에서", True),
+    ("각 처분기준을 합산한 기간과 6개월 중 짧은 기간을 한도로", True), ("각 부과금액을 합한 금액을 넘을 수 없다.", True),
+    ("다만, 합산한 기간은 6개월을 넘을 수 없다.", False), ("각 처분기준의 2분의 1을 합산한 기간까지 가중", False),
+    ("해당 과징금의 금액을 합산하여 부과한다.", False)])
+def test_which_sentences_state_the_sum_as_a_limit(sentence, states):
+    assert bool(calc_rules.RE_SUM_LIMIT.search(sentence)) is states
 
 
 @pytest.mark.parametrize("more, words", [

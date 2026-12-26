@@ -25,6 +25,7 @@ annex_rules record, never from the query (except `ceiling`, a ceiling the statut
     holds, not_holds   conditions or exceptions that are true / false in the case: the whole phrase, the id the
                        answer prints, or words that fit only one condition of the annex (words that fit more refuse)
     disposition        the kind of suspension asked about ("업무정지"), where a rule is only for one kind
+    grade_shift        {"sentence", "other"}: a sentence of the annex moves the looked-up grade one up or down (`calc_grade`)
 
 No stated fact is dropped: a fact of another name refuses, a `holds`, `ground`, `reduce`, `aggravate`,
 `combine_extra` or `repetitions` that no applied, ruled-out or conditional rule reads refuses and quotes the sentence it
@@ -58,7 +59,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_except, calc_expr, calc_query, calc_scope, calc_steps, values
+from . import calc_bands, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, action_guard, evaluate, find, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -70,7 +71,7 @@ TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리
 # the facts a query may state; another name is refused, since nothing would read it
 FACTS = {"reduce", "aggravate", "ground", "arrears", "offence", "combine", "combine_extra", "disposition", "holds",
          "not_holds", "as", "ceiling", "round", "unsupported", "repetitions", "grounds",
-         "applied"}
+         "applied", "grade_shift"}
 # a sentence that raises by its own force ("가중한다"), and one that only permits it ("가중할 수 있다")
 RE_MAY_RAISE = re.compile(r"(?:가중|늘[리려릴]|더[하해할])[^.,]{0,30}?수 ?있")
 # a condition that is only a citation ("법 제19조제4항제1호에 해당하는 경우")
@@ -417,6 +418,7 @@ class Rules:
         self.open_below = False             # a mandatory aggravation: the lower bound is not a possible value
         self.found_grounds: list[dict] = []
         self.annex = ""                     # the annex id, for a note that names it
+        self.sum_said = ""                  # the separate standards together, as said in a doubt
 
     def row_exceptions(self, notes: list) -> None:
         """Settles what the looked-up rows leave out or are limited to: by a `holds` / `not_holds` word, by the legal
@@ -1770,6 +1772,13 @@ def _of_other_rows(source: str, rules: Rules) -> bool:
     return named and not any(thing in sq(x) for x in rules.looked_labels)
 
 
+def _raise_on_grounds(r: dict) -> bool:
+    """Is it the raise for circumstances of the case (`facts.aggravate`), and not the addition for several violations?"""
+    return (r["kind"] == "aggravation" and r.get("scope") != "several violations"
+            and r["params"].get("object") != "heaviest standard"
+            and not re.search(r"합산|더하여|둘 ?이상", r.get("source", "")))
+
+
 def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     """Ceilings of the annex: fixed ones on money always, on periods when the value was raised or combined; a
     statutory ceiling only when raised, and it has to be given. A ceiling with an open condition, or one only partly
@@ -1814,6 +1823,12 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         of_raising = (p.get("object") == "가중" or at is not None and 0 <= at < len(every)
                       and every[at]["kind"] == "aggravation" or bool(RE_RAISE_WORDS.search(r.get("source", ""))))
         if r["kind"] == "cap" and of_raising and not raised:
+            continue
+        # the case denies a raise: the limit of that raise, and the limit its own record carries, limit nothing
+        if facts.get("aggravate") is False and (
+                _raise_on_grounds(r) or r["kind"] == "cap" and at is not None and 0 <= at < len(every)
+                and _raise_on_grounds(every[at])
+                or r["kind"] == "cap" and of_raising and facts.get("combine") != "heaviest"):
             continue
         # "X에도 불구하고 … N원을 초과하는 경우 … N원으로 한다": the whole sentence is the ceiling of N
         if r["kind"] == "cap" and limit and limit["kind"] == "fixed" and not r.get("unless") \
@@ -2229,8 +2244,8 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
     if f and not (base != "heaviest" and fixed) and all(map(mandatory, more)):
         rules.open_below = True
     if base == "each":                  # "각각의 처분기준의 2분의 1 범위": is the heaviest one of "each"?
-        without = min(top[1] + f * (total[1] - top[1]), total[1])
-        with_it = min(top[1] + f * total[1], total[1])
+        without = _not_above_sum(top[1] + f * (total[1] - top[1]), total[1], rules)
+        with_it = _not_above_sum(top[1] + f * total[1], total[1], rules)
         if without == with_it:
             return top[0], without
         words = "the heaviest standard is one of the \"each standard\" a share of which is added"
@@ -2242,33 +2257,51 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         return top[0], with_it if got else without
     if base == "lighter":               # of two violations only
         low, high = min(x[0] for x in parts), min(x[1] for x in parts)
-        return top[0] + (f * low if fixed else 0), min(top[1] + f * high, total[1])
+        return top[0] + (f * low if fixed else 0), _not_above_sum(top[1] + f * high, total[1], rules)
     if base == "others":                          # the heaviest, plus that fraction of every other one, or up to it
-        return top[0] + (f * (total[0] - top[0]) if fixed else 0), min(top[1] + f * (total[1] - top[1]), total[1])
-    high = top[1] * (1 + f)
-    # never more than the separate standards together, but where the annex states its own ceiling of the raised value
-    # and speaks of no sum: then that ceiling is the limit of the raise, and the sum is not added to it
-    if high <= total[1] or not _own_ceiling(rules):
-        return top[0], min(high, total[1])
-    rules.doubts.append("the result is above the separate standards together: the annex states its own ceiling of the "
-                        "raised value and speaks of no sum of the standards, so it is not held to one")
-    return top[0], high
+        return top[0] + (f * (total[0] - top[0]) if fixed else 0), _not_above_sum(top[1] + f * (total[1] - top[1]), total[1], rules)
+    return top[0], _not_above_sum(top[1] * (1 + f), total[1], rules)
 
 
-RE_A_SUM = re.compile(r"합산|합한|합계|더한")
+# a sentence by which a result may not exceed the separate standards together: the sum is what the limit is, not the
+# thing limited ("합산한 기간은 6개월을 넘을 수 없다" limits the sum and states none)
+RE_SUM_LIMIT = re.compile(
+    r"(?:합산|합|더)(?:한|하여 산정한)(?: ?(?:총 ?)?(?:기간|금액|처분 ?기간|처분 ?기준|기준|부과 ?금액|과징금(?: 금액)?|과태료(?: 금액)?|범위))"
+    r"(?: ?또는 ?(?:기간|금액))?(?: ?\([^()]*(?:\([^()]*\))?[^()]*\))?(?! ?[은는])[^.]{0,30}?"
+    r"(?:넘지|넘을 수 ?없|초과할 수 ?없|초과하지|초과해서는|이내|이하|한도)|"
+    r"(?:합산|합|더)한 ?범위에서")
 
 
-def _own_ceiling(rules: Rules) -> bool:
-    """Does the annex state a fixed ceiling of a raised value and speak nowhere of a sum of the standards?"""
+def _sum_is_stated(rules: Rules) -> bool:
+    """Does a sentence of the annex bound a result by the sum of the separate standards?"""
     record = rules.record or {}
     every = record.get("rules", [])
     if any((r.get("limit") or {}).get("kind") == "sum_of_parts" for r in every):
-        return False
+        return True
     said = [r.get("source", "") for r in every]
     said += [s.get("text", "") for s in record.get("segments", [])] + list(rules.paragraphs)
-    return not any(RE_A_SUM.search(s) for s in said) and any(
-        r["kind"] == "cap" and not r.get("unparsed") and re.search(r"가중|늘[리려]", r.get("source", ""))
-        and ((r.get("limit") or {}).get("kind") == "fixed" or r["params"].get("value")) for r in every)
+    return any(RE_SUM_LIMIT.search(s) for s in said)
+
+
+def _not_above_sum(high: Fraction, together: Fraction, rules: Rules) -> Fraction:
+    """`high`, held to the sum of the separate standards only where the annex states that limit. The calculator adds no
+    limit of its own: a result above the sum is named."""
+    if high <= together:
+        return high
+    if _sum_is_stated(rules):
+        return together
+    rules.doubts.append(f"the result is above the separate standards together ({rules.sum_said or show(together)}); no "
+                        "sentence of the annex states that sum as a limit, so it is not held to it")
+    return high
+
+
+def _sum_said(parts: list, units: list) -> str:
+    """The separate standards added up: one number where they share a unit, else the terms."""
+    if any(isinstance(v, str) or v[1] is None for v in parts):
+        return ""
+    if len(set(units)) == 1:
+        return show_span((sum(x[0] for x in parts), sum(x[1] for x in parts))) + (units[0] or "")
+    return " + ".join(show_span(v) + (u or "") for v, u in zip(parts, units))
 
 
 def _words(v) -> str:
@@ -3223,6 +3256,13 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         beside = two
         lookups = [{**lookups[0], "unit": "susp", "_measure": True}]
     lookups = list(lookups)
+    if (said := facts.get("grade_shift")) is not None:
+        if len(lookups) != 1 or combining or facts.get("reduce") or facts.get("aggravate"):
+            raise Refuse("facts.grade_shift moves the row of one lookup: nothing is combined or adjusted beside it")
+        lookups[0], sentence = calc_grade.shift(record, rules.record, lookups[0], said)
+        rules.applied.append({"kind": "grade_shift", "origin": "query", "source": sentence})
+        out["doubts"].append(f"the grade is moved by \"{sentence[:200]}\": that the case is one it speaks of is the "
+                             "query's statement, not checked")
     together: list = []                     # (the other measures, the suspension) of cells that name several
     if not beside and not any(facts.get(k) for k in ("reduce", "aggravate")):
         for index, q in enumerate(lookups):
@@ -3410,6 +3450,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         parts, parts_units = [parts[i] for i in kept], [parts_units[i] for i in kept]
         kinds, periods = [kinds[i] for i in kept], [periods[i] for i in kept]
         rules.kinds = kinds
+        rules.sum_said = _sum_said(parts, parts_units)
         rules.standards = _compared(parts, parts_units, periods) if len(parts) > 1 else ""
         worded = [isinstance(v, str) for v in parts]
         if len(parts) == 1:                             # the others are only added beside it

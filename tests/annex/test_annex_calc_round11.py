@@ -68,7 +68,7 @@ def test_a_share_of_each_standard_has_two_readings():
     got = ask(rules_=several("each standard"), column="1차", unit="susp", b={"row": ["나."]},
               facts={"combine": "heaviest", "combine_extra": True})
     assert got["status"] == "conditional", got
-    assert sorted(c["value"] for c in got["cases"]) == ["2..3", "2..5/2"]
+    assert sorted(c["value"] for c in got["cases"]) == ["2..5/2", "2..7/2"]     # the annex states no sum as a limit
 
 
 def test_a_share_no_record_holds_refuses():

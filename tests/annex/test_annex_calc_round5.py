@@ -89,12 +89,12 @@ def combined(sentence):
 
 def test_a_mandatory_aggravation_excludes_the_bare_standard():
     got = combined("무거운 처분기준의 2분의 1의 범위에서 가중한다.")
-    assert (got["value"], got["open_below"], got["status"]) == (">3..4", False or True, "range")
+    assert (got["value"], got["open_below"], got["status"]) == (">3..9/2", False or True, "range")
 
 
 def test_a_discretionary_aggravation_keeps_it():
     got = combined("무거운 처분기준의 2분의 1의 범위에서 가중할 수 있다.")
-    assert (got["value"], got["open_below"]) == ("3..4", False)
+    assert (got["value"], got["open_below"]) == ("3..9/2", False)
 
 
 # ---- the maximum of the Act
@@ -293,14 +293,14 @@ def with_warning(*b, among="업무정지", added=True):
 
 def test_a_warning_is_set_aside_and_named():
     got = with_warning("다.", "나.")
-    assert got["value"] == "3..4" and got["added_sanctions"][0]["sanction"] == "경고"
+    assert got["value"] == "3..9/2" and got["added_sanctions"][0]["sanction"] == "경고"
     one = with_warning("나.")
     assert one["value"] == "3" and one["added_sanctions"]
 
 
 def test_no_warning_no_added_sanction():
     got = with_warning("다.")
-    assert got["value"] == "3..4" and got["added_sanctions"] == []
+    assert got["value"] == "3..9/2" and got["added_sanctions"] == []
     assert with_warning("다.", "나.", added=False)["status"] == "refused"
 
 
