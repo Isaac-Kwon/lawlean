@@ -213,9 +213,10 @@ def test_every_discretion_says_whether_it_is_mandatory():
         assert all(r["modality"] in ("may", "must") for r in read(sentence))
 
 
-def test_three_periods_in_one_bracket_are_not_read():
-    not_read(WINDOW + "최근 1년(제5호의 경우에는 2년, 제26호의 경우에는 5년)간 같은 위반행위로 행정처분을 받은 경우에 적용한다.",
-             "repeat_window")
+def test_three_periods_in_one_bracket():
+    got = read(WINDOW + "최근 1년(제5호의 경우에는 2년, 제26호의 경우에는 5년)간 같은 위반행위로 행정처분을 받은 경우에 적용한다.")
+    assert [r["params"]["years"] for r in got] == ["2", "5", "1"]
+    assert [r["items"] for r in got] == [{"only": "제5호"}, {"only": "제26호"}, {"except": "제5호, 제26호"}]
 
 
 def test_a_window_case_that_names_its_own_period():

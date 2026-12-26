@@ -262,6 +262,17 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
   is not.
 - An annex of a sanction that has no table is read from its running text.
+- A window with its exceptions in one bracket ("최근 1년(제5호의 경우에는 2년, 제26호의 경우에는 5년)간") gives one window for
+  each case and one for the rest (`items.only` / `items.except` where the cases are items). "그 기간을 합한 기간으로
+  한다" after a suspension gives a second window with `plus: period of the suspension`.
+- A period as the law sets it ("…에 따라 산정된 기간(…)을 말한다") is a `reference`. An amount over a sum that becomes that
+  sum, a total that may not pass a sum "법 …에 따라", and a ceiling of the base amount (`base_amount_cap`, no `limit`) are
+  `cap` records. A ceiling on a raise that says so itself ("늘리는 경우에도 … 상한") is read even when the sentence before it
+  is not.
+- A warning that was not obeyed and counts as a repeat is `repeat_count_basis` with `deemed_repeat`.
+- A segment read in part whose every unread clause begins with its own case ("지정취소인 경우…") has `unread_when`
+  (`text`, `when`), also set on the records read from it; a reader may then refuse only where such a case applies.
+  `unparsed` is unchanged.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 

@@ -111,7 +111,8 @@ def test_must_and_may_from_the_korean():
 READ = "처분권자는 사정을 보아 그 기간의 2분의 1까지만 덜어 줄 수 있다."
 PATTERN = "1개월은 30일로 본다."
 UNREAD = "처분권자는 형편에 맞추어 알맞게 정한다."
-PROVISO = "다만, 늘리는 경우에도 법 제9조에 따른 과태료의 상한을 넘을 수 없다."
+PROVISO = "다만, 과태료 총액은 법 제84조제1항에 따라 1억원을 초과할 수 없다."
+CEILING = "다만, 늘리는 경우에도 법 제9조에 따른 과태료의 상한을 넘을 수 없다."
 
 
 def reading_run(tmp_path, entries):
@@ -149,6 +150,11 @@ def test_a_proviso_needs_the_sentence_before_it(tmp_path):
     assert got["segments"][1]["status"] == "partial"
     for x in got["segments"] + got["rules"]:
         x["where"] = "general"
+
+
+def test_a_ceiling_on_a_raise_needs_no_sentence_before_it(tmp_path):
+    got, _, _ = merged(tmp_path, ["가. " + UNREAD + " " + CEILING], [(READ, [raw("reduction", READ, ["1/2"])])])
+    assert [s["status"] for s in got["segments"]] == ["none", "full"]
 
 
 def test_listed_grounds_are_joined_and_a_gap_is_partial(tmp_path):
