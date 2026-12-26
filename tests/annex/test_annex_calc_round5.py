@@ -1,0 +1,227 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Stated facts, additions per repetition, rates by band, Act maxima of suspensions, mandatory aggravations and
+exclusions by citation. Hand-made tables; every repair has a near miss that must not fire."""
+from lawlean.annex import calc_expr, calc_rules, ceilings
+from test_annex_calc import rec, record, table
+from test_annex_calc_queries import susp
+from test_annex_ceilings import DECREE, statutes, unit, UNITS
+
+ROWS = [(["가. 판매한 경우", "법 제10조제1항제1호"], "3차", susp(3)), (["나. 표시하지 않은 경우", "법 제10조제1항제3호"], "3차", susp(1))]
+REPEAT = "절차가 진행되는 기간 중에 반복하여 같은 위반행위를 한 경우에는 위반횟수마다 처분기준의 2분의 1씩 더하여 처분한다."
+
+
+def per_repetition(cap="6", **more):
+    return rec("per_repetition", REPEAT, params={"fraction": "1/2", "base": "처분기준", "cap": cap, "cap_unit": "개월",
+                                                  "condition": "반복하여 같은 위반행위"}, **more)
+
+
+def ask(rules_=(), segments=(), rows=ROWS, row="가.", column="3차", unit_="susp", tables=None, given=True, **more):
+    q = {"id": "q", "annex": "L000001.T0", "unit": unit_, "row": [row], "column": [column], **more}
+    return calc_rules.answer(q, record(tables or table(rows)),
+                             {"segments": [{"status": "partial", "text": t} for t in segments], "rules": list(rules_)},
+                             given, more.pop("ceilings_", None))
+
+
+# ---- stated facts
+def test_a_fact_that_holds_and_no_rule_reads_refuses_and_quotes_the_sentence():
+    got = ask(segments=[REPEAT], facts={"holds": ["반복하여 같은 위반행위"]})
+    assert got["status"] == "refused" and REPEAT[:40] in got["reason"]
+    assert ask(segments=[REPEAT])["value"] == "3"                      # not stated: the standard
+
+
+def test_a_ground_without_an_adjustment_refuses():
+    assert ask(facts={"ground": "사소한 부주의", "reduce": False})["status"] == "refused"
+    half = rec("reduction", "2분의 1 범위에서 감경할 수 있다.", params={"fraction": "1/2", "mode": "up_to"})
+    assert ask([half], facts={"ground": "감경", "reduce": True})["value"] == "3/2..3"
+
+
+def test_a_fact_of_another_name_refuses():
+    assert "repeated" in ask(facts={"repeated": 3})["reason"]
+
+
+def test_a_denial_that_nothing_reads_is_listed():
+    got = ask(facts={"not_holds": ["재난으로 인한 경우"]})
+    assert got["value"] == "3" and got["unused_facts"] == [{"fact": "not_holds", "value": "재난으로 인한 경우"}]
+
+
+# ---- per repetition
+def test_the_addition_per_repetition_and_its_cap():
+    assert ask([per_repetition()], facts={"repetitions": 1})["value"] == "9/2"
+    got = ask([per_repetition()], facts={"repetitions": 3, "holds": ["반복하여 같은 위반행위"]})
+    assert got["value"] == "6" and got["applied"][0]["kind"] == "per_repetition"
+    assert ask([per_repetition()])["value"] == "3"                     # no repetition stated
+
+
+def test_repetitions_without_a_record_refuse():
+    assert ask(segments=[REPEAT], facts={"repetitions": 3})["status"] == "refused"
+    assert ask([per_repetition(unparsed="a proviso")], facts={"repetitions": 1})["status"] == "refused"
+
+
+def test_the_offence_stated_is_the_offence_looked_up():
+    offence = {"count": 3, "priors": [{"years_ago": 0.5, "ordinal": 2}]}
+    window = rec("repeat_window", "최근 1년간 적용한다.", params={"years": "1"})
+    assert ask([window], facts={"offence": offence})["value"] == "3"
+    other = ask([window], rows=[*ROWS, (["가. 판매한 경우", "법 제10조제1항제1호"], "2차", susp(2))], column="2차",
+                facts={"offence": offence})
+    assert other["status"] == "refused" and "offence 3" in other["reason"]
+
+
+def test_a_count_word_matches_a_row_label_with_a_marker():
+    rows = [(["바. 상품권", "4) 4차 이상 위반"], "금액", susp(4)), (["바. 상품권", "1) 1차 위반"], "금액", susp(1))]
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["바.", "4차"], "column": ["금액"]}
+    assert calc_rules.answer(q, record(table(rows)))["value"] == "4"
+    assert calc_rules.answer({**q, "row": ["바.", "3차"]}, record(table(rows)))["status"] == "refused"
+
+
+# ---- mandatory aggravation
+def combined(sentence):
+    heaviest = rec("heaviest", "무거운 처분기준에 따른다.")
+    more = rec("aggravation", sentence, params={"object": "heaviest standard", "fraction": "1/2", "mode": "up_to"},
+               scope="several violations")
+    return ask([heaviest, more], b={"row": ["나."]}, facts={"combine": "heaviest", "combine_extra": True})
+
+
+def test_a_mandatory_aggravation_excludes_the_bare_standard():
+    got = combined("무거운 처분기준의 2분의 1의 범위에서 가중한다.")
+    assert (got["value"], got["open_below"], got["status"]) == (">3..4", False or True, "range")
+
+
+def test_a_discretionary_aggravation_keeps_it():
+    got = combined("무거운 처분기준의 2분의 1의 범위에서 가중할 수 있다.")
+    assert (got["value"], got["open_below"]) == ("3..4", False)
+
+
+# ---- the maximum of the Act
+def act_rows(*values, status="resolved", unit_="개월"):
+    out = {}
+    for basis, v in zip(("법제10조제1항제1호", "법제10조제1항제3호"), values):
+        c = {"value": v, "unit": unit_, "provision": "L000001.A10", "uid": "L000001.A10", "sentence": "정지를 명할 수 있다."}
+        out[(basis, ceilings.SANCTION)] = {"ref": basis, "status": status, "value": v, "unit": unit_, "doubts": [],
+                                           "reason": None, "sentence": c["sentence"], "candidates": [c]}
+    return out
+
+
+def with_basis(n):
+    t = table([(["가. 판매한 경우"], "1차", susp(n))])
+    t["cells"].append({"role": "value", "r": 0, "c": 0, "rs": 1, "columns": ["근거 법조문"], "literal": "법 제10조제1항제1호",
+                       "row_key": ["가. 판매한 경우"], "value": None})
+    return t
+
+
+def held(n, rows, **more):
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"], **more}
+    return calc_rules.answer(q, record(with_basis(n)), {"segments": [], "rules": []}, True, rows)
+
+
+def test_a_period_above_the_act_is_held_to_it():
+    got = held(9, act_rows("6"))
+    assert got["value"] == "6" and got["ceilings"][0]["source"] == "act" and "above" in got["doubts"][0]
+    assert held(3, act_rows("6"))["value"] == "3" and held(3, act_rows("6"))["ceilings"] == []
+
+
+def test_an_uncertain_provision_is_named_not_applied():
+    got = held(9, act_rows("6", status="per_provision"))
+    assert got["value"] == "9" and "not certain" in got["open_grounds"][0]["why"]
+    assert held(9, act_rows("6", status="per_provision"))["ceilings"] == []
+
+
+def test_only_a_sentence_that_grants_a_suspension_is_a_maximum():
+    units = [*UNITS, unit("L000001.A20"), unit("L000001.A20.P1", "장관은 6개월 이내의 기간을 정하여 업무의 정지를 명할 수 있다."),
+             unit("L000001.A21"), unit("L000001.A21.P1", "정지기간은 6개월을 초과할 수 없다.")]
+    st = statutes(units=units)
+    assert ceilings.suspension_maxima(st, DECREE, "법 제20조제1항")["value"] == "6"
+    assert ceilings.suspension_maxima(st, DECREE, "법 제21조제1항")["status"] == "refused"
+
+
+# ---- exclusion by citation
+def replaced(row):
+    r = rec("replacement", "지정취소인 경우에는 업무정지 3개월로 감경할 수 있다.", params={"from": "지정취소", "to": "업무정지",
+            "value": "3개월", "mode": "exact"}, unless=[{"mark": "", "text": "법 제10조제1항제1호에 해당하는 경우", "of": "inline"}],
+            modality="may")
+    t = table([(["가. 거짓으로 지정받은 경우"], "1차", {"type": "action", "value": "지정취소"}),
+               (["나. 미달한 경우"], "1차", {"type": "action", "value": "지정취소"})])
+    for n, ho in enumerate(("1", "3")):
+        t["cells"].append({"role": "value", "r": n, "c": 0, "rs": 1, "columns": ["근거 법조문"],
+                           "literal": f"법 제10조제1항제{ho}호", "row_key": [], "value": None})
+    return ask([r], tables=t, row=row, column="1차", unit_="action", facts={"reduce": True})
+
+
+def test_the_citation_of_the_row_settles_an_exclusion():
+    assert replaced("가.")["value"] == "지정취소"
+    got = replaced("나.")
+    assert (got["value"], got["status"], got["otherwise"]) == ("3", "range", "지정취소")
+
+
+def test_a_citation_that_the_row_does_not_settle_stays_open():
+    assert calc_rules.cited("제10조제1항제1호부터 제3호까지") == [("10", "1", "1"), ("10", "1", "2"), ("10", "1", "3")]
+    rules = calc_rules.Rules(None, True)
+    rules.basis, rules.table_basis = ["법 제10조제1항"], ["법 제10조제1항"]
+    assert rules._cited("법 제10조제1항제1호에 해당하는 경우") is None
+    assert rules._cited("법 제10조제2항에 해당하는 경우") is False
+    assert rules._cited("제12조에 해당하는 경우") is None
+
+
+# ---- rates by band
+def banded(note, of=500_000_000, num=500_000_000):
+    bound = lambda v, word: {"value": v, "closed": word == "이하", "word": word}
+    bands_ = [(None, bound("100000000", "이하"), "0.175"),
+              (bound("100000000", "초과"), bound("300000000", "이하"), "0.15"), (bound("300000000", "초과"), None, "0.13")]
+    t = {"section": "", "cells": []}
+    for r, (lo, hi, f) in enumerate(bands_):
+        span = {"type": "range", "of_kind": "money", "unit": "원", "lower": lo, "upper": hi}
+        for c, column, value in ((1, "거래 규모", span),
+                                 (3, "수수료 비율", {"type": "product", "of": "거래 규모", "factor": f, "unit": None})):
+            t["cells"].append({"role": "value", "r": r, "c": c, "rs": 1, "columns": [column], "literal": f"{r}{c}",
+                               "row_key": [str(r + 1)], "value": value})
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "column": ["수수료"], "of": of, "num": {"원": num}}
+    text = {"blocks": [{"t": "p", "text": note}]}
+    return calc_rules.answer(q, record(t), None, False, None, text)
+
+
+def test_a_progressive_table_is_computed_by_band():
+    got = banded("등급 간 수수료 비율은 거래 규모에 따라 누진 적용")
+    assert got["value"] == "73500000" and got["applied"][0]["kind"] == "rate_by_band"
+
+
+def test_a_table_that_does_not_say_refuses_with_both_values():
+    got = banded("과태료는 구간별 과태료 금액의 2배")
+    assert got["status"] == "refused" and "65000000" in got["reason"] and "73500000" in got["reason"]
+
+
+def test_bands_of_another_amount_or_the_first_band_are_not_concerned():
+    assert banded("", of=10_000_000, num=500_000_000)["value"] == "1300000"
+    assert banded("", of=50_000_000, num=50_000_000)["value"] == "8750000"
+    assert banded("수수료는 누진 적용하지 아니한다.")["value"] == "65000000"
+
+
+# ---- quotes, averages
+def test_quotes_of_thousandths_and_after_a_comma():
+    assert calc_expr.quoted({"quote": "6천분의 1에 해당하는", "value": "1/6000"}, ["6천분의1에해당하는"])[0] * 6000 == 1
+    assert calc_expr.quoted({"quote": "700메가바이트 초과", "value": 700}, ["1건,700메가바이트초과"])[0] == 700
+
+
+def test_a_number_inside_a_longer_one_is_still_not_quoted():
+    import pytest
+    for text in ["1,700메가바이트초과", "2700메가바이트초과"]:
+        with pytest.raises(calc_rules.Refuse):
+            calc_expr.quoted({"quote": "700메가바이트 초과", "value": 700}, [text])
+
+
+def test_an_average_of_amounts():
+    expr, consts, _ = calc_expr.prepare(["avg", {"given": 30}, {"given": 50}, {"given": 70}], [], False)
+    vals = {k: (x, x) for k, (x, _) in consts.items()}
+    assert calc_rules.evaluate(expr, vals) == (50, 50)
+
+
+def test_the_stage_lists_annex_periods_above_the_act():
+    from lawlean.annex import ceilings_run
+    units = [*UNITS, unit("L000001.A20"), unit("L000001.A20.P1", "장관은 6개월 이내의 기간을 정하여 업무의 정지를 명할 수 있다.")]
+    t = table([(["가. 판매한 경우"], "1차", susp(9)), (["나. 미달한 경우"], "1차", susp(3))])
+    for n in (0, 1):
+        t["cells"].append({"role": "value", "r": n, "c": 0, "rs": 1, "columns": ["근거 법조문"],
+                           "literal": "법 제20조제1항", "row_key": [], "value": None})
+    r = {"id": "L000002.T1", "law_uid": DECREE, "tables": [t]}
+    assert ceilings_run.suspends(r) and not ceilings_run.suspends(record(table([(["가."], "1차", {"type": "action"})])))
+    got = ceilings_run.sanction_rows(statutes(units=units), [r], {})
+    assert [(x["value"], x["unit"], x["kind"]) for x in got] == [("6", "개월", ceilings.SANCTION)]
+    assert len(got[0]["annex_over"]) == 1
