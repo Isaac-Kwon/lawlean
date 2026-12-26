@@ -1031,3 +1031,5 @@ words of the query.
 
 **A raise and the sum.** A raise of the heaviest standard is held to the sum of the separate standards, except where the
 annex states its own ceiling of the raised value and no sentence of it speaks of a sum; a doubt then says so.
+
+Discretion by a share ("… 의 2분의 1 범위에서 … 줄일 수 있다") is read whatever names the amount, with the circumstances before it kept as the condition; a lighter sanction in place of a cancellation, waivers, and the last sentence of an item without a full stop are read too. A window counted in periods of its own for named items ("1년 단위로") is kept as partly read with those items as its condition, so that it bears on their rows only.
