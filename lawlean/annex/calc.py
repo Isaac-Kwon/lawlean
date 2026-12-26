@@ -133,6 +133,8 @@ def _priced_per(matched: list, labels: list, query: dict) -> list:
     """The doubts about a price per unit: what the looked-up money is charged per, a price per unit left in a label of
     a bare number. A quantity of the case in another unit of the same kind refuses."""
     out = []
+    if any(not any(str(x).strip() for x in row) for row in labels):
+        out.append("a matching value has no row key: nothing in the table says which row it belongs to")
     for per in sorted({str(v["per"]) for v in matched if v.get("type") == "money" and v.get("per")}):
         unit = re.sub(r"^.*\d\s*", "", per).rstrip("당").strip()
         for family in FAMILIES:
