@@ -11,7 +11,7 @@ import re
 from fractions import Fraction
 
 from . import cells as cell_forms
-from . import values
+from . import context, values
 
 HEADER_WORDS = re.compile(r"\d차|위반")
 # columns whose numbers name a row or a class of goods, not a quantity
@@ -986,13 +986,19 @@ def _restore_context(part: dict, block: dict) -> None:
         if not any(x.strip() for x in c.get("row_key") or []):
             left = [x for x in _distinct(rows[c["r"]][:c["c"]]) if re.search(r"\w", x) and x != c["literal"]
                     and not ((got := values.parse(x)) and got["type"] not in ("range",))]
+            if not left:                        # only figures there: the columns before every value are keys
+                left = [x for x in _distinct(rows[c["r"]][:columns[0]]) if re.search(r"\w", x)]
             if left:
                 c["row_key"], c["row_key_from"] = left, "cells_to_the_left"
         name = names.get((c["r"], c["c"]))
         if name and name not in c.get("columns", []):
             c["columns"], c["column_from"] = [*[x for x in c.get("columns", []) if x], name], "row_inside_table"
-        if len(columns) > 1 and not any(x.strip() for x in c.get("columns") or []):
-            c["context_missing"] = ["column"]
+    context.name_columns(part, block)
+    context.name_keys(part, block)
+    for c in typed:
+        if len(columns) > 1 and not any(x.strip() for x in c.get("columns") or []) and not context.header_row(rows[c["r"]]) \
+                and any(rows[k][c["c"]].strip() for k in range(c["r"])):
+            context.add_missing(c, "column")
 
 
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
@@ -1360,9 +1366,13 @@ def type_annex(blocks: list[dict]) -> dict:
         from_note = False                          # the section is the last line of a long note
         titles_open = _Titles()                     # the titles the rows now stand under
         at_row: dict[int, str | None] = {}          # row -> its section, where it is not the run's
+        under: dict[int, list[str]] = {}            # row -> the titles and group labels it stands under
+
+        noted = False                               # a note stands between the title and the rows that follow
+        tabled = False                              # rows of a table stand under the title already
 
         def flush(cut: bool = False) -> None:
-            nonlocal run, header, mode, layout
+            nonlocal run, header, mode, layout, section, noted, tabled
             if not run:
                 return
             if cut and len(run) == 1 and _head_alone(block["rows"][run[0]]) \
@@ -1382,6 +1392,13 @@ def type_annex(blocks: list[dict]) -> dict:
                 part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""),
                                  standalone=bool(unit) and alone, layout=layout, carry=carry, earlier=earlier)
                 got = part.pop("layout")
+                if noted and tabled and part["header_rows"] and not part.get("header_inherited") \
+                        and not (header and _repeats(block["rows"][part["header_rows"][0]], header)):
+                    section, noted = None, False    # new columns after a note: another table, not under the title
+                    titles_open.clear()
+                    for i in run:
+                        at_row[i], under[i] = None, []
+                tabled = True
                 if DOUBT_HEADER not in part.get("doubt", []):
                     header, layout = part["header"], got
                     if header and got and not part.get("header_inherited"):
@@ -1390,6 +1407,8 @@ def type_annex(blocks: list[dict]) -> dict:
                 _restore_context(part, block)
                 sections = {i: " ".join(x for x in (title, at_row.get(i, section)) if x) or None for i in run}
                 for piece in _by_section(part, sections):
+                    context.stand_under(piece, under)
+                    context.check(piece, block, _given)
                     _to_source(piece, block, origin, stacked, source, block.get("moved"))
                     piece.update(block=b, part=len(parts))
                     parts.append(piece)
@@ -1402,13 +1421,18 @@ def type_annex(blocks: list[dict]) -> dict:
                 if run and _header_again(block, run, header, i):
                     flush()
                 run.append(i)
+                ended = False
                 if block["anchor"][i][0] and (item := _item_of(block["rows"][i][0])) and titles_open.row(item):
+                    ended = True
                     for k in run[:-1]:
                         at_row.setdefault(k, section)
                     if not any(x.strip() for x in block["rows"][i][1:]):    # the row is the next title itself
                         titles_open.open(item, " ".join(block["rows"][i][0].split()))
                     section = titles_open.current()
-                at_row[i] = section
+                at_row[i], under[i] = section, titles_open.chain()
+                if not ended and _group_label(block, i):    # a list item alone in its row heads the rows below it
+                    label = " ".join(block["rows"][i][0].split())
+                    titles_open.open(_item_of(label), label, title=False)
                 continue
             if _spacer_in_header(spanning, block, run):
                 continue
@@ -1422,9 +1446,15 @@ def type_annex(blocks: list[dict]) -> dict:
             for s in segments:
                 text(b, row, s)
             last = " ".join(segments[-1].split())
+            if any(RE_NOTE.match(x) for x in segments):
+                noted = True
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■"):
-                section, from_note = last, False
+                section, from_note, noted, tabled = last, False, False, False
                 titles_open.open(_item_of(last), last)
+            elif len(segments) == 1 and len(last) <= MAX_HEADING and (opened := _item_of(last)) \
+                    and _heads_list(block, i, opened):
+                section, from_note, noted, tabled = last, False, False, False         # a long heading of the list below it
+                titles_open.open(opened, last)
             # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
             elif lines and len(lines) > 1 and (RE_TITLE_LINE.match(lines[-1].strip())
                                                or RE_TABLE_TITLE.match(lines[-1].strip())):
@@ -1553,35 +1583,48 @@ class _Titles:
     it is over when the list goes on in the rows below it, and the title above it is in force again."""
 
     def __init__(self) -> None:
-        self._open: list[tuple] = []                # (item, words, items listed before it, levels counted anew under it)
+        # (item, words, items listed before it, levels counted anew under it, a title of its own or a group label)
+        self._open: list[tuple] = []
         self._listed: set[tuple[int, int]] = set()
 
+    def clear(self) -> None:
+        self._open, self._listed = [], set()
+
     def current(self) -> str | None:
-        return self._open[-1][1] if self._open else None
+        return next((t[1] for t in reversed(self._open) if t[4]), None)
+
+    def chain(self) -> list[str]:
+        """Every title and group label the next row stands under, outermost first."""
+        return [t[1] for t in self._open]
 
     def _list(self, item: tuple[int, int]) -> None:
         self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
 
-    def open(self, item: tuple[int, int] | None, words: str) -> None:
+    def open(self, item: tuple[int, int] | None, words: str, title: bool = True) -> None:
         if item is None:
-            self._open = [(None, words, frozenset(), set())]        # no number says what it stands under
+            self._open = [(None, words, frozenset(), set(), title)]  # no number says what it stands under
             return
-        self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0]]
-        self._open.append((item, words, frozenset(self._listed), set()))
+        # A group label never ends a title, and a list that counts from one is inside a title numbered further on
+        # at its level ("1." under "2. 개별기준"), not after it.
+        self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
+                      or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
+        self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
 
     def row(self, item: tuple[int, int]) -> bool:
         """A row numbered `item`. True where it ends the title in force: it is the next of the title's own number, or
         continues a list of an outer level begun before the title."""
         ended = False
-        if self._open and (title := self._open[-1])[0]:
-            level, number = title[0]
-            if item[1] == 1:
-                title[3].add(item[0])               # these rows count from one: they are under the title
-            elif item[0] not in title[3] and (item == (level, number + 1)
-                                              or item[0] < level and (item[0], item[1] - 1) in title[2]):
-                self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0]]
-                ended = True
+        if item[1] == 1:
+            for t in self._open:
+                t[3].add(item[0])                   # these rows count from one: they are under the titles
+        while self._open and (top := self._open[-1])[0]:
+            level, number = top[0]
+            if item[0] in top[3] or not (item == (level, number + 1)
+                                         or item[0] < level and (item[0], item[1] - 1) in top[2]):
+                break
+            self._open.pop()                        # the list it stands in goes on: it is over
+            ended = True
         self._list(item)
         return ended
 
@@ -1605,6 +1648,29 @@ def _by_section(part: dict, sections: dict[int, str | None]) -> list[dict]:
         out.append(dict(part, section=s, rows=span, cells=[dict(c) for c in head] + cells,
                         header_rows=list(part["header_rows"])))
     return out
+
+
+MAX_HEADING = 250
+
+
+def _heads_list(block: dict, i: int, item: tuple[int, int]) -> bool:
+    """The rows below row `i` begin a list one level or more under its item."""
+    for row in block["rows"][i + 1:i + 4]:
+        if row and row[0].strip() and len({x for x in row if x}) > 1:
+            below = _item_of(row[0])
+            return bool(below) and below[0] > item[0] and below[1] == 1
+    return False
+
+
+def _group_label(block: dict, i: int) -> bool:
+    """A numbered label alone in its row, with a row of values under it."""
+    rows = block["rows"]
+    row = rows[i]
+    if len(row) < 2 or not block["anchor"][i][0] or any(x.strip() for x in row[1:]) or i + 1 >= len(rows):
+        return False
+    label = " ".join(row[0].split())
+    return len(label) <= MAX_NAME and _item_of(label) is not None and not _given(label) and "삭제" not in label \
+        and any(_given(x) for x in rows[i + 1][1:] if x)
 
 
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:

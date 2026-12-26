@@ -343,3 +343,37 @@ def test_a_fee_keeps_what_it_is_charged_for_and_a_price_its_unit():
     assert _priced(v, "금액(원/일)", ["(원/톤)"]) is None                # two prices named: neither is taken
     fees = _cells(_grid(["검사 종목", "단위", "수수료"], ["혈액", "1점당", "500원"]))
     assert [c["value"]["per"] for c in fees if (c.get("value") or {}).get("type") == "money"] == ["1점당"]
+
+
+def test_a_header_that_counts_names_the_columns_under_it():
+    from lawlean.annex.context import header_row
+    assert header_row(["공제대상 가족수", "1", "2", "3"]) == {1: "1", 2: "2", 3: "3"}
+    assert header_row(["W(톤)", "2 이하", "3", "4"])[1] == "2 이하"
+    assert header_row(["일반직", "7", "3", "1"]) == {}              # figures of a row, not a count
+    assert header_row(["14", "13", "12", "11"]) == {}                # no words at the left
+
+
+def test_what_stands_around_a_value_and_is_not_in_its_key_is_said():
+    from lawlean.annex.context import check
+    block = {"rows": [["구분", "검사 방법"], ["소 음", "5"]]}
+    part = {"header_rows": [], "section": None,
+            "cells": [{"role": "value", "r": 1, "c": 1, "literal": "5", "value": {"type": "number"},
+                       "row_key": [], "columns": []}]}
+    check(part, block, lambda text: text.isdigit())
+    assert part["cells"][0]["context_missing"] == ["column", "row_key"]
+
+
+def test_a_bracket_key_is_named_and_a_bracket_beside_the_value_is_kept():
+    from lawlean.annex.context import bare_range
+    assert bare_range("70,000 초과 ～ 80,000 이하") and not bare_range("50,000톤 초과")
+
+
+def test_a_group_label_does_not_end_the_title_above_it():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((0, 3), "3. 식품접객업")
+    titles.open((0, 9), "9. 영업 제한", title=False)
+    assert titles.current() == "3. 식품접객업" and titles.chain() == ["3. 식품접객업", "9. 영업 제한"]
+    titles.open((0, 2), "2. 개별기준")
+    titles.open((0, 1), "1. 면허")                                   # counted anew: inside, not after
+    assert titles.chain() == ["2. 개별기준", "1. 면허"]
