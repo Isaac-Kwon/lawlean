@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 import secrets
 import subprocess
 from pathlib import Path
@@ -13,7 +14,11 @@ ROOT = Path(__file__).resolve().parents[2]      # repo (or worktree) root
 
 
 def workspace(start: Path = ROOT) -> Path:
-    """First parent holding data/legalize-kr (main checkout and .wt/ worktrees alike); else the repo's parent."""
+    """LAWLEAN_WORKSPACE when set (a platform job runs in that workspace, wherever the code is checked out); else the first
+    parent holding data/legalize-kr (main checkout and .wt/ worktrees alike); else the repo's parent."""
+    env = os.environ.get("LAWLEAN_WORKSPACE")
+    if env:
+        return Path(env)
     for p in start.parents:
         if (p / "data" / "legalize-kr").is_dir():
             return p

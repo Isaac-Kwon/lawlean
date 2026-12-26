@@ -16,6 +16,7 @@ from lawlean.llmops import lawgo, lawgo_net
 from lawlean.platform import view
 
 from .common import Board, Cache, MissingData, Result, Scope
+from lawlean.corpus.parents import load_laws
 
 REPEAL = ("폐지", "타법폐지", "일괄폐지")          # 폐지제정 is a repeal-and-enact: the law goes on
 DEL_KINDS = {"법령": "statute", "행정규칙": "admrule", "자치법규": "ordinance", "학칙공단": "institution_rule"}
@@ -62,7 +63,7 @@ def repeal_of(versions: list[dict], date: str) -> tuple[str, dict] | None:
 
 
 def law_rows(path: Path) -> dict[str, dict]:
-    return {x["uid"]: x for x in lawgo.jsonl(path)}
+    return {x["uid"]: x for x in load_laws(path)}
 
 
 # ── B1 ───────────────────────────────────────────────────────────────────────────────────────────────

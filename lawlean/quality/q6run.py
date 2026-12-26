@@ -25,6 +25,7 @@ from typing import Callable
 
 from . import coverage
 from .coverage import CHECKS, M52_CHECKS
+from lawlean.corpus.parents import load_laws
 
 _RANK = {"pass": 0, "deferred": 1, "fail": 2}
 _KEY_LAW = re.compile(rb'"law": "([^"]+)"')
@@ -248,7 +249,7 @@ def run(a: dict, out_dir: Callable[[str], Path], ctx: dict, progress: Callable[[
     progress({phase, done, total, answers, ...}) may raise KeyboardInterrupt to stop."""
     t0 = time.time()
     corpus, sym = Path(a["out"]), Path(a["run"])
-    laws_rows = [json.loads(ln) for ln in (corpus / "laws.jsonl").open(encoding="utf-8")]
+    laws_rows = load_laws(corpus / "laws.jsonl")
     kinds = {r["uid"]: r.get("kind") or "?" for r in laws_rows}
     parent = {r["uid"]: r.get("parent_uid") for r in laws_rows}
     mst = {r["uid"]: r.get("mst") for r in laws_rows}

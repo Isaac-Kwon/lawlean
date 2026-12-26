@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.corpus import buchik  # noqa: E402
 from lawlean.graph import legal  # noqa: E402
 from lawlean.platform import log  # noqa: E402
+from lawlean.corpus.parents import load_laws  # noqa: E402
 
 
 def art_of(uid: str) -> str:
@@ -54,7 +55,7 @@ def main() -> None:
     out = args.out
     od = out / "legal"
     od.mkdir(exist_ok=True)
-    laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+    laws = {l["uid"]: l for l in load_laws(out / "laws.jsonl")}
     stats = Counter()
 
     # 1) 단위 본문 한 번 훑기

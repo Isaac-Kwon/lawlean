@@ -285,7 +285,7 @@ def test_outcomes_that_agree_are_one_value_and_more_than_four_refuse():
     bar = rec("exclusion", "지역 문장.", params={"what": "no reduction"}, conditions=[cond("특정지역의 경우")])
     got = with_rules([less, bar, cap("네온", "3000000")], facts={"reduce": True, "not_holds": ["특정지역"]})
     assert got["status"] == "range" and got["open_caps"]
-    many = [rec("reduction", f"{w} 문장.", params=HALF, conditions=[cond(f"{w}의 경우")]) for w in "가나다라마"]
+    many = [rec("reduction", f"{w} 문장.", params=HALF, conditions=[cond(f"{w}의 경우")]) for w in "가나다라마바사"]
     assert "outcomes" in with_rules(many, facts={"reduce": True})["reason"]
     same = [rec("reduction", "하나.", params=HALF, unless=[cond("갑의 경우")]),
             rec("reduction", "둘.", params=HALF, unless=[cond("을의 경우")])]

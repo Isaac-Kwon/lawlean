@@ -11,6 +11,7 @@ from .conftest import GRAPH, real
 
 DIR = Path(__file__).parent / "lint_drafts"
 EXPECT = json.loads((DIR / "expected.json").read_text(encoding="utf-8"))["drafts"]
+LIMITS = {"max_sentence_len": 199, "max_depth": 3, "dampi": 1, "paren_depth": 1, "quote_per_sentence": 1}
 
 
 @pytest.fixture(scope="module")
@@ -18,18 +19,46 @@ def env():
     return lint.Env(GRAPH)
 
 
+def make_run(ws: Path, name: str, sub: str = "", note: str = "") -> Path:
+    """A PA2 run whose live articles give the limits below as their 95th percentiles; a deleted article must not count."""
+    run = ws / "out" / "runs" / name
+    (run / sub).mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({"status": "succeeded", "note": note}), encoding="utf-8")
+    rows = ["\t".join(["uid", "deleted", *lint.LIMIT_METRICS])]
+    rows += [f"L1.A{i}\t0\t" + "\t".join(map(str, LIMITS.values())) for i in range(1, 21)]
+    rows += [f"L1.A{i}\t1\t" + "\t".join("9999" for _ in LIMITS) for i in range(21, 31)]
+    (run / sub / lint.METRICS_FILE).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return run
+
+
 @pytest.fixture(scope="module")
-def lim():
+def lim(tmp_path_factory):
+    """The limits of the pinned corpus from a small run made here, so that no run of this computer is needed."""
+    return lint.load_limits(make_run(tmp_path_factory.mktemp("pa2"), "20260101-000000-survey_complexity-test"))
+
+
+@pytest.mark.parametrize("name,sub", [("20260101-000000-survey_complexity-test", ""),
+                                      ("20260101-000000-tool_analysis_survey_complexity-test", "tool")])
+def test_limits_come_from_a_run(tmp_path, name, sub):
+    run = make_run(tmp_path, name, sub)
+    make_run(tmp_path, name.replace("20260101", "20260102"), sub, note="SUPERSEDED")      # newer, but not to be used
+    assert lint.default_complexity_run(tmp_path) == run
+    got = lint.load_limits(run)
+    assert got["run"] == name and got["limits"] == LIMITS and got["percentile"] == 95 and got["articles"] == 20
+
+
+def test_no_run_is_said(tmp_path):
+    with pytest.raises(SystemExit, match="no usable survey_complexity run"):
+        lint.default_complexity_run(tmp_path)
+
+
+@real
+def test_the_limits_of_a_run_of_this_computer():
     try:
         run = lint.default_complexity_run()
     except SystemExit:
         pytest.skip("no survey_complexity run in out/runs (real-data test)")
-    return lint.load_limits(run)
-
-
-@real
-def test_limits_come_from_a_run(lim):
-    assert "survey_complexity" in lim["run"] and lim["limits"]["max_sentence_len"] == 199 and lim["percentile"] == 95
+    assert lint.load_limits(run)["limits"] == LIMITS
 
 
 def test_ten_drafts_with_expectations():

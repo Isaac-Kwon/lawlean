@@ -240,7 +240,7 @@ the annex, resolved). Each value is a reading to check against its sentence.
 
 `lawlean/annex/calc.py` turns typed cells into lookups; `calc_rules.py` applies the general rules that `annex_rules`
 read. It takes an `annex_tables` run, optionally an `annex_rules` run and an `annex_ceilings` run, and a file of queries
-(the format is in the two module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
+(format below). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
 the query does not fix, a rule that is needed and was not read, or a sentence on the same subject that was only partly
 read. A rule's amount or fraction is taken from the annex record only; the one exception is the statutory maximum that
 annexes name by article and do not state: `facts.ceiling`, else the `annex_ceilings` row (without either the answer
@@ -253,15 +253,58 @@ Recognised from the query itself: what restates it (several violations, raising,
 raise it asks for, the kind of suspension the looked-up cells state) and what the authority weighs ("…을 고려하여")
 under `facts.reduce` / `facts.aggravate`. Any other condition may be answered in `facts.holds` / `facts.not_holds`, by
 the whole phrase, the id the answer prints, or words that fit one condition only. If it is left open the answer is
-`conditional`: `cases` gives the result under each outcome (at most 4, else refused), none as a default, and a query
-with an outcome that cannot be answered is refused. When all outcomes agree the value is given and the conditions are
-listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
+`conditional`: `cases` gives the result under each outcome, none as a default, and a query with an outcome that cannot
+be answered is refused. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
+(or 64 computed) refuse. When all outcomes agree the value is given and the conditions are listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
 without conditions takes those of the other records of its sentence.
 
 A `floor` holds a reduced value; a `replacement` (a revocation changed to a suspension) is applied to a looked-up
 disposition it names. A ceiling or floor that would not change the answer, and a partly read ceiling that did not, are
 listed in `open_caps`. Every applied record is listed in the answer with its sentence and origin (`pattern` / `model`).
 Without queries the stage counts the typed cells it can state.
+
+### Query format
+
+One JSON object per line. It holds what the question states; no amount, fraction or period of a general rule goes into
+it.
+
+| Key | Meaning |
+|---|---|
+| `id`, `annex` | the query and the annex (`L000001.T0`) |
+| `unit` | unit of the table cell: `원`, `ratio`, `action` (a disposition as words), `susp` (months and days), `날짜`, `num`, or a duration or quantity unit (`일`, `개월`, ...) |
+| `row`, `column`, `section` | words of the source text; a word matches a label that starts with it |
+| `num` | numbers that pick a bracket, by unit (`{"원": 400000000}`). A list is summed: state the amounts of the case, not their total |
+| `of`, `share`, `year` | the amount or count a computed cell is taken of (a list is summed), the name of a share, the year of a period |
+| `b` | a second lookup: only the keys that differ. A list of such objects for a third and later (`b`, `c`, ... in `compute`) |
+| `compute` | arithmetic of the case over the looked-up values; default `"a"`. A bare number times a ratio has no known unit unless the number is repeated in `num` |
+| `facts` | which general rules the case calls for, below |
+
+| `facts` key | Meaning |
+|---|---|
+| `reduce`, `aggravate` | `true`: a ground holds. `false`: none does. `"unknown"`: the case does not settle it; the answer lists both outcomes. Left out: the standard is given unadjusted and `unadjusted` names the rules that could change it |
+| `ground` | words that pick one of several reduction or aggravation rules |
+| `arrears` | `true`, `false` or `"unknown"` |
+| `offence` | `{"count": 2, "priors": [{"years_ago": 0.5, "ordinal": 1}]}`, checked against the repeat window |
+| `offence`, not known | `"count": "unknown"` with `"years_ago": "unknown"` (date of the earlier disposition) or `"counts": "unknown"` (whether it was for the same violation) on a prior. Write the column with any number (`"1차"`): it is set to each possible count. A prior with `"counts": false` is not counted |
+| `holds`, `not_holds` | conditions or exceptions that are true or false in the case: the whole phrase, the id an answer prints, or words that fit one condition only (words that fit more refuse and both are named). A condition the case does not settle is left out: the answer then lists both outcomes. This covers grounds of exclusion and replacement |
+| `combine`, `combine_extra` | `"heaviest"` or `"sum"` of the lookups; the case asks for the addition to the heaviest |
+| `disposition` | the kind of suspension asked about |
+| `as`, `ceiling`, `round` | `"day"` / `"month"`; the statute's maximum; cut as the rounding rule says |
+| `unsupported` | words: a rule the calculator does not apply, so the query is refused |
+
+### What an answer says beside the value
+
+- `status`: `value`, `range`, `conditional` (read `cases`) or `refused` (read `reason`).
+- `otherwise`: the sentence of the replacement is a power ("감경할 수 있다"). `value` (with `disposition`) is what may
+  be imposed instead, `otherwise` what stands if the power is not used. Read both.
+- `open_above`: the value is "at least" (`"6.."`); the annex states no upper bound.
+- `unadjusted`: the value is the table's standard; these sentences could still reduce or raise it.
+- A disposition of a suspension cell carries its period (`"업무정지 3개월"`).
+- `doubts`: among others, that a sentence offers two sanctions without saying which replaces which, or that the unit of
+  a computed value is not known (`unit` is then null).
+
+Rules about certain items ("제2호나목 및 다목") are decided from the marks of the looked-up row. Two reductions that an
+exclusion keeps from being combined are outcomes of their own.
 
 The lookup is the rule of `Lawlean.Effect.Table.lookup` (`lean/Lawlean/Effect.lean`) written again in Python; no
 proof connects the two.

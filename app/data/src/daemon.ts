@@ -106,6 +106,27 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     return (res.status === 204 || res.status === 202 ? undefined : await res.json()) as T;
   }
 
+  /** A submit keeps its Idempotency-Key until the daemon answers it; without an answer the error says the outcome is unknown. */
+  private async submitOnce<T>(path: string, request: unknown, what: "job" | "plan"): Promise<T> {
+    const key = path + JSON.stringify(request);
+    const id = this.pending.get(key) ?? crypto.randomUUID();
+    this.pending.set(key, id);
+    try {
+      const done = await this.call<T>("POST", path, request, { "Idempotency-Key": id });
+      this.pending.delete(key);
+      return done;
+    } catch (e) {
+      if (e instanceof DataSourceError && e.code !== "network") {
+        this.pending.delete(key);
+        throw e;
+      }
+      throw new DataSourceError(
+        "network",
+        `outcome unknown: it is not known whether the ${what} was queued; repeating it is safe, it is not queued twice (${(e as Error).message})`,
+      );
+    }
+  }
+
   /** The daemon's dataset carries the files of the local pinned corpus. */
   protected sourceLocation(source: Source): [string, string] {
     return [this.baseUrl, `source/${source.corpus}/${source.file}`];
@@ -166,23 +187,11 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
       }
     },
     runFile: (runId, path, maxBytes) => this.file(runId, path, maxBytes),
-    submit: async (request: JobRequest) => {
-      const key = JSON.stringify(request);
-      const id = this.pending.get(key) ?? crypto.randomUUID();
-      this.pending.set(key, id);
-      try {
-        const job = await this.call<Job>("POST", "/jobs", request, { "Idempotency-Key": id });
-        this.pending.delete(key);
-        return job;
-      } catch (e) {
-        if (!(e instanceof DataSourceError && e.code === "network")) this.pending.delete(key);
-        throw e;
-      }
-    },
+    submit: (request: JobRequest) => this.submitOnce<Job>("/jobs", request, "job"),
     cancel: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/cancel`, {}),
     pause: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/pause`, {}),
     resume: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/resume`, {}),
-    submitPlan: (steps) => this.call<Plan>("POST", "/plans", { steps }),
+    submitPlan: (steps) => this.submitOnce<Plan>("/plans", { steps }, "plan"),
     plan: (id) => this.call<Plan>("GET", `/plans/${encodeURIComponent(id)}`),
     cancelPlan: (id) => this.call<Plan>("POST", `/plans/${encodeURIComponent(id)}/cancel`, {}),
     cliFlow: () => this.call<CliFlow>("GET", "/cli/flow"),

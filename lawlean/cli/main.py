@@ -14,6 +14,7 @@ import duckdb
 
 from lawlean.daemon import client as daemon_client
 from lawlean.daemon import remote as daemon_remote
+from lawlean.daemon import submitkeys
 from lawlean.platform import (catalog, closure_index, config, executor, hosts as hosts_mod, legacy, partial, pins, presets,
                               runs, stages)
 
@@ -446,6 +447,11 @@ def job_requests(cfg, stage_id: str, params: dict, input_runs=(), laws=(), artic
             for one in ([{"laws": [law]} for law in laws] if split_laws else [scope])]
 
 
+def _unknown_outcome(what: str, why) -> executor.StageError:
+    return executor.StageError(f"no answer: outcome unknown, it is not known whether the {what} was queued. Repeating the "
+                               f"same command is safe, it is not queued twice. ({why})")
+
+
 def cmd_jobs_submit(cfg, a) -> int:
     stage = stages.get(a.stage)
     from lawlean.cli import hostcmd
@@ -454,9 +460,16 @@ def cmd_jobs_submit(cfg, a) -> int:
     bodies = job_requests(cfg, stage.id, parse_sets(stage, a.set), a.input_run, a.law, a.article, a.base_run, a.preset,
                           a.priority, a.split_laws, a.yes, lookup=hostcmd.lookup_of(daemon) if daemon else None)
     daemon = daemon or _daemon(cfg)
-    for body in bodies:
-        job = daemon.post("/v1/jobs", body)
-        print(f"{job['job_id']} {job['run_id']}")
+    done = submitkeys.send(daemon, submitkeys.SubmitKeys(cfg.out), remote_host or "local", "/v1/jobs", bodies,
+                           stop_when_refused=True)
+    for _, job, error in done:
+        if error is None:
+            print(f"{job['job_id']} {job['run_id']}")
+    for _, _, error in done:
+        if error is not None:
+            if isinstance(error, daemon_client.Unreachable):
+                raise _unknown_outcome("job", error)
+            raise error
     return 0
 
 
@@ -486,7 +499,10 @@ def cmd_flow_plan(cfg, a) -> int:
         if input("[y/N] ").strip().lower() not in ("y", "yes"):
             print("not submitted", file=sys.stderr)
             return 1
-    done = flowplan.submit(_target(cfg, a, submit=True), plan)
+    try:
+        done = flowplan.submit(_target(cfg, a, submit=True), plan, submitkeys.SubmitKeys(cfg.out), hostcmd.host_of(a) or "local")
+    except daemon_client.Unreachable as e:
+        raise _unknown_outcome("plan", e) from None
     if a.json:
         print(json.dumps(done, ensure_ascii=False, indent=1))
         return 0

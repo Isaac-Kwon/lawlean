@@ -51,6 +51,28 @@ describe("DaemonSource", () => {
     expect(mock.requests.find((r) => r.method === "POST" && r.url === "/v1/jobs")!.headers["idempotency-key"]).toBeTruthy();
   });
 
+  it("says a lost answer leaves the outcome unknown and repeats a submit with its key", async () => {
+    const sent: [string, string][] = [];
+    let lose = true;
+    const lossy = new DaemonSource(1, (url, init) => {
+      sent.push([url, new Headers(init?.headers).get("idempotency-key")!]);
+      if (lose) return Promise.reject(new Error("socket hang up"));
+      return Promise.resolve(new Response(JSON.stringify({ job_id: "j1", plan_id: "p1", steps: [] }), { status: 201 }));
+    });
+    const steps = [{ id: "s1", stage: "01_enumerate" }];
+    const calls = [() => lossy.run.submit({ stage: "01_enumerate" }), () => lossy.run.submitPlan(steps)];
+    for (const call of calls) {
+      sent.length = 0;
+      lose = true;
+      await expect(call()).rejects.toMatchObject({ code: "network", message: expect.stringContaining("outcome unknown") });
+      lose = false;
+      await call();
+      await call(); // answered: the same request is now a new submission
+      expect(sent[1]![1]).toBe(sent[0]![1]);
+      expect(sent[2]![1]).not.toBe(sent[1]![1]);
+    }
+  });
+
   it("adopts a run and manages presets", async () => {
     const [run] = await source.run.runs();
     await source.run.adopt(run!.stage, run!.run_id);

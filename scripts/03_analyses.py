@@ -55,6 +55,7 @@ from lawlean.graph import broken as brk  # noqa: E402
 from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
+from lawlean.corpus.parents import load_laws  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "적절한", "합리적",
                 "필요한 경우", "필요하다고 인정", "공익", "중대한", "선량한 풍속", "사회질서", "신의",
@@ -153,7 +154,7 @@ def main() -> None:
     ad = out / "analysis"
     ad.mkdir(exist_ok=True)
 
-    laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+    laws = {l["uid"]: l for l in load_laws(out / "laws.jsonl")}
     ld = dates.LawDates.for_run(out, laws.values())
     title = lambda u: laws.get(u.split(".")[0], {}).get("title", "?")  # noqa: E731
 

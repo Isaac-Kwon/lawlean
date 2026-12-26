@@ -45,6 +45,7 @@ from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # n
 from lawlean.corpus import unitdates, unitdates_clause  # noqa: E402
 from lawlean.corpus.parse import parse_file  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
+from lawlean.corpus.parents import fix_parents  # noqa: E402
 
 # "X 시행령", "X시행령" (older titles have no space), "○○부 소관 X 시행규칙" (one rule per ministry)
 RE_SUBORDINATE = re.compile(r"^(?:[가-힣]+(?:부|처|청|위원회) 소관\s+)?(?P<parent>.+?)\s*(?:시행령|시행규칙)$")
@@ -228,6 +229,7 @@ def main() -> None:
                     l["parent_uid"] = by_title[normalize_title(c)]
                     break
             l["law_uid_root"] = by_title.get(normalize_title(pt))
+    fix_parents(laws)      # several laws of one title: by_title holds whichever came last
 
     with (args.out / "laws.jsonl").open("w", encoding="utf-8") as fh:
         for l in laws:

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from lawlean.lean import propfm
 from lawlean.lean.symir import CORE_ROLES, SymError
+from lawlean.corpus.parents import load_laws
 
 # code: (layer, severity, lean?, en, ko) — same order and text as Lawlean.Check.catalogue
 CATALOGUE: dict[str, tuple] = {
@@ -120,7 +121,7 @@ class Graph:
 
 
 def load_graph(out: Path, say=print, aux: Path | None = None) -> Graph:
-    laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+    laws = {l["uid"]: l for l in load_laws(out / "laws.jsonl")}
     deleted, by_law = {}, defaultdict(list)
     for ln in (out / "units.jsonl").open(encoding="utf-8"):
         # only uid / law / deleted are needed; avoid json-decoding the text of ~10⁶ units twice

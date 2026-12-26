@@ -303,16 +303,40 @@ def _computed(rows: list, pool: list, query: dict, unit: str, facts: dict, pad, 
 # ---- one lookup of a query --------------------------------------------------------------------------------------
 def _signature(v: dict, unit: str, units: tuple) -> str:
     if unit == "action":
-        return json.dumps(v.get("value") if v["type"] in ("action", "shares", "period") else v.get("action"),
-                          ensure_ascii=False)
+        return json.dumps([v.get("value") if v["type"] in ("action", "shares", "period") else v.get("action"),
+                           period_words(v)], ensure_ascii=False)
     if v["type"] in COMPUTED or v["type"] not in PLAIN:
         kept = {k: x for k, x in v.items() if k != "value"} if v["type"] in ("product", "linear") else v
         return json.dumps(kept, ensure_ascii=False, sort_keys=True)
     return str([cell_value(v, u) for u in units])
 
 
+def period_words(v: dict) -> str:
+    """The period of a suspension cell as words ("3개월", "1개월 15일"); "" for another cell."""
+    if v.get("type") != "suspension":
+        return ""
+    return " ".join(f"{p.get('value')}{p.get('unit')}" for p in v.get("period") or [])
+
+
+def _summed(query: dict) -> dict:
+    """A number of the query given as a list is the sum of the amounts the case states."""
+    def total(x):
+        if not isinstance(x, list):
+            return x
+        if not x:
+            raise Refuse("an empty list of amounts")
+        return show(sum((number(y) for y in x), Fraction(0)))
+    out = dict(query)
+    if "of" in out:
+        out["of"] = total(out["of"])
+    if isinstance(out.get("num"), dict):
+        out["num"] = {k: total(x) for k, x in out["num"].items()}
+    return out
+
+
 def resolve(record: dict, query: dict) -> dict:
     """One lookup: {"value": (lo, hi) | str | {"mo": …, "day": …}, "doubts": […], "table": index}; raises Refuse."""
+    query = _summed(query)
     unit = query.get("unit")
     if unit not in UNITS:
         raise Refuse(f"unknown unit {unit!r}")
@@ -370,12 +394,14 @@ def resolve(record: dict, query: dict) -> dict:
         elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
             facts[name] = v
     doubts = sorted({d for _, _, dd in match for d in (dd or [])})
-    out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every],
+    out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every], "period": "",
+           "labels": [[k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
+                      for r in (x for _, m in hit.values() for x in m)],
            "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"})}
     ref = f"{record['id']}#{ti}"
 
     if unit in ("action", "날짜"):
-        out["value"] = _word(rows, match, query, unit, facts, pad, ref)
+        out["value"], out["period"] = _word(rows, match, query, unit, facts, pad, ref)
         return out
     if calc:
         out["value"] = _computed(rows, pool, query, unit, facts, pad, ref)
@@ -400,7 +426,7 @@ def resolve(record: dict, query: dict) -> dict:
     return out
 
 
-def _word(rows, match, query, unit, facts, pad, ref) -> str:
+def _word(rows, match, query, unit, facts, pad, ref) -> tuple[str, str]:
     """An action or a period as words: every row that shares the first row label and is not excluded by the facts must
     be decided, and those that hold must say the same."""
     said, open_keys = set(), set()
@@ -419,7 +445,7 @@ def _word(rows, match, query, unit, facts, pad, ref) -> str:
         if any(h is None for h, _ in got):
             open_keys |= {name for h, name in got if h is None}
             continue
-        said.add(word)
+        said.add((word, period_words(v) if unit == "action" else ""))
     if open_keys:
         raise Refuse(f"the query does not fix {', '.join(sorted(open_keys))} of {ref}")
     if not said:

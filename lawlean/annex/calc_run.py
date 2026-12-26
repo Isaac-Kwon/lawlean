@@ -66,15 +66,23 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
                 "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
-                "ceilings": []}
+                "ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False}
+
+
+def _said(got: dict) -> str | None:
+    """A value with what goes with it: the other side of a power, or that nothing was adjusted."""
+    value = got["value"]
+    if got.get("otherwise"):
+        value = f"may be reduced to {got.get('disposition') or ''} {value}; otherwise {got['otherwise']}"
+    return value
 
 
 def _shown(got: dict) -> str | None:
     """The answer in one cell of the table: a conditional one lists its outcomes."""
     if got["status"] != "conditional":
-        return got["value"]
+        return f"{_said(got)} (unadjusted standard)" if got.get("unadjusted") else _said(got)
     return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
-                      + f": {c['value']} {c['unit'] or ''}" for c in got["cases"])
+                      + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"])
 
 
 def coverage(record: dict) -> Counter:

@@ -14,6 +14,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterator
+from lawlean.corpus import parents
 
 ART_RE = re.compile(r"^(L\d+\.A\d+(?:_\d+)?)")
 UID_AT = re.compile(rb'^\{"uid": "([^"]+)"')
@@ -96,7 +97,7 @@ def run_id_of(p: Path) -> str:
 
 
 def load_laws(run: Path) -> dict[str, dict]:
-    return {d["uid"]: d for d in jsonl(run / "laws.jsonl")}
+    return {d["uid"]: d for d in parents.load_laws(run / "laws.jsonl")}
 
 
 def article_label(law_title: str, label_ko: str) -> str:

@@ -60,6 +60,7 @@ from pathlib import Path
 
 from lawlean.llmops import runs
 from lawlean.platform import config, progress, workercap
+from lawlean.corpus.parents import load_laws
 
 BASE = "https://www.law.go.kr/DRF/"
 KEY_NAME = "LAWGO_OC"
@@ -86,7 +87,7 @@ def jsonl(path: Path):
 
 
 def laws_of(units: Path) -> dict[str, dict]:
-    return {r["uid"]: r for r in jsonl(Path(units) / "laws.jsonl")}
+    return {r["uid"]: r for r in load_laws(Path(units) / "laws.jsonl")}
 
 
 def request_of(target: str, law: dict | None, page: int = 1) -> tuple[str, dict]:
