@@ -88,3 +88,9 @@ def test_amount_not_paid_again_is_not_a_reduction():
     records, checks = one("재검사를 받는 경우에는 산정된 검사수수료에서 2만원을 제외한 나머지 금액을 추가로 내야 한다.",
                           kind="reduction", value="2만원")
     assert not [r for r in records if r["kind"] == "reduction"] and checks == ["kind"]
+
+
+def test_share_of_the_sum_is_not_a_share_of_the_standard():
+    records, checks = one("각각의 처분기준이 업무 정지인 경우에는 각각의 처분기준을 합산한 기간의 2분의 1까지 가중할 수 있다.",
+                          kind="aggravation", fraction="2분의 1")
+    assert not [r for r in records if r["kind"] == "aggravation"] and checks == ["base"]

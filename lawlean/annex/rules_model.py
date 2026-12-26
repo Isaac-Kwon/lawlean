@@ -583,11 +583,22 @@ def _is_ceiling(share: str, text: str) -> bool:
     return bool(at) and all(_BANNED.match(text, b) or _SUM_BEFORE.search(text[:a]) for a, b in at)
 
 
+_OF_THE_SUM = re.compile(r"(?:합산한|합한|더한) ?(?:기간|금액)의 ?$")
+
+
+def _of_the_sum(share: str, text: str) -> bool:
+    """"각각의 처분기준을 합산한 기간의 2분의 1까지": a share of the sum, which a share of the standard does not say."""
+    at = [m.start() for m in _FRACTION.finditer(text) if _fraction_text(m[0]) == share]
+    return bool(at) and all(_OF_THE_SUM.search(text[:a]) for a in at)
+
+
 def _misread(rec: dict, text: str, quote: str) -> tuple[str, str]:
     """(check, detail) when a record says something else than the words of its sentence; ("", "") otherwise."""
     kind, p = rec["kind"], rec["params"]
     if kind in ("reduction", "aggravation") and (share := p.get("fraction")) and _is_ceiling(share, text):
         return "ceiling", f"{share} is the most it may come to there, not a share it is changed by"
+    if kind in ("reduction", "aggravation") and (share := p.get("fraction")) and _of_the_sum(share, text):
+        return "base", f"{share} is a share of the sum of the standards there, which the record does not say"
     said = _predicates(text, quote)
     waiver = kind == "exclusion" and re.search(r"면제(?:하거나|할 수)", text)
     if said and (kind in _PERMISSIBLE or waiver):
