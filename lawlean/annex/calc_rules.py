@@ -1876,9 +1876,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     for name, q in zip(names, lookups):
         if name in vals and not isinstance(vals[name], (str, Refuse)) and isinstance(q.get("unit"), str):
             found = next((g for n, g in looked if n == name), None)
-            banded = calc_bands.check(record["tables"][found["table"]], q, found["matched"], rules.texts)\
-                if found else None
-            if banded:
+            banded = calc_bands.check(record["tables"][found["table"]], q, found["matched"]) if found else None
+            if isinstance(banded, str):
+                rules.found_grounds.append({"source": f"{q.get('annex') or query.get('annex')}: {banded}",
+                                            "why": "which amount the rate is taken of is not said"})
+            elif banded:
                 vals[name] = banded[0]
                 rules.applied.append({"kind": "rate_by_band", "origin": "pattern", "source": banded[1]})
     constants: list = []

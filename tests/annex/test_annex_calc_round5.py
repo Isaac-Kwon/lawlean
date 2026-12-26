@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Stated facts, additions per repetition, rates by band, Act maxima of suspensions, mandatory aggravations and
 exclusions by citation. Hand-made tables; every repair has a near miss that must not fire."""
-from lawlean.annex import calc_expr, calc_rules, ceilings
+from lawlean.annex import calc_expr, calc_rules, ceilings, rules
 from test_annex_calc import rec, record, table
 from test_annex_calc_queries import susp
 from test_annex_ceilings import DECREE, statutes, unit, UNITS
@@ -168,7 +168,7 @@ def test_a_citation_that_the_row_does_not_settle_stays_open():
 
 
 # ---- rates by band
-def banded(note, of=500_000_000, num=500_000_000):
+def banded(basis, of=500_000_000, num=500_000_000):
     bound = lambda v, word: {"value": v, "closed": word == "이하", "word": word}
     bands_ = [(None, bound("100000000", "이하"), "0.175"),
               (bound("100000000", "초과"), bound("300000000", "이하"), "0.15"), (bound("300000000", "초과"), None, "0.13")]
@@ -178,26 +178,28 @@ def banded(note, of=500_000_000, num=500_000_000):
         for c, column, value in ((1, "거래 규모", span),
                                  (3, "수수료 비율", {"type": "product", "of": "거래 규모", "factor": f, "unit": None})):
             t["cells"].append({"role": "value", "r": r, "c": c, "rs": 1, "columns": [column], "literal": f"{r}{c}",
-                               "row_key": [str(r + 1)], "value": value})
+                               "row_key": [str(r + 1)], "value": value,
+                               **({"band": {"basis": basis, "words": "누진 적용"}} if c == 3 and basis else {})})
     q = {"id": "q", "annex": "L000001.T0", "unit": "원", "column": ["수수료"], "of": of, "num": {"원": num}}
-    text = {"blocks": [{"t": "p", "text": note}]}
-    return calc_rules.answer(q, record(t), None, False, None, text)
+    return calc_rules.answer(q, record(t), None, False)
 
 
 def test_a_progressive_table_is_computed_by_band():
-    got = banded("등급 간 수수료 비율은 거래 규모에 따라 누진 적용")
+    got = banded("excess")
     assert got["value"] == "73500000" and got["applied"][0]["kind"] == "rate_by_band"
 
 
 def test_a_table_that_does_not_say_refuses_with_both_values():
-    got = banded("과태료는 구간별 과태료 금액의 2배")
+    got = banded("unknown")
     assert got["status"] == "refused" and "65000000" in got["reason"] and "73500000" in got["reason"]
 
 
 def test_bands_of_another_amount_or_the_first_band_are_not_concerned():
-    assert banded("", of=10_000_000, num=500_000_000)["value"] == "1300000"
-    assert banded("", of=50_000_000, num=50_000_000)["value"] == "8750000"
-    assert banded("수수료는 누진 적용하지 아니한다.")["value"] == "65000000"
+    other = banded("unknown", of=10_000_000, num=500_000_000)       # the band may be of another amount: said so
+    assert other["value"] == "1300000" and "does not say" in other["open_grounds"][-1]["source"]
+    first = banded("unknown", of=50_000_000, num=50_000_000)        # both readings agree
+    assert first["value"] == "8750000" and not any("band" in g["source"] for g in first["open_grounds"])
+    assert banded("whole")["value"] == "65000000"
 
 
 # ---- quotes, averages
@@ -375,3 +377,15 @@ def test_a_provision_that_takes_over_another_has_its_maximum():
     assert ceilings.suspension_maxima(st, DECREE, "법 제33조제1항")["reason_code"] == "no_limit"
     for both in ("법 제33조제1항 및 제30조제1항", "법 제30조제1항 및 제33조제1항"):       # one limit, one without: not "none"
         assert ceilings.suspension_maxima(st, DECREE, both)["reason_code"] == "no_maximum"
+
+
+def test_a_percentage_header_is_held_against_the_ratio_of_the_query():
+    cells = [(["100만원 이상"], column, susp(n)) for column, n in (("1% 미만", 1), ("1% 이상 2% 미만", 2))]
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["100만원"], "num": {"ratio": "0.015"}}
+    assert calc_rules.answer(q, record(table(cells)))["value"] == "2"
+    assert calc_rules.answer({**q, "num": {"ratio": "0.064"}}, record(table(cells)))["status"] == "refused"
+
+
+def test_a_closure_read_as_the_disposition_a_lighter_suspension_replaces():
+    got = rules.parse(["폐쇄인 경우에는 6개월 이상의 사용중지 처분으로 감경할 수 있다."])["rules"]
+    assert [(r["kind"], r["params"]["from"], r["params"]["to"]) for r in got] == [("replacement", "폐쇄", "사용중지")]
