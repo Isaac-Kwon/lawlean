@@ -1874,6 +1874,8 @@ def type_annex(blocks: list[dict]) -> dict:
         carried = header
     context.continued_rows(parts, blocks)
     context.parent_labels(parts, blocks)
+    context.labels_below(parts, blocks)
+    context.bracket_rows(parts, blocks)
     for part in parts:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":

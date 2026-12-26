@@ -574,3 +574,36 @@ def test_a_value_of_a_table_with_no_header_says_that_its_column_is_unnamed():
     block = {"t": "tbl", "rows": rows, "anchor": [[True] * 2 for _ in rows]}
     cells = [c for p in type_annex([block])["tables"] for c in p["cells"] if c["role"] == "value"]
     assert cells and all("column" in c["context_hint"] for c in cells)
+
+
+def test_a_row_of_brackets_inside_a_table_heads_the_figures_under_it():
+    from lawlean.annex import context
+    rows = [["가 검사", "길이(m)", "45 미만", "45 이상 70 미만"], ["가 검사", "금액(원)", "1만3천", "2만1천"]]
+    block = {"rows": rows, "anchor": [[True] * 4, [False, True, True, True]]}
+
+    def part(literals, columns=("", "")):
+        cells = [{"r": 0, "c": 1, "cs": 1, "role": "value", "literal": literals[0]}]
+        cells += [{"r": 0, "c": 2 + n, "cs": 1, "role": "value", "literal": x} for n, x in enumerate(literals[1:])]
+        cells += [{"r": 1, "c": 2 + n, "cs": 1, "role": "value", "literal": rows[1][2 + n], "row_key": ["가 검사"],
+                   "columns": [x]} for n, x in enumerate(columns)]
+        return {"block": 0, "header_rows": [], "cells": cells}
+
+    got = part(["길이(m)", "45 미만", "45 이상 70 미만"], ("1만 미만", "1만 이상"))
+    context.bracket_rows([got], [block])
+    assert [c["columns"] for c in got["cells"] if c["r"] == 1] == [["45 미만"], ["45 이상 70 미만"]]
+    assert all(c["role"] == "header" for c in got["cells"] if c["r"] == 0)
+    for literals, columns in ((["길이(m)", "0～10", "0～20"], ("", "")),        # not one scale cut step by step
+                              (["길이(m)", "45 미만", "45 이상 70 미만"], ("대형", "소형"))):   # columns with names
+        got = part(literals, columns)
+        context.bracket_rows([got], [block])
+        assert [c["role"] for c in got["cells"] if c["r"] == 0] == ["value"] * 3
+
+
+def test_a_label_written_low_in_its_cell_keys_the_rows_above_it():
+    from lawlean.annex import context
+    rows = [["2. 기간", "가. 처음"], ["", "가. 다음"], ["3. 부문", "나. 그다음"]]
+    block = {"rows": rows, "anchor": [[True] * 2 for _ in rows], "open_top": [[2, 0]]}
+    cells = [{"r": 1, "c": 1, "role": "value", "row_key": ["2. 기간", "가. 다음"]},
+             {"r": 2, "c": 1, "role": "value", "row_key": ["3. 부문", "나. 그다음"]}]
+    context.labels_below([{"block": 0, "cells": cells}], [block])
+    assert cells[0]["row_key"] == ["3. 부문", "가. 다음"] and cells[0]["parent_from"] == "open_border"

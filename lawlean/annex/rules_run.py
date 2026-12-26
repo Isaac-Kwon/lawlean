@@ -9,7 +9,7 @@ from lawlean.official_net.article_dates import C, Scope, emit
 from lawlean.official_net.common import Board, Cache, Result
 from lawlean.platform import atomicio
 
-from . import rules, rules_model
+from . import rules, rules_forms, rules_model
 from .build import CALC, TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 
 RULES_FILE = "annex_rules.jsonl"
@@ -58,6 +58,10 @@ def annex_rules(a, cache: Cache, board: Board, dest: Path) -> None:
                 status = rules.status_of(got["segments"])
             stats["sentences.floor_or_cap_word_not_read"] += rules.mark_limits(got["segments"], got["rules"])
             rules_model.check_patterns(r["id"], got, stats, log)
+            for step in (rules_forms.hold, rules_forms.drop_case_windows, rules_forms.drop_set_aside_refs,
+                         rules_forms.resolve_pointers, rules_forms.trim_conditions):
+                step(r["id"], got, stats, log)
+            rules_forms.attach(r["id"], got, r, blocks.get(r["id"]), stats, log)
             status = rules.status_of(got["segments"])
             for n, rule in enumerate(got["rules"]):
                 if rule["origin"] == "model":        # a model record never states a table rule of the effect language

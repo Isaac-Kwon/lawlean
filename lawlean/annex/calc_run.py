@@ -14,7 +14,8 @@ from lawlean.official_net.article_dates import C, Scope, emit
 from lawlean.official_net.common import Board, Cache, MissingData, Result
 from lawlean.platform import atomicio
 
-from . import calc, calc_rules
+from . import calc, calc_forms, calc_rules
+from .calc import Refuse
 from .build import TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 from .ceilings_run import CEILINGS_FILE
 from .rules_run import RULES_FILE
@@ -79,8 +80,18 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                                 f"\"also\" is a list of 1 to {MOST_PARTS} queries without id, annex or also of their own")
                        for n, p in enumerate(parts, 2)]
         return got
+    def run(q: dict) -> dict:
+        return calc_rules.answer(q, record, rule_record, rules_given, ceilings, text)
+
     try:
-        return calc_rules.answer(query, record, rule_record, rules_given, ceilings, text)
+        for form in (calc_forms.by_ground, calc_forms.application_order):
+            try:
+                got = form(query, rule_record, run)
+            except Refuse as e:
+                return _refused(query, str(e))
+            if got is not None:
+                return got
+        return run(query)
     except Exception as e:      # noqa: BLE001
         return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
 

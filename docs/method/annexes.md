@@ -126,6 +126,12 @@ A row that only heads rows numbered afresh under it, with no amount of its own, 
 of a table with no header at all has `context_hint: ["column"]`. A row that begins an item of its own after a keyed
 row does not put `row_runs_on` on that row.
 
+**A row of brackets inside a table.** A row whose cells beside its name are all brackets of one quantity, over figures
+in the same columns, is read as their header when the brackets cut one scale step by step, or when its name is carried
+down from a header row. It stays a row of values where the columns have names of their own, since it may say what each
+name is. A label written low in its cell (a drawn line above the cell, none between the rows above the label and the
+label) keys those rows where one of them had been keyed by the label over the line.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 
@@ -510,6 +516,33 @@ which years or how long ("4년분", "1년간 적용"), or that a period is set t
 An exclusion needs excluding words outside brackets: "…에만 …한다" says when a rule applies. What a bracket leaves out
 of an offence count is an exception (`unless`) of the `repeat_window` record. A pattern `reference` record names the
 source (`ref`) and the term (`scope`), not its whole sentence.
+
+**Two forms built from lists** (`rules_forms.py`, kinds no calculator reads yet; the sentence stays unread for it,
+with the kind named in the segment's `missing`, and the record carries `unparsed`).
+
+* `by_ground`: a share or an amount chosen by the ground, under "… 다음의 구분에 따른 …". `params`: `direction`
+  (`raise`, `lower`, `both`), `of` (what is changed), `cases` (each `mark`, `direction`, `ground` as quoted words,
+  `share` or `amount`, `base` = `table_amount` / `previous_imposed` / `none` with `base_words`, `mode`,
+  `excluded_marks`), `exceptions` (sentences), `combine` (`how` = `summed` / `not_stated`, `at_most`, `source`) and
+  `incomplete` (what the text does not give, such as a list that begins at 2)). A list in which any item has neither
+  a share nor an amount gives no record.
+* `application_order`: "… 다음의 순서에 따라 … 가중하거나 감경한다". `params`: `of`, `steps` in order (each `mark`,
+  `item`, `by`, `direction`) and `incomplete`.
+
+**A limit of a sentence.** "…에만", "…만 해당한다", "…에 한정하여" and "…에 한하여" are held on every record they
+limit: a limit that opens the sentence, or one in brackets on the step it begins with, is a condition of each record;
+one that says which thing is meant is also a condition of the later records about that thing. A record of the heaviest
+standard that cannot hold the case it is confined to is refused. A sum over two kinds of damage of one case has its own
+scope, and the ceiling stated with it is a ceiling on that sum. A power to make detailed criteria by a rule is read and
+gives no record.
+
+**What a record must not take from its sentence.** A period that says which case is meant ("최근 3년간 2회 이상 …인
+경우에는") is no `repeat_window`; only a sentence that states over which period violations are counted gives one. A
+provision the sentence sets aside ("…에도 불구하고") is not what the rule refers to (`sets_aside`). "이 경우" is no
+condition: a ceiling is put on the rule of the sentence before it qualifies (`applies_to`), else the case pointed to is
+carried, and a definition or a way of counting goes on without one. A ceiling stated "…경우에도" loses that
+condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
+only its own case.
 
 ## Limits
 
@@ -926,6 +959,7 @@ give the amount in `num` or as a `given`.
 | `repetitions` | times the violation was repeated while a disposition was under way (`per_repetition`) |
 | `grounds` | the number of grounds that hold, where the annex adjusts by one amount for each |
 | `unsupported` | words: the case needs a rule the calculator does not have, so the query is refused |
+| `previous_imposed` | the amount imposed the time before, where a list of grounds takes a share of it |
 
 `offence` is `{"count": 2, "priors": [{"years_ago": 0.5, "ordinal": 1}]}`: `ordinal` is which offence the earlier
 disposition was for (default 1), `years_ago` how long ago. A `count` that does not agree with the priors and the repeat
@@ -1021,7 +1055,26 @@ kinds, left out where every cell states a sanction of another family, open other
 ground, itself not read, is read by its items only where `facts.reduce` is true, every item under it is read in full
 and the lead names no items of the table. An item under a lead about several violations applies only where they are
 combined, and under "각각의 처분기준이 다른 경우" only where the standards differ. A value read from an amount printed
-once for numbered rows (`joined_by: printed_once`) says so in a doubt.
+once for numbered rows (`joined_by: printed_once`) says so in a doubt. A lead read by its items is quoted in a doubt,
+since that the case is mild or special is the query's statement.
+
+**A list of grounds** (`by_ground` records, `calc_forms.py`). `facts.holds` names a case by words of its ground (four
+characters or more; words that fit several cases of one direction refuse). The share or amount of that case is taken as
+"up to", so the answer is a range from the amount the calculator gives for the same query without these facts. With
+`reduce` or `aggravate` and no case named, the answer is `conditional`, one outcome per case. Several cases are added
+only where the sentence says they are summed, up to the stated limit; otherwise each is given alone. A share of the
+amount imposed before needs `facts.previous_imposed`. A raise is cut to the ceiling given or looked up; where the text
+names a ceiling and none is known, the query refuses. A list that is not complete refuses, and a further reduction for
+voluntary payment is named beside it. A list for a first violation needs that to be said, and one with an exception for
+arrears is conditional while `arrears` is not said.
+
+**A stated order of raises and reductions** (`application_order` records). `facts.holds` names the steps (the words of
+the order, such as "상습"); `reduce` or `aggravate` alone names none and refuses. The steps are applied one after the
+other to the result of the one before, and a doubt gives the result the shares would have if added. A step whose share
+is not read refuses, as does a step for offences under an article the row is not shown to be under. An amount under
+10원 is dropped, and the ceiling of the statutory fine is not compared (a doubt).
+
+A ceiling record whose only reference is the provision its sentence sets aside limits nothing; the sentence is quoted.
 
 #### When it refuses
 

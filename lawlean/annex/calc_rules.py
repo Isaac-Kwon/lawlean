@@ -72,6 +72,8 @@ TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리
 FACTS = {"reduce", "aggravate", "ground", "arrears", "offence", "combine", "combine_extra", "disposition", "holds",
          "not_holds", "as", "ceiling", "round", "unsupported", "repetitions", "grounds",
          "applied", "grade_shift"}
+# a ceiling whose only reference is the provision it sets aside (`rules_forms`)
+RE_ASIDE_ONLY = re.compile(r"the provision named is the one the sentence sets")
 # a sentence that raises by its own force ("가중한다"), and one that only permits it ("가중할 수 있다")
 RE_MAY_RAISE = re.compile(r"(?:가중|늘[리려릴]|더[하해할])[^.,]{0,30}?수 ?있")
 # a condition that is only a citation ("법 제19조제4항제1호에 해당하는 경우")
@@ -618,9 +620,23 @@ class Rules:
         both = set.intersection(*heads) if heads else set()
         return any(self.said(c) is False for c in sorted(both))
 
+    def set_aside_cap(self, text: str) -> bool:
+        """Is the sentence a ceiling record whose reference was set aside (the only provision it names is the one it
+        overrides)? It limits nothing; the sentence is quoted."""
+        if not any(r["kind"] == "cap" and r.get("sets_aside") and RE_ASIDE_ONLY.search(str(r.get("unparsed") or ""))
+                   and " ".join(r.get("source", "").split()) == " ".join(text.split())
+                   for r in (self.record or {}).get("rules", [])):
+            return False
+        note = f"a sentence that states no ceiling of its own limits nothing here: \"{text}\""
+        if note not in self.doubts:
+            self.doubts.append(note)
+        return True
+
     def check_read(self, kind: str) -> None:
         for text in self.unread():
             if re.search(TOPICS[kind], text):
+                if kind == "cap" and self.set_aside_cap(text):
+                    continue
                 if self.denied_sentence(text):
                     note = f"a sentence not read in full is left out, the case denying its condition: \"{text[:160]}\""
                     if note not in self.doubts:
@@ -811,10 +827,15 @@ class Rules:
                  if len(x.get("path") or []) > len(path) and x["path"][:len(path)] == path]
         items = [s for s in (self.record or {}).get("segments", [])
                  if len(s.get("path") or []) > len(path) and s["path"][:len(path)] == path]
-        return bool(under) and all(s.get("status") == "full" for s in items) and all(
+        read = bool(under) and all(s.get("status") == "full" for s in items) and all(
             x["kind"] in ("reduction", "replacement") and not x.get("unparsed")
             and any(RE_KIND_ITEM.fullmatch(" ".join(c.get("text", "").split()).rstrip(" .,"))
                     for c in x.get("conditions") or []) for x in under)
+        said = ("this sentence is read by the items under it; that the case is as mild or special as it says is the "
+                f"query's statement: \"{text}\"")
+        if read and said not in self.doubts:
+            self.doubts.append(said)
+        return read
 
     def _cancels(self, named: str) -> bool:
         """Do the looked-up cells state the cancellation a condition names? The condition may word it more fully
@@ -1900,7 +1921,8 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         rules.check_read("cap")
     every = (rules.record or {}).get("rules", [])
     for i, r in enumerate(every):
-        if r["kind"] == "cap" and _of_other_rows(r.get("source", ""), rules):
+        if r["kind"] == "cap" and (_of_other_rows(r.get("source", ""), rules)
+                                   or rules.set_aside_cap(r.get("source", ""))):
             continue
         p, limit = r["params"], r.get("limit")
         if r["kind"] not in ("cap", "aggravation") or r["kind"] == "aggravation" and not (limit and raised):
