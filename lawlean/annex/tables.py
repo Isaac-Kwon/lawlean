@@ -1370,9 +1370,10 @@ def type_annex(blocks: list[dict]) -> dict:
 
         noted = False                               # a note stands between the title and the rows that follow
         tabled = False                              # rows of a table stand under the title already
+        dropped = False                             # a title was let go after a note, and no other has come
 
         def flush(cut: bool = False) -> None:
-            nonlocal run, header, mode, layout, section, noted, tabled
+            nonlocal run, header, mode, layout, section, noted, tabled, dropped
             if not run:
                 return
             if cut and len(run) == 1 and _head_alone(block["rows"][run[0]]) \
@@ -1394,10 +1395,12 @@ def type_annex(blocks: list[dict]) -> dict:
                 got = part.pop("layout")
                 if noted and tabled and part["header_rows"] and not part.get("header_inherited") \
                         and not (header and _repeats(block["rows"][part["header_rows"][0]], header)):
-                    section, noted = None, False    # new columns after a note: another table, not under the title
-                    titles_open.clear()
-                    for i in run:
-                        at_row[i], under[i] = None, []
+                    noted = False
+                    if not _heads_annex(section):   # new columns after a note: another table, not under the title
+                        section, dropped = None, True
+                        titles_open.clear()
+                        for i in run:
+                            at_row[i], under[i] = None, []
                 tabled = True
                 if DOUBT_HEADER not in part.get("doubt", []):
                     header, layout = part["header"], got
@@ -1409,6 +1412,9 @@ def type_annex(blocks: list[dict]) -> dict:
                 for piece in _by_section(part, sections):
                     context.stand_under(piece, under)
                     context.check(piece, block, _given)
+                    for c in piece["cells"]:
+                        if dropped and c["role"] == "value" and sections.get(c["r"]) in (None, title):
+                            context.add_missing(c, "section")    # it may still stand under the title let go
                     _to_source(piece, block, origin, stacked, source, block.get("moved"))
                     piece.update(block=b, part=len(parts))
                     parts.append(piece)
@@ -1453,8 +1459,10 @@ def type_annex(blocks: list[dict]) -> dict:
                 titles_open.open(_item_of(last), last)
             elif len(segments) == 1 and len(last) <= MAX_HEADING and (opened := _item_of(last)) \
                     and _heads_list(block, i, opened):
-                section, from_note, noted, tabled = last, False, False, False         # a long heading of the list below it
-                titles_open.open(opened, last)
+                # a long heading of the list below it: it heads those rows and leaves the titles around it open
+                if titles_open.row(opened):
+                    section, from_note = titles_open.current(), False
+                titles_open.open(opened, last, title=False)
             # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
             elif lines and len(lines) > 1 and (RE_TITLE_LINE.match(lines[-1].strip())
                                                or RE_TABLE_TITLE.match(lines[-1].strip())):
@@ -1613,18 +1621,20 @@ class _Titles:
 
     def row(self, item: tuple[int, int]) -> bool:
         """A row numbered `item`. True where it ends the title in force: it is the next of the title's own number, or
-        continues a list of an outer level begun before the title."""
+        continues a list of an outer level begun before the title. A group label is over at a row of its level or of
+        an outer one, and its end is not the end of a title."""
         ended = False
         if item[1] == 1:
             for t in self._open:
                 t[3].add(item[0])                   # these rows count from one: they are under the titles
         while self._open and (top := self._open[-1])[0]:
             level, number = top[0]
-            if item[0] in top[3] or not (item == (level, number + 1)
-                                         or item[0] < level and (item[0], item[1] - 1) in top[2]):
+            over = item[0] not in top[3] and (item == (level, number + 1)
+                                              or item[0] < level and (item[0], item[1] - 1) in top[2])
+            if not (over or not top[4] and item[0] <= level):
                 break
             self._open.pop()                        # the list it stands in goes on: it is over
-            ended = True
+            ended = ended or top[4]
         self._list(item)
         return ended
 
@@ -1651,6 +1661,11 @@ def _by_section(part: dict, sections: dict[int, str | None]) -> list[dict]:
 
 
 MAX_HEADING = 250
+
+
+def _heads_annex(section: str | None) -> bool:
+    """The heading of the whole annex ("... (제3조 관련)"): it is over every table in it."""
+    return bool(section) and section.rstrip().endswith("관련)") and _item_of(section) is None
 
 
 def _heads_list(block: dict, i: int, item: tuple[int, int]) -> bool:

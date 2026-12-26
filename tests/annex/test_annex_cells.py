@@ -377,3 +377,19 @@ def test_a_group_label_does_not_end_the_title_above_it():
     titles.open((0, 2), "2. 개별기준")
     titles.open((0, 1), "1. 면허")                                   # counted anew: inside, not after
     assert titles.chain() == ["2. 개별기준", "1. 면허"]
+
+
+def test_the_end_of_a_group_label_is_not_the_end_of_a_title():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((2, 2), "나. 식품가공업")
+    titles.open((3, 1), "1) 위반", title=False)
+    assert not titles.row((3, 2)) and titles.chain() == ["나. 식품가공업"]     # the list goes on: the label is over
+    titles.open((3, 2), "2) 위반", title=False)
+    assert titles.row((2, 3)) and titles.chain() == []                         # and a row of the title's own list ends both
+
+
+def test_the_heading_of_the_annex_is_over_every_table_in_it():
+    from lawlean.annex.tables import _heads_annex
+    assert _heads_annex("측정주기 등(제14조제3항 관련)")
+    assert not _heads_annex("마. 헬리콥터") and not _heads_annex("1. 면허(제3조 관련)") and not _heads_annex(None)
