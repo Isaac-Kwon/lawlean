@@ -16,6 +16,7 @@ HEADER_WORDS = re.compile(r"\d차|위반")
 # a lone first-column cell that opens a section of the annex rather than a group of rows
 SECTION = re.compile(r"^\s*(?:(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고|\(?\s*단위|[■□])")
 ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|^호$")
+RE_SUB_ITEM = re.compile(r"^\s*(?:\d+\)|[가-하]\)|\(\d+\))")
 RE_DIGITS = re.compile(r"\d+")
 RE_LEADING_ZERO = re.compile(r"0\d+")
 BUDGET_ITEMS = ("과목", "관", "항", "세항", "목", "세목")
@@ -177,6 +178,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     if len(idx) < 2:
         return 0
     first = rows[idx[0]]
+    # "1) 40명 이상 | 감차명령 (10대 감차)" under a header is a row of its list, not a new header
+    if header and RE_SUB_ITEM.match(first[0]) and not RE_SUB_ITEM.match(header[0][0]):
+        return 0
     counts = _count_header(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0

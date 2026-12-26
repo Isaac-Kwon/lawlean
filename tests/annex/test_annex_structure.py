@@ -533,3 +533,11 @@ def test_empty_lines_do_not_split_a_row_into_fewer_brackets_than_a_cell_lists():
                  {"1,0": keys, "1,2": ["1명", "2명"]})
     block["places"] = {"1,1": ["", "", "1명"], "1,2": ["", "1명", "2명"]}
     assert tables.unstack(block)[2] == {}
+
+
+def test_a_numbered_sub_item_under_a_header_is_data_not_a_header():
+    block = grid([(0, 0, 1, 1, "위반내용"), (0, 1, 1, 1, "처분내용"), (1, 0, 1, 1, "가. 갑"), (1, 1, 1, 1, "경고"),
+                  (2, 0, 1, 2, "마. 사상자의 수가 다음에 해당하는 경우"), (3, 0, 1, 1, "1) 40명 이상"), (3, 1, 1, 1, "감차 (10대)"),
+                  (4, 0, 1, 1, "2) 30명 이상"), (4, 1, 1, 1, "사업정지 30일")])
+    typed = tables.type_annex([block])
+    assert [v["action"] for v in lookup(typed, ["2) 30명 이상"], ["처분내용"])] == ["사업정지"]
