@@ -32,7 +32,7 @@ A query silent about `reduce` / `aggravate` gets the standard without them, and 
 annex that could still change it. Where the sentence of a replacement is a power ("감경할 수 있다"), `value` is what
 it may be reduced to and `otherwise` what stands if the power is not used. A replacement with no upper bound gives
 "X.." with `open_above`. A ceiling or floor that would not change the answer is listed in
-`open_caps`. A statutory ceiling is taken from `facts.ceiling`, else from the annex_ceilings rows of the annex
+`open_caps`. A floor on an amount binds whether or not it was reduced, unless its sentence speaks of lowering. A statutory ceiling is taken from `facts.ceiling`, else from the annex_ceilings rows of the annex
 (lawlean/annex/ceilings.py; of several maxima only the one the looked-up row's legal basis picks); without either the
 query is refused and the article is named in `needs_ceiling`. Each ceiling used is listed in `ceilings`. Every applied
 record is named in `applied` with its sentence and origin (pattern / model).
@@ -56,6 +56,13 @@ TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리
           "heaviest": r"무거운|둘 이상", "sum_of_several": r"합산|둘 이상", "repeat_window": r"최근\s?\S{0,4}년",
           "rounding": r"끝수|버린|버리|절사", "unit_conversion": r"1개월.{0,10}30일",
           "floor": r"하한|미만으로 (?:할|줄|감경|낮)|낮출 수 없|이상으로 (?:한다|하여야|부과)"}
+# "가중 또는 감경처분하려는 경우": names the case another rule is for; it gives no power to reduce or raise
+RE_OCCASION = re.compile(r"(?:가중|감경)(?: ?(?:또는|이나|ㆍ) ?(?:가중|감경))?(?: ?처분)?(?:을)? ?"
+                         r"(?:하려|하려고 하|하|되)는 (?:경우|때)")
+RE_DAY_CUT = re.compile(r"1일 ?미만[^.]{0,30}?(?:제외|버린|버리|산입하지)")
+# words of a floor sentence that binds only a reduced amount, and an amount of money a sentence states
+RE_LOWERING = re.compile(r"감경|경감|줄[이여인일]|낮추|낮출|낮춘|낮은")
+RE_MONEY_WORDS = re.compile(r"\d[\d,.]*(?: ?[십백천]?[만억])* ?[십백천]?원")
 MOST_CASES = 16             # outcomes of a conditional answer, after those that agree are merged
 MOST_LEAVES = 64            # outcomes computed before merging
 UNKNOWN = "unknown"
@@ -180,6 +187,7 @@ class Rules:
         self.ceilings = ceilings            # {(ref, kind): annex_ceilings row} of the annex; None: not given
         self.basis: list | None = []        # the legal-basis texts of the looked-up rows; None: one shows none
         self.used_ceilings: list[dict] = []
+        self.day_cut = ""           # an unread sentence that drops a fraction of a day from an adjusted period
         self.doubts: list[str] = []         # of the ceilings used
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
         self.rows: list = []                # the item of every looked-up row (None: not shown)
@@ -269,6 +277,12 @@ class Rules:
     def check_read(self, kind: str) -> None:
         for text in self.unread():
             if re.search(TOPICS[kind], text):
+                # a rule that drops a fraction of a day only when a period is reduced or raised is no rule of how
+                # much; the period then has to be whole (`_whole_days`)
+                if kind in ("reduction", "aggravation") and RE_DAY_CUT.search(text) \
+                        and not re.search(TOPICS[kind], RE_OCCASION.sub("", text)):
+                    self.day_cut = text
+                    continue
                 raise Refuse(f"the {kind} rule is only partly read: \"{text[:120]}\"")
 
     def of(self, kind: str) -> list[dict]:
@@ -627,6 +641,51 @@ def _floor(x: tuple, unit: str, before: tuple, rules: Rules) -> tuple:
         rules.use(r)
         x = (max(x[0], low), max(x[1], low))
     return x
+
+
+def _amount_floor(x: tuple, rules: Rules) -> tuple:
+    """The floors an annex states for an amount itself, reduced or not ("과징금 하한은 150만원으로 한다"). A read floor
+    is applied; one that is not read refuses unless every amount its sentence names is at or under the value."""
+    def top(text: str) -> Fraction | None:
+        """The largest amount the sentence names; None if it names none."""
+        got = [values.atom(sq(m)) for m in RE_MONEY_WORDS.findall(text)]
+        if not got:
+            return None
+        return max(number(a["value"]) for a in got if a and a["type"] == "money")
+
+    def about_the_amount(source: str) -> bool:
+        return not RE_LOWERING.search(source)
+    read = []
+    for r in rules.of("floor"):
+        source = r.get("source", "")
+        if not about_the_amount(source):
+            continue
+        value = r["params"].get("value", "")
+        low = _amount(value, "원", rules) if _limit_kind(value) == "money" else None
+        if low is not None and not r.get("unparsed"):
+            read.append(source)
+        open_ = rules.state(r)
+        if open_ is None or x[0] >= (low if low is not None else top(source) or 0):
+            continue
+        if low is None or r.get("unparsed"):
+            raise rules.partial({**r, "unparsed": r.get("unparsed") or "no usable floor"})
+        if open_:
+            raise rules.undecided(r, open_)
+        rules.use(r)
+        x = (max(x[0], low), None if x[1] is None else max(x[1], low))
+    for text in rules.unread():
+        if re.search(TOPICS["floor"], text) and about_the_amount(text) and x[0] < (top(text) or 0) \
+                and not any(sq(text) in sq(s) or sq(s) in sq(text) for s in read):
+            raise Refuse(f"the floor rule is only partly read: \"{text[:120]}\"")
+    return x
+
+
+def _whole_days(x: tuple, unit: str, rules: Rules) -> None:
+    """Where an unread sentence drops fractions of a day, an adjusted period is stated only if it has none."""
+    per = {"일": 1, "개월": 30}.get(unit)
+    if rules.day_cut and not isinstance(x, str) and (per is None or any(
+            v is not None and (v * per).denominator != 1 for v in x)):
+        raise Refuse(f"the rounding rule is only partly read: \"{rules.day_cut[:120]}\"")
 
 
 def _stated(c: dict) -> str:
@@ -1372,6 +1431,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             x, raised = (x[0], x[1] * (1 + f)), True
     if not isinstance(x, str) and not open_above:
         x = _cap(x, unit, raised, facts, rules)
+    if not isinstance(x, str) and unit == "원":
+        x = _amount_floor(x, rules)
+    _whole_days(x, unit, rules)
     if facts.get("round"):
         rules.check_read("rounding")
         step = rules.one("rounding", rules.usable("rounding", lambda r: r["params"].get("mode") == "down"),
