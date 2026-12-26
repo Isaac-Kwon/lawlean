@@ -172,3 +172,10 @@ def test_a_heaviest_keeps_its_own_case():
     got = _made((both + " 더하여 처분한다.", [("heaviest", [both])]))
     rules_forms.trim_conditions("X", got, Counter(), [])
     assert _said(got["rules"][0]) == ["위반행위가 둘 이상인 경우에는"]
+
+
+def test_a_ceiling_on_a_sum_and_a_raise_is_put_on_neither():
+    got = _made(("각 금액의 2분의 1을 더하고, 2분의 1까지 가중할 수 있다.", [("sum_of_several", []), ("aggravation", [])]),
+                ("이 경우 해당 금액을 넘을 수 없다.", [("cap", ["이 경우"])]))
+    rules_forms.resolve_pointers("X", got, Counter(), [])
+    assert got["rules"][2]["applies_to"] is None and got["rules"][2]["conditions"] == []

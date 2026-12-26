@@ -385,7 +385,8 @@ def resolve_pointers(annex: str, got: dict, stats: Counter, log: list[dict]) -> 
             how, carried = "dropped", []
             ahead = before or [x for x in same if x is not r and x["kind"] == "aggravation"]   # "…있으며, 이 경우 …"
             to = None
-            for k in _QUALIFIED:                        # one rule of the kind, or the one read the same way as this
+            both = {"sum_of_several", "aggravation"} <= {x["kind"] for x in ahead}       # a ceiling on both of them
+            for k in () if both else _QUALIFIED:                        # one rule of the kind, or the one read the same way as this
                 found = [x for x in ahead if x["kind"] == k]
                 found = found if len(found) < 2 else [x for x in found if x.get("origin") == r.get("origin")]
                 if len(found) == 1:
