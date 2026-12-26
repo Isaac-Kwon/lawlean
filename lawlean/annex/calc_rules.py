@@ -309,6 +309,16 @@ RE_OWN_KIND = re.compile(r"(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준
                          r"(?:경우|때)(?:에는|에)?")
 RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 )?(?P<kinds>[가-힣]*? ?정지"
                            r"(?:(?: ?[ㆍ,] ?| 또는 )[가-힣]*?정지)*)(?:의|인) ?(?:경우|때)(?:에는|에)?")
+# "영업정지처분의 경우에는", "등록취소의 경우": an item under a lead sentence, one per kind of sanction
+_KIND = r"[가-힣]*?(?:정지|취소|말소|폐쇄)(?:처분)?"
+RE_KIND_ITEM = re.compile(rf"(?P<kinds>{_KIND}(?:(?: ?[ㆍ,] ?| 및 | 또는 )(?:[가-힣]+ )?{_KIND})*)(?:의|인) ?(?:경우|때)(?:에는|에)?")
+RE_ITEMS_LEAD = re.compile(r"다음(?: 각 목)?의 (?:기준|구분)에 따")
+# "…경미하거나 … 특별한 사유가 있다고 인정되는 경우에는 그 처분기준을 다음의 구분에 따라 감경할 수 있다"
+RE_GROUND_LEAD = re.compile(r"(?:경미|특별한 사유|고의성이 없)[^.]*?인정(?:되|될)[^.]*?다음의 (?:기준|구분)에 따라 "
+                            r"(?:그 처분을 )?(?:감경|경감|낮출)[^.]{0,6}수 있다")
+# the lead of the items of several violations, and the one that speaks only of standards that differ
+RE_SEVERAL_LEAD = re.compile(r"둘 이상.{0,80}?(?:경우|때)(?:에는|에)? ?다음(?: 각 목)?의 (?:기준|구분)에 따(?:라|른)")
+RE_DIFFER_LEAD = re.compile(r"처분 ?기준이 (?:서로 )?다른 (?:경우|때)")
 # a heading of the table that says under which item of the Act its rows come
 RE_HEADING_ITEM = re.compile(r"(?P<at>법 제\d+조(?:의\d+)?(?:제\d+항)?제\d+호(?:의\d+)?)에 해당하는 경우")
 # a column that names the provision of each row under another header than 근거
@@ -486,6 +496,7 @@ class Rules:
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
+        words = re.sub(r"\s*(?:의)?\s*위반 ?행위(?:(?:는|은)? ?제외(?:한다)?)?\.?$", "", words)      # "제2호파목의 위반행위는 제외한다"
         named = item_paths(re.sub(r"\s*(?:에 ?해당(?:하는|되는))?\s*(?:의)?\s*(?:경우|때)(?:에는|에)?(?:는 제외한다\.?)?$", "", words))
         if named is None or not self.rows:
             return None
@@ -618,6 +629,11 @@ class Rules:
                 if kind in ADJUSTING and self.excluded_by_query(text):
                     self.left_unread(text)
                     continue
+                if kind in ADJUSTING and any(
+                        " ".join(x["text"].split()) == " ".join(text.split())
+                        and self._read_by_items(list(x.get("path") or []), text, "")
+                        for x in (self.record or {}).get("segments", [])):
+                    continue
                 # a rule that drops a fraction of a day only when a period is reduced or raised is no rule of how
                 # much; the period then has to be whole (`_whole_days`)
                 if kind in ("reduction", "aggravation") and RE_DAY_CUT.search(text) \
@@ -719,6 +735,9 @@ class Rules:
         if (m := RE_OWN_KIND.fullmatch(text)) and self.actions \
                 and all(len(a) == 1 and sq(a[0]) == sq(m["kind"]) for a in self.actions):
             return True
+        if (m := RE_KIND_ITEM.fullmatch(text)) and self._under_lead(r, RE_ITEMS_LEAD) \
+                and (got := self._of_kind(m["kinds"])) is not None:
+            return got
         if RE_NOTWITHSTANDING.fullmatch(text) and not exception:
             return True
         if (got := self._cited(text)) is not None:
@@ -750,6 +769,52 @@ class Rules:
         if RE_FRACTIONAL.fullmatch(text) and f.get("round"):
             return True
         return None
+
+    def _of_kind(self, kinds: str) -> bool | None:
+        """Is the looked-up sanction of one of the kinds an item is for? True where every cell states one of them by its
+        word, False where every cell states a sanction of another family (a suspension, a cancellation), else None."""
+        named = [sq(x).removesuffix("처분") for x in re.split(r"[ㆍ,]| 및 | 또는 ", kinds)]
+        words = [sq(a[0]) for a in self.actions if len(a) == 1 and a[0]]
+        if not words or len(words) != len(self.actions):
+            return None
+
+        def family(word: str) -> str:
+            return "정지" if word.endswith("정지") else "취소" if re.search(r"(?:취소|말소|폐쇄)$", word) else ""
+        if all(w in named for w in words):
+            return True
+        if all(family(w) and family(w) not in {family(n) for n in named} for w in words):
+            return False
+        return None
+
+    def _lead(self, r: dict) -> str:
+        """The condition of the lead sentence over the item of a record: "differ" (several violations whose standards
+        differ), "several", or "" where there is no such lead."""
+        said = self._under_lead(r, RE_SEVERAL_LEAD)
+        return "" if not said else "differ" if RE_DIFFER_LEAD.search(said) else "several"
+
+    def _under_lead(self, r: dict, pattern: re.Pattern) -> str:
+        """The sentence of the pattern over the item of a record, "" where there is none."""
+        path = list(r.get("path") or [])
+        for seg in (self.record or {}).get("segments", []):
+            at = list(seg.get("path") or [])
+            if at and len(at) < len(path) and path[:len(at)] == at and pattern.search(seg.get("text", "")):
+                return seg["text"]
+        return ""
+
+    def _read_by_items(self, path: list, text: str, scope: str) -> bool:
+        """A lead sentence of a reduction on a ground the query asserts, whose items, one per kind of sanction, are all
+        read: what it says is what they say. A lead that names other items of the table than all of them is not."""
+        if self.facts.get("reduce") is not True or not path or not RE_GROUND_LEAD.search(text) \
+                or re.sub(r"\s|제2호의|개별기준", "", scope or "") or re.search(r"제외|[가-하]목", text):
+            return False
+        under = [x for x in (self.record or {}).get("rules", [])
+                 if len(x.get("path") or []) > len(path) and x["path"][:len(path)] == path]
+        items = [s for s in (self.record or {}).get("segments", [])
+                 if len(s.get("path") or []) > len(path) and s["path"][:len(path)] == path]
+        return bool(under) and all(s.get("status") == "full" for s in items) and all(
+            x["kind"] in ("reduction", "replacement") and not x.get("unparsed")
+            and any(RE_KIND_ITEM.fullmatch(" ".join(c.get("text", "").split()).rstrip(" .,"))
+                    for c in x.get("conditions") or []) for x in under)
 
     def _cancels(self, named: str) -> bool:
         """Do the looked-up cells state the cancellation a condition names? The condition may word it more fully
@@ -828,6 +893,10 @@ class Rules:
             self.left_unread(source)
             return None
         standards = r["params"].get("standards")
+        if lead := self._lead(r):                # an item applies only under the condition of its lead sentence
+            if not self.facts.get("combine"):
+                return None
+            standards = standards or ("differ" if lead == "differ" else None)
         # "이 경우 각각의 처분기준이 모두 …" refers back to the sentence before it: the case of the standards that differ
         if not standards and r["kind"] != "heaviest" and source.startswith("이 경우") and RE_DEPENDENT.search(source) \
                 and any(x["params"].get("standards") == "differ" for x in self.of("heaviest")):
@@ -983,6 +1052,9 @@ class Rules:
                 continue
             if kind == "repeat_window" and RE_DATE_BASIS.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
                 r = {**r, "unparsed": ""}
+            if r.get("unparsed") and self._read_by_items(list(r.get("path") or []), r.get("source", ""),
+                                                         r.get("scope") or ""):
+                continue
             if r.get("unparsed"):
                 why = self.partial(r)
                 if open_:

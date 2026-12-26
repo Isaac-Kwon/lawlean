@@ -1013,6 +1013,16 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - A sentence that names a share ("2분의 1", "100분의 50") which no rule read from it holds refuses an answer that
   applies another rule of that sentence, whatever its wording.
 
+**Items named or chosen by the looked-up row.** An exception that names an item of the annex ("제2호파목의 위반행위는
+제외한다") is decided by the item of the looked-up row, as an item-limited rule is; where that item is not known it
+stays open. Under a lead sentence that says "다음의 구분에 따라", an item for one kind of sanction ("영업정지처분의
+경우", "등록취소의 경우") is chosen by the word of the row's sanction: applied where every cell states one of the
+kinds, left out where every cell states a sanction of another family, open otherwise. Such a lead on a mild or special
+ground, itself not read, is read by its items only where `facts.reduce` is true, every item under it is read in full
+and the lead names no items of the table. An item under a lead about several violations applies only where they are
+combined, and under "각각의 처분기준이 다른 경우" only where the standards differ. A value read from an amount printed
+once for numbered rows (`joined_by: printed_once`) says so in a doubt.
+
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
