@@ -486,8 +486,8 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             rec["sets_aside"] = m[0]
     refused += [{"check": "derogation", "kind": "reference", "detail": d} for d in aside]
     reasons: list[tuple[str, str]] = []
-    if records and (lost := _lost_share(text, records)):
-        reasons.append(("share", lost))
+    if records and _lost_share(text, records):
+        reasons.append(("share", text))     # the sentence stands as unread; the check name says why
     if left:
         reasons.append(("left", left))
     if records or refused:
