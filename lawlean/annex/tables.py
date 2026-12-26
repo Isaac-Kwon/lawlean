@@ -561,8 +561,21 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     return n if n < width and not held and not grouped and not runs_on else 1
 
 
-RE_WON_PER = re.compile(r"[(（]\s?원\s?/\s?(일)\s?[)）]")          # "기준금액 (원/일)"
+# "기준금액 (원/일)", "기준가격 (원/톤)": the money and what it is the price of
+RE_WON_PER = re.compile(r"[(（]\s?((?:천|만|십만|백만|천만|억)?원)\s?/\s?([^)）/]{1,12}?)\s?[)）]")
 RE_AMOUNT_HEAD = re.compile("금액|과징금|과태료|수수료|부담금")
+
+
+def _priced(v: dict, col_head: str, labels: list[str]) -> dict | None:
+    """A bare number as money per unit, where the column header or the row's labels name exactly one "(원/…)"."""
+    found = {(m[1], m[2], m[0], source) for source, text in (("header", col_head), ("row", " ".join(labels)))
+             for m in RE_WON_PER.finditer(text)}
+    if len({f[:2] for f in found}) != 1:
+        return None
+    unit, per, words, source = sorted(found)[0]
+    scale = values.MONEY_SCALE[unit]
+    return {"type": "money", "value": values.fmt(Fraction(v["value"]) * scale), "unit": "원", "scale": scale,
+            "per": per, "unit_from": {"source": source, "text": words}}
 
 
 def _amounts_first(tbl: dict, body: list[int], col_head: list[str], caption: tuple[str, str] | None = None) -> int:
@@ -915,6 +928,73 @@ def _one_amount(tbl: dict, cells: list[dict], col_head: list[str], head: list[li
             cell["one_amount_for_all_counts"] = True
 
 
+# a column that says what one fee is charged for ("기준: 5수", "단위: 1점", "중량: 20㎏")
+RE_BASIS_HEAD = re.compile(r"(?:단\s?위|기\s?준|수\s?량|중\s?량)$")
+RE_BASIS = re.compile(r"^\d[\d,]*\s?[가-힣A-Za-z㎏㎖ℓ㎡㎥]{1,4}당?(?:\s?/\s?\d*\s?[가-힣]{1,4})?$")
+# words of a cell that is no name of a column: a sanction, a formula, a mark
+RE_NOT_A_NAME = re.compile(r"정지|취소|경고|명령|폐쇄|파면|해임|강등|정직|감봉|견책|면제|해당|없음|삭제|[○×△=+:：⟦]|\d\s?(?:천|만|십만|백만|천만|억)?원")
+MAX_NAME = 60
+FIGURES = ("number", "money", "percent")
+
+
+def _column_name(rows: list[list[str]], k: int, j: int, columns: list[int]) -> str | None:
+    """The name row k gives column j, where row k is a header inside the table: it has a label of its own at the left,
+    words and no value over every value column, not all alike, and the row below it holds figures there."""
+    def name(x: str) -> str | None:
+        x = " ".join(x.split())
+        if not 2 <= len(x) <= MAX_NAME or not re.match(r"[가-힣A-Za-z]", x) or RE_NOT_A_NAME.search(x) or _given(x):
+            return None
+        return x
+
+    def figure(x: str) -> bool:
+        return bool(got := values.parse(x)) and got["type"] in FIGURES
+    row = rows[k]
+    if k + 1 >= len(rows) or any(_given(c) for c in row if c) or not any(c.strip() for c in row[:columns[0]]) \
+            or not all(figure(rows[k + 1][c]) for c in columns):
+        return None
+    names = [name(row[c]) for c in columns]
+    return name(row[j]) if all(names) and len(set(names)) >= 2 else None
+
+
+def _restore_context(part: dict, block: dict) -> None:
+    """What a value cell lost of its place is read again from the table. A cell of a table with several value columns
+    that nothing names gets "context_missing": ["column"]. Row and column numbers are those of `block`."""
+    rows = block["rows"]
+    typed = [c for c in part["cells"] if c["role"] == "value" and c.get("value")]
+    if not typed:
+        return
+    columns = sorted({c["c"] for c in typed})
+    basis: dict[int, list[dict]] = {}
+    for c in part["cells"]:
+        if c["role"] != "header" and c.get("columns") and RE_BASIS_HEAD.search(c["columns"][-1].strip()) \
+                and RE_BASIS.match(" ".join(c["literal"].split())):
+            basis.setdefault(c["r"], []).append(c)
+    first = part["rows"][0]
+    body = [k for k in range(first, part["rows"][1] + 1) if k not in part["header_rows"]]
+    names: dict[tuple[int, int], str] = {}
+    for j in columns:
+        current = None
+        for k in body:
+            current = _column_name(rows, k, j, columns) or current
+            if current:
+                names[k, j] = current
+    for c in typed:
+        v = c["value"]
+        given = [b for b in basis.get(c["r"], []) if b["c"] < c["c"]]
+        if v["type"] == "money" and not v.get("per") and given:
+            c["value"] = dict(v, per=" ".join(" ".join(b["literal"].split()) for b in sorted(given, key=lambda b: b["c"])))
+        if not any(x.strip() for x in c.get("row_key") or []):
+            left = [x for x in _distinct(rows[c["r"]][:c["c"]]) if re.search(r"\w", x) and x != c["literal"]
+                    and not ((got := values.parse(x)) and got["type"] not in ("range",))]
+            if left:
+                c["row_key"], c["row_key_from"] = left, "cells_to_the_left"
+        name = names.get((c["r"], c["c"]))
+        if name and name not in c.get("columns", []):
+            c["columns"], c["column_from"] = [*[x for x in c.get("columns", []) if x], name], "row_inside_table"
+        if len(columns) > 1 and not any(x.strip() for x in c.get("columns") or []):
+            c["context_missing"] = ["column"]
+
+
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
               standalone: bool = False, layout: dict | None = None, carry: dict[int, str] | None = None,
               earlier: list | None = None) -> dict:
@@ -1024,9 +1104,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                             source = "caption_uniform"                  # weaker evidence than "caption"
                         else:
                             unit = None
-                if v and v["type"] == "number" and role == "value" and (per := RE_WON_PER.search(col_head[j])):
-                    v = {"type": "money", "value": v["value"], "unit": "원", "scale": 1, "per": per[1],
-                         "unit_from": {"source": "header", "text": per[0]}}
+                if v and v["type"] == "number" and role == "value" and (got := _priced(v, col_head[j], cell["row_key"])):
+                    v = got
                 if v and role != "header" and unit:
                     if v["type"] == "number":
                         got = values.apply_unit(v, unit[0], col_head[j])
@@ -1279,6 +1358,8 @@ def type_annex(blocks: list[dict]) -> dict:
         if title:
             carried, header, layout = [], [], None      # another table of its own: nothing is taken over
         from_note = False                          # the section is the last line of a long note
+        titles_open = _Titles()                     # the titles the rows now stand under
+        at_row: dict[int, str | None] = {}          # row -> its section, where it is not the run's
 
         def flush(cut: bool = False) -> None:
             nonlocal run, header, mode, layout
@@ -1305,10 +1386,13 @@ def type_annex(blocks: list[dict]) -> dict:
                     header, layout = part["header"], got
                     if header and got and not part.get("header_inherited"):
                         earlier.append((header, got))
-                _to_source(part, block, origin, stacked, source, block.get("moved"))
-                part.update(block=b, part=len(parts),
-                            section=" ".join(x for x in (title, section) if x) or None)
-                parts.append(part)
+                part["section"] = None
+                _restore_context(part, block)
+                sections = {i: " ".join(x for x in (title, at_row.get(i, section)) if x) or None for i in run}
+                for piece in _by_section(part, sections):
+                    _to_source(piece, block, origin, stacked, source, block.get("moved"))
+                    piece.update(block=b, part=len(parts))
+                    parts.append(piece)
             run = []
 
         for i, spanning in _rows(block):
@@ -1318,6 +1402,13 @@ def type_annex(blocks: list[dict]) -> dict:
                 if run and _header_again(block, run, header, i):
                     flush()
                 run.append(i)
+                if block["anchor"][i][0] and (item := _item_of(block["rows"][i][0])) and titles_open.row(item):
+                    for k in run[:-1]:
+                        at_row.setdefault(k, section)
+                    if not any(x.strip() for x in block["rows"][i][1:]):    # the row is the next title itself
+                        titles_open.open(item, " ".join(block["rows"][i][0].split()))
+                    section = titles_open.current()
+                at_row[i] = section
                 continue
             if _spacer_in_header(spanning, block, run):
                 continue
@@ -1333,12 +1424,15 @@ def type_annex(blocks: list[dict]) -> dict:
             last = " ".join(segments[-1].split())
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■"):
                 section, from_note = last, False
+                titles_open.open(_item_of(last), last)
             # a long note that ends on the title of the table below it: "... 다음 각 목과 같다. / 가. 돼지"
             elif lines and len(lines) > 1 and (RE_TITLE_LINE.match(lines[-1].strip())
                                                or RE_TABLE_TITLE.match(lines[-1].strip())):
                 section, from_note = lines[-1].strip(), True
+                titles_open.open(None, section)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
+                titles_open = _Titles()
         flush()
         unit = None
         carried = header
@@ -1442,6 +1536,75 @@ def _head_alone(row: list[str]) -> bool:
     cells = _distinct(row)
     return len(cells) >= 2 and all(row) and not any(_typed(c) or len(c) > MAX_HEAD_CELL or RE_NOTE.match(c)
                                                    for c in cells)
+
+
+def _item_of(label: str) -> tuple[int, int] | None:
+    """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2)."""
+    s = label.strip()
+    level = _level(s)
+    if level is None:
+        return None
+    mark = re.match(r"\(?(\d+|[가-힣])", s)[1]
+    return level, int(mark) if mark.isdigit() else _LETTER[1:-1].find(mark) + 1
+
+
+class _Titles:
+    """The section titles the rows of a table stand under, outermost first. A title with a number is an item of a list:
+    it is over when the list goes on in the rows below it, and the title above it is in force again."""
+
+    def __init__(self) -> None:
+        self._open: list[tuple] = []                # (item, words, items listed before it, levels counted anew under it)
+        self._listed: set[tuple[int, int]] = set()
+
+    def current(self) -> str | None:
+        return self._open[-1][1] if self._open else None
+
+    def _list(self, item: tuple[int, int]) -> None:
+        self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
+
+    def open(self, item: tuple[int, int] | None, words: str) -> None:
+        if item is None:
+            self._open = [(None, words, frozenset(), set())]        # no number says what it stands under
+            return
+        self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0]]
+        self._open.append((item, words, frozenset(self._listed), set()))
+        self._list(item)
+
+    def row(self, item: tuple[int, int]) -> bool:
+        """A row numbered `item`. True where it ends the title in force: it is the next of the title's own number, or
+        continues a list of an outer level begun before the title."""
+        ended = False
+        if self._open and (title := self._open[-1])[0]:
+            level, number = title[0]
+            if item[1] == 1:
+                title[3].add(item[0])               # these rows count from one: they are under the title
+            elif item[0] not in title[3] and (item == (level, number + 1)
+                                              or item[0] < level and (item[0], item[1] - 1) in title[2]):
+                self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0]]
+                ended = True
+        self._list(item)
+        return ended
+
+
+def _by_section(part: dict, sections: dict[int, str | None]) -> list[dict]:
+    """The part cut where the section of its rows changes; each piece keeps the header cells."""
+    head = [c for c in part["cells"] if c["role"] == "header"]
+    groups: list[tuple[str | None, list[dict]]] = []
+    for c in part["cells"]:
+        if c["role"] != "header":
+            s = sections[c["r"]]
+            if not groups or groups[-1][0] != s:
+                groups.append((s, []))
+            groups[-1][1].append(c)
+    if len({s for s, _ in groups}) < 2:
+        return [dict(part, section=groups[0][0] if groups else part["section"])]
+    out = []
+    for n, (s, cells) in enumerate(groups):
+        span = [part["rows"][0] if n == 0 else cells[0]["r"],
+                part["rows"][1] if n == len(groups) - 1 else max(c["r"] for c in cells)]
+        out.append(dict(part, section=s, rows=span, cells=[dict(c) for c in head] + cells,
+                        header_rows=list(part["header_rows"])))
+    return out
 
 
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:
