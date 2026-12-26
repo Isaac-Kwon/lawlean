@@ -1241,7 +1241,7 @@ def _heavier(m):
 def _lighter_for_named(m):
     out = [_rec("replacement", "may", mode="replace", **{"from": m["from"], "to": m["to"]})]
     if m["v"]:
-        out.append(_rec("cap", "may_not", conditions=_quoted(m["when"]), object="period", value=m["v"],
+        out.append(_rec("cap", conditions=_quoted(m["when"]), object="period", value=m["v"],
                         limit={"kind": "fixed", "value": m["v"]}))
     return out
 
