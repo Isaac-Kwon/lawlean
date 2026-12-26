@@ -169,9 +169,41 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
 - **Header inside the table.** A row with a label of its own, words over every value column and figures in the row
   below adds its names to `columns`, marked `column_from: row_inside_table`. Rows of sanctions, ranges or long prose
   are not read this way.
-- A value cell that nothing names among several value columns has `context_missing: ["column"]`. An empty row key, a
+- **A title past a note.** A header with new columns after a note starts a table of its own. The title above the note
+  is kept there and each value cell carries `section_unsure: true`: the source does not show whether that title still
+  holds. It is dropped where the source shows a new table with a title of its own (a sentence, a numbered line that
+  names a basis, a rate or a method, or a numbering of another style than the note's).
+- **Strips.** A table written as alternating rows of names and rows of values (an even number of at least four rows)
+  names each value from the row of names above it and has no row key.
+- **Header levels and counts.** A first row that counts (10, 9, 8 … under an empty label) is a header. A second header
+  row under a label merged from the top is not read as data. A proviso "(다만, …)" is not part of a column name.
+- **Words as values.** In a column of dispositions, a short phrase without figures or provisos that names a measure
+  (경고, 정지, 취소, 폐쇄, 금지, …) is typed `action` with the words as its value; "N퍼센트 미지급" is a rate. Words
+  that look like two cells run together stay untyped. A price per area written out ("제곱미터당 4,000", and the
+  ditto under it) is money with `per`. Amounts listed beside numbered conditions ("1. 승용차 2. 이륜차") are a
+  `by_case` value. In a numbered list with a column of names (품명, 명칭), the name is added to the row key.
+- A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
   "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
   `doubts`.
+
+**What the key does not hold** (`lawlean/annex/context.py`). Fields beside `row_key` and `columns`, which keep their
+meaning; a reader that uses a value alone should take these too.
+
+| Field | What it holds |
+|---|---|
+| `under` | titles and group labels above the row, outermost first, that neither `section` nor the row key holds |
+| `row_key_of` | beside `row_key`: what a key that is only a number or a bracket counts, from the header over its column |
+| `row_bracket` | brackets of its row that are not in the row key: those left of the value, both ends of a scale written in two columns, and a single one right of a value keyed by a number; in a table in halves, its own half's |
+| `column_from: row_above` | the column name was taken from a header that counts (1, 2, 3; 1급, 2급) or cuts one scale |
+| `section_unsure` | the `section` may not reach the cell: a note stands between them (see above) |
+| `context_missing` | `section`, `row_key_of`: the direction whose words the key holds none of |
+| `context_hint` | `column`, `row_key`: the same, for the two kinds that are often raised on a cell that lost nothing |
+
+Both fields are set by a second reading of the source, apart from the typing: the words above the value in its column
+(header-like rows of its table), the words left of it in its row, and whether a numbered title stands over it while
+the part has no section. They are lists of places to look, not of errors. Share of flagged cells that had lost
+nothing, one cell per annex, on annexes the rules were not adjusted on: `section` 0 of 8, `row_key_of` 0 of 5,
+`column` 14 of 28, `row_key` 15 of 28. A reader may refuse on `context_missing`; `context_hint` is only information.
 
 **Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
 hold what a row gives), so that they do not move the line between the keys and the values of a table.

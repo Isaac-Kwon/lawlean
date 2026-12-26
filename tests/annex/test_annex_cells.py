@@ -343,3 +343,88 @@ def test_a_fee_keeps_what_it_is_charged_for_and_a_price_its_unit():
     assert _priced(v, "금액(원/일)", ["(원/톤)"]) is None                # two prices named: neither is taken
     fees = _cells(_grid(["검사 종목", "단위", "수수료"], ["혈액", "1점당", "500원"]))
     assert [c["value"]["per"] for c in fees if (c.get("value") or {}).get("type") == "money"] == ["1점당"]
+
+
+def test_a_header_that_counts_names_the_columns_under_it():
+    from lawlean.annex.context import header_row
+    assert header_row(["공제대상 가족수", "1", "2", "3"]) == {1: "1", 2: "2", 3: "3"}
+    assert header_row(["W(톤)", "2 이하", "3", "4"])[1] == "2 이하"
+    assert header_row(["일반직", "7", "3", "1"]) == {}              # figures of a row, not a count
+    assert header_row(["14", "13", "12", "11"]) == {}                # no words at the left
+
+
+def test_what_stands_around_a_value_and_is_not_in_its_key_is_said():
+    from lawlean.annex.context import check
+    block = {"rows": [["구분", "검사 방법"], ["소 음", "5"]]}
+    part = {"header_rows": [], "section": None,
+            "cells": [{"role": "value", "r": 1, "c": 1, "literal": "5", "value": {"type": "number"},
+                       "row_key": [], "columns": []}]}
+    check(part, block, lambda text: text.isdigit())
+    assert part["cells"][0]["context_hint"] == ["column", "row_key"] and "context_missing" not in part["cells"][0]
+
+
+def test_a_bracket_key_is_named_and_a_bracket_beside_the_value_is_kept():
+    from lawlean.annex.context import bare_range
+    assert bare_range("70,000 초과 ～ 80,000 이하") and not bare_range("50,000톤 초과")
+
+
+def test_a_group_label_does_not_end_the_title_above_it():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((0, 3), "3. 식품접객업")
+    titles.open((0, 9), "9. 영업 제한", title=False)
+    assert titles.current() == "3. 식품접객업" and titles.chain() == ["3. 식품접객업", "9. 영업 제한"]
+    titles.open((0, 2), "2. 개별기준")
+    titles.open((0, 1), "1. 면허")                                   # counted anew: inside, not after
+    assert titles.chain() == ["2. 개별기준", "1. 면허"]
+
+
+def test_the_end_of_a_group_label_is_not_the_end_of_a_title():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((2, 2), "나. 식품가공업")
+    titles.open((3, 1), "1) 위반", title=False)
+    assert not titles.row((3, 2)) and titles.chain() == ["나. 식품가공업"]     # the list goes on: the label is over
+    titles.open((3, 2), "2) 위반", title=False)
+    assert titles.row((2, 3)) and titles.chain() == []                         # and a row of the title's own list ends both
+
+
+def test_the_heading_of_the_annex_is_over_every_table_in_it():
+    from lawlean.annex.tables import _heads_annex
+    assert _heads_annex("측정주기 등(제14조제3항 관련)")
+    assert not _heads_annex("마. 헬리콥터") and not _heads_annex("1. 면허(제3조 관련)") and not _heads_annex(None)
+
+
+def test_a_title_is_let_go_after_a_note_only_where_a_new_one_shows():
+    from lawlean.annex.tables import _new_table
+    title = "마. 헬리콥터"
+    assert _new_table(["비고:", "1) 구명동의는 표시등이 붙은 것이어야 한다.",
+                       "나. 객실에는 다음 표의 소화기를 갖춰 두어야 한다."], ["승객 좌석 수"], title)
+    assert _new_table(["비고 1. 1시간 평균치는 넘지 않아야 한다."], ["2. 소음"], title)
+    assert _new_table(["비고 : 적용하지 아니한다. 3. 통신장(전파통신급에 한함)"], ["선박의 크기"], title)
+    assert not _new_table(["비고 1. 휘발유 자동차는 전기자동차를 포함한다.", "2. 출고비율은 다음 해에 더한다."],
+                          ["적용기간"], title)
+
+
+def test_a_table_written_as_strips_names_every_value_from_its_own_row_of_names():
+    from lawlean.annex.tables import type_annex
+    rows = [["납 (Pb)", "비소 (As)", "구리 (Cu)", "아연 (Zn)"], ["5 이하", "0.05 이하", "0.75 이하", "2 이하"],
+            ["리튬 (Li)", "망간 (Mn)", "수은 (Hg)", "니켈 (Ni)"], ["2.5 이하", "0.2 이하", "0.001 이하", "3 이하"]]
+    block = {"t": "table", "rows": rows, "anchor": [[True] * 4 for _ in rows]}
+    got = [(c["columns"], c["literal"]) for p in type_annex([block])["tables"] for c in p["cells"] if c["role"] == "value"]
+    assert (["리튬 (Li)"], "2.5 이하") in got and (["납 (Pb)"], "5 이하") in got and len(got) == 8
+
+
+def test_a_disposition_in_its_column_is_kept_as_its_words():
+    from lawlean.annex.tables import _measure_words
+    assert _measure_words("준공검사 이행명령", "처분기준 1차 처분") == {"type": "action", "value": "준공검사 이행명령"}
+    assert _measure_words("직접지불금 50퍼센트 미지급", "지급제한 기준")["value"] == "50"
+    assert _measure_words("취소", "처분기준") is None and _measure_words("영업소 폐쇄 시정명령", "처분기준") is None
+    assert _measure_words("준공검사 이행명령", "위반행위") is None and _measure_words("다만 경고", "처분기준") is None
+
+
+def test_values_listed_beside_numbered_conditions_are_paired_by_their_number():
+    from lawlean.annex.tables import _by_items
+    got = _by_items("- 5만원 - 3만원", ["진입한 경우 1. 승용차인 경우 2. 이륜차인 경우)"])
+    assert [(c["case"], c["result"]["value"]) for c in got["cases"]] == [("승용차인 경우", "50000"), ("이륜차인 경우", "30000")]
+    assert _by_items("- 5만원 - 3만원", ["진입한 경우"]) is None
