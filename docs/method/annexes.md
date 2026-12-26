@@ -793,6 +793,24 @@ of the two is chosen ("또는") or both apply ("및"). A rate per unit whose row
 20원" in "100GB 이상 ～ 1TB 미만") does not say whether it is charged on the whole quantity or on the part above the
 floor: the rate itself is stated, a `compute` that uses it is refused.
 
+#### Rules of a numbered violation, of each part, and of shares
+
+- `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
+  before it is looked up (the offence number is that of `facts.offence`, else of the "N차" word) and multiplied. It is
+  not applied where that standard is not a suspension the sentence names. Another replacement of the same cancellation
+  that may apply leaves the answer open (`holds` / `not_holds` settle it) or refuses.
+- `step_sanction` releases its sentence where the case cannot be the violation it names. At that violation it gives the
+  sanction, or looks up the standard it sends to (`use_step`, times `times`); the earlier violations of
+  `facts.offence` have to lie within its years.
+- A share of "each standard" is computed both with and without the heaviest one among them; where the two differ the
+  answer is conditional on which is meant.
+- A ceiling of each part never cuts a sum. An amount above it that the computation does not itself limit by quoting it
+  is refused.
+- How violations are counted (by field, once a day, found later, disposed of together) is named in `open_grounds` of a
+  case with earlier violations; the query gives the earlier ones as they count.
+- A sentence that names a share ("2분의 1", "100분의 50") which no rule read from it holds refuses an answer that
+  applies another rule of that sentence, whatever its wording.
+
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
