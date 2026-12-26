@@ -7632,7 +7632,7 @@
      "positional": false,
      "provider": "runs",
      "provider_args": {
-      "artifact": "annex_ceilings,annex_rules,annex_tables"
+      "artifact": "annex_ceilings,annex_rules,annex_tables,annex_text"
      },
      "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
      "required": false,

@@ -15,7 +15,7 @@ from lawlean.official_net.common import Board, Cache, MissingData, Result
 from lawlean.platform import atomicio
 
 from . import calc, calc_rules
-from .build import TABLES_FILE, locate_input, read_records, unused
+from .build import TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 from .ceilings_run import CEILINGS_FILE
 from .rules_run import RULES_FILE
 
@@ -57,16 +57,17 @@ def ceiling_rows(path: Path, wanted: set) -> dict:
 
 
 def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rules_given: bool,
-                ceilings: dict | None = None) -> dict:
+                ceilings: dict | None = None, text: dict | None = None) -> dict:
     """`calc_rules.answer`; a query or a record of an unexpected shape refuses that query and not the run."""
     try:
-        return calc_rules.answer(query, record, rule_record, rules_given, ceilings)
+        return calc_rules.answer(query, record, rule_record, rules_given, ceilings, text)
     except Exception as e:      # noqa: BLE001
         return {"id": query.get("id"), "annex": query.get("annex"), "status": "refused", "value": None, "unit": None,
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
                 "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
-                "ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False}
+                "ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
+                "formula_from_text": False}
 
 
 def _said(got: dict) -> str | None:
@@ -80,7 +81,8 @@ def _said(got: dict) -> str | None:
 def _shown(got: dict) -> str | None:
     """The answer in one cell of the table: a conditional one lists its outcomes."""
     if got["status"] != "conditional":
-        return f"{_said(got)} (unadjusted standard)" if got.get("unadjusted") else _said(got)
+        value = f"{_said(got)} (formula taken from the text)" if got.get("formula_from_text") else _said(got)
+        return f"{value} (unadjusted standard)" if got.get("unadjusted") else value
     return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
                       + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"])
 
@@ -124,6 +126,12 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
         if not optional:
             ceiling_path = locate_input(a, CEILINGS_FILE, a.ceilings)
             a.extra_inputs.append(Path(ceiling_path).as_posix())
+    text_path = None
+    if a.text:
+        optional = Path(a.text) == Path(a.units) and not (Path(a.text) / TEXT_FILE).is_file()
+        if not optional:
+            text_path = locate_input(a, TEXT_FILE, a.text)
+            a.extra_inputs.append(Path(text_path).as_posix())
     queries = read_queries(a.queries) if a.queries else None
     if queries is not None:
         a.extra_inputs.append(Path(a.queries).as_posix())
@@ -150,13 +158,14 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
         given = rule_path is not None
         rule_records = records_of(rule_path, wanted) if given else {}
         looked = ceiling_rows(ceiling_path, wanted) if ceiling_path else None
+        texts = records_of(text_path, wanted) if text_path else {}
         board.step("queries", len(queries))
         for i, q in enumerate(queries):
             r = tables.get(q["annex"])
             if r is not None and not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
                 continue
             got = safe_answer(q, r, rule_records.get(q["annex"]), given,
-                              None if looked is None else looked.get(q["annex"], {}))
+                              None if looked is None else looked.get(q["annex"], {}), texts.get(q["annex"]))
             got["law"], got["title"] = (r or {}).get("law"), (r or {}).get("title")
             answers.append(got)
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
@@ -182,4 +191,5 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
           "partly read, refuses the query and is named.",
           "An answer that involves discretion is marked review_candidate. Answers are review candidates, not decisions."],
          {"inputs": a.extra_inputs, "general_rules": "given" if rule_path else "not given",
-          "ceilings": "given" if ceiling_path else "not given"}, scope=scope)
+          "ceilings": "given" if ceiling_path else "not given",
+          "annex_text": "given" if text_path else "not given"}, scope=scope)

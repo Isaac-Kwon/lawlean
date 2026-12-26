@@ -43,11 +43,12 @@ query and is named. Where discretion is involved the answer is a review candidat
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import values
+from . import calc_expr, values
 from .calc import Refuse, evaluate, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -71,8 +72,8 @@ _END = r"(?:\s*(?:경우|때)(?:에는|에도|에)?)"
 RE_ANNOUNCED = re.compile(r"(?:위반행위(?:자)?(?:가|의 행위가)? )?다음(?: 각 [목호])?의 어느 하나에 해당(?:하는|되는)" + _END)
 RE_SEVERAL = re.compile(r"(?:위반행위가 )?둘 이상(?:인|일)" + _END + r"|(?:위반행위가 둘 이상인 경우로서 )?"
                         r"그에 해당하는 각각의 처분 ?기준이 다른" + _END)
-RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:(?:둘|2) ?이상의 )?(?:각각의 )?처분 ?기준이 (?:모두|같은) "
-                       r"(\S+?정지)(?:인|일)" + _END)
+RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:(?:둘|2) ?이상의 )?(?:"
+                       r"(?:각각의 )?처분 ?기준이 (?:모두|같은)|각각의 처분 ?기준이) (\S+? ?정지)(?:인|일)" + _END)
 RE_RAISING = re.compile(r"(?:(?:과태료|과징금|처분)[을를]? )?(?:늘리는|늘려 (?:부과|처분)하는|가중(?:하여 (?:부과|처분))?하는)" + _END)
 RE_ARREARS = re.compile(r"(?:과태료를 )?(?:체납|미납)하고 있는 (?:위반행위자|" + _END.strip() + r")")
 RE_SAME = re.compile(r"같은 (?:유형의 )?위반행위로 [^,]{0,20}?(?:처분|부과)[^,]{0,8}?받은" + _END)
@@ -89,6 +90,8 @@ _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|
 # the disposition a replacement replaces, as its condition words it
 RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?:처분)?"
                                r"(?: ?\([^()]*\))?(?:인|일|의)" + _END)
+# only names the provision this sentence overrides ("나목에도 불구하고"): nothing the case could make false
+RE_NOTWITHSTANDING = re.compile(r"(?:(?:제\d+[조항호](?:의\d+)?|[가-힣]목)(?:의 규정)?(?: ?(?:및|ㆍ|,|와|과) ?)?)+에도 불구하고")
 # a sentence that speaks of raising: its ceiling binds only a raised value
 RE_RAISE_WORDS = re.compile(r"(?:늘리|늘려|가중)\S*(?: (?:부과|처분)하\S*)? (?:경우|때)")
 
@@ -180,10 +183,12 @@ class Rules:
         self.doubts: list[str] = []         # of the ceilings used
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
         self.rows: list = []                # the item of every looked-up row (None: not shown)
+        self.texts: list = []               # the text of the annex, for quoted constants
+        self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
-        named = item_paths(words)
+        named = item_paths(re.sub(r"\s*(?:의)?\s*경우(?:에는|에)?$", "", words))
         if named is None or not self.rows:
             return None
         got = set()
@@ -336,10 +341,12 @@ class Rules:
             if word.endswith(named):
                 return True
             return None if named.endswith(word) else False     # "영업등록 취소" for a cell "등록취소": open
+        if RE_NOTWITHSTANDING.fullmatch(text) and not exception:
+            return True
         if RE_SEVERAL.fullmatch(text):
             return bool(f.get("combine"))
         if m := RE_ALL_OF.fullmatch(text):
-            return self._disposition(m[1])
+            return self._disposition(sq(m[1]))
         if RE_RAISING.fullmatch(text):
             return bool(f.get("aggravate") or f.get("combine"))
         if RE_ARREARS.fullmatch(text) and "arrears" in f:
@@ -791,10 +798,26 @@ def _scalar_duration(v: dict):
     return Refuse("the period has months and days; say how many days a month counts"), None
 
 
+def _words_of(x) -> str:
+    if isinstance(x, dict):
+        return str(x.get("given", x.get("value", x.get("unstated", x))))
+    return json.dumps(x, ensure_ascii=False) if isinstance(x, list) else str(x)
+
+
+def _eithers(x, path: tuple = ()):
+    """(path, node) of every {"either": [...]} in a query."""
+    if isinstance(x, dict) and "either" in x:
+        yield path, x
+    elif isinstance(x, (dict, list)):
+        for k, v in x.items() if isinstance(x, dict) else enumerate(x):
+            yield from _eithers(v, (*path, k))
+
+
 def _unknowns(query: dict) -> list[tuple]:
-    """[(key, words)] of the facts the query says are not known."""
+    """[(key, [(words, holds, value)])] of what the query says is not known."""
     facts = query.get("facts") if isinstance(query.get("facts"), dict) else {}
-    out = [(name, words) for name, words in TRISTATE.items() if facts.get(name) == UNKNOWN]
+    out = [(name, [(words, True, True), (words, False, False)])
+           for name, words in TRISTATE.items() if facts.get(name) == UNKNOWN]
     offence = facts.get("offence")
     if isinstance(offence, dict):
         for i, p in enumerate(offence.get("priors", [])):
@@ -806,12 +829,27 @@ def _unknowns(query: dict) -> list[tuple]:
             words = f"earlier disposition {i + 1} (offence {p.get('ordinal', 1)}) " + " and ".join(
                 {"years_ago": "falls within the repeat window", "counts": "counts as the same violation"}[k]
                 for k in open_)
-            out.append((f"prior{i}", words))
+            out.append((f"prior{i}", [(words, True, True), (words, False, False)]))
+    for n, (path, node) in enumerate(_eithers(query)):
+        choices = node.get("either")
+        if not path or not isinstance(choices, list) or len(choices) < 2 or any(True for _ in _eithers(choices)):
+            raise Refuse('{"either": [...], "name": "..."} stands for one value of the query and lists two or more, '
+                         'none of them another "either"')
+        name = node.get("name") or f"value {n + 1}"
+        out.append((f"either{n}", [(f"{name} is {_words_of(x)}", True, i) for i, x in enumerate(choices)]))
     return out
 
 
 def _patched(query: dict, filled: dict) -> dict:
     """The query with the unknown facts of one outcome filled in."""
+    places = list(_eithers(query))
+    if places:
+        query = json.loads(json.dumps(query))
+        for n, (path, node) in enumerate(places):
+            at = query
+            for k in path[:-1]:
+                at = at[k]
+            at[path[-1]] = node["either"][filled[f"either{n}"]]
     facts = dict(query.get("facts") or {})
     facts.update({k: v for k, v in filled.items() if k in TRISTATE})
     offence = facts.get("offence")
@@ -828,11 +866,22 @@ def _patched(query: dict, filled: dict) -> dict:
     return {**query, "facts": facts}
 
 
+def _strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, (dict, list)):
+        for v in x.values() if isinstance(x, dict) else x:
+            yield from _strings(v)
+
+
 def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
-           ceilings: dict | None = None) -> dict:
+           ceilings: dict | None = None, text: dict | None = None) -> dict:
     """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one,
     `ceilings` the annex_ceilings rows of the annex by (ref, kind)."""
     leaves: list[tuple] = []
+    paragraphs = [s for b in (text or {}).get("blocks", [])
+                  for s in ([b["text"]] if b.get("t") == "p" else [])]
+    texts = [sq(s) for s in _strings([(text or {}).get("blocks"), record])]
 
     def room() -> None:
         if len(leaves) >= MOST_LEAVES:
@@ -845,6 +894,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         try:
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings)
+            rules.texts, rules.paragraphs = texts, paragraphs
             out["unread_rules"] = len(rules.unread())
             if record is None:
                 raise Refuse("annex not in the tables")
@@ -874,12 +924,12 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         if not open_:
             explore({}, asked, filled)
             return
-        (key, words), rest = open_[0], open_[1:]
-        for holds in (True, False):
+        (key, choices), rest = open_[0], open_[1:]
+        for words, holds, value in choices:
             room()
             item = {"id": id_of(key), "condition": words, "source": "the query says this is not known",
-                    "holds": holds}
-            facts_first(rest, [*asked, item], {**filled, key: holds})
+                    "holds": holds, **({"choice": value, "of": len(choices)} if key.startswith("either") else {})}
+            facts_first(rest, [*asked, item], {**filled, key: value})
 
     try:
         facts_first(_unknowns(query), [], {})
@@ -893,7 +943,8 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
 def _empty(query: dict) -> dict:
     return {"id": query.get("id"), "annex": query.get("annex"), "review_candidate": False, "unread_rules": 0,
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
-            "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False}
+            "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
+            "formula_from_text": False}
 
 
 def _result(leaf: dict) -> tuple:
@@ -909,8 +960,9 @@ def _merged(paths: list) -> list:
             for j in range(i + 1, len(got)):
                 b, y = got[j]
                 if a.keys() == b.keys() and _result(x) == _result(y):
-                    differ = [k for k in a if a[k]["holds"] != b[k]["holds"]]
-                    if len(differ) == 1:
+                    differ = [k for k in a
+                              if (a[k]["holds"], a[k].get("choice")) != (b[k]["holds"], b[k].get("choice"))]
+                    if len(differ) == 1 and a[differ[0]].get("of", 2) == 2:
                         return i, j, differ[0]
         return None
     while found := pair():
@@ -929,7 +981,9 @@ def _together(leaves: list[tuple]) -> dict:
         if leaf["status"] == "refused":
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
-    gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted")}
+    gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
+                              "constants")}
+    out["formula_from_text"] = any(leaf["formula_from_text"] for _, leaf in leaves)
     for _, leaf in leaves:
         for k, seen in gather.items():
             seen += [x for x in leaf[k] if x not in seen]
@@ -948,6 +1002,74 @@ def _together(leaves: list[tuple]) -> dict:
                        "otherwise": leaf["otherwise"]} for path, leaf in merged]}
 
 
+def _kinds_order(record: dict) -> set:
+    """{(lighter, heavier)} of the sanctions, as the rows of the annex grade them over the offence counts."""
+    seen: dict = {}
+    for tb in record.get("tables", []):
+        for c in tb.get("cells", []):
+            v = c.get("value") or {}
+            word = v.get("action") if v.get("type") == "suspension" else v.get("value") if v.get("type") == "action" \
+                else None
+            count = next((int(m[1]) for x in c.get("columns") or [] if (m := re.search(r"(\d+)\s*(?:차|회)", str(x)))),
+                         None)
+            if c.get("role") == "value" and word and count:
+                seen.setdefault((id(tb), str(c.get("row_key"))), []).append((count, sq(word)))
+    order = {(a, b) for row in seen.values() for i, a in row for j, b in row if i < j and a != b}
+    while more := {(a, d) for a, b in order for c, d in order if b == c and a != d} - order:
+        order |= more
+    return order
+
+
+def _heaviest_kind(kinds: list, record: dict) -> int:
+    """The index of the heaviest of looked-up sanctions of different kinds."""
+    order = _kinds_order(record)
+    for i, k in enumerate(kinds):
+        if all(j == k or (j, k) in order and (k, j) not in order for j in kinds):
+            return i
+    raise Refuse("the annex does not show which is heavier, " + " or ".join(sorted(set(kinds))))
+
+
+def _longer(spans: list) -> int | None:
+    """The index of the period that is longer whatever the length of a month (28 to 31 days); None if unclear."""
+    ends = [(x[0] * (28 if u == "개월" else 1), x[1] * (31 if u == "개월" else 1)) for x, u in spans]
+    for i, (low, _) in enumerate(ends):
+        if all(j == i or low > ends[j][1] for j in range(len(ends))):
+            return i
+    return None
+
+
+def _no_addition(rules: Rules, why: str) -> None:
+    """The heaviest standard alone: refused if an addition to it may still apply."""
+    rules.check_read("heaviest")
+    heaviest = rules.usable("heaviest")
+    if not heaviest:
+        raise rules.missing("heaviest")
+    if rules.usable("aggravation", lambda r: r["params"].get("object") == "heaviest standard"):
+        raise Refuse(f"an addition to the heaviest standard may apply and {why}")
+    for r in heaviest:
+        rules.use(r)
+
+
+# words of a bound on a computed amount, by the kind of record that has to read them
+RE_BOUND = {"floor": re.compile(r"하한|최저|낮출 ?수 ?없"),
+            "cap": re.compile(r"상한|최고|한도|넘을 ?수 ?없|넘지 ?못|초과할 ?수 ?없|초과하지")}
+
+
+def _bounds_read(rules: Rules) -> None:
+    """A charge per unit is stated only when every sentence of the annex about a bound was read as that bound."""
+    if not rules.given:
+        raise Refuse("a charge per unit may have a floor or a ceiling and no annex_rules run was given")
+    for kind, words in RE_BOUND.items():
+        records = rules.of(kind)
+        if bad := next((r for r in records if r.get("unparsed")), None):
+            raise Refuse(f"a charge per unit with a {kind} that is not read: \"{bad.get('source', '')[:120]}\"")
+        read = [sq(r.get("source", "")) for r in records]
+        for text in rules.unread() + rules.paragraphs:
+            flat = sq(text)
+            if words.search(flat) and not any(s and (s in flat or flat in s) for s in read):
+                raise Refuse(f"a charge per unit with a {kind} that is not read: \"{text[:120]}\"")
+
+
 def _unit_of(e, units: dict, query: dict) -> str:
     """The unit of what an expression computes. "" is a bare number."""
     if isinstance(e, str):
@@ -956,7 +1078,7 @@ def _unit_of(e, units: dict, query: dict) -> str:
         given = query.get("num", {}).get("원")
         return "원" if given is not None and not isinstance(given, list) and number(given) == number(e) else ""
     op, *args = e
-    if op in ("text", "missing"):
+    if op in ("text", "missing", "unstated"):
         return ""
     if op == "month_days":
         return "일/월"
@@ -986,6 +1108,8 @@ def _unit_of(e, units: dict, query: dict) -> str:
                 return "" if a == "" else "ratio"
             if a == "일" and b == "일/월":
                 return "개월"
+            if a == "원" and b in ("일", "개월"):
+                return "원"
             if b == "":
                 return a
             raise Refuse(f"the unit of {a or 'a number'} divided by {b} is not known")
@@ -1024,41 +1148,85 @@ def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
     return out
 
 
+def _lookups(query: dict) -> list:
+    lookups = [query]
+    if "b" in query:
+        more = query["b"] if isinstance(query["b"], list) else [query["b"]]
+        if not all(isinstance(x, dict) for x in more):
+            raise Refuse("\"b\" is an object with the keys that differ, or a list of such objects")
+        lookups += [{**query, **x} for x in more]
+    return lookups
+
+
+def _is_formula(query: dict) -> bool:
+    """A computation the query states itself: no row, column or section, and no looked-up value in it."""
+    def names(e):
+        if isinstance(e, str):
+            return bool(calc_expr.NAME.fullmatch(e))
+        return isinstance(e, list) and any(map(names, e[1:]))
+    return "compute" in query and not any(k in query for k in ("row", "column", "section", "b")) \
+        and not names(query["compute"])
+
+
 def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     facts = query.get("facts", {})
     if facts.get("unsupported"):
         raise Refuse(f"needs a rule this calculator does not apply: {facts['unsupported']}")
-    lookups = [query]
-    if "b" in query:
-        more = query["b"] if isinstance(query["b"], list) else [query["b"]]
-        lookups += [{**query, **x} for x in more]
+    formula = _is_formula(query)
+    lookups = [] if formula else _lookups(query)
     names = "abcdefgh"
     if len(lookups) > len(names):
         raise Refuse("too many lookups")
     offence = facts.get("offence")
     counted = isinstance(offence, dict) and offence.get("count") == UNKNOWN
     if counted:
-        if len(lookups) > 1:
-            raise Refuse("an unknown offence count is taken for one lookup only")
-        if sum(bool(RE_OFFENCE_WORD.match(w)) for k in ("row", "column") for w in query.get(k, [])) != 1:
+        at = offence.get("of", "a")
+        if formula or at not in list(names[:len(lookups)]):
+            raise Refuse("offence \"of\" names the lookup the earlier dispositions belong to: \"a\", \"b\", ...")
+        n = names.index(at)
+        words = [w for k in ("row", "column") for w in lookups[n].get(k, [])]
+        if sum(bool(RE_OFFENCE_WORD.match(w)) for w in words) != 1:
             raise Refuse("an unknown offence count needs one \"N차\" or \"N회\" word in the query to set")
         count = str(_window(offence, rules))
-        lookups = [{**query, **{k: [RE_OFFENCE_WORD.sub(count, w) for w in query.get(k, [])]
-                                for k in ("row", "column")}}]
+        lookups[n] = {**lookups[n], **{k: [RE_OFFENCE_WORD.sub(count, w) for w in lookups[n].get(k, [])]
+                                       for k in ("row", "column")}}
+    combining = facts.get("combine")
     vals: dict = {}
     units: dict = {}
     periods = []
+    kinds = []                              # per lookup, the sanction: a cell's word or its suspension
     for name, q in zip(names, lookups):
-        got = resolve(record, q)
-        rules.actions.append(got["actions"])
+        word = False
+        try:
+            got = resolve(record, q)
+        except Refuse as e:
+            if not combining or q.get("unit") == "action":
+                raise
+            try:                            # a sanction without a period beside one with one
+                got, word = resolve(record, {**q, "unit": "action"}), True
+            except Refuse:
+                raise e from None
+        if "alternatives" in got["kinds"]:
+            if any(facts.get(k) for k in ("reduce", "aggravate", "combine")):
+                raise Refuse("the cell names two sanctions and no general rule is applied to a choice between them")
+            out["doubts"] = sorted(set(out["doubts"]) | {"the annex names two sanctions and does not say which: "
+                                                          "neither is chosen"})
+        if "per_unit" in got["kinds"]:
+            _bounds_read(rules)
+            if rules.of("cap"):
+                out["doubts"] = sorted(set(out["doubts"]) | {"a charge per unit: check it against the ceiling \""
+                                                             + rules.of("cap")[0].get("source", "")[:120] + "\""})
+        acts = [sq(got["value"])] if word else got["actions"]
+        rules.actions.append(acts)
+        kinds.append(acts[0] if len(acts) == 1 else "")
         rules.rows += [row_path(x) for x in got["labels"]]
         periods.append(got["period"])
         if rules.ceilings is not None and rules.basis is not None:
             named = statute.basis_of(record, got["matched"])
             rules.basis = None if named is None else [*rules.basis, *named]
         out["doubts"] = sorted(set(out["doubts"]) | set(got["doubts"]))
-        v, units[name] = got["value"], q.get("unit")
-        if q.get("unit") == "susp":
+        v, units[name] = got["value"], "action" if word else q.get("unit")
+        if not word and q.get("unit") == "susp":
             vals[f"{name}.mo"], vals[f"{name}.day"] = v["mo"], v["day"]
             units[f"{name}.mo"], units[f"{name}.day"] = "개월", "일"
             v, units[name] = _scalar_duration(v)
@@ -1070,40 +1238,90 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                      else (months[0] + days[0] / md, months[1] + days[1] / md))
                 units[name] = want
         vals[name] = v
-    unit = units["a"]
-    if query.get("compute", "a") != "a":
+    constants: list = []
+    compute = query.get("compute", "a")
+    if "compute" in query:
+        compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
+        for k, (x, u) in consts.items():
+            vals[k], units[k] = (x, x), u
+    if formula:
         try:
-            unit = _unit_of(query["compute"], units, query) or unit
+            unit = _unit_of(compute, units, query) or None
+            why = "it is a bare number"
         except Refuse as e:
+            unit, why = None, str(e)
+        if unit is None:
             if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")) or rules.of("cap") \
                     or rules.of("floor"):
-                raise Refuse(f"a general rule may apply and {e}") from None
-            unit = None                     # the value is the expression's; the query's label is not repeated
-            out["doubts"].append(f"the unit is not stated: {e}")
+                raise Refuse(f"a general rule may apply and the unit of the formula is not known: {why}")
+            out["doubts"].append(f"the unit is not stated: {why}")
+    else:
+        unit = units["a"]
+        if compute != "a":
+            try:
+                unit = _unit_of(compute, units, query) or unit
+            except Refuse as e:
+                if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")) or rules.of("cap") \
+                        or rules.of("floor"):
+                    raise Refuse(f"a general rule may apply and {e}") from None
+                unit = None                 # the value is the expression's; the query's label is not repeated
+                out["doubts"].append(f"the unit is not stated: {e}")
     rules.money = unit == "원"
     if isinstance(offence, dict) and not counted:
         _window(offence, rules)
-    if facts.get("combine"):
+    if combining:
         if len(lookups) < 2:
             raise Refuse("combining needs a second lookup \"b\"")
         parts = [vals[n] for n in names[:len(lookups)]]
-        for n, v in zip(names, parts):
+        for v in parts:
             if isinstance(v, Refuse):
                 raise v
-            if isinstance(v, str) or units[n] != units["a"]:
+        parts_units = [units[n] for n in names[:len(lookups)]]
+        worded = [isinstance(v, str) for v in parts]
+        if len(set(worded)) > 1 or all(worded) and len({sq(v) for v in parts}) > 1:
+            if combining != "heaviest" or not all(kinds):
+                raise Refuse("only numbers of one unit can be added: a sanction without a period is among them")
+            n = _heaviest_kind(kinds, record)
+            _no_addition(rules, "the other standard has no period to add")
+            vals["a"], unit = parts[n], parts_units[n]
+            periods = [periods[n]]
+        elif all(worded):
+            _no_addition(rules, "these standards have no period to add")
+        elif len(set(parts_units)) > 1:
+            if not set(parts_units) <= {"일", "개월"}:
                 raise Refuse("only numbers of one unit can be combined")
-        vals["a"] = _combine(facts["combine"], parts, facts, rules)
+            try:
+                md = rules.month_days()
+            except Refuse:
+                n = _longer(list(zip(parts, parts_units))) if combining == "heaviest" else None
+                missing = f"{' and '.join(sorted(set(parts_units)))} need the days of a month, which no rule of this " \
+                          "annex states"
+                if n is None:
+                    raise Refuse(missing) from None
+                _no_addition(rules, missing)
+                vals["a"], unit = parts[n], parts_units[n]
+            else:
+                parts = [(x[0] * md, x[1] * md) if u == "개월" else x for x, u in zip(parts, parts_units)]
+                vals["a"], unit = _combine(combining, parts, facts, rules), "일"
+        else:
+            vals["a"] = _combine(combining, parts, facts, rules)
+        rules.money = unit == "원"
 
-    if "compute" not in query and isinstance(vals["a"], Refuse):
+    if "compute" not in query and isinstance(vals.get("a"), Refuse):
         if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")):
             raise vals["a"]
         out.update(status="value", value=f"{show_span(vals['a.mo'])};{show_span(vals['a.day'])}", unit="개월;일",
                    unadjusted=_unadjusted(rules, facts, ""))
         return
-    x = evaluate(query.get("compute", "a"), vals, rules.number_rule)
+    x = evaluate(compute, vals, rules.number_rule)
+    if not isinstance(x, str) and x[1] is None:
+        if any(facts.get(k) for k in ("reduce", "aggravate", "round")):
+            raise Refuse("an amount that is not stated is part of the value: no general rule can be applied to it")
+        out["doubts"].append("an amount that the case does not state is added: the value is the lower end only")
     table_word = x if isinstance(x, str) else ""
     stated = table_word                             # the disposition of the table with its period
-    if table_word and periods[0] and query.get("unit") == "action" and query.get("compute", "a") == "a":
+    if table_word and periods and periods[0] and compute == "a" and \
+            (query.get("unit") == "action" or unit == "action"):
         stated = f"{table_word} {periods[0]}"
 
     raised = bool(facts.get("combine"))
@@ -1167,5 +1385,5 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     else:
         value = stated if isinstance(x, str) and x == table_word else _words(x)
     out.update(status="range" if spread else "value", value=value, unit=unit, open_above=open_above,
-               unadjusted=_unadjusted(rules, facts, table_word),
-               review_candidate=spread or bool(rules.applied or rules.ruled_out))
+               unadjusted=_unadjusted(rules, facts, table_word), constants=constants, formula_from_text=formula,
+               review_candidate=spread or formula or bool(rules.applied or rules.ruled_out))

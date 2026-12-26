@@ -4,7 +4,8 @@
 
   python scripts/annex_calc.py --tables <annex_tables run id, directory or annex_tables.jsonl>
       [--rules <annex_rules run id, directory or annex_rules.jsonl>]
-      [--ceilings <annex_ceilings run id, directory or annex_ceilings.jsonl>] [--queries queries.jsonl]
+      [--ceilings <annex_ceilings run id, directory or annex_ceilings.jsonl>]
+      [--text <annex_text run id, directory or annexes.jsonl>] [--queries queries.jsonl]
       [--laws L ...] [--plain]
 
 The queries file holds one JSON object per line (format: lawlean/annex/calc.py and calc_rules.py). Without it the run
@@ -30,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tables", help="annex_tables.jsonl of an annex_tables run (run id, directory or file); default: in --units")
     ap.add_argument("--rules", help="annex_rules.jsonl of an annex_rules run: the general rules to apply")
     ap.add_argument("--ceilings", help="annex_ceilings.jsonl of an annex_ceilings run: the statutory maxima")
+    ap.add_argument("--text", help="annexes.jsonl of an annex_text run: the text a query may quote constants from")
     ap.add_argument("--queries", help="queries to answer, one JSON object per line (or a JSON array)")
     ap.set_defaults(units=Path("."))
     return run.main("annex_calc", "Annex table calculator", annex_calc, ap, argv)

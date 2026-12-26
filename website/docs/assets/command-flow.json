@@ -1667,6 +1667,17 @@
     {
      "artifact": "annex_text",
      "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.annex-text",
+   "to": "analysis.annex-calc"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "annex_text",
+     "option": "--input-run",
      "required": true
     }
    ],
@@ -8012,6 +8023,15 @@
      "artifact": "annex_ceilings",
      "from": [
       "analysis.annex-ceilings"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "annex_text",
+     "from": [
+      "analysis.annex-text"
      ],
      "option": "--input-run",
      "required": false,

@@ -92,7 +92,8 @@ MANAGED = {
     "annex_tables": {"--snapshot": "reads annexes.jsonl only, no cache file"},
     "annex_rules": {"--snapshot": "reads annex_tables.jsonl and annexes.jsonl only, no cache file"},
     "annex_ceilings": {"--snapshot": "reads annex_rules.jsonl, annex_tables.jsonl and the stage 01 files, no cache answer"},
-    "annex_calc": {"--snapshot": "reads annex_tables.jsonl, annex_rules.jsonl, annex_ceilings.jsonl and the queries file, "
+    "annex_calc": {"--snapshot": "reads annex_tables.jsonl, annex_rules.jsonl, annex_ceilings.jsonl, annexes.jsonl and "
+                                 "the queries file, "
                                  "no cache answer"},
     "annex_check": {"--snapshot": "reads the annex files the input rows name, no cache answer",
                     "--laws": "the sample is drawn from the input rows; narrow the annex_tables run instead",
@@ -140,10 +141,11 @@ def _ax_stages(Stage, In, Out) -> list:
                       In("units", L01)],
               outputs=[Out("annex_ceilings"), Out("view", optional=True)], params=scope),
         Stage("annex_calc", "Lookups and calculations on the annex tables", "annex_calc.py",
-              ["--tables", "{work_dir}", "--rules", "{work_dir}", "--ceilings", "{work_dir}", "--units", "{work_dir}",
+              ["--tables", "{work_dir}", "--rules", "{work_dir}", "--ceilings", "{work_dir}", "--text", "{work_dir}",
+               "--units", "{work_dir}",
                *common, *_opt(calc)],
               inputs=[In("annex_tables", "annex_tables"), In("annex_rules", "annex_rules", False),
-                      In("annex_ceilings", "annex_ceilings", False)],
+                      In("annex_ceilings", "annex_ceilings", False), In("annex_text", "annex_text", False)],
               outputs=[Out("annex_calc"), Out("view", optional=True)], params=calc),
         Stage("annex_check", "Sampled annex cells for checking", "annex_check.py",
               ["--tables", "{work_dir}", "--units", "{work_dir}", *common, *_opt(check)],
