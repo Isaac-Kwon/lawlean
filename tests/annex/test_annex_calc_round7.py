@@ -277,3 +277,65 @@ def test_a_number_below_every_band_is_said_to_be_below_it():
     q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "num": {"점": 4}}
     got = calc_rules.answer(q, record(tb), {"segments": [], "rules": []}, True)
     assert got["status"] == "refused" and "below the lowest band" in got["reason"]
+
+
+# ── surcharges, additions of a lighter standard, qualified kinds, ceilings in days ──────────────────────────────
+
+def test_particles_and_qualifiers():
+    assert calc_rules.bare("허가 또는 승인의 취소") == calc_rules.bare("허가 또는 승인 취소")
+    assert calc_rules.covers("영업정지", "영업전부정지") and calc_rules.covers("영업정지", "영업일부정지")
+    assert not calc_rules.covers("영업전부정지", "영업정지") and not calc_rules.covers("영업전부정지", "영업일부정지")
+    assert known((("지정취소",),), cancellations={"지정취소"}).judge("지정취소 처분의 경우", {"kind": "reduction"})
+    assert calc_rules.weighed("과징금을 부과하는 경우에는 위반행위의 동기, 내용, 정도 및 횟수 등을 고려하여")
+
+
+SURCHARGE = {"kind": "aggravation", "params": {"object": "수수료", "fraction": "50/100", "mode": "add"},
+             "conditions": [{"text": "공휴일에 하는 검사", "of": "inline"}], "modality": "must",
+             "source": "공휴일에 하는 검사는 50퍼센트를 가산한다."}
+
+
+def fee(**facts):
+    return ask({"type": "money", "value": "1000", "unit": "원"}, unit="원", rules_=[SURCHARGE], facts=facts)
+
+
+def test_a_surcharge_is_a_fixed_addition_when_its_condition_is_stated():
+    assert fee(aggravate=True, holds=["공휴일에 하는 검사"])["value"] == "1500"
+    assert fee(aggravate=True, not_holds=["공휴일에 하는 검사"])["value"] == "1000"
+    assert fee(aggravate=True)["status"] == "conditional"
+
+
+def test_an_amount_that_a_formula_of_the_table_takes_is_not_the_answer():
+    tb = table([(["가."], "기본수수료", {"type": "money", "value": "1000", "unit": "원"})])
+    tb["cells"].append({"role": "value", "r": 0, "c": 2, "literal": "기본수수료 × 계수", "columns": ["수수료"],
+                        "row_key": ["가."], "value": None})
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["기본수수료"]}
+    got = calc_rules.answer(q, record(tb), {"segments": [], "rules": []}, True)
+    assert got["status"] == "refused" and "compute" in got["reason"]
+
+
+def lighter(*periods):
+    rule = {"segments": [], "rules": [
+        {"kind": "heaviest", "params": {"by": "heaviest standard"}, "source": "무거운 처분기준에 따른다."},
+        {"kind": "aggravation", "scope": "several violations all 업무정지", "source": "가벼운 처분의 2분의 1까지 가중한다.",
+         "params": {"object": "heaviest standard", "fraction": "1/2", "fraction_of": "lighter standard",
+                    "mode": "up_to"}}]}
+    marks = ["가.", "나.", "다."][:len(periods)]
+    rows = [([m + " 갑"], "1차", susp(n, action="업무정지")) for m, n in zip(marks, periods)]
+    one = lambda m: {"row": [m], "column": ["1차"]}
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", **one(marks[0]), "facts": {"combine": "heaviest"},
+         "b": [one(m) for m in marks[1:]]}
+    return calc_rules.answer(q, record(table(rows)), rule, True)
+
+
+def test_a_share_of_the_lighter_standard_is_added_for_two_violations_only():
+    assert lighter(4, 2)["value"] == "4..5"
+    assert lighter(4, 2, 2)["status"] == "refused"
+
+
+def test_a_ceiling_of_days_times_the_daily_amount():
+    cap = {"kind": "cap", "params": {"object": "amount", "times_period": "6개월", "days": "180일"}, "source": "상한"}
+    rules = calc_rules.Rules({"rules": [cap], "segments": []}, True, {})
+    assert calc_rules._cap_times_days((100, 200), cap, rules) == (100, 200) and rules.found_grounds
+    rules = calc_rules.Rules({"rules": [cap], "segments": []}, True, {})
+    rules.daily = 1
+    assert calc_rules._cap_times_days((100, 200), cap, rules) == (100, 180)

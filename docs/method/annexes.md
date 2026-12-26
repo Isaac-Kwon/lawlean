@@ -445,6 +445,14 @@ answer is given for both readings: the rule applies, or it does not. It is taken
 the wording shows one sanction: one word is the other with a qualifier before it (인증업무 일부정지, 업무 일부정지), or
 they are 영업정지 and 사업정지. 29 annexes of the typed tables name another word.
 
+**Surcharges, lighter standards, qualified kinds.** A surcharge of a fixed share is added only when its condition is
+stated; else the answer is conditional, and two that apply are refused. A share of the lighter standard is added for two
+violations; with three or more it is not applied. A general word of suspension covers its qualified kinds (영업정지:
+전부정지 and 일부정지), not the other way round; where a suspension of a part is longer than one of the whole, which is
+heavier is not said and the query is refused. A ceiling of a number of days times the amount for one day is computed
+when the looked-up cell states that amount, else it is named as an open ground. A looked-up amount that a formula of its
+table takes as a term is refused without `compute`.
+
 **A number below the lowest band** is refused with that reason: the table does not say what applies below it.
 
 **Formulas quoted from the annex.** Where a quoted rate or amount is worded "이내" the answer is `at_most` (and says so
