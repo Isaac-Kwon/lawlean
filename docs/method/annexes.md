@@ -542,6 +542,15 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+For a condition that only names provisions the basis column may also be titled "해당 조항"; "법19조의4" and "법 제 19조의4"
+are read as "법 제19조의4", and "같은 조" keeps the article of the citation before it.
+
+**A ceiling of months on a number of days**, where no rule of the annex states the days of a month, is decided only if
+every calendar count agrees (a month has 28 to 31 days, six months 181 to 184). Days within the fewest: the ceiling
+changes nothing. Raised days above the most: the ceiling binds and is given in its own unit (`"6"` 개월, or
+`"180일..6개월"` with a null `unit` where the lower end is not raised). Anything between is refused. A doubt says which
+happened. A ceiling in days on a number of months is not compared this way.
+
 A column header that is a range of percentages ("4% 이상 5% 미만") is held against `num.ratio` of the query.
 
 A `floor` whose sentence speaks of lowering ("감경 후 … 미만") holds a reduced value only. Any other floor on an amount
@@ -572,7 +581,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 |---|---|
 | `id` | any string, repeated in the answer |
 | `annex` | the annex id, such as `L000001.T0` (required) |
-| `unit` | **the unit of the table cell that is looked up, not the unit of the answer.** A cell that holds a rate is asked as `ratio` even when the answer, after `compute`, is money. See the values below |
+| `unit` | **the unit of the table cell that is looked up, not the unit of the answer.** A cell that holds a rate is asked as `ratio` even when the answer, after `compute`, is money (with a `compute`, `원` for a bare rate is read as `ratio`). See the values below |
 | `row` | list of words from the row labels |
 | `column` | list of words from the column headers |
 | `section` | list of words; each must occur in the title of the table (to pick one table of several) |
@@ -597,7 +606,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 
 Any other `unit` refuses.
 
-**Words.** A word matches a label that *starts* with it; blanks are ignored. A word of digits only must be the whole
+**Words.** A word matches a label that *starts* with it; blanks are ignored. A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole
 label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
@@ -636,6 +645,8 @@ give the amount in `num` or as a `given`.
 |---|---|
 | `reduce`, `aggravate` | `true`: a ground of reduction / aggravation holds, so apply the rule. `false`: none does. `"unknown"`: the answer lists both outcomes. **Left out**: the table's standard is given and `unadjusted` lists the rules that could still change it |
 | `ground` | words that pick one of several reduction or aggravation rules |
+| `applied` | the item of the reduction that is applied where the annex bars combining two (`"사목"`, for "바목에 따른 감경과 중복하여 적용하지 않는다"): give it when the question names which one. Left out, the answer lists both. Refused if no such rule reads it |
+| `applied` | the item of the reduction that is applied where the annex bars combining two (`"사목"`, the words of "바목에 따른 감경과 중복하여 적용하지 않는다"): give it when the question names which one. Left out, the answer lists both. Refused if no such rule reads it |
 | `arrears` | `true`, `false` or `"unknown"`: the person is in arrears (some annexes then forbid a reduction) |
 | `holds`, `not_holds` | lists of conditions or exceptions of the annex that are true / false in the case: the whole phrase, the id an answer prints (`c1a2b3c4d`), or words that fit one condition only (words that fit several refuse and name them). A condition in neither list is **unknown** |
 | `combine` | `"heaviest"` or `"sum"`: how the lookups `a`, `b`, ... of several violations are put together |

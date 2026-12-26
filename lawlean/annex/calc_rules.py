@@ -54,6 +54,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
@@ -68,7 +69,8 @@ TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리
           "per_repetition": r"횟수 ?마다|분의 ?\d+씩"}
 # the facts a query may state; another name is refused, since nothing would read it
 FACTS = {"reduce", "aggravate", "ground", "arrears", "offence", "combine", "combine_extra", "disposition", "holds",
-         "not_holds", "as", "ceiling", "round", "unsupported", "repetitions", "grounds"}
+         "not_holds", "as", "ceiling", "round", "unsupported", "repetitions", "grounds",
+         "applied"}
 # a sentence that raises by its own force ("가중한다"), and one that only permits it ("가중할 수 있다")
 RE_MAY_RAISE = re.compile(r"(?:가중|늘[리려릴]|더[하해할])[^.,]{0,30}?수 ?있")
 # a condition that is only a citation ("법 제19조제4항제1호에 해당하는 경우")
@@ -232,10 +234,16 @@ def cited(text: str) -> list | None:
     return out if pos == len(t) and close() else None
 
 
+def numbered(text: str) -> str:
+    """A citation with its 제 written as usual: "법19조의4" and "법 제 19조의4" are "법 제19조의4"."""
+    text = re.sub(r"(?<![가-힣])([법영]) ?(?=\d+조)", r"\1 제", text)
+    return re.sub(r"제 (?=\d+[조항호])", "제", text)
+
+
 def act_basis(literal: str) -> list | None:
     """The provisions of the Act a 근거 법조문 cell cites (the decree's "영 …" aside); None if not fully read."""
     out = []
-    for part in re.split(r"(?=(?<![가-힣])[법영] ?제)", " ".join(literal.split())):
+    for part in re.split(r"(?=(?<![가-힣])[법영] ?제)", numbered(" ".join(literal.split()))):
         part = part.strip(" ,ㆍ및")
         if not part or part.startswith("영"):
             continue
@@ -275,7 +283,7 @@ RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?�
 # a heading of the table that says under which item of the Act its rows come
 RE_HEADING_ITEM = re.compile(r"(?P<at>법 제\d+조(?:의\d+)?(?:제\d+항)?제\d+호(?:의\d+)?)에 해당하는 경우")
 # a column that names the provision of each row under another header than 근거
-_CITING = re.compile(r"근거|법 ?조문|관련 ?(?:법령|법 ?조[항문]|조[항문])")
+_CITING = re.compile(r"근거|법 ?조문|관련 ?(?:법령|법 ?조[항문]|조[항문])|해 ?당 ?(?:법 ?)?조 ?[항문]")
 
 
 def _cites(record: dict, got: dict) -> list | None:
@@ -329,6 +337,7 @@ class Rules:
         self.money = False          # the answer is an amount of money
         self.actions: list = []     # per lookup, the kinds of suspension its cells state
         self.open_caps: list[dict] = []     # ceilings and floors left undecided because they change nothing
+        self.calendar_cap: dict | None = None   # a ceiling of months that binds a number of days
         self.assume = assume or {}          # {key: bool}: the outcome being computed
         self.words = ""                     # the looked-up words, when the answer is a disposition
         self.ceilings = ceilings            # {(ref, kind): annex_ceilings row} of the annex; None: not given
@@ -576,6 +585,8 @@ class Rules:
     def _cited(self, text: str) -> bool | None:
         """A condition that only names provisions, decided by the provisions the looked-up rows cite as their basis:
         True if all of them are among the named, False if none is related, None where this does not settle it."""
+        # "제1호 및 제4호, 같은 조 제2항제1호": `cited` carries the article on by itself
+        text = re.sub(r"(?<=[ㆍ,] |및 |는 )같은 [조항] (?=제)", "", numbered(text))
         m = RE_CITED.fullmatch(text)
         if not m or m["law"] == "영 " or not self.cites:
             return None
@@ -754,7 +765,14 @@ class Rules:
             if x.get("unparsed"):
                 raise self.partial(x)
             words = f"the reduction of {own}목 is applied, not that of {other}목"
-            got = self.said(words)
+            named = self.facts.get("applied")
+            named = {x.strip()[:1] for x in ([named] if isinstance(named, str) else named or [])
+                     if re.fullmatch(r"\s*[가-하]목\s*", str(x))} & {own, other}
+            if len(named) == 1:
+                self.consumed.add("facts.applied")
+                got = own in named
+            else:
+                got = self.said(words)
             if got is None:
                 got = self.assume.get(key_of(words))
             if got is None:
@@ -1058,6 +1076,51 @@ def _amount(text: str, unit: str, rules: Rules) -> Fraction | None:
     return None
 
 
+def calendar_days(months: int) -> tuple[int, int]:
+    """The fewest and the most days `months` calendar months can have: a month 28 to 31, six months 181 to 184."""
+    days = [(date(y + (m + months - 1) // 12, (m + months - 1) % 12 + 1, 1) - date(y, m, 1)).days
+            for y in range(2000, 2004) for m in range(1, 13)]
+    return min(days), max(days)
+
+
+def _calendar_top(x: tuple, unit: str, text: str, raised: bool, rules: Rules) -> int | None:
+    """A ceiling of months on a number of days, where the annex says nothing about the days of a month: the fewest
+    days of those months when every calendar count gives the same outcome (the days are all within it, or above it
+    with the lower end clear of it), else a refusal. None: not this comparison, or the annex has a rule for it."""
+    got = values.atom(text)
+    if not raised or unit != "일" or not got or got["type"] != "duration" or got["unit"] not in ("년", "개월") \
+            or rules.of("unit_conversion"):
+        return None
+    months = number(got["value"]) * (12 if got["unit"] == "년" else 1)
+    if months.denominator != 1:
+        return None
+    lo, hi = calendar_days(int(months))
+    counted = f"{text} is {lo} to {hi} days by the calendar"
+    if x[1] <= lo:
+        rules.doubts.append(f"the ceiling of {text} changes nothing: {counted} and the period is at most "
+                            f"{show(x[1])}일 (no rule of the annex states the days of a month)")
+    elif x[1] > hi and (x[0] <= lo or x[0] > hi):
+        rules.calendar_cap = {"text": text, "lo": lo, "lower": x[0] if x[0] <= lo else None}
+    else:
+        raise Refuse(f"{counted}, and whether {show_span(x)}일 exceeds it depends on the count: no rule of the annex "
+                     "states the days of a month")
+    return lo
+
+
+def _calendar_words(x: tuple, unit: str, rules: Rules) -> tuple[str, str | None] | None:
+    """(value, unit) of a period whose upper end is a calendar ceiling; None where none binds (a later ceiling may
+    have cut below it)."""
+    cap = rules.calendar_cap
+    if not cap or unit != "일" or x[1] != cap["lo"]:
+        return None
+    got = values.atom(cap["text"])
+    rules.doubts.append(f"the upper end is the ceiling of {cap['text']}, which every calendar count of those months "
+                        "puts below the raised days; no rule of the annex states the days of a month")
+    if cap["lower"] is None:
+        return str(got["value"]), got["unit"]
+    return f"{show(cap['lower'])}일..{cap['text']}", None
+
+
 def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     """Ceilings of the annex: fixed ones on money always, on periods when the value was raised or combined; a
     statutory ceiling only when raised, and it has to be given. A ceiling with an open condition, or one only partly
@@ -1099,7 +1162,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             continue
         fixed = bool(limit) and limit["kind"] == "fixed"
         kind_known = fixed and _limit_kind(limit["value"]) is not None
-        top = _amount(limit["value"], unit, rules) if kind_known and (unit == "원" or raised) else None
+        top = None
+        if kind_known and (unit == "원" or raised):
+            top = _calendar_top(x, unit, limit["value"], raised, rules)
+            top = _amount(limit["value"], unit, rules) if top is None else top
         on_subject = raised or unit == "원"
         if not limit or fixed and not kind_known:             # no usable limit: never skipped
             if on_subject:
@@ -1691,6 +1757,9 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
         return {**out, "status": "refused", "value": None, "unit": None, "cases": [], "otherwise": None,
                 "applied": [], "disposition": None, "open_above": False, "open_below": False,
                 "reason": why + (f"; the annex says, and it is not applied: \"{about[:200]}\"" if about else "")}
+    if facts.get("applied") and "facts.applied" not in consumed:
+        return refuse("the case names the reduction that is applied (facts.applied) and no rule that bars combining "
+                      "two reductions reads it")
     for flag in READS:
         if facts.get(flag) is True and flag not in adjusted:
             return refuse(f"the case states a ground for {flag}, and no rule of the annex that was applied or ruled out "
@@ -2251,17 +2320,32 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             and (two := _one_period(record, lookups[0], rules)):
         beside = two
         lookups = [{**lookups[0], "unit": "susp", "_measure": True}]
-    for name, q in zip(names, lookups):
+    lookups = list(lookups)
+    for index, (name, q) in enumerate(zip(names, lookups)):
         word = False
         try:
             got = _looked(record, q, rules)
         except Refuse as e:
-            if not combining or q.get("unit") == "action":
+            # "unit" is the unit of the cell; a rate asked in the unit of the amount computed from it is still a rate
+            rate = None
+            if q.get("unit") == "원" and query.get("compute", "a") != "a":
+                try:
+                    rate = _looked(record, {**q, "unit": "ratio"}, rules)
+                except Refuse:
+                    rate = None
+                # only a bare rate: a share "of" another charge says more than its number
+                if rate is not None and not all(v.get("type") in ("rate", "range", "number") for v in rate["matched"]):
+                    rate = None
+            if rate is not None:
+                q = lookups[index] = {**q, "unit": "ratio"}
+                got = rate
+            elif not combining or q.get("unit") == "action":
                 raise
-            try:                            # a sanction without a period beside one with one
-                got, word = _looked(record, {**q, "unit": "action"}, rules), True
-            except Refuse:
-                raise e from None
+            else:
+                try:                        # a sanction without a period beside one with one
+                    got, word = _looked(record, {**q, "unit": "action"}, rules), True
+                except Refuse:
+                    raise e from None
         looked.append((name, got))
         if two := next((k for k in TWO if k in got["kinds"]), None):
             if any(facts.get(k) for k in ("reduce", "aggravate", "combine")):
@@ -2546,9 +2630,14 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         value = stated if isinstance(x, str) and x == table_word else _words(x)
         value = f">{value}" if below else value
     out["open_below"] = below
-    if len({k for k in kinds if k}) == 1 and (to := _heavier(x, unit, rules, sanction)):
+    if len({k for k in kinds if k}) == 1 and not rules.calendar_cap and (to := _heavier(x, unit, rules, sanction)):
         value, unit, spread, below, open_above, constants = to, "action", False, False, False, []
         out["otherwise"] = out["disposition"] = None
+    if not isinstance(x, str) and (worded := _calendar_words(x, unit, rules)):
+        if facts.get("round") or beside:
+            raise Refuse("a ceiling of months binds a number of days: nothing is cut or put beside it")
+        value, unit, spread = *worded, ".." in worded[0] or out["otherwise"] is not None
+        out["doubts"] += [d for d in rules.doubts if d not in out["doubts"]]
     grounds = _open_grounds(rules, sanctions)
     out["unread"] = _bearing(rules, facts, len(lookups) > 1 or bool(combining), constants)
     if beside and not isinstance(x, str):

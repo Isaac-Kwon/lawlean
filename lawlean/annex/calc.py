@@ -174,8 +174,8 @@ def inside(v: dict, x: Fraction) -> bool:
 # a count of violations, and the list marker a row label may carry before it ("4) 4차 이상 위반")
 RE_COUNT_WORD = re.compile(r"\d+[차회]")
 RE_MARKER = re.compile(r"^(?:\d+|[가-힣])[).]")
-RE_SUBMARK = re.compile(r"^(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.)")
-RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.) )")
+RE_SUBMARK = re.compile(r"^(?:\(?(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.)")
+RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:\(?(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.) )")
 
 
 # a column header that is a range of percentages ("4% 이상 5% 미만"), held against a ratio of the query
