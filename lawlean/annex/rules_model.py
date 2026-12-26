@@ -597,6 +597,11 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         if s["status"] == "full":
             stats["model.sentences.kept_pattern"] += 1
             continue
+        own = [r for r in got["rules"] if r["source"] == s["text"] and r["path"] == s["path"]]
+        if own and all(r["kind"] == "repeat_window" and r["conditions"][:1] and r["conditions"][0]["of"] == "items"
+                       for r in own):
+            stats["model.sentences.kept_pattern"] += 1     # held on purpose, for the items it names only
+            continue
         records, reasons, refused = map_sentence(s["text"], entry["reading"])
         stats["model.sentences.read"] += 1
         for r in refused:

@@ -1011,3 +1011,5 @@ A sanction cell that runs two entries of the source together is refused; one tha
 nothing typed is given only for unit `action`, with a row and a column named, where exactly one cell fits, it is not a
 mark or a repeat of its row label, and nothing flags its table, section or keys; the answer says it is the text as it
 stands.
+
+Discretion by a share ("… 의 2분의 1 범위에서 … 줄일 수 있다") is read whatever names the amount, with the circumstances before it kept as the condition; a lighter sanction in place of a cancellation, waivers, and the last sentence of an item without a full stop are read too. A window counted in periods of its own for named items ("1년 단위로") is kept as partly read with those items as its condition, so that it bears on their rows only.
