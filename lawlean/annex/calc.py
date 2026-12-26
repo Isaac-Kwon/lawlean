@@ -537,7 +537,9 @@ def lookup(rows: list, facts: dict, unit: str, ref: str) -> Fraction:
     if len(live) > 1:
         raise Refuse(f"more than one row of {ref} applies")
     if live[0][2] != unit:
-        raise Refuse(f"the cell of {ref} is in {live[0][2]}, not {unit}")
+        raise Refuse(f"the cell of {ref} is in {live[0][2]}, not {unit}" + (
+            "; it is a bare number and no heading names what it counts: ask it as \"num\""
+            if live[0][2] == "num" else ""))
     return live[0][1]
 
 
@@ -796,6 +798,8 @@ def resolve(record: dict, query: dict) -> dict:
     minimum = None
     if query.get("_minimum"):
         hit, minimum = _minimums(hit)
+    if unit in QUANTITY:
+        hit = _counted(hit, unit, str(record.get("title") or ""))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
@@ -923,6 +927,24 @@ def _minimums(hit: dict) -> tuple:
         return (r[0], {"type": "money", "value": r[1]["lower"]["value"], "unit": "원"}, *r[2:])
     said = f"{show(number(values[0]['lower']['value']))}원 이상"
     return {t: ([turn(r) for r in rows], [turn(r) for r in m]) for t, (rows, m) in hit.items()}, said
+
+
+def _counted(hit: dict, unit: str, title: str) -> dict:
+    """A bare number whose column heading names what is counted ("추출 개수", "지점(마리)"), or under a title that
+    states the unit, is in that unit."""
+    named = re.compile(rf"(?:\(|단위 ?: ?){re.escape(unit)}\)|(?<![가-힣]){re.escape(unit)} ?수(?= ?(?:$|\())")
+    stated_ = re.compile(rf"단위 ?: ?{re.escape(unit)}\)")
+
+    def bare(v: dict) -> bool:
+        return v["type"] == "number" and not v.get("unit")
+    rows = [r for _, m in hit.values() for r in m]
+    if not rows or not all(bare(v) and (stated_.search(title) or any(
+            k[1] == "col" and named.search(str(k[2]).split(" / ")[-1]) for k in keys)) for keys, v, _ in rows):
+        return hit
+
+    def turn(r):
+        return (r[0], {**r[1], "type": "quantity", "unit": unit}, *r[2:]) if bare(r[1]) else r
+    return {t: ([turn(r) for r in every], [turn(r) for r in m]) for t, (every, m) in hit.items()}
 
 
 def _open_conditions(rows: list, nums: dict) -> list:
