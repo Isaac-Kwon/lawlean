@@ -398,9 +398,17 @@ amount, period, date and count the sentence states, a bound word after one ("이
 by a parameter, a scope, a limit, an inline condition or an exception of some record. The quote and the source of a
 record hold nothing. Whatever no record holds makes the sentence `partial`; the segment names the pieces (`missing`),
 its records carry "not held: …", and the run counts them (`model.lost.*`). The check compares values and phrases, not
-places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Sentences read by
-the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator applies the rule only to
-the rows under them (*Scopes that name items*).
+places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Article references
+are compared as well, and the ceiling of a record must cite the articles the words name for its own part ("물류창고업자의
+경우 법 제21조의9…"); a reading run takes the article after the record's own case and a whole list of provisions. A
+sentence that announces grounds ("다음 … 사유") whose records have none attached is `partial` too.
+
+The same comparison runs over the sentences the patterns read, where a record states much standard wording by its kind
+alone (that list is in `rules_lost`). There only attached grounds, figures and article parts change the status; a case,
+"한정", an exception, "각각", a proviso or an item found missing is only written to `model_checks.jsonl`
+(`flag_pattern`), because on annexes the check was not tuned on such flags were standard wording. A scope that names
+items ("제2호의 개별기준") is recorded; the calculator applies the rule only to the rows under them (*Scopes that name
+items*).
 
 ## Limits
 
@@ -931,3 +939,5 @@ proof connects the two.
 
 `python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl [annex_ceilings.jsonl]] [--no-ceiling]` runs the
 benchmark fixture (`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).
+
+Rules for several violations are read form by form: the longest period plus shares of the others, one amount plus shares of the others (the annex may not say which amount is the base, and the record says so), the heaviest standard raised within the standards added up (with further fixed ceilings), a share for each repetition during a procedure, one act that is several violations, and each violation imposed separately. "가중한다" and "가중하되" are recorded as `must`, "가중할 수 있다" as `may`. A record of a rule for standards that differ carries `standards: differ`, one for equal standards `standards: equal`; a reader of the records has to check the field, because a rule for differing standards does not settle the case of equal ones.
