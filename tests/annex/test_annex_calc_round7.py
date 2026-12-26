@@ -2,7 +2,7 @@
 """The typed cells that say more than one thing (several measures, a value per case, a period by reference, a charge
 per step over a threshold), the typed relation of bracket columns, a scale carried on by a note, maxima tied to named
 addressees, and a period asked together with the measure beside it. Hand-made tables."""
-from lawlean.annex import calc_rules
+from lawlean.annex import calc_rules, ceilings
 from test_annex_calc import record, table
 from test_annex_calc_round6 import PLAIN, ask as money, bracketed, money_row
 
@@ -235,3 +235,125 @@ def test_the_outcomes_of_both_readings_are_given():
          "b": {"row": ["나."], "column": ["1차"]}, "facts": {"combine": "heaviest", "combine_extra": True}}
     got = calc_rules.answer(q, record(table(rows)), rule, True)
     assert got["status"] == "conditional" and {c["value"] for c in got["cases"]} == {"2..3", "2"}
+
+
+# ── what the row itself settles ─────────────────────────────────────────────────────────────────────────────────
+
+def test_the_cancellation_of_the_row_settles_a_condition_that_words_it_more_fully():
+    cell = known((("등록취소",),), cancellations={"등록취소"})
+    assert cell.judge("영업등록 취소인 경우", {"kind": "reduction"}) is True
+    two = known((("등록취소",),), cancellations={"등록취소", "영업등록취소"})
+    assert two.judge("영업등록 취소인 경우", {"kind": "reduction"}) is None
+    assert known((("영업정지",),), cancellations={"등록취소"}).judge("등록 취소인 경우", {"kind": "reduction"}) is None
+
+
+def test_a_clause_that_names_items_is_settled_by_the_row():
+    rules = known(rows=[("사",)])
+    assert rules.among("제2호가목부터 라목까지에 해당하는 경우") is False
+    assert known(rows=[("나",)]).among("제2호가목부터 라목까지에 해당하는 경우는 제외한다") is True
+    assert known(rows=[None]).among("제2호가목에 해당하는 경우") is None
+
+
+def test_every_item_of_a_paragraph_is_a_citation():
+    text = "법 제35조제1항 각 호의 어느 하나에 해당하는 경우"
+    assert known(cites=["법 제35조 제2항제1호"], table_basis=[])._cited(text) is False
+    assert known(cites=["법 제35조 제1항제3호"], table_basis=[])._cited(text) is True
+
+
+def test_two_words_name_one_suspension_only_where_the_wording_shows_it():
+    assert calc_rules.one_sanction("영업정지", "사업정지")
+    assert calc_rules.one_sanction("인증업무일부정지", "업무일부정지")
+    assert not calc_rules.one_sanction("자격정지", "사업정지")
+    assert not calc_rules.one_sanction("업무정지", "영업정지")
+    assert not calc_rules.one_sanction("영업정지", "정지")
+
+
+def test_a_number_below_every_band_is_said_to_be_below_it():
+    band = {"type": "range", "unit": "점", "lower": {"value": "5", "closed": True},
+            "upper": {"value": "10", "closed": False}}
+    tb = table([(["5점 이상 10점 미만"], "제한기간", susp(6))])
+    tb["cells"].append({"role": "key", "r": 0, "c": 0, "literal": "5점 이상 10점 미만", "columns": ["벌점"],
+                        "value": band})
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "num": {"점": 4}}
+    got = calc_rules.answer(q, record(tb), {"segments": [], "rules": []}, True)
+    assert got["status"] == "refused" and "below the lowest band" in got["reason"]
+
+
+# ── surcharges, additions of a lighter standard, qualified kinds, ceilings in days ──────────────────────────────
+
+def test_particles_and_qualifiers():
+    assert calc_rules.bare("허가 또는 승인의 취소") == calc_rules.bare("허가 또는 승인 취소")
+    assert calc_rules.covers("영업정지", "영업전부정지") and calc_rules.covers("영업정지", "영업일부정지")
+    assert not calc_rules.covers("영업전부정지", "영업정지") and not calc_rules.covers("영업전부정지", "영업일부정지")
+    assert known((("지정취소",),), cancellations={"지정취소"}).judge("지정취소 처분의 경우", {"kind": "reduction"})
+    assert calc_rules.weighed("과징금을 부과하는 경우에는 위반행위의 동기, 내용, 정도 및 횟수 등을 고려하여")
+
+
+SURCHARGE = {"kind": "aggravation", "params": {"object": "수수료", "fraction": "50/100", "mode": "add"},
+             "conditions": [{"text": "공휴일에 하는 검사", "of": "inline"}], "modality": "must",
+             "source": "공휴일에 하는 검사는 50퍼센트를 가산한다."}
+
+
+def fee(**facts):
+    return ask({"type": "money", "value": "1000", "unit": "원"}, unit="원", rules_=[SURCHARGE], facts=facts)
+
+
+def test_a_surcharge_is_a_fixed_addition_when_its_condition_is_stated():
+    assert fee(aggravate=True, holds=["공휴일에 하는 검사"])["value"] == "1500"
+    assert fee(aggravate=True, not_holds=["공휴일에 하는 검사"])["value"] == "1000"
+    assert fee(aggravate=True)["status"] == "conditional"
+
+
+def test_an_amount_that_a_formula_of_the_table_takes_is_not_the_answer():
+    tb = table([(["가."], "기본수수료", {"type": "money", "value": "1000", "unit": "원"})])
+    tb["cells"].append({"role": "value", "r": 0, "c": 2, "literal": "기본수수료 × 계수", "columns": ["수수료"],
+                        "row_key": ["가."], "value": None})
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["기본수수료"]}
+    got = calc_rules.answer(q, record(tb), {"segments": [], "rules": []}, True)
+    assert got["status"] == "refused" and "compute" in got["reason"]
+
+
+def lighter(*periods):
+    rule = {"segments": [], "rules": [
+        {"kind": "heaviest", "params": {"by": "heaviest standard"}, "source": "무거운 처분기준에 따른다."},
+        {"kind": "aggravation", "scope": "several violations all 업무정지", "source": "가벼운 처분의 2분의 1까지 가중한다.",
+         "params": {"object": "heaviest standard", "fraction": "1/2", "fraction_of": "lighter standard",
+                    "mode": "up_to"}}]}
+    marks = ["가.", "나.", "다."][:len(periods)]
+    rows = [([m + " 갑"], "1차", susp(n, action="업무정지")) for m, n in zip(marks, periods)]
+    one = lambda m: {"row": [m], "column": ["1차"]}
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", **one(marks[0]), "facts": {"combine": "heaviest"},
+         "b": [one(m) for m in marks[1:]]}
+    return calc_rules.answer(q, record(table(rows)), rule, True)
+
+
+def test_a_share_of_the_lighter_standard_is_added_for_two_violations_only():
+    assert lighter(4, 2)["value"] == "4..5"
+    assert lighter(4, 2, 2)["status"] == "refused"
+
+
+def test_a_ceiling_of_days_times_the_daily_amount():
+    cap = {"kind": "cap", "params": {"object": "amount", "times_period": "6개월", "days": "180일"}, "source": "상한"}
+    rules = calc_rules.Rules({"rules": [cap], "segments": []}, True, {})
+    assert calc_rules._cap_times_days((100, 200), cap, rules) == (100, 200) and rules.found_grounds
+    rules = calc_rules.Rules({"rules": [cap], "segments": []}, True, {})
+    rules.daily = 1
+    assert calc_rules._cap_times_days((100, 200), cap, rules) == (100, 180)
+
+
+def test_the_named_case_is_asked_wherever_the_other_case_stands():
+    """"그 밖의 경우" is what is left, also when the cell lists it first."""
+    turned = {**CASES, "cases": CASES["cases"][::-1]}
+    got = ask(turned, unit="개월")
+    assert got["status"] == "conditional"
+    assert {a["condition"] for c in got["cases"] for a in c["assume"]} == {'the case is "국내"'}
+    assert ask(turned, unit="개월", facts={"holds": ["국내"]})["value"] == "3"
+
+
+def test_the_legal_basis_of_a_row_is_found_from_the_value_of_one_case():
+    v = {"type": "by_case", "value": "", "cases": [{"case": "그 밖의 경우", "result": {"type": "amount"}}]}
+    rec = {"tables": [{"cells": [
+        {"r": 0, "role": "value", "value": v, "literal": "1,000", "columns": ["과태료"]},
+        {"r": 0, "role": "text", "literal": "법 제5조", "columns": ["근거 법조문"]}]}]}
+    assert ceilings.basis_of(rec, [v["cases"][0]["result"]]) == ["법 제5조"]
+    assert ceilings.basis_of(rec, [{"type": "amount"}]) is None

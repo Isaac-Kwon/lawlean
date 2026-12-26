@@ -72,7 +72,7 @@ FACTS = {"reduce", "aggravate", "ground", "arrears", "offence", "combine", "comb
 # a sentence that raises by its own force ("가중한다"), and one that only permits it ("가중할 수 있다")
 RE_MAY_RAISE = re.compile(r"(?:가중|늘[리려릴]|더[하해할])[^.,]{0,30}?수 ?있")
 # a condition that is only a citation ("법 제19조제4항제1호에 해당하는 경우")
-RE_CITED = re.compile(r"(?P<law>[법영] )?(?P<cites>(?:제\d+[조항호](?:의\d+)?|부터|까지|및|또는|의 어느 하나|법 (?=제)|[ ㆍ,])+?)"
+RE_CITED = re.compile(r"(?P<law>[법영] )?(?P<cites>(?:제\d+[조항호](?:의\d+)?|부터|까지|및|또는| ?각 ?[목호]|(?:의 규정 중|의) 어느 하나|법 (?=제)|[ ㆍ,])+?)"
                       r"(?:의 규정)?"
                       r"(?:(?:의 [가-힣 ]{0,20}?사유)?(?:에|에 따른 경우에) ?해당(?:하는|되는) ?(?:(?:경우|때)(?:에는|에)?|자)"
                       r"|에 따른 (?:지정|등록|허가|면허|인가|승인)?의? ?(?:취소|말소)(?:인 경우)?)"
@@ -131,7 +131,7 @@ _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|
                             r"위반 ?상태|위반 ?사항|위반|동기|내용|정도|결과|횟수|기간|다음|아래|각 호|어느 하나|사유|사항|"
                             r"등|및|과|와|의|에|그|[ ㆍ⋅·,]")
 # the disposition a replacement replaces, as its condition words it
-RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:위반행위가 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?:처분)?(?: ?대상)?"
+RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:위반행위가 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?: ?처분)?(?: ?대상)?"
                                r"(?: ?\([^()]*\))?(?:인|일|의)" + _END)
 # only names the provision this sentence overrides ("나목에도 불구하고"): nothing the case could make false
 RE_NOTWITHSTANDING = re.compile(r"(?:(?:제\d+[조항호](?:의\d+)?|[가-힣]목)(?:의 규정)?(?: ?(?:및|ㆍ|,|와|과) ?)?)+에도 불구하고")
@@ -268,13 +268,14 @@ def id_of(key: str) -> str:
 # violation and more, up to "등을 고려하여" with no condition among it
 RE_DISCRETION = re.compile(r"(?P<what>.*?위반 ?행위(?:자)?의 (?:[가-힣]+(?: 및 | ?[ㆍ,⋅·] ?))*(?:동기|내용|정도)"
                            r"(?:[ㆍ,⋅·]| 및 |와 |과 ).*?(?:등|사유))(?:을|를)? ?(?:모두 |종합적으로 )?고려(?:하여|해서)")
+RE_ON_LEVYING = re.compile(r"^(?:과징금|과태료)[을를] 부과하는 경우에는 ")
 # a disposition condition that names suspensions only ("그 처분이 업무정지인 경우에는"): the looked-up cell decides it
 RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 )?(?P<kinds>[가-힣]*?정지"
                            r"(?:(?: ?[ㆍ,] ?| 또는 )[가-힣]*?정지)*)(?:의|인) ?(?:경우|때)(?:에는|에)?")
 # a heading of the table that says under which item of the Act its rows come
 RE_HEADING_ITEM = re.compile(r"(?P<at>법 제\d+조(?:의\d+)?(?:제\d+항)?제\d+호(?:의\d+)?)에 해당하는 경우")
 # a column that names the provision of each row under another header than 근거
-_CITING = re.compile(r"근거|법조문|관련 ?(?:법령|법 ?조[항문]|조[항문])")
+_CITING = re.compile(r"근거|법 ?조문|관련 ?(?:법령|법 ?조[항문]|조[항문])")
 
 
 def _cites(record: dict, got: dict) -> list | None:
@@ -292,8 +293,26 @@ def _cites(record: dict, got: dict) -> list | None:
     return out or None
 
 
+def bare(word: str) -> str:
+    """A cancellation without its particle: "허가 또는 승인의 취소" and "허가 또는 승인 취소" are one."""
+    return re.sub(r"의(?=(?:취소|말소|폐쇄)$)", "", sq(word))
+
+
+def covers(general: str, word: str) -> bool:
+    """Is the suspension `word` of the kind `general`? "영업전부정지" and "영업일부정지" are both 영업정지; a general word
+    is not of a qualified kind."""
+    return word == general or re.sub(r"전부|일부", "", word) == general and not re.search("전부|일부", general)
+
+
+def one_sanction(named: str, word: str) -> bool:
+    """Do two words for a suspension name one sanction, where the table knows no other? One is the other with a
+    qualifier before it ("인증업무일부정지" and "업무일부정지"), or both say that the business stops."""
+    short, long = sorted((named, word), key=len)
+    return len(short) > 2 and long.endswith(short) or {named, word} == {"영업정지", "사업정지"}
+
+
 def weighed(text: str) -> bool:
-    if (d := RE_DISCRETION.fullmatch(text)) and not re.search("경우|때|인정|로서|아니|않", d["what"]):
+    if (d := RE_DISCRETION.fullmatch(RE_ON_LEVYING.sub("", text))) and not re.search("경우|때|인정|로서|아니|않", d["what"]):
         return True
     m = RE_WEIGHED.fullmatch(text)
     return bool(m) and not _WEIGHED_WORDS.sub("", m["what"]) and bool(RE_WEIGHED_REST.fullmatch(m["rest"]))
@@ -316,8 +335,10 @@ class Rules:
         self.basis: list | None = []        # the legal-basis texts of the looked-up rows; None: one shows none
         self.cites: list | None = []        # the same for conditions that only name provisions (`_cites`)
         self.suspensions: set = set()       # the words for a suspension in the cells of the table
+        self.cancellations: set = set()     # the words for a cancellation or closure in them
         self.table_words = ""               # every cell of the table, squeezed
         self.denied = False                 # a rule that names another word for them is taken not to apply
+        self.daily: Fraction | None = None  # the looked-up amount for one day, where the cell states one
         self.used_ceilings: list[dict] = []
         self.checked_ceilings: list[dict] = []     # maxima of the Act that were read and do not cut the answer
         self.day_cut = ""           # an unread sentence that drops a fraction of a day from an adjusted period
@@ -336,7 +357,7 @@ class Rules:
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
-        named = item_paths(re.sub(r"\s*(?:의)?\s*경우(?:에는|에)?$", "", words))
+        named = item_paths(re.sub(r"\s*(?:에 ?해당(?:하는|되는))?\s*(?:의)?\s*(?:경우|때)(?:에는|에)?(?:는 제외한다\.?)?$", "", words))
         if named is None or not self.rows:
             return None
         got = set()
@@ -445,7 +466,7 @@ class Rules:
             self.consumed.add("disposition")
             return kind in ([said] if isinstance(said, str) else said)
         if len(self.actions) > 1 and all(len(a) == 1 and a[0] for a in self.actions):     # what the cells say
-            return all(a[0] == kind for a in self.actions)
+            return all(covers(kind, a[0]) for a in self.actions)
         return None
 
     def _other_word(self, kind: str) -> str | None:
@@ -504,6 +525,8 @@ class Rules:
         if flag and f.get(flag) and (listed or RE_ANNOUNCED.fullmatch(text) or RE_GROUNDS.fullmatch(text)
                                      or weighed(text)):
             return True                                    # the query says a ground of this rule holds
+        if (m := RE_IS_DISPOSITION.fullmatch(text)) and self._cancels(sq(m["from"])):
+            return True
         if r["kind"] == "replacement" and self.words and (m := RE_IS_DISPOSITION.fullmatch(text)):
             word, named = sq(self.words), sq(m["from"])
             if word.endswith(named):
@@ -529,6 +552,16 @@ class Rules:
             return True
         return None
 
+    def _cancels(self, named: str) -> bool:
+        """Do the looked-up cells state the cancellation a condition names? The condition may word it more fully
+        ("영업등록 취소" for a cell "등록취소") where the table knows one cancellation only."""
+        words = {a[0] if len(a) == 1 else "" for a in self.actions}
+        if len(words) != 1:
+            return False
+        word, named = bare(words.pop()), bare(named)
+        return bool(re.search(r"(?:취소|말소|폐쇄)$", word)) and (
+            word.endswith(named) or named.endswith(word) and {bare(x) for x in self.cancellations} == {word})
+
     def _suspends(self, kinds: str) -> bool | None:
         """Is the looked-up disposition one of these suspensions? True where every cell names one of them, False where
         every cell names a cancellation, closure, warning or order, else None (another word for a suspension may mean
@@ -536,7 +569,7 @@ class Rules:
         named = [sq(x) for x in re.split(r"[ㆍ,]| 또는 ", kinds)]
         if not self.actions or not all(len(a) == 1 and a[0] for a in self.actions):
             return None
-        got = {True if any(a[0].endswith(n) for n in named) else
+        got = {True if any(a[0].endswith(n) or covers(n, a[0]) for n in named) else
                False if re.search(r"(?:취소|말소|폐쇄|경고|명령)$", a[0]) else None for a in self.actions}
         return got.pop() if len(got) == 1 else None
 
@@ -546,7 +579,7 @@ class Rules:
         m = RE_CITED.fullmatch(text)
         if not m or m["law"] == "영 " or not self.cites:
             return None
-        named = cited(re.sub(r"의 어느 하나|(?<![가-힣])법 (?=제)", "", m["cites"]).strip())
+        named = cited(re.sub(r" ?각 ?[목호]|(?:의 규정 중|의) 어느 하나|(?<![가-힣])법 (?=제)", "", m["cites"]).strip())
         rows = [act_basis(x) for x in self.cites]
         if not named or None in rows:
             return None
@@ -605,7 +638,12 @@ class Rules:
         if scope.startswith("several violations"):
             every_one = sq(scope.removeprefix("several violations").removeprefix(" all "))
             got = self._disposition(every_one) if every_one else bool(self.facts.get("combine"))
-            if got is False and (word := self._other_word(every_one)):
+            if got is False and (word := self._other_word(every_one)) and one_sanction(every_one, word):
+                got = True
+                self.doubts.append(f"the \"{every_one}\" of the rule is read as the \"{word}\" of the table, its "
+                                   "only kind of suspension")
+                self.doubts = list(dict.fromkeys(self.doubts))
+            elif got is False and (word := self._other_word(every_one)):
                 words = f"the \"{every_one}\" of the rule is the \"{word}\" of the table"
                 got = self.said(words)
                 if got is None:
@@ -777,7 +815,7 @@ def _replace(word: str, rules: Rules) -> tuple | None:
         if r["params"].get("direction") == "heavier":
             continue
         was = _replaced_from(r)
-        if was and not (sq(word).endswith(sq(was)) or sq(was).endswith(sq(word))):
+        if was and not (bare(word).endswith(bare(was)) or bare(was).endswith(bare(word))):
             continue
         open_ = rules.state(r)
         if open_ is None:
@@ -943,6 +981,12 @@ def _left_open(r: dict, open_: list) -> dict:
 ADDITIONS = ("add", "up_to", "add_within")
 
 
+def _adds(r: dict) -> bool:
+    """A surcharge of a fixed share of the standard ("50퍼센트를 가산한 금액으로 한다")."""
+    return (r["kind"] == "aggravation" and r["params"].get("mode") == "add" and bool(r["params"].get("fraction"))
+            and r["params"].get("object") != "heaviest standard" and r["params"].get("fraction_of") is None)
+
+
 def _states_fraction(r: dict) -> bool:
     return r["params"].get("mode") in ("up_to", "add_within") and bool(r["params"].get("fraction"))
 
@@ -1030,6 +1074,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
                 c["kind"] == "cap" and not c.get("unparsed") and c.get("applies_to") == i and c.get("limit") == limit
                 for c in every):
             continue
+        if p.get("times_period"):
+            if raised and unit == "원":
+                x = _cap_times_days(x, r, rules)
+            continue
         if not limit and p.get("value"):             # a conditional ceiling of a model reading
             limit = {"kind": "fixed", "value": p["value"]}
         if not limit and p.get("ref"):
@@ -1091,6 +1139,28 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             raise rules.undecided({**r, "kind": "cap"}, open_)
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
+    return x
+
+
+def _cap_times_days(x: tuple, r: dict, rules: Rules) -> tuple:
+    """A raised charge is held to a number of days of the amount for one day ("6개월(180일)에 … 1일에 해당하는 과징금의
+    금액을 곱한 금액"). Where that amount is not the looked-up one, the ceiling is named and not applied."""
+    open_ = rules.state(r)
+    if open_ is None:
+        return x
+    if r.get("unparsed"):
+        raise rules.partial(r)
+    p = r["params"]
+    days = re.fullmatch(r"(\d+)일", sq(p.get("days") or p["times_period"]))
+    if days and rules.daily is not None and not open_:
+        top = number(days[1]) * rules.daily
+        if x[1] > top:
+            rules.use(r)
+            return min(x[0], top), top
+        return x
+    said = f"the charge may not exceed {p['times_period']} times the amount for one day"
+    rules.found_grounds.append({"source": r.get("source", ""), "why": said + ", which is not applied"})
+    rules.doubts.append(said + "; check the raised amount against it")
     return x
 
 
@@ -1349,6 +1419,10 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         raise Refuse(f"unknown way to combine: {how!r}")
     rules.check_read("heaviest")
     top = (max(x[0] for x in parts), max(x[1] for x in parts))
+    whole = [x[1] for x, k in zip(parts, rules.kinds) if "전부" in k]
+    partly = [x[1] for x, k in zip(parts, rules.kinds) if "일부" in k]
+    if whole and partly and max(partly) > max(whole):
+        raise Refuse("a suspension of a part is longer than one of the whole: which of them is the heavier is not said")
     heaviest = rules.usable("heaviest")
 
     def of_heaviest(r):
@@ -1359,16 +1433,21 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         return (r["params"].get("object") == "heaviest standard" and r["params"].get("mode") in ADDITIONS
                 and r["params"].get("fraction_of") == "each other standard" and bool(r["params"].get("fraction")))
 
+    def of_lighter(r):
+        return (r["params"].get("object") == "heaviest standard" and r["params"].get("mode") in ADDITIONS
+                and r["params"].get("fraction_of") == "lighter standard" and bool(r["params"].get("fraction")))
+
     def about_heaviest(r):
         if among := r["params"].get("among"):          # "둘 이상의 기준이 동일한 업무정지인 경우" of the standards combined
-            same = sum(k == sq(among) for k in rules.kinds)
+            same = sum(covers(sq(among), k) for k in rules.kinds)
             if same < 2:
                 return False
             if same < len(rules.kinds):
                 raise Refuse(f"an addition for standards of {among} and standards of other kinds together is not read")
         return r["params"].get("object") == "heaviest standard" or (r.get("scope") or "").startswith("several")
     more = rules.usable("aggravation", about_heaviest)
-    if other := next((r for r in more if not (of_heaviest(r) or of_others(r))), None):
+    if other := next((r for r in more if not (of_heaviest(r) or of_others(r) or of_lighter(r) and len(parts) == 2)),
+                     None):
         raise Refuse(f"an addition to the heaviest standard is not applied: \"{other.get('source', '')[:120]}\"")
     if not more:
         if not heaviest or facts.get("combine_extra") and not rules.denied:
@@ -1376,16 +1455,20 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         for r in heaviest:
             rules.use(r)
         return top
-    kinds = {(of_others(r), of_others(r) and r["params"]["mode"] == "add") for r in more}
+    kinds = {("lighter" if of_lighter(r) else "others" if of_others(r) else "heaviest",
+              r["params"].get("mode") == "add" and not of_heaviest(r)) for r in more}
     if len(kinds) > 1:
         raise Refuse("the aggravation rules of the annex disagree; say which ground holds")
     f = rules.fraction("aggravation", more, None)
     for r in heaviest:
         rules.use(r)
-    others, fixed = kinds.pop()
-    if f and not (others and fixed) and all(map(mandatory, more)):
+    base, fixed = kinds.pop()
+    if f and not (base != "heaviest" and fixed) and all(map(mandatory, more)):
         rules.open_below = True
-    if others:                          # the heaviest, plus that fraction of every other one, or up to it
+    if base == "lighter":               # of two violations only
+        low, high = min(x[0] for x in parts), min(x[1] for x in parts)
+        return top[0] + (f * low if fixed else 0), min(top[1] + f * high, total[1])
+    if base == "others":                          # the heaviest, plus that fraction of every other one, or up to it
         return top[0] + (f * (total[0] - top[0]) if fixed else 0), min(top[1] + f * (total[1] - top[1]), total[1])
     return top[0], min(top[1] * (1 + f), total[1])          # never more than the separate standards together
 
@@ -1720,6 +1803,21 @@ def _kinds_order(record: dict) -> set:
     return order
 
 
+def _not_a_basis(record: dict, looked: list) -> None:
+    """A looked-up amount that a formula of its own table takes as a term ("기본수수료 × 톤수계수") is not the amount
+    asked for: the query has to give the computation."""
+    for _, got in looked:
+        tb = record["tables"][got["table"]]
+        heads = {sq((c.get("columns") or [""])[-1]) for c in tb["cells"] if c.get("value") in got["matched"]}
+        for c in tb["cells"]:
+            text = str(c.get("literal", ""))
+            term = next((h for h in heads if len(h) > 2 and re.search(rf"{re.escape(h)}[×*]|[×*]{re.escape(h)}",
+                                                                       sq(text))), None)
+            if c.get("role") == "value" and term:
+                raise Refuse(f"the table computes with the looked-up \"{term}\" (\"{text[:60]}\"): give the "
+                             "computation in \"compute\"")
+
+
 def _heaviest_kind(kinds: list, record: dict) -> int:
     """The index of the heaviest of looked-up sanctions of different kinds."""
     order = _kinds_order(record)
@@ -2049,13 +2147,18 @@ def _part_above(got: dict, q: dict) -> str:
 RELATION = {"alternatives": "one of", "combined": "all", "several": "not stated", "sanction_span": "span"}
 
 
+RE_OTHERWISE = re.compile(r"\s*(?:그 ?밖|그 ?외|기타|이 ?외)")
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
     try:
         return resolve(record, q)
     except ByCase as e:
-        for i, label in enumerate(e.cases):
+        # "그 밖의 경우" is the case when the named ones are not: asked last, wherever the cell lists it
+        cases = sorted(e.cases, key=lambda c: bool(RE_OTHERWISE.match(c)))
+        for i, label in enumerate(cases):
             words = f"the case is \"{label}\""
             got = rules.said(label)
             if got is None:
@@ -2063,9 +2166,9 @@ def _looked(record: dict, q: dict, rules: Rules) -> dict:
             if got is None:
                 got = rules.assume.get(key_of(words))
             if got is None:
-                if len(e.cases) == 1:
+                if len(cases) == 1:
                     raise
-                if i == len(e.cases) - 1:
+                if i == len(cases) - 1:
                     got = True
                 else:
                     raise Branch(key_of(words), words, "the cell lists a value for each of the cases "
@@ -2138,6 +2241,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     rules.table_words = sq(" ".join(str(c.get("literal", "")) for c in cells))
     rules.suspensions = {sq(v["action"]) for c in cells
                          if (v := c.get("value")) and v.get("type") == "suspension" and v.get("action")}
+    rules.cancellations = {sq(v["value"]) for c in cells if (v := c.get("value")) and v.get("type") == "action"
+                           and re.search(r"(?:취소|말소|폐쇄)$", sq(v.get("value") or ""))}
     kinds = []                              # per lookup, the sanction: a cell's word or its suspension
     beside = None                           # measures beside the suspension whose period is computed
     if facts.get("repetitions") is not None and len(lookups) == 1 and lookups[0].get("unit") == "action" \
@@ -2180,6 +2285,10 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         if not acts and q.get("unit") == "action" and isinstance(got["value"], str):
             acts = [sq(got["value"])]
         rules.actions.append(acts)
+        if len(lookups) == 1 and q.get("unit") == "원" and not word and len(got["matched"]) == 1 \
+                and "1일" in str(got["matched"][0].get("per") or "") and isinstance(got["value"], tuple) \
+                and got["value"][0] == got["value"][1]:
+            rules.daily = got["value"][0]
         kinds.append(acts[0] if len(acts) == 1 else "")
         rules.rows += [row_path(x) for x in got["labels"]]
         periods.append(got["period"])
@@ -2217,6 +2326,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             elif banded:
                 vals[name] = banded[0]
                 rules.applied.append({"kind": "rate_by_band", "origin": "pattern", "source": banded[1]})
+    if "compute" not in query:
+        _not_a_basis(record, looked)
     constants: list = []
     compute = query.get("compute", "a")
     if "compute" in query:
@@ -2370,7 +2481,17 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         rules.check_read("aggravation")
         fitting = rules.usable(
             "aggravation", lambda r: _states_fraction(r) and r["params"].get("object") != "heaviest standard")
-        if fitting or not any(_states_fraction(r) and r["params"].get("object") != "heaviest standard"
+        added = [r for r in rules.of("aggravation") if _adds(r)]
+        if added and not any(_states_fraction(r) and r["params"].get("object") != "heaviest standard"
+                             for r in rules.of("aggravation")):
+            added = rules.usable("aggravation", _adds)        # an unstated condition of one stays open
+            if len(added) > 1:
+                raise Refuse("two surcharges of the annex apply and how they add up is not said")
+            for r in added:
+                rules.use(r)
+                f = number(r["params"]["fraction"])
+                x, raised = (x[0] * (1 + f), x[1] * (1 + f)), True
+        elif fitting or not any(_states_fraction(r) and r["params"].get("object") != "heaviest standard"
                               for r in rules.of("aggravation")):
             f = rules.fraction("aggravation", fitting, ground)
             x, raised = (x[0], x[1] * (1 + f)), True

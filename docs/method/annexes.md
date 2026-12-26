@@ -97,7 +97,13 @@ blocks keeps its header when only blank paragraphs lie between and the first row
 
 A part may carry `doubt`: `drawing_or_form` (pictures or mostly blank cells), `keys_unproven` (no typed column shows
 where the keys of a text table end), `lines_left_joined` (a split row has a cell whose lines could not be paired; the
-columns are in `unstacked[].joined`). Check the source before relying on such a part.
+columns are in `unstacked[].joined`). Check the source before relying on such a part. Where a joined key cell lists several
+items, the values split out of the other cells cannot be attributed to an item: unless another key column tells the
+parts apart, those that differ within a column are untyped, each with `doubt: lines_left_joined`.
+
+Brackets written on two lines of a header (lower ends over upper ends in the same columns) are both header rows.
+An amount column left of the bracket column may take its unit from the caption when its header names an amount. A
+numbered table title that ends the cell of the annex heading ("1. … 기준표") is the first table's `section`.
 
 `python tests/annex/lookup.py check annex_tables.jsonl tests/annex/lookup_questions.json` repeats the lookup test:
 questions written from source text, answered through row and column keys.
@@ -163,6 +169,12 @@ the cell stays untyped). `value` keeps the words, so a reader that does not know
 | `per_excess` | "5천원에 2천제곱미터를 초과할 때마다 1천원을 가산한 금액", late-filing fines "3일 초과 시마다" | `base`, `per`, `every`, `over` (null: the case names the threshold) |
 | `suspension_by_reference` | "인정정지(… 기간으로 한정한다)", "시설보완 시까지 업무정지" | `action`, `reference`; no period |
 | `times_previous` | inside `by_case`: "그 위반직전의 부과계수에 1.4를 곱한 값" | `factor` |
+
+A cell with an amount and a proviso for another case ("1,000 다만, 법인이 아닌 자의 경우에는 500만원으로 한다") is
+`by_case` with the cases "그 밖의 경우" and the one the proviso names. A period in brackets ("(90일)") under an item
+whose cell in the same column names the sanction ("사업일부정지") is a `suspension` of that name, with `action_from:
+"parent item"`. A cancellation may be of a permit, selection, recognition, certificate, finding, entrusted office or
+appointment.
 
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
@@ -242,6 +254,11 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - "…에 해당하는 자에 대해서는 줄일 수 없다" is an `exclusion` (`no reduction`) conditional on the group.
 - A raise of the heaviest surcharge is read only where the standards are surcharges or surcharge amounts that differ;
   one that speaks of suspensions replaced by surcharges stays unread.
+- A ceiling written as a period times the amount for one day has no `limit`: `times_period`, `days` and `times` are kept
+  and no amount is stated. A raise by a fraction of the lighter standard has `fraction_of: lighter standard`. A fee
+  raised for when a service is done is an `aggravation` with `mode: add` (and `times` for "N배").
+- A lead-in "그 처분을 다음의 구분에 따라 감경" with one item per kind of sanction gives one record per item, only when every
+  item is read.
 - A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
   is not.
 - An annex of a sanction that has no table is read from its running text.
@@ -413,7 +430,7 @@ of its own half), and `unknown` columns under one header are not taken to hold t
 
 **Cells that say more than one thing.** Asked as `action`, `alternatives`, `combined`, `several` and `sanction_span`
 give the words of the cell and `parts`: every measure, with the relation (`one of`, `all`, `not stated`, `span`). One is
-never picked; a number asked of such a cell is refused. A `by_case` cell takes the case the facts name; otherwise the
+never picked; a number asked of such a cell is refused. A `by_case` cell (also for its 근거 법조문, when one case is taken) takes the case the facts name, a "그 밖의 경우" being asked last; otherwise the
 answer is conditional on the cases, and a single case has to be stated. A period by reference, a charge per step over a
 threshold and a factor of an earlier value give their words and no number, except the base of a per-excess charge for a
 quantity within the threshold. A cell of measures that all apply, one of them a period, asked with repetitions, gives
@@ -428,13 +445,27 @@ applies; else both are named and neither is applied. The pinned Acts have this f
 
 **Conditions the row or the facts decide.** A condition that names only suspensions ("그 처분이 업무정지인 경우") is
 decided by the sanction of the looked-up cell: true for a named one, false for a cancellation, closure, warning or
-order, open for another word for a suspension. A condition that only names provisions is decided by the basis column of
+order, open for another word for a suspension. A condition that names a cancellation is true where the cell states it,
+also in fuller words ("영업등록 취소" for a cell "등록취소") when the table knows one cancellation only. A clause that
+names items of the annex ("제2호가목부터 라목까지에 해당하는 경우") is settled by the item of the row. A condition that only names provisions is decided by the basis column of
 the rows, else by the heading of the table that says under which item of the Act the row comes. The list of what an
 authority weighs ("위반행위의 내용 및 정도 … 사유를 고려하여") is what `reduce` / `aggravate` states.
 
 **Another word for the suspensions of the table.** Where a rule about several violations names a suspension that no
 cell of the table has, and the table has one word only (영업정지 in the table, "모두 업무정지인 경우" in the rule), the
-answer is given for both readings: the rule applies, or it does not. 29 annexes of the typed tables have such a rule.
+answer is given for both readings: the rule applies, or it does not. It is taken to apply, and the answer says so, where
+the wording shows one sanction: one word is the other with a qualifier before it (인증업무 일부정지, 업무 일부정지), or
+they are 영업정지 and 사업정지. 29 annexes of the typed tables name another word.
+
+**Surcharges, lighter standards, qualified kinds.** A surcharge of a fixed share is added only when its condition is
+stated; else the answer is conditional, and two that apply are refused. A share of the lighter standard is added for two
+violations; with three or more it is not applied. A general word of suspension covers its qualified kinds (영업정지:
+전부정지 and 일부정지), not the other way round; where a suspension of a part is longer than one of the whole, which is
+heavier is not said and the query is refused. A ceiling of a number of days times the amount for one day is computed
+when the looked-up cell states that amount, else it is named as an open ground. A looked-up amount that a formula of its
+table takes as a term is refused without `compute`.
+
+**A number below the lowest band** is refused with that reason: the table does not say what applies below it.
 
 **Formulas quoted from the annex.** Where a quoted rate or amount is worded "이내" the answer is `at_most` (and says so
 in a doubt). Quoted amounts in 달러 or 유로 give the unit of the answer; cents have to be turned into dollars by the

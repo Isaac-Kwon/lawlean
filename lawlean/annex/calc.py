@@ -471,6 +471,24 @@ RE_BRACKET_WORDS = re.compile(r"\d[^/]{0,20}?(?:이상|초과|이하|미만)")
 RE_GLUED = re.compile(r"(?:경고|주의|시정명령|개선명령|시정권고).|(?:취소|폐쇄).*정지")
 
 
+def _below_bands(record: dict, query: dict) -> str:
+    """Why `num` picked nothing: it lies below every band of the table. "" if that is not so."""
+    for unit, given in (query.get("num") or {}).items():
+        lowest = []
+        for tb in record.get("tables", []):
+            for keys, _, _ in table_rows(tb):
+                bands = [k[2] for k in keys if k[0] == "range" and k[2].get("unit") == unit]
+                if any(not b.get("lower") for b in bands):
+                    return ""
+                lowest += [(number(b["lower"]["value"]), not b["lower"].get("closed"), b["literal"]) for b in bands]
+        if lowest:
+            floor, above, words = min(lowest)
+            if number(given) < floor or above and number(given) == floor:
+                return (f"; {show(number(given))}{unit} lies below the lowest band of the table (\"{words}\") and the "
+                        "annex does not say what applies below it")
+    return ""
+
+
 def _unread_brackets(record: dict, query: dict) -> str:
     """Why `num` picked nothing: the annex has bracket labels that were kept as words. "" if that is not so."""
     if not query.get("num"):
@@ -563,7 +581,7 @@ def resolve(record: dict, query: dict) -> dict:
     if not hit:
         if got := _carried_on(record, query):
             return got
-        raise Refuse("no row fits" + _unread_brackets(record, query))
+        raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query)))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
