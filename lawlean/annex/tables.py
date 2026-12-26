@@ -81,6 +81,14 @@ def _typed(cell: str) -> bool:
     return values.parse(cell) is not None
 
 
+def _given(cell: str) -> bool:
+    """A cell that is a value, or says how one is computed: such a column is what a table gives, not a row key."""
+    if _typed(cell):
+        return True
+    got = values.parse_expression(cell)
+    return bool(got) and got["type"] in ("product", "linear", "stepped", "alternatives", "suspension")
+
+
 def _column_brackets(tbl: dict, idx: list[int], n: int) -> bool:
     """Whether row idx[n] is a further header level of ranges ("1년 미만 | 1년 이상 3년 미만 ..." under one merged
     "피보험기간"), decided by structure: a header cell above spans the columns of the ranges, another column's header
@@ -251,10 +259,29 @@ def _declares_another(tbl: dict, unit: str) -> bool:
                for m in values.RE_DECLARED.finditer(c))
 
 
+SAME_COLUMN = {"suspension": "action", "stepped": "money"}       # one column holds both: "경고, 영업정지 1월"
+
+
 def _alike(lines: list[str]) -> bool:
     """Every paragraph is a value of one type, a dash standing for none."""
-    got = [values.parse(x) for x in lines if x not in ("-", "－", "·", "ㆍ")]
-    return bool(got) and all(got) and len({v["type"] for v in got}) == 1
+    got = [values.parse(x) or _stepped(x) for x in lines if x not in ("-", "－", "·", "ㆍ")]
+    return bool(got) and all(got) and len({SAME_COLUMN.get(v["type"], v["type"]) for v in got}) == 1
+
+
+def _stepped(line: str) -> dict | None:
+    got = values.parse_expression(line)
+    return got if got and got["type"] == "stepped" else None
+
+
+def _rejoined(lines: list[str]) -> list[str]:
+    """Lines of a cell with a sanction and its period, broken apart by wrapping ("영업정지" / "180일"), put together."""
+    out: list[str] = []
+    for x in lines:
+        if out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(r"(?:정지|중단|감봉|정직)$", out[-1]):
+            out[-1] += " " + x
+        else:
+            out.append(x)
+    return out
 
 
 # how a list inside one cell numbers its items
@@ -291,7 +318,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     out_rows, out_anchor, origin, done = [], [], [], {}
     for i, row in enumerate(rows):
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
-        multi = {j: paras[f"{i},{j}"] for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
+        multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
@@ -338,6 +365,30 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     # "22㎡ 이상" running on past the cell's columns is content, not a second row key
     runs_on = n < width and any(j and _typed(r[j]) and r[j] == r[n] for r in body for j in range(1, n))
     return n if n < width and not held and not grouped and not runs_on else 1
+
+
+RE_AMOUNT_HEAD = re.compile("금액|과징금|과태료|수수료|부담금")
+
+
+def _amounts_first(tbl: dict, body: list[int], col_head: list[str]) -> int:
+    """How many first columns give the amount of a table that lists its brackets after it ("업무정지 1일에 해당하는
+    과징금의 금액(단위: 만원) | 총매출금액: 20 이상 | 50 미만"), else 0. Proved by the header naming an amount of money
+    in a declared unit over numbers only, and every later column sharing one name over ranges only, in every row."""
+    rows, width = tbl["rows"], len(col_head)
+    got = [[values.parse(rows[i][j]) if rows[i][j] else None for j in range(width)] for i in body]
+    n = 0
+    while n < width - 1:
+        unit = values.declared_unit(col_head[n])
+        if not (unit and unit[0] in values.MONEY_SCALE and RE_AMOUNT_HEAD.search(col_head[n])
+                and all(row[n] and row[n]["type"] in ("number", "money") for row in got)):
+            break
+        n += 1
+    if not n or len(body) < 3 or len(set(col_head[n:])) != 1 or not col_head[n]:
+        return 0
+    for i, row in zip(body, got):
+        if not any(row[n:]) or any(rows[i][j] and (not row[j] or row[j]["type"] != "range") for j in range(n, width)):
+            return 0
+    return n
 
 
 def _group_after_stubs(head: list[list[str]], width: int) -> tuple[int, int] | None:
@@ -528,7 +579,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     ordinal = [bool(ORDINAL_HEAD.search(h.replace(" ", ""))) for h in col_head]
     span = _key_span(head, width, [rows[i] for i in body])
     value_col = next((j for j in range(span, width) if not ordinal[j]
-                      and any(anchor[i][j] and _typed(rows[i][j]) for i in body)), None)
+                      and any(anchor[i][j] and _given(rows[i][j]) for i in body)), None)
     n_key = value_col or span
     # brackets under the same header cell as the key column before them ("구분": business | number of workers)
     while value_col and n_key < width - 1 and head \
@@ -552,7 +603,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                                                    for c in firsts):
         n_key = 0                                   # "매각금액 x 2.6% | 30만원": nothing names the row
     value_cols = {j for j in range(n_key, width) if not ordinal[j]
-                  and any(anchor[i][j] and _typed(rows[i][j]) for i in body)}
+                  and any(anchor[i][j] and _given(rows[i][j]) for i in body)}
     # does a value column show the caption's unit, or the table declare another one? If not, the caption speaks for the
     # whole block of values
     shown = bool(caption_unit) and (any(_column_shows(col_head[k], caption_unit[0], False) for k in value_cols)
@@ -560,6 +611,9 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     parents = _parents(tbl, body, n_key)
     formula = _formula_rows(tbl)
     keys = _filled(tbl, body, n_key, carry)
+    given = _amounts_first(tbl, body, col_head)
+    if given:
+        value_cols = set(range(given))
     cells = []
     for i in idx:
         role_row = "header" if i in idx[:nh] else "body"
@@ -567,11 +621,13 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             if not anchor[i][j] or not rows[i][j]:
                 continue
             literal = rows[i][j]
-            role = "header" if role_row == "header" else "key" if j < n_key else "value"
+            keyed = j >= given if given else j < n_key
+            role = "header" if role_row == "header" else "key" if keyed else "value"
             rs, cs = _span(rows, anchor, i, j)
             cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
             if role != "header":
-                cell["row_key"] = _path(parents.get(i, {}), keys[i], n_key)
+                cell["row_key"] = [x for x in _distinct(rows[i][given:]) if x] if given else \
+                    _path(parents.get(i, {}), keys[i], n_key)
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
             if role == "value" and (rs > 1 or cs > 1):          # a merged cell answers for all it covers
                 if cs > 1:
@@ -618,7 +674,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
         layout = {"placed": _placed(tbl, body, own) or {}, "kinds": _kinds(tbl, body)}
     return {**doubt, "layout": layout, "header_rows": idx[:nh], "header_inherited": bool(head) and not own,
             "header": head,
-            "rows": [idx[0], idx[-1]], "width": width, "key_columns": list(range(n_key)), "cells": cells}
+            "rows": [idx[0], idx[-1]], "width": width,
+            "key_columns": list(range(given, width)) if given else list(range(n_key)), "cells": cells}
 
 
 DOUBT_FORMULA = "formula_fragment"    # numbers of a formula laid out in cells are left untyped
@@ -638,7 +695,8 @@ RE_GENERAL = re.compile(r"일반\s?기준")
 RE_SPECIFIC = re.compile(r"개별\s?기준")
 RE_NOTE = re.compile(r"^\s*[※*]?\s*[\[〈<(]?\s*(?:비\s?고|주\s?[:：)])")
 # a paragraph that opens a section inside one long cell: "1. 일반기준", "2. 과징금 기준", "비고"
-RE_HEADING = re.compile(r"^\s*(?:\d+\.\s*[^.。:]{0,30}기준\s*(?:\(.*\))?$|(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고)")
+RE_HEADING = re.compile(r"^\s*(?:\d+\.\s*[^.。:]{0,30}기준\s*(?:\(.*\))?$|(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고"
+                        r"|[가-하]\.\s*(?:일반|개별)\s?기준\s*$)")
 RE_NUMBERED = re.compile(r"^\s*\d+\.\s*[^.。:]{0,30}기준")
 MAX_TITLE = 100
 

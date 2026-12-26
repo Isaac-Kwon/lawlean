@@ -38,10 +38,12 @@ RE_ACTION = re.compile(r"^(?:(?:등록|허가|지정|인가|면허|승인|자격
                        r"시정\s?권고|(?:영업소?\s?|시설\s?)?폐쇄(?:\s?명령)?|견책|감봉|정직|강등|해임|파면)$")
 RE_WITHDRAW = re.compile(r"^(?:(?:[가-힣]{1,6}\s?){0,2}(?:등록|허가|지정|인가|면허|승인|자격|인증)(?:의)?\s?(?:취소|말소)|감차\s?명령|"
                          r"시정\s?조치\s?명령)$")
+# "지정ㆍ등록 취소": one sanction over two kinds of permission
+RE_WITHDRAW_BOTH = re.compile(r"^(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?(?:[ㆍ·]\s?(?:등록|허가|지정|인가|면허|승인|자격|인증)\s?)+(?:의\s?)?(?:취소|말소)$")
 RE_COMPARE = re.compile(rf"^(?P<sign>≤|≥|<|>)\s?(?P<a>{ATOM})$")
 COMPARE = {"≤": "이하", "≥": "이상", "<": "미만", ">": "초과"}
-RE_PER = re.compile(r"^(?P<per>(?:[가-힣㎏㎡㎥ℓ]{1,6}|kg|m|t)\s?(?:\d[\d,]*\s?(?:[가-힣㎏㎡㎥ℓ]{1,3}|kg|m|t)?)?)\s?당\s?(?P<a>\S.*?원)$")
-RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:정지|감봉|정직))\s*(?P<a>\d+)\s?(?P<au>개월|일|년)"
+RE_PER = re.compile(r"^(?P<per>(?:[가-힣㎏㎡㎥ℓ]{1,6}|kg|m|t|\d+\s?(?:KB|MB|GB|TB))\s?(?:\d[\d,]*\s?(?:[가-힣㎏㎡㎥ℓ]{1,3}|kg|m|t)?)?)\s?당\s?(?P<a>\S.*?원)$")
+RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:정지|중단|감봉|정직))\s*(?P<a>\d+)\s?(?P<au>개월|월|일|년)"
                         r"(?:\s*(?P<b>\d+)\s?(?P<bu>개월|일))?$")
 
 
@@ -121,7 +123,7 @@ def parse(text: str) -> dict | None:
     a = atom(s)
     if a:
         return a
-    if RE_ACTION.match(s) or RE_WITHDRAW.match(s):
+    if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
     m = RE_ALLOWED.match(s)
     if m:
@@ -132,7 +134,7 @@ def parse(text: str) -> dict | None:
         return None
     m = RE_SUSPEND.match(s)
     if m:
-        parts = [{"value": m["a"], "unit": m["au"]}] + ([{"value": m["b"], "unit": m["bu"]}] if m["b"] else [])
+        parts = [{"value": m["a"], "unit": "개월" if m["au"] == "월" else m["au"]}] + ([{"value": m["b"], "unit": m["bu"]}] if m["b"] else [])
         return {"type": "suspension", "action": m["action"].replace(" ", ""), "period": parts}
     m = RE_PER.match(s)
     if m:
@@ -231,8 +233,8 @@ def apply_to_range(value: dict, unit: str) -> dict:
 # that knows no such type finds no number in it.
 WON = r"\d[\d,]*(?:\s?[십백천만억]+(?:\s?\d[\d,]*)?)*\s?원"
 PART = r"(?:100|1000|1,000|1천|백|천|1만)\s?분의\s?\d+(?:\.\d+)?"
-RE_MULTIPLE = re.compile(rf"^(?:(?P<cap>{WON})의\s?(?:범위|범위\s?내)에서\s)?(?P<of>.{{2,60}}?)"
-                         rf"(?:의\s?(?P<of_f>\d+(?:\.\d+)?\s?배|{PART}|\d+(?:\.\d+)?\s?[%％])"
+RE_MULTIPLE = re.compile(rf"^(?:(?P<cap>{WON})(?:의\s?(?:범위|범위\s?내)|\s?한도)에서\s)?(?P<of>.{{2,60}}?)"
+                         rf"(?:의\s?(?P<of_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％])"
                          rf"|\s?(?:×|\s[xX]\s)\s?(?P<x_f>\d+(?:\.\d+)?\s?배|{PART}|\d+/\d+|\d+(?:\.\d+)?\s?[%％]|0\.\d+))"
                          r"(?P<most>\s?(?:이하|이내)(?:의\s?(?:금액|과태료))?)?(?:에\s?(?:해당|상당)하는\s?금액)?$")
 RE_BASE = re.compile(r"(?:액|가액|가격|원가|정가|요금|사용료|수수료|임대료|대가|비용|임금|사업비|공사비|수익)(?:\([^()]*\))?$")
@@ -246,6 +248,15 @@ RE_SHARES = re.compile(rf"^(?:{SHARE}\s?,?\s?){{2,}}$")
 NEXT = r"(?:다음\s?(?:연도|해)\s)"
 RE_PERIOD = re.compile(rf"^(?P<y>{NEXT})?(?P<m>\d{{1,2}})월(?:\s?(?P<d>\d{{1,2}})일)?\s?부터\s?(?P<y2>{NEXT})?"
                        r"(?P<m2>\d{1,2})월(?:\s?(?:(?P<d2>\d{1,2})일|(?P<end>말일)))?\s?까지$")
+# "1일 과징금 금액: 생산능력(수입량) 1톤당 1,500원": the amount for one of a named quantity
+RE_PER_ONE = re.compile(rf"^(?:(?P<label>(?:1일\s?(?:당\s?)?)?[가-힣 ]{{0,12}}?(?:금액|과징금|과태료|수수료|사용료))\s?[:：]\s?)?"
+                        rf"(?P<of>[가-힣()][가-힣()ㆍ· ]{{1,24}}?)\s1\s?(?P<u>톤|㎏|kg|건|명|개|대|㎡|마리|회)당\s?(?P<per>{WON})$")
+RE_NOT_PER = re.compile("초과|이상|이하|미만|마다|추가|가산")
+RE_CAPPED_PER = re.compile(rf"^(?P<cap>{WON})(?:의\s?범위|\s?한도)에서\s(?P<of>.{{2,40}}?)\s?1\s?(?P<u>대|건|명|개|회)당\s?(?P<per>{WON})$")
+RE_STEPPED = re.compile(rf"^(?P<base>{WON})에\s?(?P<from>\d+)일째부터\s?(?:계산|기산)하여\s?(?:매\s?)?1일(?:마다|당)\s?(?P<per>{WON})씩?을?"
+                        rf"\s?(?:더한|가산한)\s?금액(?:\.?\s?다만,\s?(?:과태료의\s?)?총액은\s?[^.]{{0,30}}?(?P<cap>{WON})을\s?넘지\s?못한다)?\.?$")
+# "6개월간 유류세 보조금 지급정지", "1개월의 운항정지": a suspension written period first
+RE_PERIOD_FIRST = re.compile(r"^(?P<a>\d+)\s?(?P<au>개월|월|년|일)(?:간)?(?:의)?\s?(?P<action>[가-힣][가-힣 ]{0,20}?(?:정지|중단))$")
 RE_AT_COST = re.compile(r"^실비\s?\(\s?상한액?\s?[:：]?\s?(?P<n>\d[\d,]*)\s?(?P<won>원)?\s?\)$")
 
 
@@ -272,12 +283,42 @@ def _won(s: str | None) -> str | None:
     return got["value"] if got and got["type"] == "money" else None
 
 
+def _sanction(s: str) -> dict | None:
+    m = RE_PERIOD_FIRST.match(s)
+    if m:
+        return {"type": "suspension", "action": m["action"].replace(" ", ""),
+                "period": [{"value": m["a"], "unit": "개월" if m["au"] == "월" else m["au"]}]}
+    got = parse(s)
+    return got if got and got["type"] in ("action", "suspension") else None
+
+
 def parse_expression(text: str) -> dict | None:
     """A multiple or share of a named base, an amount per counted thing, a base plus a rate of an excess, shares that
     add to the whole, a period of the year, or actual cost under a cap: only when the whole cell is that and no more."""
     s = " ".join((text or "").split())
     if not s or len(s) > 200:
         return None
+    one = _sanction(s)
+    if one:
+        return one
+    options = [_sanction(x) for x in s.split(" 또는 ")]
+    if len(options) > 1 and all(options):
+        return {"type": "alternatives", "value": s, "options": options}
+    m = RE_PER_ONE.match(s)
+    if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]):
+        return {"type": "product", "value": s, "of": f"{m['of'].strip()} ({m['u']})", "factor": _won(m["per"]), "cap": None,
+                "floor": None, "at_most": False, "unit": "원"}
+    m = RE_CAPPED_PER.match(s)
+    if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]) and _won(m["cap"]):
+        return {"type": "product", "value": s, "of": f"{m['of'].strip()} ({m['u']})", "factor": _won(m["per"]),
+                "cap": _won(m["cap"]), "floor": None, "at_most": False, "unit": "원"}
+    m = RE_STEPPED.match(s)
+    if m:
+        got = {k: _won(m[k]) for k in ("base", "per", "cap")}
+        if any(m[k] and got[k] is None for k in got):
+            return None
+        return {"type": "stepped", "value": s, "base": got["base"], "from_day": int(m["from"]), "per_day": got["per"],
+                "cap": got["cap"], "unit": "원"}
     m = RE_MULTIPLE.match(s)
     if m:
         of, f = m["of"].strip(), _factor(m["of_f"] or m["x_f"])

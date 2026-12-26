@@ -347,3 +347,72 @@ def test_a_header_that_comes_again_names_the_rows_below_it():
 def test_items_after_the_first_alphabet_are_still_numbered():
     typed = tables.type_annex([plain(["위반행위", "과태료(만원)"], ["코. 갑", ""], ["1) 을", "100"], ["2) 병", "200"])])
     assert [c["row_key"] for c in values_of(typed)][-1] == ["코. 갑", "2) 병"]
+
+
+def test_a_table_giving_the_amount_first_has_its_brackets_as_keys():
+    head = [(0, 0, 1, 1, "업무정지 1일에 해당하는 과징금의 금액(단위: 만원)"), (0, 1, 1, 2, "총매출금액(단위: 백만원)")]
+    body = [(1 + i, j, 1, 1, c) for i, r in enumerate([("0.7", "", "20 미만"), ("2.2", "20 이상", "50 미만"),
+                                                       ("3.8", "50 이상", "")]) for j, c in enumerate(r)]
+    (part,) = tables.type_annex([grid(head + body)])["tables"]
+    got = [(c["value"]["value"], c["row_key"]) for c in part["cells"] if c["role"] == "value"]
+    assert part["key_columns"] == [1, 2]
+    assert got == [("7000", ["20 미만"]), ("22000", ["20 이상", "50 미만"]), ("38000", ["50 이상"])]
+    (other,) = tables.type_annex([plain(["등급(단위: 만원)", "매출액"], ["1", "20 미만"], ["2", "20 이상"], ["3", "50 이상"])])["tables"]
+    assert other["key_columns"] == [0]                              # the first column names no amount
+
+
+def test_a_sanction_with_its_period_and_alternatives():
+    assert values.parse("영업정지 1월")["period"] == [{"value": "1", "unit": "개월"}]
+    assert values.parse("운영중단 10일")["action"] == "운영중단"
+    assert values.parse("지정ㆍ등록 취소")["type"] == "action"
+    got = values.parse_expression("1개월의 운항정지 또는 6개월간 유류세 보조금 지급정지")
+    assert got["type"] == "alternatives" and [x["action"] for x in got["options"]] == ["운항정지", "유류세보조금지급정지"]
+    assert values.parse_expression("영업정지 6월 또는 영업폐쇄")["type"] == "alternatives"
+    assert values.parse_expression("경고 또는 시설을 고치게 함") is None
+
+
+def test_an_amount_per_named_thing_and_a_capped_amount_per_count():
+    got = values.parse_expression("1일 과징금 금액: 생산능력(수입량) 1톤당 1,500원")
+    assert (got["type"], got["factor"], got["cap"]) == ("product", "1500", None)
+    got = values.parse_expression("300만원 한도에서 통지하지 않은 자동차 1대당 3천원")
+    assert (got["factor"], got["cap"]) == ("3000", "3000000")
+    assert values.parse_expression("2천만원 한도에서 지급을 거부한 금액의 2배에 해당하는 금액")["cap"] == "20000000"
+    assert values.parse_expression("매출액의 2/100")["factor"] == "0.02"
+    assert values.parse_expression("1일 과징금 금액: 생산능력 1톤당 15,000원. 다만, 곡물류는 1톤당 750원") is None
+    assert values.parse_expression("100톤 초과 1톤당 500원") is None
+    assert values.parse("1GB당 10원")["per"] == "1GB"
+
+
+def test_a_stepped_fine_splits_from_its_first_days():
+    line = "1만원에 11일째부터 계산하여 1일마다 4천원을 더한 금액. 다만, 과태료의 총액은 자동차 1대당 60만원을 넘지 못한다."
+    got = values.parse_expression(line)
+    assert (got["type"], got["base"], got["from_day"], got["per_day"], got["cap"]) == \
+        ("stepped", "10000", 11, "4000", "600000")
+    block = grid([(0, 0, 1, 1, "위반행위"), (0, 1, 1, 1, "과태료"), (1, 0, 1, 1, "1) 자동차 가) 10일 이내 나) 10일 초과"),
+                  (1, 1, 1, 1, "1만원 " + line)],
+                 {"1,0": ["1) 자동차", "가) 10일 이내", "나) 10일 초과"], "1,1": ["1만원", line]})
+    got = [c["value"]["type"] for t in tables.type_annex([block])["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert got == ["money", "stepped"]
+
+
+def test_wrapped_sanction_lines_are_rejoined_and_split_with_their_items():
+    assert tables._rejoined(["영업정지", "180일", "경고"]) == ["영업정지 180일", "경고"]
+    items = ["1. 기준 미달", "가. 선박", "나. 자본금"]
+    block = grid([(0, 0, 1, 1, "위반사항"), (0, 1, 1, 1, "1차위반"), (1, 0, 1, 1, " ".join(items)),
+                  (1, 1, 1, 1, "영업정지 90일 등록취소")], {"1,0": items, "1,1": ["영업정지", "90일", "등록취소"]})
+    cells = [c for t in tables.type_annex([block])["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert [c["value"]["type"] for c in cells] == ["suspension", "action"]
+
+
+def test_rates_of_sales_are_values_and_not_row_keys():
+    (part,) = tables.type_annex([plain(["위반행위", "1차 위반", "2차 위반"], ["가. 갑", "매출액의 2/100", "500만원"],
+                                       ["나. 을", "-", "매출액의 3/100"])])["tables"]
+    assert part["key_columns"] == [0]
+
+
+def test_general_rules_headed_by_a_letter_inside_one_cell():
+    text = ["1. 법 제45조에 따른 영업정지나 등록취소의 처분 기준은 다음 각 목과 같다", "가. 일반기준", "(1) 감경할 수 있다."]
+    block = grid([(0, 0, 1, 2, " ".join(text)), (1, 0, 1, 1, "위반사항"), (1, 1, 1, 1, "처분"), (2, 0, 1, 1, "갑"),
+                  (2, 1, 1, 1, "경고")], {"0,0": text})
+    got = tables.type_annex([block])["general_rules"]
+    assert any("감경" in e["text"] and e["rules"] == ["mitigation"] for e in got)
