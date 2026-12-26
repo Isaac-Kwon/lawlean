@@ -1044,6 +1044,17 @@ annex states that limit ("각 처분기준을 합산한 기간을 초과할 수 
 not, the range its words give is the answer, and a doubt names the sum it exceeds. A ceiling of the annex or a maximum
 of the Act applies as before.
 
+**A value under a condition.** A cell that states beside its value when it holds (`value.condition`) is never given
+bare: `facts.holds` / `not_holds` settles it, or a number of the query where the condition is a bracket of that number;
+otherwise the answer is conditional and quotes it. A price per unit (`value.per`) is for one, and a doubt says so; where
+the query states how many there are and nothing multiplies by it, the query is refused.
+
+**A minimum.** A money cell "… 이상" is read as its bound only where the annex states requirements (요건, 등록 기준,
+…) and the computation is the amount less what the case has; never for "초과" or a bracket.
+
+**A row that runs on.** A cell of words is not given as it stands where rows without a key of their own follow it (a
+table broken over pages).
+
 **A row moved one grade.** `facts.grade_shift`: `{"sentence": "<the whole sentence of the annex>", "other": "9급"}`
 with a `row` that names the grade the case falls under. The sentence is checked: it is one of the annex, it orders a move
 of one grade ("한 등급 높은 / 낮은", "1등급 위") with no discretion or exception, the named grade is one it covers, and

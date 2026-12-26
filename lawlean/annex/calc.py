@@ -793,6 +793,9 @@ def resolve(record: dict, query: dict) -> dict:
                       None):
         raise Refuse(f"the words also fit a cell nothing was read from (\"{str(unread['value'])[:60]}\"): the answer "
                      "is not taken from the other rows")
+    minimum = None
+    if query.get("_minimum"):
+        hit, minimum = _minimums(hit)
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
@@ -873,6 +876,9 @@ def resolve(record: dict, query: dict) -> dict:
     out["doubts"] = sorted({*out["doubts"], *(f"the table states a sentence in a cell of its own, over this row, that "
                                               f"is not applied: \"{x[:200]}\"" for x in out["rule_cells"])})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
+    out["conditions"] = _open_conditions(every, nums)
+    if minimum:
+        out["doubts"] = sorted({*out["doubts"], f"the minimum required is read from \"{minimum}\""})
     out["row_tables"] = [n for n, (_, m) in hit.items() for _ in m]    # the table of each of `labels`
     ref = f"{record['id']}#{ti}"
 
@@ -900,6 +906,33 @@ def resolve(record: dict, query: dict) -> dict:
         values[u] = (ends[0], ends[-1])
     out["value"] = {"mo": values["개월"], "day": values["일"]} if unit == "susp" else values[unit]
     return out
+
+
+def _minimums(hit: dict) -> tuple:
+    """A requirement stated as "5천만원 이상" asked for as the amount of a shortfall: the minimum is its lower bound.
+    Only where every matching cell is money, closed below ("이상") and open above. (the rows, the cell's words)"""
+    def bound(v: dict) -> bool:
+        lo = v.get("lower") or {}
+        return v["type"] == "range" and v.get("of_kind") == "money" and v.get("upper") is None \
+            and lo.get("closed") is True and lo.get("word") == "이상"
+    values = [r[1] for _, m in hit.values() for r in m]
+    if not values or not all(map(bound, values)):
+        return hit, None
+
+    def turn(r):
+        return (r[0], {"type": "money", "value": r[1]["lower"]["value"], "unit": "원"}, *r[2:])
+    said = f"{show(number(values[0]['lower']['value']))}원 이상"
+    return {t: ([turn(r) for r in rows], [turn(r) for r in m]) for t, (rows, m) in hit.items()}, said
+
+
+def _open_conditions(rows: list, nums: dict) -> list:
+    """The conditions the matching cells state beside their value and no bracket of the row has tested."""
+    out = []
+    for keys, v, _ in rows:
+        said = v.get("condition")
+        if said and not any(k[0] == "range" and k[2].get("literal") == said and k[2].get("unit") in nums for k in keys):
+            out.append(said)
+    return list(dict.fromkeys(out))
 
 
 RE_LETTERS = re.compile(r"[가-힣A-Za-z]{2}")
@@ -937,6 +970,16 @@ def _in_words(record: dict, query: dict) -> str:
     return head
 
 
+def _runs_on(tb: dict, c: dict) -> bool:
+    """Do rows with no key of their own stand under the row of this cell (a table broken over pages)? What they say
+    may belong to it, so the one cell is not the whole answer."""
+    below: dict = {}
+    for x in tb["cells"]:
+        if x["role"] == "value" and x["r"] > c["r"]:
+            below.setdefault(x["r"], []).append(x)
+    return bool(below) and not any(str(k).strip() for x in below[min(below)] for k in x.get("row_key") or [])
+
+
 def _text_cell(record: dict, query: dict) -> dict | None:
     """A cell of words nothing typed, given as it stands: asked for as words ("action"), with a row and a column named,
     where exactly one cell of the annex fits both. A mark (○), a cell that only repeats the label of its row, or a cell
@@ -960,7 +1003,7 @@ def _text_cell(record: dict, query: dict) -> dict | None:
     text = " ".join(str(c.get("literal", "")).split())
     labels = [str(x) for x in c.get("row_key") or []]
     if not RE_LETTERS.search(text) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
-            or tb.get("doubt") or c.get("context_missing") or c.get("section_unsure"):
+            or tb.get("doubt") or c.get("context_missing") or c.get("section_unsure") or _runs_on(tb, c):
         return None
     notes = [str(tb.get("section") or ""), *calc_except.own(labels), *(c.get("columns") or [])]
     cells = rule_cells(tb, [labels])
