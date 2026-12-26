@@ -17,6 +17,8 @@ HEADER_WORDS = re.compile(r"\d차|위반")
 # columns whose numbers name a row or a class of goods, not a quantity
 # a lone first-column cell that opens a section of the annex rather than a group of rows
 SECTION = re.compile(r"^\s*(?:(?:\d+\.\s*)?(?:일반|개별)\s?기준|비\s?고|\(?\s*단위|[■□])")
+RE_LETTER_TITLE = re.compile(r"^\s*[가-하]\.\s?[^.。:]{1,30}$")
+RE_VIOLATION_HEAD = re.compile(r"^\s*위\s?반\s?(?:행\s?위|사\s?항|내\s?용)\s*$")
 ORDINAL_HEAD = re.compile(r"번\s*호|연번|순번|코드|부호|소호|세번|^호$")
 RE_SUB_ITEM = re.compile(r"^\s*(?:\d+\)|[가-하]\)|\(\d+\))")
 RE_DIGITS = re.compile(r"\d+")
@@ -77,6 +79,9 @@ def _rows(tbl: dict):
             yield i, (r[filled[0]] if any(anchor[i]) else "")
         elif _title_and_unit([c for j, c in enumerate(r) if c and anchor[i][j]]):
             yield i, " ".join(_distinct(r))
+        elif filled == [0] and RE_LETTER_TITLE.match(r[0]) and i + 1 < len(rows) \
+                and RE_VIOLATION_HEAD.match(rows[i + 1][0]):
+            yield i, r[0]                       # "가. 비료생산업" with the other cells blank, over "위반사항 | …"
         elif r[filled[0]].startswith("■"):
             yield i, " ".join(_distinct(r))
         else:
@@ -386,6 +391,25 @@ def _shared_by_items(row: list[str], multi: dict, same: dict, whole: list[int]) 
         for j in whole)
 
 
+def _halves(multi: dict[int, list[str]]) -> list[tuple[int, int]] | None:
+    """(left column, right column) pairs of of a table laid out in two halves ("매출액 | 기준금액 | 매출액 | 기준금액") whose
+    halves hold different numbers of lines. Proved by the figures: each half starts with a column of brackets and holds
+    another column, all of a half have one number of lines, and the scale of the right half begins where the left one
+    ends."""
+    cols = sorted(multi)
+    if len(cols) < 4 or len(cols) % 2 or not all(_alike(multi[j]) for j in cols):
+        return None
+    left, right = cols[:len(cols) // 2], cols[len(cols) // 2:]
+    n, m = len(multi[left[0]]), len(multi[right[0]])
+    if n == m or any(len(multi[j]) != n for j in left) or any(len(multi[j]) != m for j in right):
+        return None
+    before, after = values.parse(multi[left[0]][-1]), values.parse(multi[right[0]][0])
+    if not (before and after and before["type"] == after["type"] == "range" and before["upper"] and after["lower"]
+            and before["upper"]["value"] == after["lower"]["value"] and m < n):
+        return None
+    return list(zip(left, right))
+
+
 def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, int]]:
     """A row whose cells hold parallel paragraphs (26 grades beside 26 brackets beside 26 amounts) as that many rows.
 
@@ -397,6 +421,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     places = block.get("places") or {}
     out_rows, out_anchor, origin, done = [], [], [], {}
     split: dict[str, list[str]] = {}                # a split label -> its lines, so an item below it can name it
+    moved: dict[tuple[int, int], int] = {}          # (row, column) laid out elsewhere -> the column it stands in
     for i, row in enumerate(rows):
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
@@ -404,11 +429,14 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
             counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
+        halves = _halves(multi) if len(counts) == 2 else None
+        if halves:
+            counts = {max(counts)}
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
         for j, ls in multi.items() if n else []:
-            if _alike(ls):
-                got = ls if len(ls) == n else None
+            if _alike(ls):                          # the shorter half stands on rows of its own below
+                got = ls if len(ls) == n or halves and j in dict((r, l) for l, r in halves) else None
             elif any(values.parse(x) for x in ls) and len(ls) == n:
                 got = ls                            # values with words among them: refused below
             else:
@@ -439,12 +467,30 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         for j in range(len(row)):
             last = j if anchor[i][j] or j == 0 or row[j] != row[j - 1] else last
             owner.append(last)
+        rights = {right for _, right in halves or []}
+        short_n = len(same[halves[0][1]]) if halves else 0
         for k in range(n):
-            out_rows.append([same[owner[j]][k] if owner[j] in same else row[j] for j in range(len(row))])
+            out_rows.append([same[owner[j]][k] if owner[j] in same and owner[j] not in rights \
+                else "" if owner[j] in rights else row[j] for j in range(len(row))])
             out_anchor.append([anchor[i][j] and (owner[j] in same or k == 0) for j in range(len(row))])
+            if halves:                              # the columns of the right half are empty beside the left one
+                for _, right in halves:
+                    out_anchor[-1][right] = False
             origin.append((i, k))
-        done[i] = n
-    return {**block, "rows": out_rows, "anchor": out_anchor, **({"paras": {**paras, **split}} if split else {})}, \
+        for k in range(short_n):                    # then the right half, in the columns of the left one
+            line = ["" for _ in row]
+            first = [False for _ in row]
+            for left, right in halves:
+                for j in range(len(row)):
+                    if owner[j] == left:
+                        line[j], first[j] = same[right][k], anchor[i][j]
+                moved[len(out_rows), left] = right
+            out_rows.append(line)
+            out_anchor.append(first)
+            origin.append((i, n + k))
+        done[i] = n + short_n
+    return {**block, "rows": out_rows, "anchor": out_anchor, **({"paras": {**paras, **split}} if split else {}),
+            **({"moved": moved} if moved else {})}, \
         origin, done
 
 
@@ -465,6 +511,7 @@ def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
     return n if n < width and not held and not grouped and not runs_on else 1
 
 
+RE_WON_PER = re.compile(r"[(（]\s?원\s?/\s?(일)\s?[)）]")          # "기준금액 (원/일)"
 RE_AMOUNT_HEAD = re.compile("금액|과징금|과태료|수수료|부담금")
 
 
@@ -876,7 +923,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
             cell = {"r": i, "c": j, "rs": rs, "cs": cs, "role": role, "literal": literal, "value": None}
             if role != "header":
                 cell["row_key"] = [x for x in _distinct(rows[i][given:]) if x] if given else \
-                    _path(parents.get(i, {}), keys[i], n_key)
+                    _split_counts(_path(parents.get(i, {}), keys[i], n_key))
                 cell["columns"] = _distinct(h[j] for h in head if j < len(h))
             if role == "value" and (rs > 1 or cs > 1):          # a merged cell answers for all it covers
                 if cs > 1:
@@ -899,6 +946,9 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                             source = "caption_uniform"                  # weaker evidence than "caption"
                         else:
                             unit = None
+                if v and v["type"] == "number" and role == "value" and (per := RE_WON_PER.search(col_head[j])):
+                    v = {"type": "money", "value": v["value"], "unit": "원", "scale": 1, "per": per[1],
+                         "unit_from": {"source": "header", "text": per[0]}}
                 if v and role != "header" and unit:
                     if v["type"] == "number":
                         got = values.apply_unit(v, unit[0], col_head[j])
@@ -911,7 +961,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                 if v is None and role == "value":
                     flat = " ".join(literal.split())
                     v = values.parse_expression(literal) or cell_forms.parse(flat) \
-                        or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j])
+                        or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j]) \
+                        or cell_forms.sum_capped(flat, unit[0] if unit else None, col_head[j])
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -1174,7 +1225,7 @@ def type_annex(blocks: list[dict]) -> dict:
                     header, layout = part["header"], got
                     if header and got and not part.get("header_inherited"):
                         earlier.append((header, got))
-                _to_source(part, block, origin, stacked, source)
+                _to_source(part, block, origin, stacked, source, block.get("moved"))
                 part.update(block=b, part=len(parts),
                             section=" ".join(x for x in (title, section) if x) or None)
                 parts.append(part)
@@ -1246,9 +1297,12 @@ def _continues(block: dict, header: list[list[str]]) -> bool:
         and any((v := values.parse(c)) and v["type"] != "range" for c in rows[0][1:])
 
 
-def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], source: dict) -> None:
+def _to_source(part: dict, block: dict, origin: list, stacked: dict[int, int], source: dict,
+               moved: dict | None = None) -> None:
     """Rows of a part back to the source table's numbers; cells of an unstacked row say which part they are."""
     for c in part["cells"]:
+        if moved and (c["r"], c["c"]) in moved:
+            c["c"] = moved[c["r"], c["c"]]
         i, k = origin[c["r"]]
         c["rs"] = origin[c["r"] + c["rs"] - 1][0] - i + 1
         c["r"] = i
@@ -1292,6 +1346,15 @@ def _untype_unpaired(part: dict, row: int, joined: list[int]) -> None:
             for c in column:
                 if c["value"]:
                     c["value"], c["doubt"] = None, DOUBT_JOINED
+
+
+RE_COUNT_ITEM = re.compile(r"(?<=\S) (?=(?:\d{1,2}|[가-하])\) ?\d+차)")
+
+
+def _split_counts(labels: list[str]) -> list[str]:
+    # a label that names several counts is several items run together: splitting it would let each of them find the row
+    return [x for label in labels
+            for x in (RE_COUNT_ITEM.split(label) if len(re.findall(r"\d+차", label)) == 1 else [label])]
 
 
 def _head_alone(row: list[str]) -> bool:

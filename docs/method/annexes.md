@@ -176,6 +176,17 @@ whose cell in the same column names the sanction ("사업일부정지") is a `su
 "parent item"`. A cancellation may be of a permit, selection, recognition, certificate, finding, entrusted office or
 appointment.
 
+A suspension may say what stops ("해당 품목 제조ㆍ수입업무정지 3개월", "해당 명칭의 비료 영업정지 2개월"): the words are
+part of `action`. "1개월 이내 사업정지" is a limit, not a period, and stays untyped. A named order ("환경기술인 선임명령")
+is an `action`; goods dealt with beside a sanction ("…, 해당 제품 회수·폐기") make it `combined`. An amount with a
+limit on the sum of several ("120 다만, 과태료 금액의 합산액은 1,000만원을 초과할 수 없다") is `sum_capped` with `each` and
+`total_cap`. A header "(원/일)" types its numbers as money with `per: 일`.
+
+Where the two halves of one scale stand side by side with different numbers of lines, the right half follows the left
+one in rows of its own (cells keep their source column); this needs the right scale to begin where the left ends. A
+title in a single cell above the header row ("가. 생산업") is the `section`. An item and its count of violations in one
+label ("… 경우 1) 1차 위반행위를 한 경우") are two entries of `row_key`.
+
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
 words by a narrow column ("영업" / "정지" / "1개월") is put together before a row is split, and beside a numbered list
@@ -262,6 +273,17 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
   is not.
 - An annex of a sanction that has no table is read from its running text.
+- A window with its exceptions in one bracket ("최근 1년(제5호의 경우에는 2년, 제26호의 경우에는 5년)간") gives one window for
+  each case and one for the rest (`items.only` / `items.except` where the cases are items). "그 기간을 합한 기간으로
+  한다" after a suspension gives a second window with `plus: period of the suspension`.
+- A period as the law sets it ("…에 따라 산정된 기간(…)을 말한다") is a `reference`. An amount over a sum that becomes that
+  sum, a total that may not pass a sum "법 …에 따라", and a ceiling of the base amount (`base_amount_cap`, no `limit`) are
+  `cap` records. A ceiling on a raise that says so itself ("늘리는 경우에도 … 상한") is read even when the sentence before it
+  is not.
+- A warning that was not obeyed and counts as a repeat is `repeat_count_basis` with `deemed_repeat`.
+- A segment read in part whose every unread clause begins with its own case ("지정취소인 경우…") has `unread_when`
+  (`text`, `when`), also set on the records read from it; a reader may then refuse only where such a case applies.
+  `unparsed` is unchanged.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
@@ -542,6 +564,36 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+**An exception the row states about itself** (in its labels, column header or section title: "(… 제외한다)",
+"… 경우만 해당한다", "… 한정한다", "다만, …") is not passed over (`calc_except`). It is settled by a `holds` / `not_holds`
+word that is the phrase, its id or six letters or more of it, or by the row (a citation against its legal basis, "영업정지의
+경우" against its sanction). A case the row leaves out is refused. Otherwise the answer is `conditional` with the
+exception in `assume`; only the case the row covers is listed, since the row says nothing about the other. Words that
+only describe ("유도선을 제외한 유도로", "외의", "아닌") are no exception. A query with no lookup (a formula from the text)
+has no row and nothing to check.
+
+**Sentences that say which case they are about.** A sentence not read in full is no obstacle to another case: one about
+the n-th or a later violation when every lookup asks an earlier one, and one marked `unread_when` when no looked-up
+disposition is of its kind. Where the kind is not settled the answer is conditional and names the case. A suspension asked
+as `action` and reduced or raised is worked out on its period (unit of the answer: the period's). Two replacements of
+different items that disagree, one with a condition of its own, are listed as alternatives.
+
+**What the records of the general rules add.** A ceiling of the base amount never cuts an answer; an amount above it is
+refused. A window lengthened by the period of a suspension counts only priors within the plain window. A warning not
+obeyed counting as a repeat is named in `open_grounds`. A sum that adds only a share of the others is refused.
+
+**Exceptions beside the table** (the annex title, notes below the looked-up table, and for a formula the passages it
+quotes) that the general rules did not read are named in `open_grounds`; the value is not changed by them.
+
+For a condition that only names provisions the basis column may also be titled "해당 조항"; "법19조의4" and "법 제 19조의4"
+are read as "법 제19조의4", and "같은 조" keeps the article of the citation before it.
+
+**A ceiling of months on a number of days**, where no rule of the annex states the days of a month, is decided only if
+every calendar count agrees (a month has 28 to 31 days, six months 181 to 184). Days within the fewest: the ceiling
+changes nothing. Raised days above the most: the ceiling binds and is given in its own unit (`"6"` 개월, or
+`"180일..6개월"` with a null `unit` where the lower end is not raised). Anything between is refused. A doubt says which
+happened. A ceiling in days on a number of months is not compared this way.
+
 A column header that is a range of percentages ("4% 이상 5% 미만") is held against `num.ratio` of the query.
 
 A `floor` whose sentence speaks of lowering ("감경 후 … 미만") holds a reduced value only. Any other floor on an amount
@@ -572,7 +624,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 |---|---|
 | `id` | any string, repeated in the answer |
 | `annex` | the annex id, such as `L000001.T0` (required) |
-| `unit` | **the unit of the table cell that is looked up, not the unit of the answer.** A cell that holds a rate is asked as `ratio` even when the answer, after `compute`, is money. See the values below |
+| `unit` | **the unit of the table cell that is looked up, not the unit of the answer.** A cell that holds a rate is asked as `ratio` even when the answer, after `compute`, is money (with a `compute`, `원` for a bare rate is read as `ratio`). See the values below |
 | `row` | list of words from the row labels |
 | `column` | list of words from the column headers |
 | `section` | list of words; each must occur in the title of the table (to pick one table of several) |
@@ -597,7 +649,8 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 
 Any other `unit` refuses.
 
-**Words.** A word matches a label that *starts* with it; blanks are ignored. A word of digits only must be the whole
+**Words.** A word matches a label that *starts* with it; blanks are ignored. A word that begins with a number also
+matches a label that starts with a list marker before it ("10퍼센트 이상" matches "나) 10퍼센트 이상 …"). A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole
 label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
@@ -611,7 +664,8 @@ it against the repeat window, or computes it.
 A node is a number, a name (`"a"`, `"b"`, ...; `"a.mo"` / `"a.day"` for the two parts of a `susp` lookup), an operation
 `[operator, argument, ...]`, or a constant:
 
-- `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed);
+- `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed;
+  a count of things, `건`, `회` or `명`, is read as `""`);
 - `{"quote": "words of the annex", "value": 0.5}`: a number of the annex; the words must be in its text and state the
   value (needs `--text`).
 
@@ -636,6 +690,7 @@ give the amount in `num` or as a `given`.
 |---|---|
 | `reduce`, `aggravate` | `true`: a ground of reduction / aggravation holds, so apply the rule. `false`: none does. `"unknown"`: the answer lists both outcomes. **Left out**: the table's standard is given and `unadjusted` lists the rules that could still change it |
 | `ground` | words that pick one of several reduction or aggravation rules |
+| `applied` | the item of the reduction that is applied where the annex bars combining two (`"사목"`, the words of "바목에 따른 감경과 중복하여 적용하지 않는다"): give it when the question names which one. Left out, the answer lists both. Refused if no such rule reads it |
 | `arrears` | `true`, `false` or `"unknown"`: the person is in arrears (some annexes then forbid a reduction) |
 | `holds`, `not_holds` | lists of conditions or exceptions of the annex that are true / false in the case: the whole phrase, the id an answer prints (`c1a2b3c4d`), or words that fit one condition only (words that fit several refuse and name them). A condition in neither list is **unknown** |
 | `combine` | `"heaviest"` or `"sum"`: how the lookups `a`, `b`, ... of several violations are put together |
@@ -658,6 +713,26 @@ number; it is replaced by each possible count. A prior with `"counts": false` is
 
 A value of the query that is not known (an amount, a row word) is written
 `{"either": [x, y], "name": "turnover"}` in its place; the answer covers each.
+
+#### What a query should always state
+
+An answer covers only what the query says. Where the question settles one of these, write it; a fact left out leads to
+a conditional or refused answer, or to a standard that the case does not get.
+
+- **Exceptions of the row.** A row may say "…는 제외한다" or "다만 … 경우는 …" about itself. When the facts settle it,
+  state its words in `facts.holds` or `facts.not_holds`. Left out, the answer is `conditional` on the row covering the
+  case.
+- **Which item was applied.** Where the annex bars combining two reductions, give the item the question names in
+  `facts.applied`.
+- **Combined measures.** A cell may impose a suspension together with a recall or destruction of goods ("영업정지 2개월
+  및 해당 제품 회수"). Ask the period (`susp`, `개월` or `일`): the answer states both measures. Other pairs (a warning
+  and a suspension, two suspensions) are asked as `action`. With `reduce` or `aggravate` the combined cell is refused,
+  because what the adjustment acts on is not read.
+- **Several violations.** Give every violation as a lookup of its own (`b`, `c`, …) with `facts.combine`, and
+  `combine_extra` when the question asks how far the heaviest standard may be raised.
+- **A limit on a sum.** A money cell may hold the amount of one violation and the most that several may come to
+  ("합산액은 1,000만원을 초과할 수 없다"). `compute` multiplies the amount; the limit is applied to the result, and the
+  answer is refused if amounts of different rows are added under such a limit and exceed it.
 
 #### The answer
 

@@ -36,7 +36,7 @@ UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY
 # units a duration may be written in, as a multiple of the unit asked for
 SPANS = {"개월": {"개월": 1, "년": 12}, "일": {"일": 1, "주": 7}}
 RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
-PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
+PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension", "sum_capped")
 COMPUTED = ("product", "linear", "shares", "period", "per_unit", "stepped")
 # cells stated as their words only
 WORDS = ("action", "shares", "period", "alternatives", "combined", "several", "sanction_span",
@@ -174,8 +174,8 @@ def inside(v: dict, x: Fraction) -> bool:
 # a count of violations, and the list marker a row label may carry before it ("4) 4차 이상 위반")
 RE_COUNT_WORD = re.compile(r"\d+[차회]")
 RE_MARKER = re.compile(r"^(?:\d+|[가-힣])[).]")
-RE_SUBMARK = re.compile(r"^(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.)")
-RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.) )")
+RE_SUBMARK = re.compile(r"^(?:\(?(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.)")
+RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:\(?(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.) )")
 
 
 # a column header that is a range of percentages ("4% 이상 5% 미만"), held against a ratio of the query
@@ -199,7 +199,7 @@ def _has(labels: list, word: str) -> bool:
     w = sq(word)
     if RE_SUBMARK.match(w):     # "2) 시설기준" inside a label that joins two levels ("다. … 2) 시설기준 …")
         labels = [*labels, *(part for x in labels for part in RE_BEFORE_SUBMARK.split(str(x))[1:])]
-    if RE_COUNT_WORD.match(w):
+    if RE_COUNT_WORD.match(w) or re.match(r"\d", w) and not w.isdigit():     # "10퍼센트 …" after "나)"
         labels = [*labels, *(RE_MARKER.sub("", sq(x)) for x in labels)]
     return any((sq(x) == w) if w.isdigit() else sq(x).startswith(w) for x in labels)
 
@@ -321,6 +321,8 @@ def _scalar(kind: str, x, u, unit: str):
 def cell_value(v: dict, unit: str):
     """(lower, upper, unit of the cell); lower == upper unless the cell is a range; None if it cannot be said."""
     t = v["type"]
+    if t == "sum_capped":            # the amount of one violation; `total_cap` holds what several may come to
+        return cell_value(v["each"], unit)
     if t == "suspension":
         x = span(v.get("period"), unit)
         return None if x is None else (x, x, unit)
@@ -642,6 +644,12 @@ def resolve(record: dict, query: dict) -> dict:
                       for r in (x for _, m in hit.values() for x in m)],
            "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"}),
            "kinds": sorted({r[1]["type"] for r in pool})}
+    # what is written about the looked-up rows: their labels, column headers and section titles (`calc_except`)
+    notes = [str(record["tables"][n].get("section") or "") for n in hit]
+    for keys, _, _ in (x for _, m in hit.values() for x in m):
+        notes += [p for k in keys for p in (k[2].split(" / ") if k[1] == "col" else
+                                           [k[2] if k[0] == "is" else k[2]["literal"]])]
+    out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
 

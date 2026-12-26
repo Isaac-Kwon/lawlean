@@ -377,7 +377,9 @@ def tables_path():
 
 def test_the_benchmark_with_the_rules_by_hand(tables_path):
     got = calc_bench.table(calc_bench.run(tables_path))
-    assert got["bench"]["wrong"] == 0 and got["bench"]["right"] >= 56
+    assert got["bench"]["wrong"] == 0 and got["bench"]["right"] >= 54
+    # two cases state an exception in their own row (S20 "다만 ... 제외한다", F14 "... 는 제외한다") and are conditional
+    assert got["bench"]["right"] + got["bench"]["conditional_right"] >= 56
     assert got["blind"]["wrong"] == 0 and got["blind"]["right"] >= 10
 
 
