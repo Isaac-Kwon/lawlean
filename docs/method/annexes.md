@@ -401,11 +401,14 @@ already looked up, "2차 위반한 것으로 본다", is read). A `not_holds`, `
 cannot change the value and is listed in `unused_facts`. An offence count has to be the one the query's "N차" word
 looks up (or a header "N차 이상" covers it).
 
-**Rates by bands of an amount.** Where the looked-up rate stands in a band of the amount it is taken of ("1억원 초과
-3억원 이하 13퍼센트") and the bands have different rates, each rate is applied to the part of the amount in its band only
-if the annex says so ("누진", or the parts of the bands are summed), and to the whole only if it denies that. Otherwise
-the query is refused and both amounts are named. A first band, where both readings agree, is answered. At the corpus
-pin 17 typed tables in 14 annexes hold rates in bands of money; one of these annexes (2 tables) says it is by band.
+**Rates by bands.** Whether the rate of a bracketed row is taken on the whole amount or on the part in its bracket
+is read from the typed cell (`band.basis` of `annex_tables`; `unknown` means the annex is silent). For bands of an amount
+of money with different rates: `excess` applies each rate to the part of the amount in its band, `whole` the rate of the
+band to the whole amount, and `unknown` refuses with both amounts when they differ (a first band, where they agree, is
+answered). Where the annex is silent and the two cannot be compared (another amount, a bracket of a quantity) the answer
+names that in `open_grounds`. An `excess` rate over other brackets is named, and not computed with.
+
+A column header that is a range of percentages ("4% 이상 5% 미만") is held against `num.ratio` of the query.
 
 A `floor` whose sentence speaks of lowering ("감경 후 … 미만") holds a reduced value only. Any other floor on an amount
 of money ("과징금 하한은 150만원") holds the answer whether or not it was reduced; if it is not read and the answer is
