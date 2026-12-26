@@ -231,3 +231,79 @@ def test_the_stage_lists_annex_periods_above_the_act():
     got = ceilings_run.sanction_rows(statutes(units=units), [r], {})
     assert [(x["value"], x["unit"], x["kind"]) for x in got] == [("6", "개월", ceilings.SANCTION)]
     assert len(got[0]["annex_over"]) == 1
+
+
+# ---- the records of annex_rules round 7
+def window(**params):
+    return rec("repeat_window", "최근 30일 이내에 받은 경우에 적용한다.", params=params)
+
+
+def test_a_window_in_days_or_months():
+    offence = {"count": 3, "priors": [{"years_ago": 0.05, "ordinal": 2}]}
+    assert ask([window(days="30")], facts={"offence": offence})["value"] == "3"
+    assert ask([window(months="6")], facts={"offence": offence})["value"] == "3"
+    old = {"count": 3, "priors": [{"years_ago": 0.2, "ordinal": 2}]}
+    assert ask([window(days="30")], facts={"offence": old})["status"] == "refused"
+    edge = {"count": 3, "priors": [{"years_ago": 0.08, "ordinal": 2}]}
+    assert "end of a window" in ask([window(days="30")], facts={"offence": edge})["reason"]
+
+
+def test_one_amount_per_ground():
+    per = rec("reduction", "각 사유마다 1개월씩 감경한다.", params={"mode": "per_ground", "value": "1개월"})
+    assert ask([per], facts={"reduce": True, "grounds": 2})["value"] == "1"
+    assert ask([per], facts={"reduce": True})["status"] == "refused"
+    assert ask([per], facts={"reduce": True, "grounds": 3})["status"] == "refused"
+    assert ask([per], facts={"grounds": 2})["status"] == "refused"
+
+
+def heavier():
+    return rec("replacement", "최근 5년간 2회 정지를 받은 자가 다시 위반하면 등록을 취소해야 한다.",
+               params={"mode": "replace", "direction": "heavier", "from": "업무정지", "to": "등록취소"},
+               conditions=[{"mark": "", "text": "최근 5년간 2회 정지를 받은 자", "of": "inline"}])
+
+
+def test_a_heavier_disposition_only_where_its_case_is_stated():
+    got = ask([heavier()])
+    assert got["value"] == "3" and got["open_grounds"]
+    assert ask([heavier()], facts={"holds": ["최근 5년간 2회 정지를 받은 자"]})["value"] == "등록취소"
+    assert ask([heavier()], facts={"not_holds": ["최근 5년간 2회 정지를 받은 자"]})["value"] == "3"
+
+
+def test_it_is_not_a_reduction():
+    got = ask([heavier()], facts={"reduce": True})
+    assert got["status"] == "refused"
+
+
+WARNED = [(["가. 판매한 경우"], "1차", susp(3)), (["나. 보고하지 않은 경우"], "1차", {"type": "action", "value": "경고"}),
+          (["다. 표시하지 않은 경우"], "1차", susp(1))]
+
+
+def with_warning(*b, among="업무정지", added=True):
+    records = [rec("heaviest", "무거운 처분기준에 따른다."),
+               rec("aggravation", "같은 업무정지인 경우 2분의 1의 범위에서 가중할 수 있다.", modality="may",
+                   params={"object": "heaviest standard", "fraction": "1/2", "mode": "up_to", "among": among},
+                   scope="several violations")]
+    if added:
+        records.append(rec("added_sanction", "경고를 함께 부과할 수 있다.", modality="may",
+                           params={"sanction": "경고", "included": "경고"}))
+    return ask(records, rows=WARNED, column="1차", b=[{"row": [x]} for x in b], facts={"combine": "heaviest"})
+
+
+def test_a_warning_is_set_aside_and_named():
+    got = with_warning("다.", "나.")
+    assert got["value"] == "3..4" and got["added_sanctions"][0]["sanction"] == "경고"
+    one = with_warning("나.")
+    assert one["value"] == "3" and one["added_sanctions"]
+
+
+def test_no_warning_no_added_sanction():
+    got = with_warning("다.")
+    assert got["value"] == "3..4" and got["added_sanctions"] == []
+    assert with_warning("다.", "나.", added=False)["status"] == "refused"
+
+
+def test_repetitions_assert_the_condition_of_the_record():
+    r = per_repetition(conditions=[{"mark": "", "text": "절차가 진행되는 기간 중에 반복한 경우", "of": "inline"}])
+    assert ask([r], facts={"repetitions": 2})["value"] == "6"
+    hint = ask([r], facts={"holds": ["반복"]})
+    assert hint["status"] == "refused" and "facts.repetitions" in hint["reason"]

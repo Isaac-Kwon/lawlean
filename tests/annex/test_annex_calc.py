@@ -271,7 +271,7 @@ def test_a_kind_of_suspension_is_read_from_the_cells():
         q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"],
              "b": {"row": ["나."]}, "compute": "a", "facts": {"combine": "heaviest"}}
         return calc_rules.answer(q, record(rows), {"segments": [], "rules": [rec("heaviest"), add]}, True)
-    assert both("업무정지")["value"] == "4..6" and both("자격정지")["value"] == "4"
+    assert both("업무정지")["value"] == ">4..6" and both("자격정지")["value"] == "4"
 
 
 # ---- outcomes, names, floors, replacements ------------------------------------------------------------------------
