@@ -319,15 +319,23 @@ _RATIO = re.compile(r"(?:(?P<whole>100|1천|1,000|1000|1만)\s?분의\s?(?P<part
 _RATIO_MAX = re.compile(r"(?:에 해당하는 (?:금액|액))?\s?(?:을|를)?\s?(?:이하|이내|초과하지|넘지|의 범위|를 곱한|을 곱한|곱한|범위|에 상당하는"
                         r"|에 해당|의 금액)")
 _RATIO_OF = re.compile(r"((?:[가-힣ㆍ·]+ ){0,3}[가-힣ㆍ·]*(?:액|가액|수입|비용|금액|이익|가격|대금|사업비|공사비|부과금))(?:\([^()]*\))?\s?(?:의|에)\s?$")
-_SPAN = re.compile(r"(?P<n>\d+)\s?(?P<u>년|개월|일)\s?(?=(?:이내|이하|을 초과|를 초과|의 범위))")
+_SPAN = re.compile(r"(?P<n>\d+)\s?(?P<u>년|개월|월|일)\s?(?=(?:이내|이하|을 초과|를 초과|의 범위))")
 _SPAN_MAX = re.compile(r"(?:(?:이내|이하)(?:의)?|(?:을|를)\s?초과하지 (?:아니하는|않는)|(?=의 범위))\s?"
                        r"(?:(?:의\s)?(?:기간|범위)|(?:[가-힣]{0,8}\s?)?(?:정지|제한))")
 _STOP = re.compile(r"정지|제한|금지")
+_MONTH = {"월": "개월"}                  # "6월 이내의 기간": the older wording of months
+# a bounded period of any wording: where an article has one, it is not said that it sets no maximum
+_ANY_SPAN = re.compile(r"\d+\s?(?:년|개월|월|주|일)\s?(?:간)?\s?(?:이내|이하|을 초과|를 초과|을 넘|를 넘|의 범위)")
 _PERIOD_OF = re.compile(r"(?:정지|제한|금지)\s?기간은\s?$")
 
 
 def sentences(text: str, portion: str) -> list[str]:
-    got = [x.strip() for x in _SENTENCE.split(" ".join((text or "").split())) if x.strip()]
+    got: list[str] = []
+    for x in (x.strip() for x in _SENTENCE.split(" ".join((text or "").split())) if x.strip()):
+        if got and got[-1].count("(") > got[-1].count(")"):          # "…(… 말한다. 이하 같다)의 정지": one sentence
+            got[-1] += " " + x
+        else:
+            got.append(x)
     if portion == "본문":
         return [x for x in got if not _PROVISO.match(x)]
     if portion == "단서":
@@ -345,9 +353,9 @@ def read_sentence(s: str, kind: str, about: bool) -> tuple[list[dict], bool]:
             tail = s[m.end():]
             bound = _SPAN_MAX.match(tail)
             if bound and _STOP.search(tail[:160]):
-                out.append({"value": m["n"], "unit": m["u"]})
+                out.append({"value": m["n"], "unit": _MONTH.get(m["u"], m["u"])})
             elif bound and _PERIOD_OF.search(s[:m.start()]):
-                out.append({"value": m["n"], "unit": m["u"]})
+                out.append({"value": m["n"], "unit": _MONTH.get(m["u"], m["u"])})
             elif _STOP.search(s) and not re.match(r"(?:이내|이하)(?:에|의 (?:징역|금고|벌금))", tail):
                 unread = True
         return out, unread
@@ -594,8 +602,8 @@ def _granted(st: Statutes, uid: str, portion: str) -> list[dict]:
             return mine
     # the whole article: a limit may stand in another paragraph of it
     parts = uid.split(".")
-    every = [s for x in st.below(".".join(parts[:2])) for s in sentences(st.units[x].get("text", ""), "")]
-    bare = any(_GRANTS.search(s) for s in every) and not any(_SPAN.search(s) and "정지" in s for s in every)
+    texts = [" ".join(st.units[x].get("text", "").split()) for x in st.below(".".join(parts[:2]))]
+    bare = any(_GRANTS.search(s) for t in texts for s in sentences(t, "")) and not any(map(_ANY_SPAN.search, texts))
     raise Unresolved("no_limit" if bare else "no_maximum", st.units[uid].get("label_ko", uid))
 
 

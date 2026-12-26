@@ -363,7 +363,13 @@ def test_a_provision_that_takes_over_another_has_its_maximum():
              unit("L000001.A32"),
              unit("L000001.A32.P1", "정지에 관하여는 제30조제1항을 준용한다. 이 경우 \"6개월\"은 \"3개월\"로 본다."),
              unit("L000001.A33"), unit("L000001.A33.P1", "장관은 기간을 정하여 업무의 정지를 명할 수 있다.")]
+    units += [unit("L000001.A34"), unit("L000001.A34.P1", "장관은 6월 이내의 기간을 정하여 업무의 정지를 명할 수 있다."),
+              unit("L000001.A35"), unit("L000001.A35.P1", "장관은 6개월 이내의 기간을 정하여 품목(모든 품목을 말한다. "
+                                                          "이하 같다)의 제조정지를 명할 수 있다.")]
     st = statutes(units=units)
+    for article in ("34", "35"):
+        got = ceilings.suspension_maxima(st, DECREE, f"법 제{article}조제1항")
+        assert (got["value"], got["unit"]) == ("6", "개월")
     assert ceilings.suspension_maxima(st, DECREE, "법 제31조제1항")["value"] == "6"
     assert ceilings.suspension_maxima(st, DECREE, "법 제32조제1항")["reason_code"] == "no_maximum"
     assert ceilings.suspension_maxima(st, DECREE, "법 제33조제1항")["reason_code"] == "no_limit"
