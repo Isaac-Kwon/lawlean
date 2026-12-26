@@ -77,6 +77,18 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   left untyped; the cell and its part carry `doubt` (`formula_fragment`, `equation_object`). A formula drawn without
   any operator is not recognised.
 
+- **Titles of nested tables.** A table nested in a cell carries `lead`, the lines of that cell since the table before
+  it. Where every table of the group has a numbered title as its last lead line, the chain of those titles ("2. … 라. …
+  2) …") is the `section`, and a titled table does not inherit a header.
+- **Merged cells off the grid.** Where the merged cells of a run of rows do not fit the header, each row's cells are
+  matched to the header names in order (the same cuts in every row, one cell per name). The header of an earlier part of
+  the block may be used for violation counts. The part carries `realigned_by_order`; `c` and `cs` stay source positions.
+- **One amount for every count.** Items graded by a measure (a period, a size) that print money only in the first
+  violation column, all siblings alike and other rows filling several counts, get `columns_covered` for all the counts
+  and `one_amount_for_all_counts`. This is a reading of the layout, not of a sentence.
+- **Labels of several levels** in one cell that only descend ("6. …" over "가. …") stay one label; the other items of
+  an earlier split cell are cut out of a parent label.
+
 A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A header is inherited
 only when the part is as wide, no cell lies across the border of two column names, no name gets more cells in a row than
 before, and the columns still hold the same kind of thing. Otherwise `columns` is empty and the part carries
@@ -132,6 +144,17 @@ have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
+
+A suspension may stop something other than business (`정지`, `중단`, `중지`, `금지`, `배제`, `제한`, `감봉`, `정직`:
+"사용중지 1개월", "재정지원 제한 1년"). The same sanction written two or three times in one cell is two or three items run
+together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
+("자동차 1대").
+
+**Rate beside an amount bracket.** A `rate`, a `product`, or money per unit of the bracketed quantity, in a row
+bracketed by money or quantity, has `band`: `{"basis": "excess"|"whole"|"unknown", "words": …}`. `excess` means the
+text says the rate applies to the part within or above the band (초과하는 금액, 초과분, 누진, 구간별), `whole` that it
+applies to all of it, and `words` quotes the sentence. `unknown` means the annex has no such words (or two that
+disagree); it is not evidence for `whole`, and it does not say what the rate is multiplied with.
 
 ## General rules
 
@@ -215,6 +238,11 @@ in won, `cutDown`) where it maps directly. The table rules cannot state: choosin
 count is a fact the caller supplies), per-unit additions and formulas (expressions), a floor, an exception to another
 rule (a rule's `unless_`), a ceiling given only by reference to an article, replacement of one sanction by another, and
 a limit to certain items.
+
+**Text outside the tables.** A sentence outside 일반기준 and 비고 that names a rule or a limit is a `general_rules`
+entry with `unheaded: true` and `after_table` (index of the table part before it). All other text of an annex that is in
+neither a table nor the rules or notes is kept in `other_text`. The run summary counts both
+(`clauses_without_heading`, `texts_unassigned`).
 
 `python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
