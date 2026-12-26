@@ -113,6 +113,42 @@ def _bracket_columns(tb: dict) -> set:
     return {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
 
 
+def _cell_doubts(tb: dict, c: dict) -> list:
+    """The doubts of the table and what the cell says about its own context."""
+    out = list(tb.get("doubt") or [])
+    if "column" in (c.get("context_missing") or []):
+        out.append("the table has several value columns and the column of this value has no name")
+    for key, what in (("row_key_from", "row"), ("column_from", "column")):
+        if c.get(key):
+            out.append(f"the {what} key of the value was taken from {str(c[key]).replace('_', ' ')}")
+    return out
+
+
+# the units a quantity of one kind is stated in: a price per one of them is not a price per another
+FAMILIES = (("㎎", "g", "㎏", "kg", "톤"), ("㎖", "ℓ", "L", "㎘", "㎥"), ("㎡", "㎢", "㏊", "헥타르"), ("㎾", "㎿"),
+            ("㎾h", "㎿h"), ("㎝", "m", "㎞"))
+
+
+def _priced_per(matched: list, labels: list, query: dict) -> list:
+    """The doubts about a price per unit: what the looked-up money is charged per, a price per unit left in a label of
+    a bare number. A quantity of the case in another unit of the same kind refuses."""
+    out = []
+    if any(not any(str(x).strip() for x in row) for row in labels):
+        out.append("a matching value has no row key: nothing in the table says which row it belongs to")
+    for per in sorted({str(v["per"]) for v in matched if v.get("type") == "money" and v.get("per")}):
+        unit = re.sub(r"^.*\d\s*", "", per).rstrip("당").strip()
+        for family in FAMILIES:
+            if other := [u for u in query.get("num", {}) if unit in family and u in family and u != unit]:
+                raise Refuse(f"the amount is per {per} and the case states its quantity in {other[0]}: no unit is "
+                             "converted")
+        out.append(f"the amount is charged per {per}: the answer is for one, unless the computation multiplies it by "
+                   "a quantity counted that way")
+    if any(v.get("type") == "number" for v in matched) \
+            and any(re.search(r"[(（]\s?[가-힣]{0,3}원\s?/", str(x)) for x in sum(labels, [])):
+        out.append("a price per unit is written in a label of the row and is not read into the value")
+    return out
+
+
 def table_rows(tb: dict, untyped: bool = False) -> list:
     """[(keys, value, doubt)] for every typed value cell, merged positions included. With `untyped`, the cells of a
     value column that nothing was read from stand among them."""
@@ -164,7 +200,7 @@ def table_rows(tb: dict, untyped: bool = False) -> list:
                 if words:
                     keys.append(("is", "col", " / ".join(words)))
                 keys += [("range", "colr", typed[x]) for x in cp if x in typed]
-                out.append((keys, c["value"], tb.get("doubt")))
+                out.append((keys, c["value"], _cell_doubts(tb, c)))
     return out
 
 
@@ -328,16 +364,49 @@ def _inside_items(record: dict, query: dict, untyped: bool) -> dict:
     return hit if len(seen) == 1 else {}
 
 
+RE_NTH_WORD = re.compile(r"(\d+) ?([차회])( ?위반)?")
+
+
+def _counted_as(tb: dict, words: list) -> list:
+    """The column words with "N차" written "N회", or the other way, where the table counts violations only the other
+    way: both name the offence number."""
+    heads = sq(json.dumps([c.get("columns") for c in tb.get("cells", [])], ensure_ascii=False))
+    out = []
+    for w in words:
+        m = RE_NTH_WORD.fullmatch(" ".join(str(w).split()))
+        other = m and {"차": "회", "회": "차"}[m[2]]
+        if m and not re.search(rf"\d{m[2]}", heads) and re.search(rf"\d{other}(?:이상)?위반", heads):
+            w = f"{m[1]}{other}{m[3] or ''}"
+        out.append(w)
+    return out
+
+
+def _by_title(record: dict, query: dict) -> dict:
+    """The query with a row word that is the numbered title of a table ("2. 안전인증") read as a `section` word."""
+    titles = [sq(tb.get("section") or "") for tb in record.get("tables", [])]
+    named = [w for w in query.get("row", []) if re.match(r"\s*\d{1,2}\.\s*[^\d\s]", str(w)) and len(sq(w)) >= 4
+             and any(t.startswith(sq(w)) for t in titles)]
+    rest = [w for w in query.get("row", []) if w not in named]
+    if not named or not rest:
+        return query
+    return {**query, "row": rest, "section": [*query.get("section", []), *named]}
+
+
 def find(record: dict, query: dict, untyped: bool = False) -> dict:
     """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
     hit = {}
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], query)
+        asked = {**query, "column": _counted_as(tb, query["column"])} if query.get("column") else query
+        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], asked)
         if match:
             hit[ti] = (rows, match)
-    return hit or _inside_items(record, query, untyped)
+    hit = hit or _inside_items(record, query, untyped)
+    # the last resort; not for "action", which would give back whatever words the cell has
+    if not hit and query.get("unit") != "action" and (titled := _by_title(record, query)) is not query:
+        return find(record, titled, untyped)
+    return hit
 
 
 # ---- cell values ------------------------------------------------------------------------------------------------
@@ -646,6 +715,8 @@ def resolve(record: dict, query: dict) -> dict:
     if not hit:
         if got := _carried_on(record, query):
             return got
+        if not record.get("tables"):
+            raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up")
         raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query)))
     if unread := next((r[1] for _, m in find(record, query, True).values() for r in m if r[1]["type"] == "untyped"),
                       None):
@@ -719,7 +790,9 @@ def resolve(record: dict, query: dict) -> dict:
                   for p in (k[2].split(" / ") if k[1] == "col" else [k[2] if k[0] == "is" else k[2]["literal"]])]
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["doubts"] = sorted({*out["doubts"], *_left_out(out, [keys for _, m in hit.values() for keys, _, _ in m])})
+    out["doubts"] = sorted({*out["doubts"], *_priced_per(out["matched"], out["labels"], query)})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
+    out["row_tables"] = [n for n, (_, m) in hit.items() for _ in m]    # the table of each of `labels`
     ref = f"{record['id']}#{ti}"
 
     if unit in ("action", "날짜"):

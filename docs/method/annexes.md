@@ -156,6 +156,23 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Context of a value.** A value is not used alone, so what a cell lost of its place is read again from the table.
+
+- **Section titles.** A title with a number is over when its list goes on in the rows below it (the next number of the
+  title's own list, or of a list outside it that began before the title; a list that counts from one again under the
+  title is its content). The title above it is in force again, and the part is cut there.
+- **Price per unit.** A bare number is money per unit (`per`, with the scale) where the column header or the labels of
+  the row name exactly one "(원/…)".
+- **What a fee is charged for.** A column headed 기준, 단위, 수량 or 중량 that holds a count ("1점당", "20㎏") is copied to
+  `per` of the money to its right.
+- **Empty row key.** The cells to the left of the value are the key, marked `row_key_from: cells_to_the_left`.
+- **Header inside the table.** A row with a label of its own, words over every value column and figures in the row
+  below adds its names to `columns`, marked `column_from: row_inside_table`. Rows of sanctions, ranges or long prose
+  are not read this way.
+- A value cell that nothing names among several value columns has `context_missing: ["column"]`. An empty row key, a
+  "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
+  `doubts`.
+
 **Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
 hold what a row gives), so that they do not move the line between the keys and the values of a table.
 
@@ -374,6 +391,16 @@ neither a table nor the rules or notes is kept in `other_text`. The run summary 
 `python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
 standards is mostly not read. A record says what a sentence states, not that it applies to a case.
+
+A last check reads every sentence that a model record would count as `full` (`lawlean/annex/rules_lost.py`): each share,
+amount, period, date and count the sentence states, a bound word after one ("이상", "초과", "미만", "이내"), a case
+("경우"), an exception, "한정", "각각", a proviso, the items of the annex a rule is stated for and a ceiling must be held
+by a parameter, a scope, a limit, an inline condition or an exception of some record. The quote and the source of a
+record hold nothing. Whatever no record holds makes the sentence `partial`; the segment names the pieces (`missing`),
+its records carry "not held: …", and the run counts them (`model.lost.*`). The check compares values and phrases, not
+places: a figure stated twice and held once passes, and a value held in the wrong parameter passes. Sentences read by
+the patterns are not checked this way. A scope that names items ("제2호의 개별기준") is recorded; the calculator applies the rule only to
+the rows under them (*Scopes that name items*).
 
 ## Limits
 
@@ -600,6 +627,21 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+**A fact the query does not mention.** A rule that needs a fact the query is silent on gives a `conditional` answer
+that names the fact, not a refusal, as long as every outcome can be computed: each case lists in `assume` what it
+supposes, and no case is a default. Where one outcome cannot be computed the query is refused and the reason begins
+"if <condition> = true: …", so the condition is still named. A missing number (of grounds, of repetitions, an amount)
+cannot be branched on and is refused by name. Where a second power to replace the same cancellation allows a period
+that lies within what a multiple of the earlier standard allows, the range is given and `doubts` names the second rule.
+
+**Scopes that name items.** A reduction, raise or replacement stated for some items ("제2호의 개별기준에 따른 …",
+"제2호나목 및 다목", "제2호다목부터 사목까지") is applied only to a looked-up row under them. The 호 of a row is that of the
+numbered heading of the annex it stands under, its 목 the mark of its row label or section title. A row outside the
+scope is not given the rule, and `doubts` says so. Where the place of the row is not shown, or the words of the scope
+are not fully read, the answer is conditional on "the looked-up row is under … of the annex", which `facts.holds` /
+`facts.not_holds` may answer. A 목 named without a 호 or "개별기준" in a general rule ("나목에 따른 과징금") points at a
+sibling sentence and limits no row, and neither does a scope in an annex without a table.
+
 **An exception the row states about itself** (in its labels, column header or section title: "(… 제외한다)",
 "… 경우만 해당한다", "… 한정한다", "다만, …") is not passed over (`calc_except`). It is settled by a `holds` / `not_holds`
 word that is the phrase, its id or six letters or more of it, or by the row (a citation against its legal basis, "영업정지의
@@ -668,7 +710,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `of` | the amount or count a computed cell is taken of (turnover, quantity, days). A list is summed |
 | `share` | the name of one share, where a cell splits a sum between named parties |
 | `year` | the year, for a cell that states a period of the year (`unit` `날짜`) |
-| `b` | a second lookup: an object with only the keys that differ from the first. A list of objects for `b`, `c`, ... (`h` at most) |
+| `b`, `c`, ... `h` | further lookups, each an object with only the keys that differ from the first (of those above: `row`, `column`, `section`, `num`, `of`, `share`, `year`, `unit`). Either one object under each name, without a gap, or one list of objects under `b` |
 | `compute` | arithmetic over the looked-up values; default `"a"` (the first lookup). See below |
 | `facts` | which general rules the case calls for. See below |
 
@@ -685,10 +727,19 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 
 Any other `unit` refuses.
 
+**No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in
+the query, in a further lookup, in `facts`, in `facts.offence` or one of its `priors`, or in a `compute` node. A known
+key that the answer of the case does not depend on (`of` of a cell that is not computed, `share`, `year`, a `num` whose
+unit brackets no row, `ceiling`, `round`, `repetitions`, `combine` with one lookup) is listed in `unused_facts`.
+
 **Words.** A word matches a label that *starts* with it; blanks are ignored. A word that begins with a number also
 matches a label that starts with a list marker before it ("10퍼센트 이상" matches "나) 10퍼센트 이상 …"). A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole
 label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
+
+A numbered word that is the title of a table ("2. 안전인증") picks that table as `section` would, where no row fits
+otherwise (not for `unit` `action`). Where a table counts violations only as "N회 위반", "N차" is read as "N회", and the
+other way round.
 
 **Columns for violation counts** are written as the header starts: `"1차"` or `"2차"` matches "1차", "1차 위반";
 `"3차"` matches "3차 이상 위반", but `"3차 위반"` does **not** (the header does not start with these letters). Write only

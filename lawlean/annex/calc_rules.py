@@ -58,7 +58,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_except, calc_expr, calc_steps, values
+from . import calc_bands, calc_except, calc_expr, calc_query, calc_scope, calc_steps, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, evaluate, find, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -359,6 +359,7 @@ class Rules:
         self.doubts: list[str] = []         # of the ceilings used
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
         self.rows: list = []                # the item of every looked-up row (None: not shown)
+        self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
         self.texts: list = []               # the text of the annex, for quoted constants
         self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
         self.consumed = set() if consumed is None else consumed    # the stated facts some rule read
@@ -381,6 +382,8 @@ class Rules:
                 got = self._row_fact(key)
                 if got is None and c["shown"] != c["condition"]:
                     got = self._row_fact(key_of(c["condition"]))
+                if got is None and c["applies"]:            # "신선한 것으로 한정한다", said or denied as written
+                    got = self._row_fact(key_of(re.sub(r"^[(\[［（]|[)\]］）.]+$", "", c["clause"].strip())))
                 if got is None:
                     got = self._cited(c["condition"])
                 if got is None and (m := RE_SUSPENDING.fullmatch(c["condition"])):
@@ -483,6 +486,21 @@ class Rules:
     def unread(self) -> list[str]:
         return [s["text"] for s in (self.record or {}).get("segments", [])
                 if s["status"] in ("partial", "none") and " ".join(s["text"].split()) not in self.taken]
+
+    def lost(self, named: str | None = None) -> list[str]:
+        """"sentence: what no record holds of it" for the segments quoted in `named`, else for those applied although
+        partly read."""
+        out = []
+        for s in (self.record or {}).get("segments", []):
+            if not s.get("missing"):
+                continue
+            starts = [sq(t)[:40] for t in (s.get("text"), s.get("unparsed")) if t]
+            if named is None and " ".join(s["text"].split()) not in self.taken or \
+                    named is not None and not any(t in sq(named) for t in starts):
+                continue
+            got = "no record holds " + ", ".join(f"{kind} \"{words}\"" for kind, words in s["missing"])
+            out += [got] if got not in out else []
+        return out
 
     def check_read(self, kind: str) -> None:
         for text in self.unread():
@@ -697,6 +715,24 @@ class Rules:
             if got is None:
                 open_.append((key_of(source), f"the case of the rule that sets aside {r['sets_aside']}", source))
         scope = r.get("scope") or ""
+        if r["kind"] in calc_scope.SCOPED_KINDS or r["kind"] == "heavier_replacement":
+            home = str((r.get("path") or [""])[0]).rstrip(".")
+            # an annex without a table has no rows a scope could leave out
+            got = not self.table_record.get("tables") or \
+                calc_scope.covers(scope, int(home) if home.isdigit() else None, self.places)
+            if got is not True:
+                words = calc_scope.words(scope)
+                if got is None:
+                    got = self.said(words)
+                    if got is None:
+                        got = self.assume.get(key_of(words))
+                    if got is None:
+                        open_.append((key_of(words), words, source))
+                if got is False:
+                    self._ruled_out(r)
+                    self.doubts += [d for d in [f"the {r['kind']} rule of \"{scope}\" is not applied: the row is "
+                                                "not under it"] if d not in self.doubts]
+                    return None
         if scope.startswith("several violations"):
             every_one = sq(scope.removeprefix("several violations").removeprefix(" all "))
             got = self._disposition(every_one) if every_one else bool(self.facts.get("combine"))
@@ -1406,6 +1442,13 @@ def _step_sanction(lookups: list, offence, rules: Rules, query: dict) -> tuple:
     return lookups, None
 
 
+def _within_period(p: dict, sanction: str, top: Fraction, unit: str) -> bool:
+    """Is the replacement a suspension of one of the sanctions, of a period no longer than `top`?"""
+    m = re.fullmatch(r"(\d+) ?(개월|일)", str(p.get("value") or ""))
+    return bool(m) and m[2] == unit and Fraction(int(m[1])) <= top and \
+        sq(p.get("to", "")) in {sq(x) for x in sanction.split("또는")}
+
+
 def _step_replacement(word: str, record: dict, lookups: list, offence, rules: Rules) -> tuple | None:
     """"…전 차수의 행정처분이 정지이면 그 처분기준의 2배 이하의 정지로 감경": the replacement of a cancellation by a multiple of
     the step before it, as `_replace` gives one. None: no such rule is about this case."""
@@ -1443,11 +1486,20 @@ def _step_replacement(word: str, record: dict, lookups: list, offence, rules: Ru
         raise rules.undecided(r, open_)
     others = [x for x in rules.of("replacement") if x["params"].get("direction") != "heavier"
               and (was := _replaced_from(x)) and bare(word).endswith(bare(was)) and rules.state(x) is not None]
-    if others:
-        if pending := rules.state(others[0]):
-            raise rules.undecided(others[0], pending)
-        raise Refuse(f"another rule also replaces \"{word}\": \"{others[0].get('source', '')[:160]}\"")
     top = number(p["times"]) * span[0]
+    for x in others:
+        if pending := rules.state(x):
+            raise rules.undecided(x, pending)
+    # two powers over one cancellation: the authority may use either, and the answer holds both where the other's
+    # period lies within what this one allows
+    for x in others:
+        if not (p["mode"] == "up_to" and r.get("modality") == "may" == x.get("modality") and not x.get("unparsed")
+                and _within_period(x["params"], sq(p["to"]), top, unit)):
+            raise Refuse(f"another rule also replaces \"{word}\": \"{x.get('source', '')[:160]}\"")
+        rules.use(x)
+        rules.doubts.append(f"a second rule may also replace \"{word}\" (\"{x['params']['to']} "
+                            f"{x['params']['value']}\"); it lies within the range given, and whether the two add up "
+                            "is not said")
     rules.use(r)
     low = Fraction(0) if p["mode"] == "up_to" else top
     return (low, None if p["mode"] == "at_least" else top), unit, p["to"], r.get("modality") == "may"
@@ -2126,7 +2178,7 @@ def _strings(x):
             yield from _strings(v)
 
 
-def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
+def _solve(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
            ceilings: dict | None = None, text: dict | None = None) -> dict:
     """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one,
     `ceilings` the annex_ceilings rows of the annex by (ref, kind)."""
@@ -2163,7 +2215,10 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
                 explore({**assume, key: holds}, [*asked, item], filled)
             return
         except Refuse as e:
-            out.update(status="refused", value=None, unit=None, reason=str(e),
+            why = str(e)
+            if "partly read" in why:
+                why = "; ".join([why, *rules.lost(why)])
+            out.update(status="refused", value=None, unit=None, reason=why,
                        needs_ceiling=getattr(e, "ref", None), unadjusted=[], otherwise=None)
         out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
         if out["status"] != "refused":
@@ -2175,7 +2230,8 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
             out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
             out["ceilings"] = rules.used_ceilings
             out["checked_ceilings"] = rules.checked_ceilings
-            out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts))
+            out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts)
+                                  | {f"a sentence applied although partly read: {x}" for x in rules.lost()})
             out["review_candidate"] = out["review_candidate"] or bool(rules.doubts or out["unadjusted"]) \
                 or any(c["differs"] for c in rules.used_ceilings)
         leaves.append((asked, out))
@@ -2195,6 +2251,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         stated = query.get("facts") if isinstance(query.get("facts"), dict) else {}
         if unknown := sorted(set(stated) - FACTS):
             raise Refuse(f"the query states facts no rule reads: {', '.join(unknown)}")
+        query = calc_query.normalise(query)
         facts_first(_unknowns(query), [], {})
         return _on_row(_all_read(_together(leaves), stated, consumed, rule_record, paragraphs, query))
     except Refuse as e:
@@ -2202,6 +2259,14 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
                 "status": "refused", "value": None, "unit": None,
                 "reason": str(e), "applied": [], "open_caps": [], "ruled_out": [], "unadjusted": [], "cases": [],
                 "otherwise": None}
+
+
+def answer(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
+           ceilings: dict | None = None, text: dict | None = None) -> dict:
+    """`_solve`, with the keys of the query that the answer does not depend on listed in `unused_facts`."""
+    def solve(q: dict) -> dict:
+        return _solve(q, record, rule_record, rules_given, ceilings, text)
+    return calc_query.unused(query, solve(query), solve)
 
 
 def _about(word: str, rule_record: dict | None, paragraphs: list) -> str:
@@ -2933,6 +2998,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             rules.daily = got["value"][0]
         kinds.append(acts[0] if len(acts) == 1 else "")
         rules.rows += [row_path(x) for x in got["labels"]]
+        hos = calc_scope.headings(record)
+        rules.places += [(hos[n], row_path(x) or calc_scope.section_mok(record["tables"][n].get("section")))
+                         for x, n in zip(got["labels"], got["row_tables"])]
         periods.append(got["period"])
         if rules.cites is not None:
             named = _cites(record, got)
