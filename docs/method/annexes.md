@@ -159,7 +159,24 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
-Records carry `origin`: `pattern` or `model`. With `--reading` the stage takes finished model readings of the
+**Several violations, and limits of a raise or reduction.** "The heaviest standard applies" is read with what the
+same sentence adds: a raise of that standard (`aggravation` with `fraction_of: heaviest standard` or
+`each other standard`; `mode` `up_to` or `add_within`) and the ceiling of the raise (a `cap`: the sum of the separate
+standards, a period, or a statutory maximum named by article). "N의 범위에서" stated before the heaviest standard is
+read as a fixed ceiling. A `cap` also records that overlapping reductions may not cut more than a stated fraction, and
+a `floor` that an amount reduced below a sum is set at that sum. "That raised period may not exceed N" is left unread
+where the period it refers to is not settled by the sentence. A replacement worded as "the previous count" (전 차수)
+depends on an earlier disposition and stays partial.
+
+**Floors and ceilings that were not read.** A sentence that is `partial` or `none` but words a floor or a ceiling
+(하한, 상한, 최고액, "원을 넘을 수 없" and the like) gets a `floor` or `cap` record whose `unparsed` is the whole
+sentence, with `origin: mark`, so that a reader of the records does not compute past it. A mark is not a reading.
+
+**Conditions.** A case named before "다음 사유를 고려하여" stays as the condition and the listed grounds follow it; a
+lead "…로 인정되는 경우에는 그 처분…" before a sentence that is otherwise read becomes its condition. A sentence read
+only in part is never counted as `full`, also when a model reading of it is merged, and a ceiling found in it is kept.
+
+Records carry `origin`: `pattern`, `model` or `mark` (above). With `--reading` the stage takes finished model readings of the
 sentences the patterns left unread (`lawlean/annex/rules_model.py`; no model is called by the stage). A sentence read in
 full by the patterns keeps the pattern records only. A model record also names `run`, `sentence_id` and `quote`; its
 parameters are read from the Korean words of the quote, never from the model's English summary. It is refused when its
