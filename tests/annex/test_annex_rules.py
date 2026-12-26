@@ -245,7 +245,15 @@ def test_exception_after_the_verb_and_items_left_out():
     assert swap["params"] == {"from": "인증취소", "to": "경고", "mode": "replace"}
     assert phrases(swap, "unless") == ["법 제22조의11제4항제1호에 해당하는 경우"]
     cut, = read("처분권자는 다음의 어느 하나에 해당하는 경우에는 제2호(가목은 제외한다)의 개별기준에 따른 처분을 감경할 수 있다.")[:1]
-    assert cut["items"] == {"except": "가목"} and "가목" in phrases(cut, "unless")
+    assert cut["items"] == {"except": "제2호가목"} and "제2호가목" in phrases(cut, "unless")
+
+
+def test_a_mark_without_its_number_names_the_general_rules_beside_it():
+    got = rules.parse(["1. 일반기준", "가. 위반행위가 둘 이상인 경우에는 그중 무거운 처분기준에 따른다.",
+                       "나. 처분권자는 가목 및 나목에 따른 처분을 감경할 수 있다."])
+    rules.qualify(got["segments"], got["rules"])
+    cut = [r for r in got["rules"] if r["kind"] == "reduction"]
+    assert cut and all(not r.get("items") for r in cut)
 
 
 def test_a_limit_to_items_is_on_the_record_and_on_the_next_sentence():
