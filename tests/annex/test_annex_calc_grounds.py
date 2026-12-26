@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Sentences that are not applied and may change the sanction, and additions of other standards. Hand-made tables."""
-from lawlean.annex import calc_rules
+from lawlean.annex import calc_rules, ceilings
 from test_annex_calc import rec, record, table
 from test_annex_calc_queries import susp
 
@@ -11,10 +11,14 @@ ROWS = [(["가. 판매한 경우"], "1차", susp(3)), (["나. 표시하지 않�
         (["다. 보고하지 않은 경우"], "2차", susp(1))]
 
 
+ACT = {("*", ceilings.SANCTION): {"ref": "*", "status": "resolved", "value": "12", "unit": "개월", "doubts": [],
+                                 "candidates": []}}
+
+
 def ask(segments=(), rules_=(), row="가.", **more):
     q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": [row], "column": ["1차"], **more}
     return calc_rules.answer(q, record(table(ROWS)), {"segments": [{"status": "partial", "text": t} for t in segments],
-                                                      "rules": list(rules_)}, True)
+                                                      "rules": list(rules_)}, True, ACT)
 
 
 def test_an_unread_replacement_is_a_named_open_ground():

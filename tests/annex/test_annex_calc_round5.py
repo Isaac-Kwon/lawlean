@@ -318,3 +318,52 @@ def test_a_limit_also_read_as_a_cap_of_its_own_does_not_hang_on_the_partly_read_
     q = {"b": {"row": ["나."]}, "facts": {"combine": "sum"}}
     assert ask([half, add, cap], **q)["value"] == "4"
     assert ask([half, add], **q)["status"] == "refused"
+
+
+# ---- the answer says when the maximum of the Act was not read
+def notes(got):
+    return [g["source"] for g in got["open_grounds"] if "maximum of the Act" in g["why"]]
+
+
+def refused(code, reason):
+    return {("법제10조제1항제1호", ceilings.SANCTION): {"ref": "법제10조제1항제1호", "status": "refused",
+                                                    "reason_code": code, "reason": reason, "value": None,
+                                                    "unit": None, "doubts": [], "candidates": []}}
+
+
+def test_a_period_whose_maximum_was_not_read_says_so():
+    got = held(3, refused("no_maximum", "no maximum found"))
+    assert got["value"] == "3" and notes(got) == ["L000001.T0: no maximum found"] and got["review_candidate"]
+    assert "not found" in notes(held(3, {("법제99조", ceilings.SANCTION): refused("no_maximum", "")[
+        ("법제10조제1항제1호", ceilings.SANCTION)]}))[0]
+    assert "no legal basis" in notes(held(3, {}))[0]
+    assert "no annex_ceilings run" in notes(held(3, None))[0]
+
+
+def test_a_maximum_read_or_read_as_none_or_given_needs_no_note():
+    assert notes(held(3, act_rows("6"))) == []
+    assert notes(held(3, refused("no_limit", "states no maximum"))) == []
+    assert notes(held(3, refused("no_maximum", "x"), facts={"ceiling": 6})) == []
+
+
+def test_an_amount_under_an_unread_maximum_says_so():
+    money = {("법제20조", "과태료"): {"ref": "법제20조", "status": "refused", "reason_code": "no_maximum",
+                                  "reason": "not read", "value": None, "unit": None, "doubts": [], "candidates": []}}
+    t = table([(["가. 판매한 경우"], "1차", {"type": "money", "value": "1000000", "unit": "원"})])
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["1차"]}
+    got = calc_rules.answer(q, record(t), {"segments": [], "rules": []}, True, money)
+    assert got["value"] == "1000000" and notes(got) == ["L000001.T0: 법제20조: not read"]
+    assert notes(calc_rules.answer(q, record(t), {"segments": [], "rules": []}, True, {})) == []
+
+
+def test_a_provision_that_takes_over_another_has_its_maximum():
+    units = [*UNITS, unit("L000001.A30"),
+             unit("L000001.A30.P1", "장관은 6개월 이내의 기간을 정하여 업무의 정지를 명할 수 있다."),
+             unit("L000001.A31"), unit("L000001.A31.P1", "정지에 관하여는 제30조제1항을 준용한다."),
+             unit("L000001.A32"),
+             unit("L000001.A32.P1", "정지에 관하여는 제30조제1항을 준용한다. 이 경우 \"6개월\"은 \"3개월\"로 본다."),
+             unit("L000001.A33"), unit("L000001.A33.P1", "장관은 기간을 정하여 업무의 정지를 명할 수 있다.")]
+    st = statutes(units=units)
+    assert ceilings.suspension_maxima(st, DECREE, "법 제31조제1항")["value"] == "6"
+    assert ceilings.suspension_maxima(st, DECREE, "법 제32조제1항")["reason_code"] == "no_maximum"
+    assert ceilings.suspension_maxima(st, DECREE, "법 제33조제1항")["reason_code"] == "no_limit"

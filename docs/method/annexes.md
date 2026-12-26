@@ -280,7 +280,8 @@ Annexes of decrees name the ceiling of a raised penalty only by article ("법 �
 behind it allows a suspension of at most 3 or 6 months. For every annex with a suspension cell, rows of kind
 `처분기간` give that maximum per legal-basis cell (근거 법조문; `ref` is the cell without blanks). Only provisions of an
 Act count, only a sentence that grants a suspension ("6개월 이내의 기간을 정하여 … 정지를 명할 수 있다"), and every
-cited provision has to state the same one; an item is read with its paragraph. An annex without a basis column uses the
+cited provision has to state the same one; an item is read with its paragraph. A provision that only takes over others
+("…에 관하여는 제40조의3제4항 및 제5항을 준용한다") has the maximum of those, unless it rewords them ("…로 본다"). An annex without a basis column uses the
 one article of the Act its title names ("법 제N조 관련", `ref` `*`). Nothing is taken from a citation in a row label.
 `annex_over` lists cells and replacement sentences of the annex that go above the maximum of their provision: review
 candidates, not errors. The summary counts the sanction annexes (`sanction.*`). Cells that are not typed are not
@@ -314,9 +315,14 @@ without conditions takes those of the other records of its sentence.
 
 **The Act over a suspension.** A period (`개월`, `일`) is held to the maximum of the `처분기간` rows of the
 looked-up rows: both ends are cut to it, an open "X.." gets it as its upper end, `ceilings` shows the sentence with
-`source` `act`, and a doubt says when the annex itself went above. Where the provision is not certain (not read,
-several maxima, two rows with different ones) nothing is applied and the candidates are an entry of `open_grounds` if
-the value could exceed them. A period stated as words (`unit` `action`) is not cut; if it is above, that is an open
+`source` `act`, and a doubt says when the annex itself went above.
+
+**A maximum that was not read is said.** Where no maximum can be applied (no `annex_ceilings` run, no legal basis named
+for the annex, the basis of the row not found, a provision not read, or several maxima that the value could exceed),
+`open_grounds` holds an entry with the annex id and the reason, and the answer is a review candidate; `facts.ceiling`
+settles it. An amount of money under a maximum that the annex names by article and that was not read has the same entry.
+A provision that was read, lets the suspension be imposed and states no limit (`reason_code` `no_limit`) leaves nothing
+unchecked and gets no entry. A period stated as words (`unit` `action`) is not cut; if it is above, that is an open
 ground.
 
 **Mandatory and discretionary aggravation.** A sentence that raises by its own force (a record of `modality` `must`,

@@ -293,6 +293,7 @@ class Rules:
         self.table_basis: list = []         # every legal-basis cell of the annex
         self.open_below = False             # a mandatory aggravation: the lower bound is not a possible value
         self.found_grounds: list[dict] = []
+        self.annex = ""                     # the annex id, for a note that names it
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
@@ -1029,8 +1030,12 @@ def _act_rows(rules: Rules) -> list:
 def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
     """(lower, upper) of a suspension held to the maximum the Act states for it. An upper bound that is None (open)
     gets the maximum. Where the provision is not certain, nothing is applied and the candidates are named."""
+    if unit not in ("개월", "일"):
+        return x
     rows = _act_rows(rules)
-    if not rows or unit not in ("개월", "일"):
+    if not rows:
+        _unread_maximum(rules, "no annex_ceilings run is given" if rules.ceilings is None else
+                        "the annex names no legal basis the Act could be read from")
         return x
     found = [r for r in rows if r and r["status"] == "resolved"]
     maxima = {_months(r["value"], r["unit"]) for r in found}
@@ -1039,10 +1044,13 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
         least = min((_months(c["value"], c["unit"]) for r in rows if r for c in r.get("candidates", [])
                      if c.get("value")), default=None, key=lambda m: m[0] * (30 if m[1] == "개월" else 1))
         over = least is not None and (x[1] is None or x[1] > least[0] * _per(least[1], unit, 28))
-        if over or x[1] is None:
-            rules.found_grounds.append({
-                "source": "; ".join(listed[:8]) or "; ".join(sorted({r["reason"] for r in rows if r})),
-                "why": "the maximum of the Act for this suspension is not certain; it is not applied"})
+        if all(r and r.get("reason_code") == "no_limit" for r in rows):
+            pass                        # read, and the Act sets no limit: nothing was left unchecked
+        elif over or x[1] is None or not (listed and all(r and r["status"] in ("resolved", "per_provision")
+                                                          for r in rows)):
+            why = sorted({r["reason"] if r else "the legal basis of the looked-up row was not found among those read"
+                          for r in rows if not r or r["status"] == "refused"})
+            _unread_maximum(rules, "; ".join(why + listed[:8]) or "the rows state different maxima")
         return x
     value, of = maxima.pop()
     row = found[0]
@@ -1067,6 +1075,25 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
         rules.doubts.append(f"the annex goes above the {show(value)}{of} the Act allows: {show_span((x[0], x[1] or x[0]))}"
                             f"{unit} is cut to the maximum")
     return min(x[0], top), top
+
+
+def _unread_maximum(rules: Rules, why: str) -> None:
+    """The answer says that no maximum of the Act was applied to it, so that it is not taken as checked."""
+    if "ceiling" not in rules.facts:
+        rules.found_grounds.append({
+            "source": f"{rules.annex}: {why}",
+            "why": "the maximum of the Act for this suspension is not certain; it is not applied"})
+
+
+def _unread_money(rules: Rules) -> None:
+    """An amount of money under a maximum the annex names by article and that was not read."""
+    if "ceiling" in rules.facts:
+        return
+    for (ref, kind), r in sorted((rules.ceilings or {}).items()):
+        if kind in statute.MONEY and r["status"] == "refused" and r.get("reason_code") != "not_a_sanction":
+            rules.found_grounds.append({
+                "source": f"{rules.annex}: {ref}: {r['reason']}",
+                "why": "the maximum of the Act for this amount was not read; it is not checked"})
 
 
 def _per(of: str, unit: str, month_days) -> Fraction:
@@ -1259,7 +1286,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         try:
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings, consumed)
-            rules.texts, rules.paragraphs = texts, paragraphs
+            rules.texts, rules.paragraphs, rules.annex = texts, paragraphs, q.get("annex") or ""
             out["unread_rules"] = len(rules.unread())
             if record is None:
                 raise Refuse("annex not in the tables")
@@ -2032,6 +2059,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             used = rules.used_ceilings.pop()
             rules.found_grounds.append({"source": used["sentence"], "why": f"the period of the table ({periods[0]}) is "
                                         f"above the {used['value']}{used['unit']} the Act allows"})
+    if unit == "원":
+        _unread_money(rules)
     _whole_days(x, unit, rules)
     if facts.get("round"):
         rules.check_read("rounding")
