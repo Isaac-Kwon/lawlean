@@ -232,3 +232,83 @@ def test_an_item_and_its_count_of_violations_are_two_labels():
     assert tables._split_counts(["마. 명령을 위반한 경우 1) 1차 위반행위를 한 경우"]) == ["마. 명령을 위반한 경우", "1) 1차 위반행위를 한 경우"]
     two = "경우 가) 1차 위반한 경우 나) 2차 위반한 경우"
     assert tables._split_counts([two]) == [two]
+
+
+@pytest.mark.parametrize("literal,unit", [("9㎑ 초과 535㎑ 이하", "㎑"), ("0.58MW 초과", "MW"), ("1.0t/h 미만", "t/h"),
+                                          ("2.11g/㎞ 이하", "g/㎞"), ("3천제곱미터 이하", "제곱미터")])
+def test_brackets_in_units_of_measure(literal, unit):
+    got = values.parse_measured(literal, label=True)
+    assert (got["type"], got["unit"]) == ("range", unit)
+
+
+def test_a_label_that_states_its_bracket_in_a_sentence():
+    got = values.sentence_range("아. 사고로 인한 제3자의 재산 피해가 50억원 이상 100억원 미만인 경우")
+    assert (got["lower"]["value"], got["upper"]["value"], got["upper"]["closed"]) == ("5000000000", "10000000000", False)
+    assert values.sentence_range("4) 가입하지 않은 기간이 60일을 초과하는 경우")["lower"]["closed"] is False
+    for words in ("신고를 하지 않거나 지연기간이 3개월 이상인 경우",       # a second branch
+                  "3일 이하의 입원이 필요한 경우",                       # does not end with the bracket
+                  "2대 중 사망자가 10명 이상인 경우",                    # another figure
+                  "지연기간이 3개월 이상인 경우는 제외"):
+        assert values.sentence_range(words) is None
+
+
+def test_lower_ends_two_lines_fewer_than_upper_ends():
+    lines = [["0.5㎥ 이상", "1㎥ 이상"], ["0.5㎥ 미만", "1㎥ 미만", "5㎥ 미만", "5㎥ 이상"], ["100", "200", "300", "400"]]
+    found = _cells(_grid(["용량", "용량", "수수료(원)"], [" ".join(x) for x in lines],
+                         paras={f"1,{j}": x for j, x in enumerate(lines)}))
+    rows = [[c["literal"] for c in found if c["role"] != "header" and c.get("part") == k] for k in range(4)]
+    assert rows == [["-", "0.5㎥ 미만", "100"], ["0.5㎥ 이상", "1㎥ 미만", "200"], ["1㎥ 이상", "5㎥ 미만", "300"],
+                    ["-", "5㎥ 이상", "400"]]
+    # lower ends that meet no upper end are left where they are
+    multi = {0: ["0.7㎥ 이상", "2㎥ 이상"], 1: lines[1], 2: lines[2]}
+    assert tables._staggered(multi) == multi
+
+
+def test_column_headers_that_cut_one_scale_say_where_each_begins():
+    found = _cells(_grid(["인원", "1개월 이하", "2개월 이하", "2개월 초과"], ["1명", "15%", "30%", "50%"]))
+    second = _by_literal(found, "2개월 이하")["value"]
+    assert second["lower"] == {"value": "1", "closed": False, "word": "implied"}
+    open_top = _cells(_grid(["인원", "1개월 이하", "2개월 이하", "3개월 이하"], ["1명", "15%", "30%", "50%"]))
+    assert _by_literal(open_top, "2개월 이하")["value"]["lower"] is None
+
+
+def test_a_period_granted_in_steps_up_to_a_total():
+    got = values.parse("6개월 미만의 기간을 단위로 하여 총 1년 이내")
+    assert (got["type"], got["unit"], got["upper"]["value"], got["in_steps"]["value"]) == ("range", "년", "1", "6")
+
+
+def test_sub_items_in_one_cell_take_the_values_in_order():
+    lines = ["4. 사고를 낸 경우", "가. 고의", "나. 과실", "1) 사망자 2명 이상", "2) 중상자 6명 이상"]
+    got = tables._label_parts(lines, 3)
+    assert got == ["4. 사고를 낸 경우 가. 고의", "4. 사고를 낸 경우 나. 과실 1) 사망자 2명 이상",
+                   "4. 사고를 낸 경우 나. 과실 2) 중상자 6명 이상"]
+    assert tables._label_parts(lines, 4) is None
+
+
+def test_a_parent_is_read_without_the_sister_of_its_child():
+    joined = ["20. 준수사항을 위반한 경우", "가. 판매한 경우"]
+    block = _grid(["위반행위", "1차"], [" ".join(joined), "업무정지 3일"], ["나. 저장만 한 경우", "시정명령"],
+                  paras={"1,0": joined})
+    cell = _by_literal(_cells(block), "시정명령")
+    assert cell["row_key"] == ["20. 준수사항을 위반한 경우", "나. 저장만 한 경우"]
+
+
+def test_both_ends_of_brackets_in_one_unit_per_group_of_rows():
+    def cell(r, c, value):
+        return {"role": "value", "r": r, "c": c, "columns": ["용량"] if c < 2 else ["수수료"], "value": value}
+
+    def end(unit, side):
+        return {"type": "range", "of_kind": "quantity", "unit": unit, "lower": None, "upper": None,
+                side: {"value": "1", "closed": True}}
+    found = [cell(r, c, v) for r, unit in enumerate(("t/h", "MW"))
+             for c, v in enumerate((end(unit, "lower"), end(unit, "upper"), {"type": "money", "value": "1"}))]
+    assert cells.bracket_columns({"cells": found})["relation"] == "both_ends"
+
+
+def test_brackets_in_a_measure_split_a_stacked_row_even_where_they_start_like_item_numbers():
+    lines = [["0.5t/h 이상", "1.0t/h 이상"], ["0.5t/h 미만", "1.0t/h 미만", "2.0t/h 미만", "2.0t/h 이상"],
+             ["100", "200", "300", "400"]]
+    found = _cells(_grid(["용량", "용량", "수수료(원)"], [" ".join(x) for x in lines],
+                         paras={f"1,{j}": x for j, x in enumerate(lines)}))
+    assert _by_literal(found, "300")["value"]["value"] == "300"
+    assert [c["literal"] for c in found if c.get("part") == 2 and c["role"] != "header"] == ["1.0t/h 이상", "2.0t/h 미만", "300"]

@@ -60,7 +60,7 @@ def test_a_bracket_that_names_another_ceiling_is_not_read():
              "무거운 처분기준의 2분의 1 범위에서 가중할 수 있다.", "aggravation", "cap")
 
 
-@pytest.mark.parametrize("target", ["가벼운 처분기준의", "무거운 처분기준에 각각의 처분기준의"])
+@pytest.mark.parametrize("target", ["가벼운 처분기준의"])
 def test_a_fraction_of_something_else_is_not_read(target):
     head = "무거운 처분기준에 " if target.startswith("가벼운") else ""
     not_read(SAME + head + target + " 2분의 1 범위에서 가중할 수 있다.", "aggravation")
@@ -202,3 +202,8 @@ def test_the_sum_as_ceiling_of_a_raise():
     got = read("다만, 가중하는 경우에도 각 처분기준을 합산한 기간을 초과할 수 없다.")
     assert got[0]["limit"] == {"kind": "sum_of_parts"}
     not_read("다만, 가중하는 경우에도 각 처분기준을 곱한 기간을 초과할 수 없다.", "cap")
+
+
+def test_a_share_of_each_standard_is_kept_as_written():
+    got = read(SAME + "무거운 처분기준에 각각의 처분기준의 2분의 1 범위에서 가중할 수 있다.")
+    assert got[0]["params"]["fraction_of"] == "each standard"

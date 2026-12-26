@@ -156,6 +156,22 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
+hold what a row gives), so that they do not move the line between the keys and the values of a table.
+
+- Units of measure beyond the common ones (`values.MEASURES`: "9㎑ 초과 535㎑ 이하", "0.58MW 초과"). The unit is kept
+  as written; nothing is converted.
+- A label that states its bracket in a sentence that ends with it ("…재산 피해가 50억원 이상 100억원 미만인 경우").
+  `of` keeps the words before it. Not read with another figure in the label or with a second branch ("…하거나…").
+- Column headers "1개월 이하 | 2개월 이하 | 3개월 초과": the open last column shows that the columns cut one scale, so
+  each upper end after the first also gets the begin (`word: implied`).
+- "6개월 미만의 기간을 단위로 하여 총 1년 이내": a range up to the total, with `in_steps`.
+
+**Lists and bands inside one cell** (`tables.unstack`). A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
+split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
+with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
+it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 
@@ -284,6 +300,26 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A segment read in part whose every unread clause begins with its own case ("지정취소인 경우…") has `unread_when`
   (`text`, `when`), also set on the records read from it; a reader may then refuse only where such a case applies.
   `unparsed` is unchanged.
+- **A sanction set for a numbered violation, or as a multiple of the step before.** Two kinds that a reader may not
+  know. The record is complete (`unparsed` empty) but its segment stays `partial`, so a reader that does not apply the
+  kind keeps refusing; a reader that applies it may treat that clause as read.
+  - `step_sanction`: `count` (the number of the violation), `or_more` (`yes` where "N차 이상"), `years` (the window).
+    Then either `sanction` ("4회 위반인 경우에는 지정 취소한다"), or `use_step` (the standard of that violation is used)
+    with `times` for the sanction named in `times_for` ("영업정지의 경우 … 2배"); a sanction not named there takes the
+    standard of `use_step` as it is.
+  - `step_replacement` ("취소 전 차수의 행정처분이 정지이면 그 처분기준의 2배 이하의 정지로 감경"): `from` (the cancellation),
+    `to` (the suspension), `of_step: previous`, `previous` (what that step has to be), `times`, `mode` (`up_to`: at most
+    `times` x the period of the previous step; `at_least`). Excluded grounds stand in `unless`. To compute: period =
+    `times` x the standard of the violation number one below the case's; if that standard is not a suspension named in
+    `previous`, the rule does not apply.
+- Others added by a share ("가장 무거운 처분기준에 나머지 … 의 각 2분의 1을 합산") are `heaviest` with `aggravation`
+  (`fraction_of: each other standard`) and the `cap` of the sentence, never a sum. "각각의 처분기준의 2분의 1 범위에서"
+  keeps `fraction_of: each standard`: the sentence does not set the heaviest one apart. A model record of a sentence that
+  states a share none of its records holds is partial.
+- `repeat_count_basis` may also say `counted_per` (offences counted for each field), `once_per` (several detections in
+  one day count once), `include_found_later` (earlier violations found after a disposition are counted within that
+  time), `earlier_combined`. `repeat_window` says `counted` where violations count whether or not a disposition
+  followed. A ceiling of each part of a fee is a `cap` with `part_cap` and `each_of` and no `limit`.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
@@ -667,7 +703,8 @@ A node is a number, a name (`"a"`, `"b"`, ...; `"a.mo"` / `"a.day"` for the two 
 - `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed;
   a count of things, `건`, `회` or `명`, is read as `""`);
 - `{"quote": "words of the annex", "value": 0.5}`: a number of the annex; the words must be in its text and state the
-  value (needs `--text`).
+  value (needs `--text`). Where the words run over several cells of a table (a formula laid out cell by cell), write
+  " / " at each break; the cells have to follow one another, each word as written.
 
 | Operators | Meaning |
 |---|---|
@@ -730,6 +767,8 @@ a conditional or refused answer, or to a standard that the case does not get.
   because what the adjustment acts on is not read.
 - **Several violations.** Give every violation as a lookup of its own (`b`, `c`, …) with `facts.combine`, and
   `combine_extra` when the question asks how far the heaviest standard may be raised.
+- **What the annex leaves out.** Where the title of a table leaves a group out ("군인 제외"), do not add or multiply in
+  what it excludes: the table says nothing about that group. A query that does is refused; ask the value of the table.
 - **A limit on a sum.** A money cell may hold the amount of one violation and the most that several may come to
   ("합산액은 1,000만원을 초과할 수 없다"). `compute` multiplies the amount; the limit is applied to the result, and the
   answer is refused if amounts of different rows are added under such a limit and exceed it.
@@ -769,6 +808,24 @@ A cell that names two sanctions is stated with `unit` `action` only, and no gene
 of the two is chosen ("또는") or both apply ("및"). A rate per unit whose rows are bracketed by the same unit ("1GB당
 20원" in "100GB 이상 ～ 1TB 미만") does not say whether it is charged on the whole quantity or on the part above the
 floor: the rate itself is stated, a `compute` that uses it is refused.
+
+#### Rules of a numbered violation, of each part, and of shares
+
+- `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
+  before it is looked up (the offence number is that of `facts.offence`, else of the "N차" word) and multiplied. It is
+  not applied where that standard is not a suspension the sentence names. Another replacement of the same cancellation
+  that may apply leaves the answer open (`holds` / `not_holds` settle it) or refuses.
+- `step_sanction` releases its sentence where the case cannot be the violation it names. At that violation it gives the
+  sanction, or looks up the standard it sends to (`use_step`, times `times`); the earlier violations of
+  `facts.offence` have to lie within its years.
+- A share of "each standard" is computed both with and without the heaviest one among them; where the two differ the
+  answer is conditional on which is meant.
+- A ceiling of each part never cuts a sum. An amount above it that the computation does not itself limit by quoting it
+  is refused.
+- How violations are counted (by field, once a day, found later, disposed of together) is named in `open_grounds` of a
+  case with earlier violations; the query gives the earlier ones as they count.
+- A sentence that names a share ("2분의 1", "100분의 50") which no rule read from it holds refuses an answer that
+  applies another rule of that sentence, whatever its wording.
 
 #### When it refuses
 

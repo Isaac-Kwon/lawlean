@@ -306,7 +306,7 @@ SAME_COLUMN = {"suspension": "action", "stepped": "money", "product": "money"}
 
 def _alike(lines: list[str]) -> bool:
     """Every paragraph is a value of one type, a dash standing for none."""
-    got = [values.parse(x) or _computed(x) for x in lines if x not in ("", "-", "－", "·", "ㆍ")]
+    got = [values.parse(x) or values.parse_measured(x) or _computed(x) for x in lines if x not in ("", "-", "－", "·", "ㆍ")]
     return bool(got) and all(got) and len({SAME_COLUMN.get(v["type"], v["type"]) for v in got}) == 1
 
 
@@ -358,6 +358,24 @@ def _beside(multi: dict[int, list[str]], places: dict[int, list[str]]) -> dict[i
 ITEM_MARKS = (r"\d+\)", r"\d+\.", r"[가-하]\)", r"[가-하]\.", r"\(\d+\)")
 
 
+def _leaf_items(lines: list[str], n: int) -> list[str] | None:
+    """The n leaves of a list with sub-items in one cell ("4. …", "가. …", "나. …", "1) …", "2) …"), each with the
+    items it stands under, when the values are as many as the leaves. Every line must be a numbered item, and an item
+    with items under it has no value of its own."""
+    levels = [_level(x) for x in lines]
+    if None in levels or len(set(levels)) < 2:
+        return None
+    stack: list[tuple[int, str]] = []
+    out = []
+    for i, (level, line) in enumerate(zip(levels, lines)):
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        stack.append((level, line))
+        if (i + 1 == len(lines) or levels[i + 1] <= level) and not re.match(r"\S+\s*삭제", line):
+            out.append(" ".join(x for _, x in stack))
+    return out if len(out) == n else None
+
+
 def _label_parts(lines: list[str], n: int) -> list[str] | None:
     """The n items of a cell of words that stands beside n values, or None when it is one label.
 
@@ -369,7 +387,7 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
             continue
         kept = [i for i in at if not re.match(mark + r"\s*삭제", lines[i])]
         if len(kept) != n:
-            return None
+            return _leaf_items(lines, n)
         ends = {i: j for i, j in zip(at, at[1:] + [len(lines)])}
         return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
@@ -426,6 +444,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
         multi = _beside(multi, {j: places[f"{i},{j}"] for j in cells if f"{i},{j}" in places})
+        multi = _staggered(multi)
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
             counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
@@ -492,6 +511,37 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     return {**block, "rows": out_rows, "anchor": out_anchor, **({"paras": {**paras, **split}} if split else {}),
             **({"moved": moved} if moved else {})}, \
         origin, done
+
+
+def _staggered(multi: dict) -> dict:
+    """Brackets written as a column of lower ends beside a column of upper ends, where the first or the last bracket has
+    one end only and the lower ends are therefore fewer lines. Each lower end is put on the line whose predecessor ends
+    where it begins (the first line if it begins below the first upper end), a dash on the others. Only when every
+    lower end finds its line this way; otherwise the columns as they are."""
+    got = {j: [values.parse(x) or values.parse_measured(x) for x in ls] for j, ls in multi.items()}
+    ends = {j: vs for j, vs in got.items() if len(vs) > 1 and all(v and v["type"] == "range" for v in vs)}
+    lows = [j for j, vs in ends.items() if all(v["lower"] and not v["upper"] for v in vs)]
+    ups = [j for j, vs in ends.items() if all(v["upper"] and not v["lower"] for v in vs[:-1])]
+    if len(lows) != 1 or len(ups) != 1:
+        return multi
+    low, up = ends[lows[0]], ends[ups[0]]
+    n = len(up)
+    if not len(low) < n <= len(low) + 2 or len({v["unit"] for v in low + up}) != 1:
+        return multi
+
+    def follows(k: int, v: dict) -> bool:
+        a, b = up[k - 1]["upper"], v["lower"]
+        return bool(a) and a["value"] == b["value"] and a["closed"] != b["closed"]
+
+    start = 1 if follows(1, low[0]) else 0
+    if not start and not (up[0]["upper"] and Fraction(low[0]["lower"]["value"]) < Fraction(up[0]["upper"]["value"])):
+        return multi
+    if start + len(low) > n or not all(follows(start + k, v) for k, v in enumerate(low) if start + k):
+        return multi
+    if up[-1]["lower"] and (start + len(low) == n or not follows(n - 1, up[-1])):
+        return multi
+    lines = ["-"] * start + multi[lows[0]] + ["-"] * (n - start - len(low))
+    return {**multi, lows[0]: lines}
 
 
 def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
@@ -674,8 +724,12 @@ def _parents(tbl: dict, body: list[int], n_key: int) -> dict[int, dict[int, list
             label = rows[i][k]
             level = next((n for n, mark in enumerate(ITEM_LEVELS) if mark.match(label)), None)
             stack = [s for s in stack if s[0] < k or s[0] == k and level is not None and s[1] < level]
-            later = level if level is not None and _goes_on(label) else None
-            out.setdefault(i, {})[k] = [_before_items(s[2], lines, later) for s in stack if s[0] == k]
+            # each item above is read without the sisters of the item that follows it in the chain: "20. … 가. …" in one
+            # cell heads "나. …" of a later row, and what stands under that, as "20. …" only
+            chain = [(s[1], s[2]) for s in stack if s[0] == k] + [(level, label)]
+            out.setdefault(i, {})[k] = [_before_items(above, lines, below if below is not None and _goes_on(item)
+                                                      else None)
+                                        for (_, above), (below, item) in zip(chain, chain[1:])]
             if level is not None:
                 stack.append((k, level, label))
     # a row that only continues a merged label keeps that label's parents
@@ -740,6 +794,28 @@ def _untype_digit_strings(cells: list[dict]) -> None:
             names = ["".join(x.split()) for x in c.get("columns") or []]
             if c["c"] in zeros or "과목" in names and names[-1] in BUDGET_ITEMS:
                 c["value"] = None
+
+
+def _band_heads(cells: list[dict]) -> None:
+    """Column headers "1개월 이하 | 2개월 이하 | 3개월 이하 | 3개월 초과": the last, open one begins where the one before
+    it ends, so the columns cut one scale and each upper end after the first begins where the previous one ends. The
+    begin is written into the range (word "implied"); without that open last column nothing is added."""
+    rows: dict[int, list[dict]] = {}
+    for c in cells:
+        if c["role"] == "header" and (c["value"] or {}).get("type") == "range":
+            rows.setdefault(c["r"], []).append(c)
+    for row in rows.values():
+        got = [c["value"] for c in sorted(row, key=lambda c: c["c"])]
+        *ups, last = got
+        if len(ups) < 2 or len({v.get("unit") for v in got}) != 1 or len({v.get("of") for v in got}) != 1 \
+                or not all(v["upper"] and not v["lower"] for v in ups) or not last["lower"] or last["upper"]:
+            continue
+        ends = [Fraction(v["upper"]["value"]) for v in ups]
+        if ends != sorted(set(ends)) or last["lower"]["value"] != ups[-1]["upper"]["value"] \
+                or last["lower"]["closed"] == ups[-1]["upper"]["closed"]:
+            continue
+        for before, v in zip(ups, ups[1:]):
+            v["lower"] = {"value": before["upper"]["value"], "closed": not before["upper"]["closed"], "word": "implied"}
 
 
 def _mark_ranges(cells: list[dict]) -> None:
@@ -934,6 +1010,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                                                        for k in range(i, i + rs) if k in keys)
             if not (ordinal[j] and role != "header"):
                 v = values.parse(literal)
+                if v is None and (keyed or role == "header"):          # a label that brackets rows or columns
+                    v = values.sentence_range(literal) or values.parse_measured(literal, label=True)
                 unit, source = values.declared_unit(col_head[j]), "header"
                 if unit is None and role == "value":
                     unit, source = values.declared_unit(" ".join(cell["row_key"])), "row"
@@ -962,7 +1040,8 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     flat = " ".join(literal.split())
                     v = values.parse_expression(literal) or cell_forms.parse(flat) \
                         or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j]) \
-                        or cell_forms.sum_capped(flat, unit[0] if unit else None, col_head[j])
+                        or cell_forms.sum_capped(flat, unit[0] if unit else None, col_head[j]) \
+                        or values.parse_measured(literal)
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -974,6 +1053,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
     _one_amount(tbl, cells, col_head, head)
     _named_above(cells)
     _untype_digit_strings(cells)
+    _band_heads(cells)
     _mark_ranges(cells)
     found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
     doubt = {"doubt": found} if found else {}

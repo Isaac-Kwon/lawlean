@@ -136,6 +136,11 @@ def _end(a: dict, word: str) -> dict:
     return {"value": a["value"], "closed": BOUND_WORDS[word][1], "word": word}
 
 
+# "6개월 미만의 기간을 단위로 하여 총 1년 이내": up to the total, granted in steps
+RE_IN_STEPS = re.compile(r"^(?P<step>\d+\s?(?:년|개월|일))\s?(?P<w>미만|이하|이내)의? ?기간을 단위로 (?:하여 )?"
+                         r"총 ?(?P<total>\d+\s?(?:년|개월|일)) ?이내$")
+
+
 def parse(text: str) -> dict | None:
     s = " ".join((text or "").split())
     if not s or len(s) > 80:
@@ -147,6 +152,11 @@ def parse(text: str) -> dict | None:
         return None
     if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s) or RE_WITHDRAW_CLOSE.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
+    m = RE_IN_STEPS.match(s)
+    if m:
+        total, step = atom(m["total"]), atom(m["step"])
+        return {"type": "range", "of_kind": "duration", "unit": total["unit"], "lower": None,
+                "upper": _end(total, "이내"), "in_steps": {"value": step["value"], "unit": step["unit"], "word": m["w"]}}
     m = RE_ALLOWED.match(s)
     if m:
         a, lo, hi = atom(m["a"]), atom(m["lo"]), atom(m["hi"])
@@ -202,6 +212,56 @@ def parse(text: str) -> dict | None:
             out["of"] = m["of"].strip()
         return out
     return None
+
+
+# a label that states its bracket in a sentence: "... 재산 피해가 50억원 이상 100억원 미만인 경우"
+# (a figure in the words before it is allowed only where it numbers something: "제3자", "법 제16조의3제3항")
+RE_SENTENCE = re.compile(rf"^(?P<pre>(?:[^\d]|(?<=제)\d+|(?<=조의)\d+)*?)(?<![\d,.])(?P<range>{ATOM}\s?(?:을|를)?\s?(?:{BW})"
+                         rf"(?:\s*{ATOM}\s?(?:을|를)?\s?(?:{BW}))?)\s?(?:인|일|의|하는|한)?\s?(?:경우|때|것|자|사람)\.?$")
+# the list marker before it ("10)", "(2)", "다.")
+RE_LIST_MARKER = re.compile(r"^(?:\(?\d{1,3}\)|\d{1,3}\.(?!\d)|\(?[가-힣]\)|[가-힣]\.|[①-⑳])\s*")
+# words that give the label a second branch or turn the range round: the number then does not decide the row
+RE_BRANCHED = re.compile("거나|(?:경우|때) 또는|제외|아닌|이외|외의|다만|각각|마다|않는 범위")
+
+
+def sentence_range(text: str) -> dict | None:
+    """The bracket a row label states in a sentence that ends with it ("…피해가 1억원 이상 10억원 미만인 경우"): one
+    range with its unit, no other figure in the label and no second branch. None for anything else."""
+    s = " ".join((text or "").split())
+    while m := RE_LIST_MARKER.match(s):
+        s = s[m.end():]
+    m = RE_SENTENCE.match(s)
+    if not m or not m["pre"].strip() or RE_BRANCHED.search(m["pre"]):
+        return None
+    got = parse(re.sub(rf"\s?(?:을|를)\s?(?=(?:{BW}))", " ", m["range"]))
+    if not got or got["type"] != "range" or got.get("unit") is None or got.get("of"):
+        return None
+    return dict(got, of=m["pre"].strip())
+
+
+# units of measure read only where they cannot move the line between the keys and the values of a table: in the labels
+# that bracket rows and columns, and in cells already known to hold what a row gives
+MEASURES = ("인", "차로", "학급", "병상", "필지", "호봉", "Hz", "kHz", "MHz", "GHz", "㎐", "㎑", "㎒", "㎓", "MW", "GW",
+            "kWh", "MWh", "㎾h", "kVA", "MVA", "㎸", "t/h", "톤/일", "㎥/일", "㎥/h", "m/s", "㎞/h", "g/km", "g/㎞", "g/kWh",
+            "g/㎾h", "g/㎾H", "g/테스트", "㎉/㎏", "㎫", "MPa", "kPa", "㎘", "㎤", "㏄", "cc", "㎜", "㎝", "㎠", "㎍", "lx", "룩스",
+            "데시벨", "베크렐", "테라베크렐", "미터", "밀리미터", "센티미터", "킬로미터", "제곱미터", "세제곱미터",
+            "제곱킬로미터", "리터", "그램", "킬로그램", "와트", "킬로와트", "메가와트", "볼트", "킬로볼트")
+RE_MEASURE = re.compile(r"(?<=[\d십백천만억])\s?(%s)(?![A-Za-z/㎞㎥])" % "|".join(
+    re.escape(u) for u in sorted(MEASURES, key=len, reverse=True)))
+
+
+def parse_measured(text: str, label: bool = False) -> dict | None:
+    """A quantity or a range in one of the MEASURES, the unit as written. With `label`, a sentence that states the
+    bracket of its row is read too. None where two units or a count in "개" stand in the text."""
+    s = " ".join((text or "").split())
+    units = set(RE_MEASURE.findall(s))
+    if len(units) != 1 or re.search(r"\d\s?개(?!월)", s):
+        return None
+    stand = RE_MEASURE.sub("개", s)
+    got = parse(stand) or (sentence_range(stand) if label else None)
+    if not got or got["type"] not in ("quantity", "range") or got.get("unit") != "개":
+        return None
+    return dict(got, unit=units.pop())
 
 
 # ---- units that a caption or a header declares ----------------------------------------------------------------
