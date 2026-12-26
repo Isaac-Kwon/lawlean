@@ -56,6 +56,7 @@ def annex_rules(a, cache: Cache, board: Board, dest: Path) -> None:
             if readings.entries:
                 rules_model.merge(r["id"], got, readings, stats, log)
                 status = rules.status_of(got["segments"])
+            stats["sentences.floor_or_cap_word_not_read"] += rules.mark_limits(got["segments"], got["rules"])
             for n, rule in enumerate(got["rules"]):
                 if rule["origin"] == "model":        # a model record never states a table rule of the effect language
                     continue

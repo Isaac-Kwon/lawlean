@@ -363,6 +363,8 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
         else:
             what = "excluded"
         p = {"what": what}
+        if m := re.search(r"(?:에는|경우,?) (?P<g>[^,.]{1,30}?)(?:을|를) 사유로 (?:한 )?감경(?:을)? ?(?:받|할) 수 ?없", quote):
+            p = {"what": "no reduction on one ground", "ground": m["g"]}     # other grounds are not barred
         if not re.search(r"제외|않[는다고아]|아니[한하]|수 없|면제|뺀|빼|없다|한정|에만|해서만", quote):
             why = "no words that exclude"
     elif kind == "reference":
@@ -567,11 +569,12 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
         under = [j for j, x in enumerate(segments) if x["where"] == s["where"] and len(x["path"]) > len(s["path"])
                  and x["path"][:len(s["path"])] == s["path"] and x["status"] in ("none", "ground")
                  and rules._is_ground(x["text"])]
-        direct = [x for x in segments if x["where"] == s["where"] and len(x["path"]) == len(s["path"]) + 1
-                  and x["path"][:len(s["path"])] == s["path"]]
+        below = [x for x in segments if x["where"] == s["where"] and len(x["path"]) > len(s["path"])
+                 and x["path"][:len(s["path"])] == s["path"]]
+        direct = [x for x in below if len(x["path"]) == len(s["path"]) + 1]
         if not under:
             whys[i].append(("list", "the listed grounds were not found"))
-        elif rules.missing_marks(list(dict.fromkeys(x["path"][-1] for x in direct))):
+        elif rules.missing_marks(list(dict.fromkeys(x["path"][len(s["path"])] for x in below))):    # titles too
             whys[i].append(("list", "listed item missing"))
         elif any(not rules._is_ground(x["text"]) and x["status"] != "full" for x in direct):
             whys[i].append(("list", "a listed item was not read"))
@@ -592,6 +595,16 @@ def merge(annex: str, got: dict, readings: Readings, stats: Counter, log: list[d
                     if r["source"] == s["text"] and r["path"] == s["path"] and r["unparsed"] == CONTEXT_NOTES[0]:
                         r["unparsed"] = ""
                 stats["model.sentences.pattern_proviso_resolved"] += 1
+            continue
+        # a pattern sentence that was partial only for want of a sentence the model has now read
+        if s["status"] == "partial" and s["unparsed"] == CONTEXT_NOTES[0] and before is not None \
+                and segments[before]["status"] == "full":
+            s.update(status="full", unparsed="")
+            for r in got["rules"]:
+                if r["source"] == s["text"] and r["path"] == s["path"] and r["unparsed"] == CONTEXT_NOTES[0]:
+                    r["unparsed"] = ""
+            s.pop("model", None)
+            stats["model.sentences.pattern_proviso_resolved"] += 1
             continue
         records, reasons = added[i], whys[i]
         if unread_before and (s["text"].startswith("다만") or (s["text"].startswith("이 경우") and
