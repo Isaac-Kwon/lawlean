@@ -109,3 +109,10 @@ def test_an_annex_with_no_table_is_read_from_its_text():
               "other_text": [{"text": "과징금 금액의 2분의 1 범위에서 가중할 수 있다."}]}
     assert rules.prose_only(record)["general_rules"] == record["other_text"]
     assert rules.prose_only({**record, "title": "시설 기준"})["general_rules"] == []
+
+
+def test_the_heaviest_disposition_content_is_the_heaviest_standard():
+    start = "다만, 둘 이상의 처분 내용이 모두 업무정지인 경우에는 각 처분 내용을 합산한 기간(1년을 초과하는 경우에는 1년을 말한다)"
+    status, got = read(start + "을 넘지 않는 범위에서 무거운 처분 내용의 2분의 1 범위에서 늘릴 수 있다.")
+    assert status == "full" and [r["params"]["value"] for r in of(got, "cap")] == ["sum of the separate standards", "1년"]
+    assert read(start + "을 고려하여 처분 내용을 정한다.")[0] != "full"

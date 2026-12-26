@@ -1306,6 +1306,8 @@ def _spread(s: str) -> str:
         s = s.replace("범위에서 줄이고, ", "범위에서 줄일 수 있고, ").removesuffix("줄인다.") + "줄일 수 있다."
     if m := RE_SHARED.search(s):
         s = s[:m.start()] + "로 감경" + (m["exc"] or "") + "할 수 있고, " + s[m.end():].replace("로 각각 감경", "로 감경")
+    if "무거운 처분 내용" in s:                 # the same thing as "처분기준", where the heaviest is named
+        s = s.replace("처분 내용", "처분기준")
     return s
 
 
