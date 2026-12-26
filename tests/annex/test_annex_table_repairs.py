@@ -135,3 +135,12 @@ def test_a_clause_after_the_last_table_is_a_general_rule_and_other_text_is_kept(
     assert [x["text"] for x in typed["other_text"]] == ["서식은 별지와 같다."]
     got = tables.summary_of(typed)
     assert got["clauses_without_heading"] == 1 and got["texts_unassigned"] == 1
+
+
+def test_a_chain_of_headings_beside_two_values_is_not_two_labels():
+    block = grid([(0, 0, 1, 1, "위반행위"), (0, 1, 1, 1, "근거"), (0, 2, 1, 1, "처분"),
+                  (1, 0, 1, 1, "6. 사업자 가. 공통"), (1, 1, 1, 1, "법 제1조 법 제2조"), (1, 2, 1, 1, "등록취소 등록취소")],
+                 {"1,0": ["6. 사업자", "가. 공통"], "1,1": ["법 제1조", "법 제2조"], "1,2": ["등록취소", "등록취소"]})
+    got = cells(tables.type_annex([block]))
+    assert [c["value"]["value"] for c in got if c["literal"] == "등록취소"] == ["등록취소", "등록취소"]
+    assert all("6. 사업자 가. 공통" in c["row_key"] for c in got)

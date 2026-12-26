@@ -339,7 +339,9 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
-    return lines if len(lines) == n and not wrapped else None
+    levels = [_level(x) for x in lines]
+    chain = None not in levels and len(levels) > 1 and all(a < b for a, b in zip(levels, levels[1:]))
+    return lines if len(lines) == n and not wrapped and not chain else None
 
 
 def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, int]]:
@@ -352,6 +354,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     rows, anchor, paras = block["rows"], block["anchor"], block.get("paras") or {}
     places = block.get("places") or {}
     out_rows, out_anchor, origin, done = [], [], [], {}
+    split: dict[str, list[str]] = {}                # a split label -> its lines, so an item below it can name it
     for i, row in enumerate(rows):
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
@@ -370,6 +373,13 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 got = _label_parts(ls, n)
             if got:
                 same[j] = got
+                if got is not ls:
+                    for part in got:
+                        at = [a for a, x in enumerate(ls) if _level(x) is not None and part.endswith(x)]
+                        first = next((a for a, x in enumerate(ls) if a and _level(x) == _level(ls[at[0]])), 0) \
+                            if at else 0
+                        if first:
+                            split[f"split {len(split)}"] = [*ls[:first], ls[at[0]]]
         # a column is values of one type or labels; values with labels among them are not parallel lines
         mixed = any(not _alike(parts) and any(values.parse(x) for x in parts) for parts in same.values())
         # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
@@ -389,7 +399,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
             out_anchor.append([anchor[i][j] and (owner[j] in same or k == 0) for j in range(len(row))])
             origin.append((i, k))
         done[i] = n
-    return {**block, "rows": out_rows, "anchor": out_anchor}, origin, done
+    return {**block, "rows": out_rows, "anchor": out_anchor, **({"paras": {**paras, **split}} if split else {})}, \
+        origin, done
 
 
 def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
