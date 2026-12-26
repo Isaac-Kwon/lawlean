@@ -26,6 +26,8 @@ from .values import fmt
 
 MONEY = ("과태료", "과징금", "이행강제금")
 PERIOD = "기간"
+# the longest suspension the Act behind a sanction annex allows, by the legal basis of a row
+SANCTION = "처분기간"
 REF_DATE = "2026-12-09"                 # the corpus pin date: a later effective date is a future version
 
 # why a reference is not resolved; the report counts by these
@@ -556,3 +558,43 @@ def choose(row: dict, basis: list[str]) -> dict | None:
             return None
         picked += fit
     return picked[0] if len({_identity(c) for c in picked}) == 1 else None
+
+
+# ---- the longest suspension behind a sanction annex ------------------------------------------------------------
+# a sentence that lets the authority suspend ("6개월 이내의 기간을 정하여 업무의 정지를 명할 수 있다")
+_GRANTS = re.compile(r"정지.{0,80}?(?:명(?:할|하거나|하여야|한다|해야)|처분(?:을 )?(?:할|하여야|하거나|한다)|할 수 (?:있|없)|시킬)")
+
+
+def suspension_maxima(st: Statutes, annex_law: str, text: str) -> dict:
+    """The row of the Act's maximum for the sanction provision(s) a 근거 법조문 cell cites. Only provisions of the Act
+    count (a decree cited beside it states no maximum of its own), only a sentence that grants a suspension, and every
+    cited provision has to state the same one."""
+    row = {"ref": text_key(text), "kind": SANCTION, "status": "refused", "reason": None, "reason_code": None,
+           "value": None, "unit": None, "formula": None, "uid": [], "sentence": None, "candidates": [], "act": [],
+           "doubts": []}
+    try:
+        got = [(law, uid, portion) for law, uid, portion in provisions(st, annex_law, " ".join(text.split()))
+               if citations.level(st.laws[law].get("kind", "")) == citations.ACT]
+        if not got:
+            raise Unresolved("no_law_word", f"no provision of an Act in {text}")
+        row["uid"] = [u for _, u, _ in got]
+        laws = list(dict.fromkeys(law for law, _, _ in got))
+        row["act"] = [{"uid": x, "title": st.laws[x]["title"], "mst": st.laws[x].get("mst"),
+                       "effective": st.laws[x].get("effective")} for x in laws]
+        row["doubts"] = date_doubts(st.laws[annex_law], [st.laws[x] for x in laws])
+        found: list[dict] = []
+        for _, uid, portion in got:
+            mine = [c for c in maxima(st, uid, PERIOD, portion) if _GRANTS.search(c["sentence"])]
+            if not mine:
+                raise Unresolved("no_maximum", st.units[uid].get("label_ko", uid))
+            found += [{**c, "provision": uid} for c in mine]
+    except Unresolved as e:
+        row.update(reason=str(e), reason_code=e.code)
+        return row
+    row["candidates"] = list({(c["provision"], c["uid"], _identity(c)): c for c in found}.values())
+    if len({_identity(c) for c in row["candidates"]}) == 1:
+        c = row["candidates"][0]
+        row.update(status="resolved", value=c["value"], unit=c["unit"], sentence=c["sentence"])
+    else:
+        row["status"] = "per_provision"
+    return row
