@@ -156,6 +156,23 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Context of a value.** A value is not used alone, so what a cell lost of its place is read again from the table.
+
+- **Section titles.** A title with a number is over when its list goes on in the rows below it (the next number of the
+  title's own list, or of a list outside it that began before the title; a list that counts from one again under the
+  title is its content). The title above it is in force again, and the part is cut there.
+- **Price per unit.** A bare number is money per unit (`per`, with the scale) where the column header or the labels of
+  the row name exactly one "(원/…)".
+- **What a fee is charged for.** A column headed 기준, 단위, 수량 or 중량 that holds a count ("1점당", "20㎏") is copied to
+  `per` of the money to its right.
+- **Empty row key.** The cells to the left of the value are the key, marked `row_key_from: cells_to_the_left`.
+- **Header inside the table.** A row with a label of its own, words over every value column and figures in the row
+  below adds its names to `columns`, marked `column_from: row_inside_table`. Rows of sanctions, ranges or long prose
+  are not read this way.
+- A value cell that nothing names among several value columns has `context_missing: ["column"]`. An empty row key, a
+  "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
+  `doubts`.
+
 **Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
 hold what a row gives), so that they do not move the line between the keys and the values of a table.
 
