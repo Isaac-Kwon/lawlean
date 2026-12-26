@@ -561,6 +561,19 @@ exception in `assume`; only the case the row covers is listed, since the row say
 only describe ("유도선을 제외한 유도로", "외의", "아닌") are no exception. A query with no lookup (a formula from the text)
 has no row and nothing to check.
 
+**Sentences that say which case they are about.** A sentence not read in full is no obstacle to another case: one about
+the n-th or a later violation when every lookup asks an earlier one, and one marked `unread_when` when no looked-up
+disposition is of its kind. Where the kind is not settled the answer is conditional and names the case. A suspension asked
+as `action` and reduced or raised is worked out on its period (unit of the answer: the period's). Two replacements of
+different items that disagree, one with a condition of its own, are listed as alternatives.
+
+**What the records of the general rules add.** A ceiling of the base amount never cuts an answer; an amount above it is
+refused. A window lengthened by the period of a suspension counts only priors within the plain window. A warning not
+obeyed counting as a repeat is named in `open_grounds`. A sum that adds only a share of the others is refused.
+
+**Exceptions beside the table** (the annex title, notes below the looked-up table, and for a formula the passages it
+quotes) that the general rules did not read are named in `open_grounds`; the value is not changed by them.
+
 For a condition that only names provisions the basis column may also be titled "해당 조항"; "법19조의4" and "법 제 19조의4"
 are read as "법 제19조의4", and "같은 조" keeps the article of the citation before it.
 

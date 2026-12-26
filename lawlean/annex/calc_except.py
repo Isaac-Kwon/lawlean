@@ -39,3 +39,34 @@ def clauses(text: str) -> list[dict]:
         else:                                   # a proviso that says something else about some case
             out.append({"clause": clause, "condition": f"the case of the proviso \"{body}\"", "applies": False})
     return out
+
+
+MOST_NAMED = 6
+
+
+def _flat(text) -> str:
+    return "".join(str(text).split())
+
+
+def around(record: dict, rule_record: dict | None, tables: set, quotes: list) -> list[tuple[str, str]]:
+    """[(where, clause)] of the exceptions written beside what an answer rests on and in no row of it: the annex title,
+    the notes below the looked-up tables, and, for a number quoted from the text, the passage that holds the quote. A
+    sentence the general rules were read from is left to them."""
+    read = [_flat(s.get("text", "")) for s in (rule_record or {}).get("segments", [])]
+    blocks = {record["tables"][n].get("block") for n in tables}
+    found = [("the annex title", record.get("title") or "")]
+    for key in ("notes", "other_text"):
+        for entry in record.get(key) or []:
+            if isinstance(entry, str):
+                found.append(("a note of the annex", entry))
+            elif entry.get("block") in blocks and (key == "notes" or entry.get("after_table") is not None):
+                found.append(("a note below the table", entry.get("text", "")))
+    if quotes:
+        passages = [str(c.get("literal", "")) for tb in record.get("tables", []) for c in tb.get("cells", [])]
+        passages += [str(e.get("text", "") if isinstance(e, dict) else e)
+                     for key in ("notes", "other_text", "general_rules") for e in record.get(key) or []]
+        wanted = [_flat(q) for q in quotes]
+        found += [("the passage quoted", t) for t in passages if any(w and w in _flat(t) for w in wanted)]
+    out = [(where, c["clause"]) for where, text in found for c in clauses(text)
+           if not any(_flat(c["clause"]).rstrip(".") in r for r in read)]
+    return list({clause: (where, clause) for where, clause in out}.values())
