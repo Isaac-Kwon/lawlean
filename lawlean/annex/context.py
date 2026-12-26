@@ -372,3 +372,71 @@ def continued_rows(parts: list[dict], blocks: list[dict]) -> None:
             for q in grounded:
                 for c in rows[q]:
                     add_missing(c, "row_runs_on")
+
+
+# ---- a label of the first column that a row has lost ---------------------------------------------------------------
+def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
+    """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
+    away or not drawn while another column of the row draws one, and a drawn line (or the end of the table) closes the
+    cell before the next label."""
+    rows, anchor = block["rows"], block["anchor"]
+    for q in range(k + 1, r + 1):
+        if (q, 0) in open_top:
+            if not any(anchor[q][c] and (q, c) not in open_top for c in range(1, len(rows[q]))):
+                return False
+        elif anchor[q][0] or rows[q][0] != rows[q - 1][0]:
+            return False
+    for q in range(r + 1, len(rows)):
+        if anchor[q][0] and (q, 0) not in open_top:
+            return True
+        if rows[q][0].strip():                  # the next label stands in the same open cell: whose row is r?
+            return False
+    return True
+
+
+def parent_labels(parts: list[dict], blocks: list[dict]) -> None:
+    """A row whose key starts in the second column although the rows above it are keyed by a label of the first column
+    too. It gets that label where the lines of the first column or the row's own numbering show that it stands under
+    it; otherwise its cells say `parent_label` in `context_missing`."""
+    by_block: dict[int, list[dict]] = {}
+    for part in parts:
+        by_block.setdefault(part["block"], []).append(part)
+    for b, pieces in by_block.items():
+        block = blocks[b]
+        rows = block["rows"]
+        open_top = {(r, c) for r, c in block.get("open_top") or []}
+        cells: dict[int, list[dict]] = {}
+        section: dict[int, str | None] = {}
+        for part in pieces:
+            for c in part["cells"]:
+                if c["role"] == "value":
+                    cells.setdefault(c["r"], []).append(c)
+                    section[c["r"]] = part.get("section")
+        parent: tuple[int, str, str] | None = None          # (row, the label as the key has it, as the source has it)
+        for r in sorted(cells):
+            keys = next((c["row_key"] for c in cells[r] if c.get("row_key")), None)
+            if not keys or len(rows[r]) < 2:
+                continue
+            first, second = _one_line(rows[r][0]), _one_line(rows[r][1])
+            said = [_one_line(x) for x in keys]
+            if first:
+                parent = (r, keys[said.index(first)], first) if first in said else None
+                continue
+            if not parent or not second or second not in said or parent[2] in said or section[r] != section[parent[0]]:
+                continue
+            k, label, _ = parent
+            shown = "open_border" if _goes_down(block, k, r, open_top) else None
+            mark = _leading(second)
+            if not shown and mark:
+                for q in range(r - 1, k - 1, -1):
+                    other = _one_line(rows[q][1])
+                    if other and other != second:
+                        shown = "series" if _ends_at(other, mark[0]) == mark[1] - 1 else None
+                        break
+            for c in cells[r]:
+                if not c.get("row_key"):
+                    continue
+                if shown:
+                    c.update(row_key=[label, *c["row_key"]], row_key_from="the_row_it_continues", parent_from=shown)
+                else:
+                    add_missing(c, "parent_label")

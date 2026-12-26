@@ -108,6 +108,15 @@ numbered table title that ends the cell of the annex heading ("1. … 기준표"
 `python tests/annex/lookup.py check annex_tables.jsonl tests/annex/lookup_questions.json` repeats the lookup test:
 questions written from source text, answered through row and column keys.
 
+**Lines that are not drawn** (HWP 5; `open_top` of a table block). A blank cell that no line parts from an amount, in
+rows whose other columns do draw lines, is read with it as one merged cell; its value says `joined_by: open_border`.
+Without lines beside it (a table that draws none, a group unruled in every column, lines not read) nothing is joined:
+a blank cell of a money or rate column that has an undrawn line above or below is a value of type `not_printed`, so no
+neighbour's amount is taken for the row. The calculator has to say that the amount is not printed in that row. A row
+keyed from the second column only gets the label of the first column back on the same evidence, or on its own
+numbering (`parent_from`); otherwise it says `parent_label` in `context_missing`. An untyped size ("38×13") has
+`kind: size`.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 
