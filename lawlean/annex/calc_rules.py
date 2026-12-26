@@ -73,7 +73,9 @@ FACTS = {"reduce", "aggravate", "ground", "arrears", "offence", "combine", "comb
 RE_MAY_RAISE = re.compile(r"(?:가중|늘[리려릴]|더[하해할])[^.,]{0,30}?수 ?있")
 # a condition that is only a citation ("법 제19조제4항제1호에 해당하는 경우")
 RE_CITED = re.compile(r"(?P<law>[법영] )?(?P<cites>(?:제\d+[조항호](?:의\d+)?|부터|까지|및|또는|[ ㆍ,])+?)(?:의 규정)?"
-                      r"(?:에|에 따른 경우에) ?해당(?:하는|되는) ?(?:경우|때)(?:에는|에)?")
+                      r"(?:(?:에|에 따른 경우에) ?해당(?:하는|되는) ?(?:경우|때)(?:에는|에)?"
+                      r"|에 따른 (?:지정|등록|허가|면허|인가|승인)?의? ?(?:취소|말소)(?:인 경우)?)"
+                      r"(?:는 제외한다\.?)?")
 RE_CITE = re.compile(r"제(\d+)([조항호])(?:의(\d+))?|(부터)|(까지)|(및|또는|[ㆍ,])")
 # the kinds of record that answer a fact
 READS = {"reduce": {"reduction", "replacement", "exclusion"}, "aggravate": {"aggravation", "exclusion"}}
@@ -128,7 +130,7 @@ _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|
                             r"위반 ?상태|위반 ?사항|위반|동기|내용|정도|결과|횟수|기간|다음|아래|각 호|어느 하나|사유|사항|"
                             r"등|및|과|와|의|에|그|[ ㆍ⋅·,]")
 # the disposition a replacement replaces, as its condition words it
-RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?:처분)?"
+RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:위반행위가 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?:처분)?(?: ?대상)?"
                                r"(?: ?\([^()]*\))?(?:인|일|의)" + _END)
 # only names the provision this sentence overrides ("나목에도 불구하고"): nothing the case could make false
 RE_NOTWITHSTANDING = re.compile(r"(?:(?:제\d+[조항호](?:의\d+)?|[가-힣]목)(?:의 규정)?(?: ?(?:및|ㆍ|,|와|과) ?)?)+에도 불구하고")
@@ -600,6 +602,8 @@ class Rules:
             open_ = self.state(r)
             if open_ is None:
                 continue
+            if kind == "repeat_window" and RE_DATE_BASIS.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
+                r = {**r, "unparsed": ""}
             if r.get("unparsed"):
                 raise self.partial(r)
             if fits and not fits(r):
@@ -876,8 +880,19 @@ def _states_fraction(r: dict) -> bool:
     return r["params"].get("mode") in ("up_to", "add_within") and bool(r["params"].get("fraction"))
 
 
+# which two dates a window is measured between: the query states the time between them ("years_ago")
+RE_DATE_BASIS = re.compile(r"이 경우 [^.]*?행정처분을? ?(?:받은|한) 날[^.]*?적발(?:된|한)? ?날을? ?(?:각각 )?기준으로 "
+                           r"(?:한다|하여 (?:위반(?:행위)?(?:의)? ?)?횟수를 (?:계산|산정)한다)\.?")
+# only names what a ceiling overrides
+RE_ONLY_OVERRIDES = re.compile(r"[^.]{0,30}?에도 ?불구하고 ?")
+RE_CAPPED_AT = re.compile(r"([\d,.]+[십백천만억]*원)을 초과(?:하는|할) ?(?:경우|때)(?:에는)?[^.]*?(?<![\d,.])\1으로 한다")
+RE_PERIOD_CAP = re.compile(r"이 경우 [가-힣 ]{0,30}?기간은 (\d+)(개월|년)을 (?:초과할|넘을) 수 없다\.?")
+
+
 def _window(offence: dict, rules: Rules) -> int:
     """The offence number the priors give; refuses if the query states another."""
+    if offence.get("priors") == [] and offence.get("count") in (1, UNKNOWN):
+        return 1                            # no earlier disposition: whatever the window is
     rules.check_read("repeat_window")
     found = rules.usable("repeat_window")
     if any(not r["params"].get("other_items") for r in found if _of_items(r)):
@@ -959,6 +974,11 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
                       and every[at]["kind"] == "aggravation" or bool(RE_RAISE_WORDS.search(r.get("source", ""))))
         if r["kind"] == "cap" and of_raising and not raised:
             continue
+        # "X에도 불구하고 … N원을 초과하는 경우 … N원으로 한다": the whole sentence is the ceiling of N
+        if r["kind"] == "cap" and limit and limit["kind"] == "fixed" and not r.get("unless") \
+                and RE_ONLY_OVERRIDES.fullmatch(str(r.get("unparsed") or "")) \
+                and (m := RE_CAPPED_AT.search(r.get("source", ""))) and sq(m[1]) == sq(limit["value"]):
+            r = {**r, "unparsed": "", "conditions": [], "sets_aside": None, "origin": "pattern"}
         open_ = rules.state(r)
         if open_ is None:
             continue
@@ -1107,6 +1127,80 @@ def _unread_maximum(rules: Rules, why: str) -> None:
         rules.found_grounds.append({
             "source": f"{rules.annex}: {why}",
             "why": "the maximum of the Act for this suspension is not certain; it is not applied"})
+
+
+def _act_money(x: tuple, rules: Rules, certain: bool) -> tuple:
+    """An amount of money held against the maxima the Act states for the articles the annex names, as a suspension is:
+    one within every amount stated is recorded as checked; above the one maximum of the provision it is cut to it,
+    where the query is one charge (`certain`); else the maxima are named and none is applied."""
+    used = {c["ref"] for c in rules.used_ceilings}
+    for (ref, kind), row in sorted((rules.ceilings or {}).items()):
+        if kind not in statute.MONEY or row["status"] == "refused" or ref in used or x[1] is None:
+            continue
+        cands = row.get("candidates") or []
+        top, _, found, _ = rules.looked_up(ref, "원")   # the one maximum, where the row's legal basis picks it
+        if top is not None:
+            cands, amounts = [found], [(found, top)]
+        else:
+            amounts = [(c, Fraction(c["value"])) for c in cands
+                       if c.get("value") and c.get("unit") == "원" and not c.get("formula")]
+        if not amounts:
+            rules.found_grounds.append({"source": row.get("sentence") or (cands[0]["sentence"] if cands else ref),
+                                        "why": f"the maximum of {ref} is not an amount; it is not checked"})
+        elif x[1] <= min(v for _, v in amounts):
+            if len(amounts) == len(cands):
+                for c, v in amounts:
+                    entry = {"ref": ref, "provision": c.get("provision"), "value": show(v), "unit": "원",
+                             "source": "act", "uid": c.get("uid"), "sentence": c.get("sentence"),
+                             "doubts": row.get("doubts", [])}
+                    said = (entry["uid"], entry["value"], entry["unit"])
+                    if all((e["uid"], e["value"], e["unit"]) != said for e in rules.checked_ceilings):
+                        rules.checked_ceilings.append(entry)
+        elif certain and top is not None:
+            c = found
+            rules.used_ceilings.append({"ref": ref, "value": show(top), "unit": "원", "source": "act",
+                                        "looked_up": show(top), "differs": False, "uid": c.get("uid"),
+                                        "sentence": c.get("sentence")})
+            rules.doubts += [d for d in row.get("doubts", []) if d not in rules.doubts]
+            rules.doubts.append(f"the amount of the annex ({show_span(x)}원) is above the maximum of {ref}; it is cut")
+            x = (min(x[0], top), top)
+        else:
+            listed = ", ".join(sorted({f"{show(v)}원" for _, v in amounts}, key=lambda s: int(Fraction(s[:-1]))))
+            rules.found_grounds.append({
+                "source": amounts[0][0].get("sentence") or ref,
+                "why": f"the answer is above a maximum of {ref} ({listed}); which one applies to this case is not "
+                       "certain and none is applied"})
+    return x
+
+
+# the sentences not read in full that can change an answer, by what they speak of; the first that fits names them
+RE_BEARING = (
+    ("maximum", re.compile(r"상한|한도(?!액을 정)|넘을 수 없|초과할 수 없|넘지 (?:못|않|아니)|초과하지 (?:못|않|아니)"
+                           r"|(?:넘|초과)(?:는|하는|할|한) ?(?:경우|때)[^.]{0,60}?(?:으로|로) (?:한다|본다)")),
+    ("exclusion", re.compile(r"제외|적용하지 (?:아니|않)|(?:감경|가중|부과|처분)하지 (?:아니|않)|면제|줄여서는 안|할 수 없다")),
+    ("floor", re.compile(TOPICS["floor"] + r"|하한|미달하")),
+    ("adjustment", re.compile(r"감경|경감|가중(?!평균)|줄[이여일]|늘[리려릴]")),
+    ("several violations", re.compile(TOPICS["sum_of_several"] + "|" + TOPICS["heaviest"])),
+    ("rounding", re.compile(TOPICS["rounding"])),
+)
+
+
+def _bearing(rules: Rules, facts: dict, several: bool, constants: list) -> list[dict]:
+    """The unread sentences that can bear on this answer: a maximum, an exclusion or a floor always; an adjustment
+    unless the query says there is none; several violations and rounding only where the query has more than one lookup
+    or asks to combine or round. A sentence quoted by the computation was used and is not named."""
+    quotes = [sq(c["quote"]) for c in constants if c.get("quote")]
+    none = facts.get("reduce") is False and facts.get("aggravate") is False
+    out: list[dict] = []
+    for text in rules.unread():
+        if any(q in sq(text) for q in quotes):
+            continue
+        topic = next((t for t, words in RE_BEARING if words.search(text)), None)
+        if topic is None or topic == "adjustment" and none or topic == "several violations" and not several \
+                or topic == "rounding" and not facts.get("round"):
+            continue
+        out.append({"topic": topic, "text": text})
+    return out
 
 
 def _unread_money(rules: Rules) -> None:
@@ -1449,7 +1543,8 @@ def _empty(query: dict) -> dict:
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
             "checked_ceilings": [],
             "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-            "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": []}
+            "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": [],
+            "at_most": False, "unread": []}
 
 
 def _result(leaf: dict) -> tuple:
@@ -1487,7 +1582,7 @@ def _together(leaves: list[tuple]) -> dict:
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
     gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
-                              "constants", "open_grounds", "added_sanctions")}
+                              "constants", "open_grounds", "added_sanctions", "unread")}
     out["formula_from_text"] = any(leaf["formula_from_text"] for _, leaf in leaves)
     for _, leaf in leaves:
         for k, seen in gather.items():
@@ -1631,6 +1726,39 @@ def _unit_of(e, units: dict, query: dict) -> str:
     return got.pop()
 
 
+# a rate or an amount the annex words as the most that may be charged
+RE_AT_MOST = re.compile(r"(?:\d(?:[\d,.]*\d)? ?(?:/ ?[\d,]+|%|퍼센트|[십백천만억]*원)|분의 ?\d+(?:\.\d+)?) ?이내")
+RE_FOREIGN = re.compile(r"\d[\d,.]*[만억]? ?(달러|센트|유로)")
+
+
+def _subtracts(e) -> bool:
+    return isinstance(e, list) and (e[0] in ("-", "sub") or any(map(_subtracts, e[1:])))
+
+
+def _at_most(constants: list, compute, out: dict) -> None:
+    """A computation from a rate "within" which a charge is set gives the most that may be charged, not the charge."""
+    quotes = [c["quote"] for c in constants if c.get("quote") and RE_AT_MOST.search(c["quote"])]
+    if not quotes:
+        return
+    out["at_most"] = not _subtracts(compute)
+    out["doubts"].append(f"the annex words \"{quotes[0][:80]}\" as a most: "
+                         + ("the value is at most that" if out["at_most"] else "check which way the value is bounded"))
+
+
+def _currency(constants: list) -> str | None:
+    """The foreign currency the quoted amounts are in; None where they quote none or mix it with another unit."""
+    quotes = [c["quote"] for c in constants if c.get("quote")]
+    found = {m for q in quotes for m in RE_FOREIGN.findall(q)}
+    if not found or any(c.get("unit") not in (None, "", "ratio") for c in constants) \
+            or {"유로"} < found:
+        return None
+    if "센트" in found and not any(number(c["value"]) in (Fraction(1, 100), 100) for c in constants):
+        raise Refuse("an amount in cents is quoted and the computation does not turn it into dollars")
+    if found == {"유로"}:
+        return "유로"
+    return "미화 달러" if any("미화" in q for q in quotes) else "달러"
+
+
 def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
     """The reductions and aggravations of the annex that could still change the answer of a query silent on them."""
     out: list[dict] = []
@@ -1680,6 +1808,9 @@ def _repeated(x, unit: str, count, facts: dict, rules: Rules, kind: str) -> tupl
             continue
         if any(c.get("text") for c in r.get("unless") or []):
             raise rules.partial({**r, "unparsed": "it has an exception"})
+        if m := RE_PERIOD_CAP.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
+            if not r["params"].get("cap"):
+                r = {**r, "unparsed": "", "params": {**r["params"], "cap": m[1], "cap_unit": m[2]}}
         if r.get("unparsed"):
             raise rules.partial(r)
         found.append(r)
@@ -1927,11 +2058,15 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             why = "it is a bare number"
         except Refuse as e:
             unit, why = None, str(e)
-        if unit is None:
+        currency = _currency(constants) if unit in (None, "ratio") else None
+        if unit is None or currency:
             if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")) or rules.of("cap") \
                     or rules.of("floor"):
                 raise Refuse(f"a general rule may apply and the unit of the formula is not known: {why}")
-            out["doubts"].append(f"the unit is not stated: {why}")
+            if currency:
+                unit = currency
+            else:
+                out["doubts"].append(f"the unit is not stated: {why}")
     else:
         unit = units["a"]
         if compute != "a":
@@ -1943,6 +2078,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                     raise Refuse(f"a general rule may apply and {e}") from None
                 unit = None                 # the value is the expression's; the query's label is not repeated
                 out["doubts"].append(f"the unit is not stated: {e}")
+    _at_most(constants, compute, out)
     rules.money = unit == "원"
     sanctions = [a for acts in rules.actions for a in acts if a] + [sq(v) for v in vals.values() if isinstance(v, str)]
     if isinstance(offence, dict) and not counted:
@@ -2001,6 +2137,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")):
             raise vals["a"]
         grounds = _open_grounds(rules, sanctions)
+        out["unread"] = _bearing(rules, facts, len(lookups) > 1, [])
         out.update(status="value", value=f"{show_span(vals['a.mo'])};{show_span(vals['a.day'])}", unit="개월;일",
                    unadjusted=_unadjusted(rules, facts, ""), open_grounds=grounds,
                    review_candidate=out["review_candidate"] or bool(grounds))
@@ -2078,6 +2215,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         x = _cap(x, unit, raised, facts, rules)
     if not isinstance(x, str) and unit == "원":
         x = _amount_floor(x, rules)
+        x = _act_money(x, rules, len(lookups) == 1 and not combining and "ceiling" not in facts)
     sanctioned = suspends or out["disposition"] is not None
     if not isinstance(x, str) and sanctioned and unit in ("개월", "일"):
         x = _act_ceiling(x, unit, rules)
@@ -2118,7 +2256,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         value, unit, spread, below, open_above, constants = to, "action", False, False, False, []
         out["otherwise"] = out["disposition"] = None
     grounds = _open_grounds(rules, sanctions)
+    out["unread"] = _bearing(rules, facts, len(lookups) > 1 or bool(combining), constants)
     out.update(status="range" if spread else "value", value=value, unit=unit, open_above=open_above,
                open_grounds=grounds,
                unadjusted=_unadjusted(rules, facts, table_word), constants=constants, formula_from_text=formula,
-               review_candidate=spread or formula or bool(rules.applied or rules.ruled_out or grounds))
+               review_candidate=spread or formula or bool(rules.applied or rules.ruled_out or grounds)
+               or any(u["topic"] in ("maximum", "exclusion", "floor") for u in out["unread"]))

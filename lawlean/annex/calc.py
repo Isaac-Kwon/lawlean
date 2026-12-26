@@ -69,6 +69,16 @@ def show_span(v: tuple) -> str:
 
 
 # ---- the converter: typed cells -> (keys, value) rows ----------------------------------------------------------
+def _bracket_columns(tb: dict) -> set:
+    """The columns of ranges that stand before the value columns: they bracket the rows."""
+    cols: dict = {}
+    for c in tb["cells"]:
+        if c["role"] == "value" and c.get("value"):
+            cols.setdefault(c["c"], []).append(c["value"]["type"])
+    others = [k for k, ts in cols.items() if not all(t == "range" for t in ts)]
+    return {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
+
+
 def table_rows(tb: dict) -> list:
     """[(keys, value, doubt)] for every typed value cell, merged positions included."""
     cells = tb["cells"]
@@ -77,12 +87,7 @@ def table_rows(tb: dict) -> list:
         v = c.get("value")
         if v and v["type"] == "range" and c["role"] in ("key", "header"):
             typed[c["literal"]] = {**v, "literal": c["literal"]}
-    cols: dict = {}
-    for c in cells:
-        if c["role"] == "value" and c.get("value"):
-            cols.setdefault(c["c"], []).append(c["value"]["type"])
-    others = [k for k, ts in cols.items() if not all(t == "range" for t in ts)]
-    bracket = {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
+    bracket = _bracket_columns(tb)
     at = {}
     for c in cells:
         if c["role"] == "value" and c["c"] in bracket:
@@ -130,8 +135,8 @@ def inside(v: dict, x: Fraction) -> bool:
 # a count of violations, and the list marker a row label may carry before it ("4) 4차 이상 위반")
 RE_COUNT_WORD = re.compile(r"\d+[차회]")
 RE_MARKER = re.compile(r"^(?:\d+|[가-힣])[).]")
-RE_SUBMARK = re.compile(r"^(?:\d+|[가-힣])\)")
-RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:\d+|[가-힣])\) )")
+RE_SUBMARK = re.compile(r"^(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.)")
+RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:(?:\d+|[가-힣])\)|[가나다라마바사아자차카타파하]\.) )")
 
 
 # a column header that is a range of percentages ("4% 이상 5% 미만"), held against a ratio of the query
@@ -186,14 +191,64 @@ def _fits(keys: list, query: dict) -> bool:
                if kind == "range" and v.get("unit") in nums)
 
 
+def _matching(rows: list, query: dict) -> tuple:
+    rows = [(_as_text(k, query.get("num", {})), v, d) for k, v, d in rows]
+    return rows, [r for r in rows if _fits(r[0], query)]
+
+
+def _of_one_bracket(tb: dict, rows: list, query: dict) -> tuple:
+    """(rows, matching rows). Bracket columns under different headers bracket the rows for different cases (one per
+    kind of business, per year): a number or a row word belongs to one of them. A column word of the query that stands
+    in the header of one names it; where none is named and the columns do not give the same answer, the query is
+    refused and the columns are listed. Columns under the same header (a lower and an upper end) hold together."""
+    bracket = _bracket_columns(tb)
+    heads: dict = {}
+    for c in tb["cells"]:
+        if c["role"] == "value" and c["c"] in bracket:
+            heads.setdefault(tuple(c.get("columns") or []), set()).add(f"b{c['c']}")
+    if len(heads) < 2:
+        return _matching(rows, query)
+    names = set().union(*heads.values())
+
+    def only(chosen: list) -> list:
+        keep = set().union(*(heads[h] for h in chosen))
+        return [([k for k in keys if k[1] not in names - keep], v, d) for keys, v, d in rows
+                if {k[1] for k in keys} & keep]
+    values = [sq(" / ".join(k[2].split(" / "))) for keys, _, _ in rows for k in keys if k[1] == "col"]
+    chosen, words = [], []
+    for w in query.get("column", []):
+        said = sq(w)
+        under = [h for h in heads if any(said == sq(x) for x in h)] or [h for h in heads if said in sq(" ".join(h))]
+        if len(under) == 1 and len(said) > 1 and not any(said in x for x in values):
+            chosen += [h for h in under if h not in chosen]
+        else:
+            words.append(w)
+    if chosen:
+        return _matching(only(chosen), {**query, "column": words})
+    joint = _matching(rows, query)
+    literals = [sq(k[2]["literal"] if k[0] == "range" else k[2]) for keys, _, _ in rows for k in keys if k[1] in names]
+    units = {k[2].get("unit") for keys, _, _ in rows for k in keys if k[1] in names and k[0] == "range"}
+    if not (units & set(query.get("num", {}))
+            or any(x.startswith(sq(w)) for w in query.get("row", []) if not sq(w).isdigit() for x in literals)):
+        return joint
+
+    def said_by(match: list) -> set:
+        return {json.dumps(v, ensure_ascii=False, sort_keys=True) for _, v, _ in match}
+    each = [said_by(_matching(only([h]), query)[1]) for h in heads]
+    if any(got and got != said_by(joint[1]) for got in each):
+        listed = " | ".join(f"\"{h[-1] if h else ''}\"" for h in heads)
+        raise Refuse(f"the table brackets its rows in {len(heads)} columns and the query names none of them; name "
+                     f"one in \"column\": {listed}")
+    return joint
+
+
 def find(record: dict, query: dict) -> dict:
     """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
     hit = {}
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows = [(_as_text(k, query.get("num", {})), v, d) for k, v, d in table_rows(tb)]
-        match = [r for r in rows if _fits(r[0], query)]
+        rows, match = _of_one_bracket(tb, table_rows(tb), query)
         if match:
             hit[ti] = (rows, match)
     return hit
