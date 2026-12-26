@@ -29,6 +29,12 @@ def test_a_fact_that_holds_and_no_rule_reads_refuses_and_quotes_the_sentence():
     assert ask(segments=[REPEAT])["value"] == "3"                      # not stated: the standard
 
 
+def test_a_fact_that_only_makes_the_offence_number_is_read():
+    deems = "경고 후 개선되지 않으면 3차 위반한 것으로 본다."
+    assert ask(segments=[deems], facts={"holds": ["개선되지 않으면"]})["value"] == "3"
+    assert ask(segments=[deems.replace("3차", "2차")], facts={"holds": ["개선되지 않으면"]})["status"] == "refused"
+
+
 def test_a_ground_without_an_adjustment_refuses():
     assert ask(facts={"ground": "사소한 부주의", "reduce": False})["status"] == "refused"
     half = rec("reduction", "2분의 1 범위에서 감경할 수 있다.", params={"fraction": "1/2", "mode": "up_to"})

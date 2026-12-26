@@ -1275,6 +1275,9 @@ def _deemed(word: str, query: dict, rule_record: dict | None, paragraphs: list) 
     looked = {m[1] for q in [query, *(query.get("b") if isinstance(query.get("b"), list) else [query.get("b")])]
               if isinstance(q, dict) for k in ("row", "column") for w in q.get(k, [])
               if (m := re.match(r"\s*(\d+) ?[차회]", str(w)))}
+    offence = (query.get("facts") or {}).get("offence")
+    if isinstance(offence, dict) and offence.get("count") == UNKNOWN:        # computed from the earlier ones
+        looked = {str(max((p.get("ordinal", 1) for p in offence.get("priors", [])), default=0) + 1)}
     sentences = [r.get("source", "") for r in (rule_record or {}).get("rules", [])]
     sentences += [s["text"] for s in (rule_record or {}).get("segments", [])] + paragraphs
     return any(key_of(word) in sq(s) and (m := RE_DEEMS.search(s)) and m[1] in looked for s in sentences)
