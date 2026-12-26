@@ -16,6 +16,65 @@ RE_ONLY_LIMIT = re.compile(rf"^(?P<x>.*?)(?:으로|로|에)? ?{_LIMIT}\.?$")
 RE_SENTENCE = re.compile(r"(?<=[다요])\. +|(?<=\.) +(?=다만)")   # "... 신고. 다만, ..." after a noun too
 
 
+# the markers of the levels of a row label: "가.", "가)", "1)", "(1)"
+_GANADA = "가나다라마바사아자차카타파하"
+_SERIES = [rf"([{_GANADA}])\. ", rf"([{_GANADA}])\) ", r"(\d{1,2})\) ", r"\((\d{1,2})\) "]
+
+
+def _place(mark: str) -> int:
+    return int(mark) if mark.isdigit() else _GANADA.index(mark)
+
+
+def own(labels: list) -> list:
+    """The labels of a row, outermost first, without the words of a sister item: a merged heading may carry the whole
+    of item "가." while the row stands under "나.", and what "가." says about itself holds for no row of "나."."""
+    out = [" ".join(str(x).split()) for x in labels]
+    for n, label in enumerate(out):
+        for series in _SERIES:
+            if not (mine := re.match(series, label)):
+                continue
+            for above in range(n):
+                for m in re.finditer(r"(?<= )" + series, out[above]):
+                    if _place(m[1]) < _place(mine[1]):
+                        out[above] = out[above][:m.start()].rstrip()
+                        break
+    return out
+
+
+# one provision named with the law, article, paragraph and item it may carry
+_PROVISION = re.compile(r"(?P<law>「[^」]+」|(?<![가-힣])(?:법|영|이 규칙|이 영))? ?(?:(?P<back>같은 [조항호])|"
+                        r"(?P<article>제\d+조(?:의\d+)?))? ?(?P<para>제\d+항)? ?(?P<item>제\d+호(?:의\d+)?)?")
+_BARE = re.compile(r"(?P<first>제\d+호(?:의\d+)?|[가-하]목)(?P<rest>(?: ?(?:및|ㆍ|,|또는) ?(?:제\d+호|[가-하]목))*)")
+
+
+def _spoken(condition: str, before: str) -> str:
+    """"나목" alone says nothing to a reader: the provision it belongs to, as the words before the bracket name it."""
+    m = _BARE.fullmatch(condition)
+    if not m:
+        return condition
+    law = article = para = item = ""
+    for x in _PROVISION.finditer(before):
+        if not (x["back"] or x["article"] or x["para"] or x["item"]):
+            law = x["law"] or law
+            continue
+        law = x["law"] or law
+        if x["article"]:
+            article, para, item = x["article"], "", ""
+        elif x["back"] == "같은 조":
+            para = item = ""
+        elif x["back"] == "같은 항":
+            item = ""
+        para, item = (x["para"], "") if x["para"] else (para, item)
+        item = x["item"] or item
+    if not article:
+        return condition
+    provision = f"{law} {article}{para}".strip()
+    provision += m["first"] if m["first"].startswith("제") else item + m["first"]
+    if m["first"].endswith("목") and not item:
+        return condition
+    return f"{provision}{m['rest']}에 해당하는 경우"
+
+
 def clauses(text: str) -> list[dict]:
     """The exceptions written in one label: {"clause": as written, "condition": the case it is about, "applies": what
     that case has to be (True / False) for the row to apply}."""
@@ -38,6 +97,9 @@ def clauses(text: str) -> list[dict]:
             out.append({"clause": clause, "condition": m["x"].strip(" ,"), "applies": True})
         else:                                   # a proviso that says something else about some case
             out.append({"clause": clause, "condition": f"the case of the proviso \"{body}\"", "applies": False})
+    for c in out:
+        at = text.find(c["clause"])
+        c["shown"] = _spoken(c["condition"], text[:at]) if at > 0 else c["condition"]
     return out
 
 

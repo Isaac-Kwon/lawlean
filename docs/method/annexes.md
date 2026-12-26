@@ -667,7 +667,8 @@ A node is a number, a name (`"a"`, `"b"`, ...; `"a.mo"` / `"a.day"` for the two 
 - `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed;
   a count of things, `건`, `회` or `명`, is read as `""`);
 - `{"quote": "words of the annex", "value": 0.5}`: a number of the annex; the words must be in its text and state the
-  value (needs `--text`).
+  value (needs `--text`). Where the words run over several cells of a table (a formula laid out cell by cell), write
+  " / " at each break; the cells have to follow one another, each word as written.
 
 | Operators | Meaning |
 |---|---|
@@ -730,6 +731,8 @@ a conditional or refused answer, or to a standard that the case does not get.
   because what the adjustment acts on is not read.
 - **Several violations.** Give every violation as a lookup of its own (`b`, `c`, …) with `facts.combine`, and
   `combine_extra` when the question asks how far the heaviest standard may be raised.
+- **What the annex leaves out.** Where the title of a table leaves a group out ("군인 제외"), do not add or multiply in
+  what it excludes: the table says nothing about that group. A query that does is refused; ask the value of the table.
 - **A limit on a sum.** A money cell may hold the amount of one violation and the most that several may come to
   ("합산액은 1,000만원을 초과할 수 없다"). `compute` multiplies the amount; the limit is applied to the result, and the
   answer is refused if amounts of different rows are added under such a limit and exceed it.

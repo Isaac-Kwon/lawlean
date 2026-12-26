@@ -279,7 +279,7 @@ RE_DISCRETION = re.compile(r"(?P<what>.*?위반 ?행위(?:자)?의 (?:[가-힣]+
 RE_SHARE_SUMMED = re.compile(r"나머지[^.]{0,30}?(?:\d+분의 ?\d+|%|퍼센트)(?:을|를)? ?합산")
 RE_ON_LEVYING = re.compile(r"^(?:과징금|과태료)[을를] 부과하는 경우에는 ")
 # a disposition condition that names suspensions only ("그 처분이 업무정지인 경우에는"): the looked-up cell decides it
-RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 )?(?P<kinds>[가-힣]*?정지"
+RE_SUSPENDING = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:행정)?처분(?: ?기준)?이 )?(?P<kinds>[가-힣]*? ?정지"
                            r"(?:(?: ?[ㆍ,] ?| 또는 )[가-힣]*?정지)*)(?:의|인) ?(?:경우|때)(?:에는|에)?")
 # a heading of the table that says under which item of the Act its rows come
 RE_HEADING_ITEM = re.compile(r"(?P<at>법 제\d+조(?:의\d+)?(?:제\d+항)?제\d+호(?:의\d+)?)에 해당하는 경우")
@@ -374,13 +374,15 @@ class Rules:
         basis of the row, else it is kept open. A case the row leaves out refuses."""
         for note in notes:
             for c in calc_except.clauses(note):
-                key = key_of(c["condition"])
+                key = key_of(c["shown"])
                 got = self._row_fact(key)
+                if got is None and c["shown"] != c["condition"]:
+                    got = self._row_fact(key_of(c["condition"]))
                 if got is None:
                     got = self._cited(c["condition"])
                 if got is None and (m := RE_SUSPENDING.fullmatch(c["condition"])):
                     got = self._suspends(m["kinds"])
-                item = {"id": id_of(key), "condition": c["condition"], "source": note, "holds": c["applies"]}
+                item = {"id": id_of(key), "condition": c["shown"], "source": note, "holds": c["applies"]}
                 if got is None:
                     if item not in self.row_open:
                         self.row_open.append(item)
@@ -611,6 +613,17 @@ class Rules:
         named = [sq(x) for x in re.split(r"[ㆍ,]| 또는 ", kinds)]
         if not self.actions or not all(len(a) == 1 and a[0] for a in self.actions):
             return None
+        # a table that only ever says "정지", under rules that only ever name one suspension, means that one
+        if len(named) == 1 and self.suspensions == {"정지"} and all(a == ["정지"] for a in self.actions):
+            spoken = {sq(k) for r in (self.record or {}).get("rules", [])
+                      for t in [r.get("source", ""), *(c.get("text", "") for k in ("conditions", "unless")
+                                                       for c in r.get(k) or [])]
+                      for k in re.findall(r"([가-힣]{2} ?정지)(?:인|의)? ?(?:경우|때)", t)}
+            if spoken <= set(named):
+                said = f"the \"정지\" of the table is read as the \"{named[0]}\" of the rule"
+                if said not in self.doubts:
+                    self.doubts.append(said)
+                return True
         got = {True if any(a[0].endswith(n) or covers(n, a[0]) for n in named) else
                False if re.search(r"(?:취소|말소|폐쇄|경고|명령)$", a[0]) else None for a in self.actions}
         return got.pop() if len(got) == 1 else None
@@ -966,6 +979,81 @@ def _sum_cap(x: tuple, looked: list, compute, rules: Rules) -> tuple:
                      "put together: what the limit holds is not said")
     rules.doubts.append(f"the cell limits the sum of the violations to {show(top)}원 and the amount is cut to it")
     return min(x[0], top), top
+
+
+def _puts_in(e) -> bool:
+    """Is a number of the question added to, or multiplied with, a looked-up value?"""
+    def has(x, kind) -> bool:
+        if isinstance(x, str):
+            return kind == "name" and x in "abcdefgh"
+        if isinstance(x, dict):
+            return kind == "given" and "given" in x
+        return isinstance(x, list) and any(has(y, kind) for y in x[1:])
+    if not isinstance(e, list) or not e:
+        return False
+    if e[0] in ("add", "+", "mul", "*", "×") and has(e, "name") and has(e, "given"):
+        return True
+    return any(_puts_in(x) for x in e[1:])
+
+
+def _added_to_a_part(record: dict, tables: set, compute) -> None:
+    """A table whose title leaves a group out ("군인 제외") states nothing about that group: a number of the question put
+    to its value may be of that group, and the result would be read as what the annex says."""
+    if not _puts_in(compute):
+        return
+    titles = [record.get("title"), *(record["tables"][n].get("section") for n in tables)]
+    for c in (c for t in titles for c in calc_except.clauses(t or "")):
+        if c["applies"] is False:
+            raise Refuse(f"the table leaves a group out (\"{c['clause']}\") and the computation puts a number of the "
+                         "question to its value: what the annex excludes is not added; ask the value of the table alone")
+
+
+RE_BOUND_AFTER = r"\s*(?P<u>[A-Za-z㎜㎝㎞㎎㎏㎖㎡㎥℃]+) ?(?P<b>이상)"
+
+
+def _bounded_quote(compute, out: dict) -> None:
+    """A value that is one quoted number with its bound ("12mm 이상으로 한다") is the least, not the number."""
+    if out["status"] != "value" or not isinstance(compute, dict) or "quote" not in compute or out["unit"]:
+        return
+    n = re.escape(str(compute.get("value")))
+    if m := re.search(rf"(?<![\d.,]){n}" + RE_BOUND_AFTER, str(compute["quote"])):
+        out.update(value=f"{out['value']}..", unit=m["u"], open_above=True, status="range")
+        out["doubts"] = [d for d in out["doubts"] if not d.startswith("the unit is not stated")]
+
+
+def _other_row(record: dict, got: dict, note: str, out: dict) -> dict | None:
+    """What holds where a row "…(단독계기에 한정한다)" does not: the row "그 밖의 …" beside it, where exactly one stands
+    there, names the same thing, has no exception of its own and no other row beside them names what this one does."""
+    rows = {tuple(x) for x in got.get("labels") or []}
+    found = got.get("matched") or []
+    if len(rows) != 1 or not found or out["status"] != "value":
+        return None
+    mine = next(iter(rows))
+    level = next((i for i, x in enumerate(mine) if " ".join(x.split()) == " ".join(note.split())), None)
+    if level is None:
+        return None
+    cells = [c for c in record["tables"][got["table"]]["cells"] if c.get("role") == "value" and c.get("row_key")]
+
+    def bare(label: str) -> str:
+        return sq(calc_except.RE_BRACKET.sub("", re.sub(r"^\S{1,3}[.)] ", "", " ".join(label.split()))))
+    beside = [c for c in cells if len(c["row_key"]) > level and tuple(c["row_key"][:level]) == mine[:level]
+              and c["row_key"][level] != mine[level]]
+    rest = [c for c in beside if bare(c["row_key"][level]).startswith("그밖")]
+    if not rest or len({c["row_key"][level] for c in rest}) != 1 or any(len(c["row_key"]) != level + 1 for c in rest):
+        return None
+    label = rest[0]["row_key"][level]
+    noun = re.sub(r"^그밖의?", "", bare(label))
+    if not noun or noun not in bare(mine[level]) or calc_except.clauses(label) \
+            or any(bare(c["row_key"][level]) == bare(mine[level]) for c in beside):
+        return None
+    columns = [c["columns"] for c in cells if tuple(c["row_key"]) == mine and c.get("value") == found[0]]
+    values = [c.get("value") for c in rest if c["columns"] in columns]
+    if not columns or len(values) != len(columns) or len({json.dumps(v, sort_keys=True) for v in values}) != 1 \
+            or not values[0] or values[0]["type"] != found[0]["type"] \
+            or values[0].get("unit") != found[0].get("unit") or "value" not in values[0] \
+            or str(out["value"]) != str(found[0].get("value")):
+        return None
+    return {"value": str(values[0]["value"]), "label": label}
 
 
 def _quotes(e) -> list:
@@ -1871,6 +1959,13 @@ def _patched(query: dict, filled: dict) -> dict:
     return {**query, "facts": facts}
 
 
+def _cell_run(block: dict) -> str:
+    """The cells of a table in reading order, each once, with a mark at every break between two."""
+    rows, first = block.get("rows") or [], block.get("anchor") or []
+    return "\0".join(sq(str(v)) for i, row in enumerate(rows) for j, v in enumerate(row)
+                     if str(v).strip() and (i >= len(first) or j >= len(first[i]) or first[i][j]))
+
+
 def _strings(x):
     if isinstance(x, str):
         yield x
@@ -1887,6 +1982,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     paragraphs = [s for b in (text or {}).get("blocks", [])
                   for s in ([b["text"]] if b.get("t") == "p" else [])]
     texts = [sq(s) for s in _strings([(text or {}).get("blocks"), record])]
+    texts += [_cell_run(b) for b in (text or {}).get("blocks", []) if b.get("t") == "tbl"]
     consumed: set = set()
 
     def room() -> None:
@@ -2040,6 +2136,11 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
 
 
 def _on_row(out: dict) -> dict:
+    other = out.pop("row_other", None)
+    return _on_the_row(out, other)
+
+
+def _on_the_row(out: dict, other: dict | None) -> dict:
     """An answer that passes an open exception of its own row is conditional on it: every case states that the row
     covers it. What holds otherwise is not in the row, so no other case is listed."""
     items = out.pop("row_conditions", None)
@@ -2051,6 +2152,16 @@ def _on_row(out: dict) -> dict:
         cases = [{"assume": items, **{k: out[k] for k in ("value", "unit", "disposition", "open_above", "otherwise",
                                                           "open_below")}}]
     said = "the looked-up row states an exception that the query does not settle: the answer is for the case it covers"
+    if other and out["status"] == "value" and len(items) == 1:
+        cases.append({**cases[0], "assume": [{**items[0], "holds": False}], "value": other["value"]})
+        said = ("the looked-up row covers only its own case; the other case is read from the row beside it, "
+                f"\"{other['label']}\"")
+    cases = [c for c in cases if not any(a["id"] == b["id"] and a["holds"] != b["holds"]
+                                         for a in c["assume"] for b in c["assume"])]
+    if not cases:
+        return {**out, "status": "refused", "value": None, "unit": None, "cases": [],
+                "reason": "every case would take one condition to be both true and false: "
+                          + ", ".join(sorted({f"\"{x['condition']}\"" for x in items}))}
     return {**out, "status": "conditional", "value": None, "unit": None, "disposition": None, "open_above": False,
             "otherwise": None, "open_below": False, "cases": cases, "review_candidate": True,
             "doubts": sorted(set(out["doubts"]) | {said})}
@@ -2702,6 +2813,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                 rules.applied.append({"kind": "rate_by_band", "origin": "pattern", "source": banded[1]})
     _own_case(rules, lookups, any(q.get("unit") == "원" for q in lookups))
     _beside(record, rules, {got["table"] for _, got in looked}, query.get("compute"))
+    _added_to_a_part(record, {got["table"] for _, got in looked}, query.get("compute"))
     if "compute" not in query:
         _not_a_basis(record, looked)
     constants: list = []
@@ -2946,3 +3058,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                unadjusted=_unadjusted(rules, facts, table_word), constants=constants, formula_from_text=formula,
                review_candidate=spread or formula or bool(rules.applied or rules.ruled_out or grounds)
                or any(u["topic"] in ("maximum", "exclusion", "floor") for u in out["unread"]))
+    _bounded_quote(query.get("compute"), out)
+    if len(looked) == 1 and not combining and query.get("compute", "a") == "a" \
+            and not any(facts.get(k) for k in ("reduce", "aggravate")) \
+            and len(rules.row_open) == 1 and rules.row_open[0]["holds"] is True:
+        if other := _other_row(record, looked[0][1], rules.row_open[0]["source"], out):
+            out["row_other"] = other

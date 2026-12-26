@@ -30,6 +30,7 @@ import re
 from fractions import Fraction
 
 from .values import DURATION, QUANTITY
+from . import calc_except
 
 # units a query may ask in; anything else is refused
 UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY}
@@ -112,8 +113,9 @@ def _bracket_columns(tb: dict) -> set:
     return {k for k, ts in cols.items() if all(t == "range" for t in ts) and any(o > k for o in others)}
 
 
-def table_rows(tb: dict) -> list:
-    """[(keys, value, doubt)] for every typed value cell, merged positions included."""
+def table_rows(tb: dict, untyped: bool = False) -> list:
+    """[(keys, value, doubt)] for every typed value cell, merged positions included. With `untyped`, the cells of a
+    value column that nothing was read from stand among them."""
     cells = tb["cells"]
     typed = {}
     for c in cells:
@@ -131,9 +133,17 @@ def table_rows(tb: dict) -> list:
             for r in range(c["r"], c["r"] + c["rs"]):
                 at[(r, c.get("part"), c["c"])] = c
     out = []
+    valued = {c["c"] for c in cells if c["role"] == "value" and c.get("value")} if untyped else set()
+    read = [c for c in cells if c["role"] == "value" and c.get("value")] if untyped else []
     for c in cells:
-        if c["role"] != "value" or c["c"] in bracket or not c.get("value"):
+        if c["role"] != "value" or c["c"] in bracket:
             continue
+        if not c.get("value"):
+            if c["c"] not in valued or not str(c.get("literal", "")).strip() or any(
+                    x["r"] == c["r"] and x.get("columns") == c.get("columns") and x.get("part") == c.get("part")
+                    and sq(x.get("literal", "")) and sq(x["literal"]) in sq(c["literal"]) for x in read):
+                continue
+            c = {**c, "value": {"type": "untyped", "value": c["literal"]}}
         rps = c.get("row_keys_covered") or [c["row_key"]]
         cps = c.get("columns_covered") or [c["columns"]]
         for n, rp in enumerate(rps):
@@ -287,13 +297,13 @@ def _of_one_bracket(tb: dict, rows: list, query: dict) -> tuple:
     return joint
 
 
-def find(record: dict, query: dict) -> dict:
+def find(record: dict, query: dict, untyped: bool = False) -> dict:
     """{table index: (all rows, matching rows)} of the tables with a row that fits the query."""
     hit = {}
     for ti, tb in enumerate(record.get("tables", [])):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
             continue
-        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb)], query)
+        rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d) for k, v, d in table_rows(tb, untyped)], query)
         if match:
             hit[ti] = (rows, match)
     return hit
@@ -584,6 +594,10 @@ def resolve(record: dict, query: dict) -> dict:
         if got := _carried_on(record, query):
             return got
         raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query)))
+    if unread := next((r[1] for _, m in find(record, query, True).values() for r in m if r[1]["type"] == "untyped"),
+                      None):
+        raise Refuse(f"the words also fit a cell nothing was read from (\"{str(unread['value'])[:60]}\"): the answer "
+                     "is not taken from the other rows")
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
@@ -647,8 +661,9 @@ def resolve(record: dict, query: dict) -> dict:
     # what is written about the looked-up rows: their labels, column headers and section titles (`calc_except`)
     notes = [str(record["tables"][n].get("section") or "") for n in hit]
     for keys, _, _ in (x for _, m in hit.values() for x in m):
-        notes += [p for k in keys for p in (k[2].split(" / ") if k[1] == "col" else
-                                           [k[2] if k[0] == "is" else k[2]["literal"]])]
+        notes += calc_except.own([k[2] if k[0] == "is" else k[2]["literal"] for k in keys if k[1].startswith("r")])
+        notes += [p for k in keys if not k[1].startswith("r")
+                  for p in (k[2].split(" / ") if k[1] == "col" else [k[2] if k[0] == "is" else k[2]["literal"]])]
     out["notes"] = [n for n in dict.fromkeys(notes) if n]
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
