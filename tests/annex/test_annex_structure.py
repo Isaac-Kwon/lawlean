@@ -369,6 +369,7 @@ def test_a_sanction_with_its_period_and_alternatives():
     assert got["type"] == "alternatives" and [x["action"] for x in got["options"]] == ["운항정지", "유류세보조금지급정지"]
     assert values.parse_expression("영업정지 6월 또는 영업폐쇄")["type"] == "alternatives"
     assert values.parse_expression("경고 또는 시설을 고치게 함") is None
+    assert values.parse_expression("허가취소 또는 폐쇄 조업정지 30일") is None
 
 
 def test_an_amount_per_named_thing_and_a_capped_amount_per_count():

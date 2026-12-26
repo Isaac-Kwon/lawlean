@@ -304,7 +304,9 @@ def parse_expression(text: str) -> dict | None:
     if one:
         return one
     options = [_sanction(x) for x in s.split(" 또는 ")]
-    if len(options) > 1 and all(options):
+    # "폐쇄 조업정지 30일" is two measures run together by the layout, not one suspension
+    if len(options) > 1 and all(options) and not any(re.search("(?:취소|폐쇄).*(?:정지|중단)", o.get("action", ""))
+                                                     for o in options):
         return {"type": "alternatives", "value": s, "options": options}
     m = RE_PER_ONE.match(s)
     if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]):
