@@ -345,6 +345,83 @@ def drop_set_aside_refs(annex: str, got: dict, stats: Counter, log: list[dict]) 
         log.append({"annex": annex, "outcome": "refused", "check": "set_aside_ref", "detail": ref, "text": r["source"]})
 
 
+# ---- a sentence about some items limits those items alone ----------------------------------------------------------
+_MOK = r"[가-하]목(?: ?\d+\))*"
+_HEADED = r"(?:제2호 ?|위 표의? )"
+_MOKS = _MOK + r"(?:(?: ?[ㆍ,] ?| 및 | 또는 |부터 )(?:" + _HEADED + r"|같은 호 )?" + _MOK + r")*(?:까지)?"
+# "제2호라목에 대한 과태료의 금액은", "위 표의 바목에 따른 … 기간은": what the sentence is about; an item named without
+# the heading counts only where the sentence is about it ("가목에 대한"), not where it points at a sibling sentence
+_ABOUT_ITEMS = re.compile(
+    r"(?P<items>(?:" + _HEADED + _MOKS + r"(?=(?:에 (?:대한|대하여는|따른|해당하는)|의) )"
+    r"|" + _MOKS + r"(?=에 (?:대한|대하여는) )))"
+    r"(?:에 (?:대한|대하여는|따른|해당하는)|의) (?:[가-힣]+ ){0,3}?(?:과태료|과징금|금액|총액|기간)(?:의)? ?"
+    r"(?:[가-힣]+ ){0,2}?[가-힣]*(?:은|는) ")
+_REACH_KINDS = {"reduction", "aggravation", "replacement", "cap", "floor"}
+
+
+def _holds_items(r: dict, mok: list[str], records: list[dict]) -> bool:
+    held = [c.get("text", "") for c in r.get("conditions") or [] if c.get("of") == "items"]
+    held += [str((r.get("items") or {}).get("only", ""))]
+    if r["kind"] in ("reduction", "aggravation", "replacement"):
+        held.append(r.get("scope") or "")
+    to = r.get("applies_to")
+    if to is not None and 0 <= to < len(records) and records[to] is not r:
+        return _holds_items(records[to], mok, records)
+    return all(x in " ".join(held) for x in mok)
+
+
+def hold_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A record of a sentence about named items ("제2호라목에 대한 과태료의 금액은 …") holds them: as a condition of
+    kind "items", which the looked-up row decides, where the sentence opens with them; else it is refused."""
+    for r in got["rules"]:
+        if r["kind"] not in _REACH_KINDS or r.get("unparsed"):
+            continue
+        m = _ABOUT_ITEMS.search(r["source"])
+        if not m:
+            continue
+        items = " ".join(m["items"].replace("위 표의 ", "").replace("위 표 ", "").split())
+        if _holds_items(r, [x + "목" for x in re.findall(r"([가-하])목", items)], got["rules"]):
+            continue
+        opens = re.fullmatch(r"(?:다만,? ?|이 경우,? ?)?", r["source"][:m.start()])
+        if opens and "같은 호" not in items:
+            r["items"] = {"only": items}
+            r["conditions"] = [{"mark": "", "text": items, "of": "items"},
+                               *(c for c in r.get("conditions") or [] if not c["text"].startswith(m["items"]))]
+            stats["items.held"] += 1
+            log.append({"annex": annex, "outcome": "held", "check": "items", "detail": items, "text": r["source"]})
+            continue
+        r["unparsed"] = "not held: items: the items the sentence names"
+        for s in got["segments"]:
+            if s["text"] == r["source"] and s["path"] == r.get("path"):
+                s.update(status="partial", unparsed=s["text"],
+                         missing=[*(s.get("missing") or []), [r["kind"], s["text"]]])
+        stats["items.refused"] += 1
+        log.append({"annex": annex, "outcome": "refused", "check": "items", "detail": items, "text": r["source"]})
+
+
+# ---- an extra payment has its own range: it is no ceiling of the table amount -----------------------------------------
+_EXTRA_WITHIN = re.compile(r"(?:원|%|퍼센트)의? ?(?:범위(?:에서| ?내에서| 안에서)|이내에서)[^.]{0,80}?"
+                           r"(?:추가로|별도로|더하여|가산하여|덧붙여) (?:[가-힣]+ )?(?:지급|지원|부과)")
+
+
+def drop_extra_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"월 300,000원의 범위에서 … 금액을 추가로 지급할 수 있다": the range is that of what is paid on top, so a
+    ceiling read from it is taken out and the sentence is left unread."""
+    gone = [r for r in got["rules"] if r["kind"] == "cap" and not r.get("unparsed")
+            and _EXTRA_WITHIN.search(r["source"])]
+    if not gone:
+        return
+    _without(got, gone)
+    for r in gone:
+        for s in got["segments"]:
+            if s["text"] == r["source"] and s["path"] == r.get("path"):
+                s.update(status="partial", unparsed=s["text"],
+                         missing=[*(s.get("missing") or []), ["other", s["text"]]])
+        stats["cap.extra_payment"] += 1
+        log.append({"annex": annex, "outcome": "refused", "check": "extra_payment", "detail": "not a ceiling",
+                    "text": r["source"]})
+
+
 # ---- "이 경우" as a condition says nothing ------------------------------------------------------------------------
 _POINTER = re.compile(r"(?:다만,? ?)?(?:이|그|위의?|그러한|이러한) ?(?:경우|때)(?:에(?:는|도)?)?")
 _CASE_CLAUSE = re.compile(r"^.*?(?:경우|때)(?:에는)?(?=[ ,.]|$)")
