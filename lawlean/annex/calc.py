@@ -121,7 +121,39 @@ class Doubts(list):
         self.tb, self.cell = tb, c
 
 
-MARKS = ("row_key_above", "row_runs_on")
+MARKS = ("row_key_above", "row_runs_on", "parent_label")
+
+
+def _alone(record: dict, c: dict) -> bool:
+    """No other value row of the annex has every label of the key of this one."""
+    own = {sq(k) for k in c.get("row_key") or [] if str(k).strip()}
+    rows = set()
+    for n, tb in enumerate(record.get("tables") or []):
+        for x in tb.get("cells", []):
+            if x["role"] == "value" and own <= {sq(k) for k in x.get("row_key") or []}:
+                rows.add((n, x["r"]))
+    return bool(own) and len(rows) == 1
+
+
+def _lost_label(tb: dict, c: dict) -> str:
+    """The label of the first column over the nearest row above that has one: the one this row may have lost."""
+    above = [x for x in tb.get("cells", []) if x["role"] == "value" and x["r"] < c["r"] and x.get("row_key")
+             and "parent_label" not in (x.get("context_missing") or []) and x["row_key"][0] != c["row_key"][0]]
+    return str(max(above, key=lambda x: x["r"])["row_key"][0]) if above else ""
+
+
+def _parent_doubts(record: dict, rows: list) -> list:
+    return [f"the row may stand under a label of the first column that it has lost (above it: "
+            f"\"{_lost_label(r[2].tb, r[2].cell)[:80]}\"): given because no other row of the annex has its key"
+            for r in rows if isinstance(r[2], Doubts) and "parent_label" in (r[2].cell.get("context_missing") or [])]
+
+
+def _amount_rows(rows: list, match: list) -> list:
+    """The matching rows without the unprinted cells of a row that prints an amount for the words asked."""
+    def at(r):
+        return (id(r[2].tb), r[2].cell["r"]) if isinstance(r[2], Doubts) else None
+    printed = {at(r) for r in match if r[1]["type"] != "not_printed"}
+    return [r for r in match if r[1]["type"] != "not_printed" or at(r) not in printed]
 
 
 def _row_of(tb: dict, r: int) -> str:
@@ -141,6 +173,11 @@ def _unproven_row(record: dict, tb: dict, c: dict) -> str:
         return ""
     tables = record.get("tables") or [tb]
     at = next((i for i, x in enumerate(tables) if x is tb), 0)
+    if "row_key_above" not in marks and "row_runs_on" not in marks:
+        if _alone(record, c):
+            return ""
+        return (f"the row has lost a label of the first column (above it: \"{_lost_label(tb, c)[:120]}\"), and another "
+                f"row has its key: which of them is asked is not shown; the row says \"{_row_of(tb, c['r'])}\"")
     if "row_key_above" in marks:
         above = ""
         for n in range(at, -1, -1):
@@ -525,7 +562,7 @@ def find(record: dict, query: dict, untyped: bool = False) -> dict:
         rows, match = _of_one_bracket(tb, [(k, chosen(v, query), d)
                                           for k, v, d in table_rows(tb, untyped, query.get("num"))], asked)
         if match:
-            hit[ti] = (rows, match)
+            hit[ti] = (rows, _amount_rows(rows, match))
     hit = hit or _inside_items(record, query, untyped)
     # the last resort; not for "action", which would give back whatever words the cell has
     if not hit and query.get("unit") != "action" and (titled := _by_title(record, query)) is not query:
@@ -854,6 +891,11 @@ def resolve(record: dict, query: dict) -> dict:
                       None):
         raise Refuse(f"the words also fit a cell nothing was read from (\"{str(unread['value'])[:60]}\"): the answer "
                      "is not taken from the other rows")
+    if blank := next((r for _, m in hit.values() for r in m if r[1]["type"] == "not_printed"), None):
+        stands = _row_of(blank[2].tb, blank[2].cell["r"])
+        raise Refuse("the amount is not printed in this row: \""
+                     + " > ".join(str(k) for k in blank[2].cell.get("row_key") or [])[:200] + "\""
+                     + (f", whose other cells say \"{stands}\"" if stands.strip(" |") else ", with no other value"))
     minimum = None
     if query.get("_minimum"):
         hit, minimum = _minimums(hit)
@@ -941,6 +983,7 @@ def resolve(record: dict, query: dict) -> dict:
                               for keys, _, _ in m])]
     out["doubts"] = sorted({*out["doubts"], *(f"the table states a sentence in a cell of its own, over this row, that "
                                               f"is not applied: \"{x[:200]}\"" for x in out["rule_cells"])})
+    out["doubts"] = sorted({*out["doubts"], *_parent_doubts(record, every)})
     out["per_bracket"] = _per_bracket(pool, out["labels"])
     out["conditions"] = _open_conditions(every, nums)
     if minimum:

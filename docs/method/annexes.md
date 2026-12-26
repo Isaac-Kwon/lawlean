@@ -1006,6 +1006,10 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - a row the words fit is marked `row_runs_on`: the row found by its key may be only the first part of its item, and the
   refusal lists the rows that follow. A query has no word for a row beyond its key (a row word starts a label of the
   key), so no exception is made for a query that fits the first part;
+- the cell asked for is `not_printed`: the refusal quotes the row. The blank cells of a row do not compete with an amount
+  the same row prints for the words asked (one amount that covers every column);
+- a row the words fit is marked `parent_label` and another row has its key: the refusal names the label above. Where no
+  other row of the annex has every label of its key, the value is given with a doubt that says so;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
 - a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
