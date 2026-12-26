@@ -224,7 +224,7 @@ def for_persons(s: str, unit: str | None, header: str) -> dict | None:
         if not v or v["type"] != "money":
             return None
         got.append(v)
-    who = re.sub(r"(?:(?:의|인)?\s?경우(?:에)?(?:는|은)?|의)$", "", m["who"].strip()).strip()
+    who = re.sub(r"(?:(?<=임직원)인|(?<=자)인|의)$", "", m["who"].strip()).strip()
     return {"type": "by_case", "value": s, "cases": [{"case": "그 밖의 경우", "result": got[0]},
                                                      {"case": who, "result": got[1]}]}
 
