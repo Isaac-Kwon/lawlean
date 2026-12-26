@@ -312,3 +312,34 @@ def test_brackets_in_a_measure_split_a_stacked_row_even_where_they_start_like_it
                          paras={f"1,{j}": x for j, x in enumerate(lines)}))
     assert _by_literal(found, "300")["value"]["value"] == "300"
     assert [c["literal"] for c in found if c.get("part") == 2 and c["role"] != "header"] == ["1.0t/h 이상", "2.0t/h 미만", "300"]
+
+
+def test_a_section_title_ends_with_the_list_it_stands_in():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((2, 1), "1) 신고를 하지 않은 경우")
+    titles.open((3, 5), "마) 2년을 초과한 경우")
+    assert titles.row((4, 1)) is False                      # the items under the title
+    assert titles.row((3, 6)) is True                       # "바)": the next of the title's own number
+    assert titles.current() == "1) 신고를 하지 않은 경우"
+    titles.open((0, 2), "2. 개별기준")
+    assert titles.row((0, 1)) is False and titles.row((0, 3)) is False      # rows counted anew are under the title
+    assert titles.current() == "2. 개별기준"
+
+
+def test_a_header_inside_the_table_names_the_columns_below_it():
+    from lawlean.annex.tables import _column_name
+    rows = [["연면적(㎡)", "보정계수1 (현장진단)", "보정계수2 (보고서)"], ["10,000 이하", "1.0", "0.25"]]
+    assert _column_name(rows, 0, 1, [1, 2]) == "보정계수1 (현장진단)"
+    sanctions = [["품위 손상", "파면-해임", "강등-정직"], ["직무 태만", "감봉", "견책"]]
+    assert _column_name(sanctions, 0, 1, [1, 2]) is None
+
+
+def test_a_fee_keeps_what_it_is_charged_for_and_a_price_its_unit():
+    from lawlean.annex.tables import _priced
+    v = {"type": "number", "value": "520", "unit": None}
+    assert _priced(v, "기준가격", ["휘발유 (원/톤)"])["per"] == "톤"
+    assert _priced(v, "금액(만원/㎿)", [])["value"] == "5200000"
+    assert _priced(v, "금액(원/일)", ["(원/톤)"]) is None                # two prices named: neither is taken
+    fees = _cells(_grid(["검사 종목", "단위", "수수료"], ["혈액", "1점당", "500원"]))
+    assert [c["value"]["per"] for c in fees if (c.get("value") or {}).get("type") == "money"] == ["1점당"]
