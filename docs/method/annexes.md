@@ -36,7 +36,9 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
 
 - **Spanning rows** cut a table into parts. A long one, or one that lists numbered general rules, goes to
   `general_rules`; a short title becomes the `section` of the parts below. A part whose first row is a header of its own
-  (the same first label, spaces aside, or a declared unit) does not inherit the header above.
+  (the same first label, spaces aside, or a declared unit) does not inherit the header above. A title that is the last
+  line of a long note ("... 다음 각 목과 같다. / 가. 돼지") is the `section` too, until a later long row starts a later
+  item. A part of a split row is never a title.
 - **Further header levels.** A row of ranges only, each under a header cell that spans its columns, beside a column that
   continues from the header above, with mostly other cell kinds below, is a header: the column path holds both levels.
 - **Key columns** under one header cell ("구분" over two) are all row keys, unless a later one holds values, or a single
@@ -47,13 +49,17 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   A split is a reading of the layout: check `original` when the pairing matters. A sanction and its period wrapped over
   two lines ("영업정지" / "180일") count as one line, and a column of charges per unit ("1GB당 10원") that has a line for
   only some brackets does not stop the other columns from splitting.
+- **Empty lines of a cell** (`places`, kept by `annex_text` where a fuller neighbour has more lines of text) say which
+  line a shorter column of values stands beside; the other lines of that column are empty. A row is not split when a
+  cell left whole lists more lines of figures than there would be parts.
 - **Amount before brackets.** Where the first columns are numbers under a header that names an amount of money in a
   declared unit, and every later column shares one header over ranges only, the ranges are the row keys and the
   amounts the values.
 - **General rules inside one cell** are also found under a heading "가. 일반기준" or "가. 개별기준".
 
 - **Parent items.** A row numbered under an item of an earlier row (가. > 1) > 가) > (1)) carries that item in
-  `row_key`.
+  `row_key`. Where the earlier cell also lists its own items on that level, its label is cut before them.
+- **A numbered sub-item** ("1)", "가)", "(1)") under a header that is not numbered that way is a row, not a new header.
 - **Merged value cells** also list `columns_covered` and `row_keys_covered`: a lookup should use them, since `columns`
   and `row_key` name only the first position.
 - **Size brackets** under the same header cell as a key column are keys when they are bounded from both sides; limits
@@ -95,20 +101,28 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `rate` | `5%`, `100분의 14`, `1천분의 3`, `2분의 1` | `%`, `‰` or `ratio` |
 | `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
 | `number` | a bare number with no declared unit | unit `null` |
-| `range` | `이상`, `초과`, `이하`, `미만`, `이내`, `≤` | `lower`/`upper` with `closed`; `a~b` leaves `closed` null |
-| `action` | `등록취소`, `경고`, `시정명령`, `등록취소 영업폐쇄` | the sanction's name |
-| `suspension` | `영업정지 1개월 15일`, `운영중단 10일`, `6개월간 … 지급정지` | action and period |
-| `product` | `정가의 6배`, `매출액의 100분의 3`, `총액 × 20/100`, `건수에 50만원을 곱한 금액` | `of`, `factor`, `cap`, `floor`, `at_most` |
+| `range` | `이상`, `초과`, `이하`, `미만`, `이내`, `≤`; `~` and `〜` | `lower`/`upper` with `closed`; `a~b` leaves `closed` null |
+| `action` | `등록취소`, `경고`, `시정명령`, `등록취소 영업폐쇄`, `제조업 (수입업) 허가취소`, `상담소 업무의 폐지` | the sanction's name |
+| `suspension` | `영업정지 1개월 15일`, `운영중단 10일`, `6개월간 … 지급정지`, `효력정지(180일)` | action and period |
+| `product` | `정가의 6배`, `매출액의 100분의 3`, `매각가격의 20퍼센트`, `총액 × 20/100`, `건수에 50만원을 곱한 금액` | `of`, `factor`, `cap`, `floor`, `at_most` |
 | `linear` | `500만원 + [(수익액 - 1천만원) × 0.2]` | `base` + (`of` - `over`) x `factor` |
 | `per_unit` | `1일 과징금 금액: 생산능력 1톤당 1,500원` | `of`, `factor`; bounds stand in the general rules |
 | `stepped` | `1만원에 11일째부터 계산하여 1일마다 4천원을 더한 금액` | `base`, `from_day`, `per_day`, `cap` |
-| `alternatives` | `영업정지 6개월 또는 영업폐쇄` | `options`, each an action or a suspension; none is chosen |
+| `alternatives` | `영업정지 6개월 또는 영업폐쇄`, `등록취소 또는 사업정지 9개월` | `options`, each an action or a suspension; none is chosen |
+| `combined` | `표시정지 6개월 및 판매정지 6개월` | `measures`, each an action or a suspension; all apply |
 | `shares` | `국고 70% 지방비 30%` (adds to 100) | `shares` |
 | `period` | `다음 연도 2월 18일부터 2월 말일까지` | `from`, `to` (`year_after`, `month`, `day`) |
 | `at_cost` | `실비(상한액: 160)` | `cap`; the currency stays in the caption |
 
 The values from `product` on are computed values or choices: typed in value cells only, from the whole cell, with `value` repeating the words. A
 reader must skip a type it does not handle. `까지` closes a range of money only.
+
+Two measures that only stand side by side ("경고 영업정지 10일", two lines of a cell run together) are not one suspension
+and stay untyped. Under a declared won, a bracket that leaves "원" out ("1억 초과 ~ 2억 이하") is a range of money.
+
+Digits that write a code are not typed: in a column that writes some runs of digits with a leading zero ("06", "051",
+and rates written without their point, "500" beside "024"), and in the item columns of a budget classification
+("과목" over 관, 항, 목).
 
 `unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A caption unit reaches a
 column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
