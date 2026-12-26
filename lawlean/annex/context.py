@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from . import values
+from . import cells as cell_forms, values
 
 RE_WORD = re.compile(r"[가-힣A-Za-z]")
 # what is left of a text without its figures and their units; a name keeps a word of two letters
@@ -95,6 +95,12 @@ def name_keys(part: dict, block: dict) -> None:
     for c in part["cells"]:
         if c["role"] == "value" and c.get("range_as") == "condition":
             brackets.setdefault(c["r"], []).append(c)
+    # two columns that are the lower and the upper end of one scale: both are the bracket of the row
+    found = cell_forms.bracket_columns(part)
+    ends = {x["c"] for x in found["columns"]} if found and found["relation"] == "both_ends" else set()
+    for c in part["cells"]:
+        if c["role"] == "value" and c["c"] in ends and c.get("value") and c.get("range_as") != "condition":
+            brackets.setdefault(c["r"], []).append(c)
     typed = [c for c in part["cells"] if c["role"] == "value" and c.get("value")]
     valued = {c["c"] for c in typed}
     named: dict[tuple[int, int], str | None] = {}
@@ -129,9 +135,13 @@ def name_keys(part: dict, block: dict) -> None:
             c["row_key_of"] = of
         if unnamed:
             add_missing(c, "row_key_of")
-        left = [b["literal"] for b in brackets.get(c["r"], []) if b["c"] < c["c"] and b["literal"] not in keys]
-        if left:
-            c["row_bracket"] = left
+        # a bracket right of the value is the row's too where the key is only a number
+        counted = bool(keys) and all(RE_NUMBER_ONLY.fullmatch(_clean(k)) for k in keys)
+        own = sorted(brackets.get(c["r"], []), key=lambda b: b["c"])
+        said = [b["literal"] for b in own if b is not c and b["literal"] not in keys
+                and (b["c"] < c["c"] or counted and c.get("range_as") != "condition" and c["c"] not in ends)]
+        if said:
+            c["row_bracket"] = said
 
 
 def stand_under(part: dict, under: dict[int, list[str]]) -> None:
