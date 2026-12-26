@@ -589,7 +589,8 @@ RE_PAREN_CAP = re.compile(r"\((?:(?:가중|늘)[가-힣]* (?:[가-힣]{0,6} ?정
                           r"(?:초과할|넘을) 수 없다|최대 (?P<v2>\d+(?:개월|년|일))(?:으로|로)? (?:한정한다|한다))\)")
 _QUALIFIABLE = {"reduction", "aggravation", "replacement", "heaviest", "sum_of_several", "cap", "floor", "exclusion"}
 _ITEM = r"(?:[가-하]목(?:\d+\))*|\d+\))"
-ITEMS = (r"(?:제\d+호(?:의)? ?)?[가-하]목(?:\d+\))*(?:(?:ㆍ|, | 및 | 또는 |부터 |까지의 )(?:(?:같은 호|제\d+호) )?" + _ITEM +
+_HO = r"(?:제\d+호(?:의)?(?: ?개별 ?기준)?(?:의)? ?)"
+ITEMS = (_HO + r"?[가-하]목(?:\d+\))*(?:(?:ㆍ|, | 및 | 또는 |부터 |까지의 |까지 및 |까지, )(?:(?:같은 호|제\d+호) ?)?" + _ITEM +
          r")*(?:까지)?")
 RE_ITEM_LIMIT = re.compile(r"(?P<items>" + ITEMS + r")(?:의 개별 ?기준)?(?:에 ?따른|에서 정한|에 ?의한|의) "
                            r"(?:행정)?(?:처분|과태료|과징금|(?:업무|영업|자격|사업|효력)? ?정지|참여 ?제한|입찰참가)")
@@ -599,7 +600,7 @@ _LIMITABLE = ("reduction", "aggravation", "replacement")
 
 def exceptions(text: str) -> tuple[str, list[str]]:
     """(text without its bracketed "…는 제외한다", what each of them excepts)."""
-    found = [m["x"].strip() for m in RE_EXCEPT.finditer(text) if m["x"].strip()]
+    found = [re.sub(r"(경우)에는$", r"\1", m["x"].strip()) for m in RE_EXCEPT.finditer(text) if m["x"].strip()]
     return (" ".join(RE_EXCEPT.sub("", text).split()), found) if found else (text, [])
 
 
@@ -609,12 +610,31 @@ def _add(rec: dict, key: str, text: str, of: str = "inline") -> None:
         have.append({"mark": "", "text": text, "of": of})
 
 
+def _numbered(words: str) -> str:
+    """"제2호의 개별기준 가목" -> "제2호가목"."""
+    return re.sub(r"^(제\d+호)(?:의)?(?: ?개별 ?기준)?(?:의)? ?", r"\1", words)
+
+
+def _sibling(segments: list[dict], s: dict, mok: str) -> bool:
+    """Is there a general rule with this mark beside the sentence's own item?"""
+    path = s["path"]
+    return bool(path) and any(
+        x.get("where") == s.get("where") and len(x["path"]) >= len(path) and x["path"][:len(path) - 1] == path[:-1]
+        and x["path"][len(path) - 1].rstrip(".)") == mok for x in segments)
+
+
+def _own_number(path: list) -> str:
+    return f"제{path[0].rstrip('.')}호" if len(path) > 1 and re.fullmatch(r"\d+\.", path[0]) else ""
+
+
 def qualify(segments: list[dict], rules: list[dict]) -> None:
     """Puts what limits a record into fields of its own; running it twice changes nothing.
 
     An exception written inside a condition moves to `unless`, so denying it cannot deny the condition. A sentence
     about certain items of the individual standards ("제2호나목에 따른 처분") gives its records `items` and a condition
-    of kind "items" with the same words, and a following "이 경우" sentence takes them over."""
+    of kind "items" with the same words, and a following "이 경우" sentence takes them over. A mark without the number
+    of its 호 ("가목 및 나목에 따른 처분") names the general rules beside the sentence, under which every disposition
+    is made, and limits nothing. A "이 경우" sentence of a reduction also takes the conditions of the one before it."""
     for r in rules:
         for c in [c for c in r["conditions"] if c.get("of") == "inline"]:
             text, found = exceptions(c["text"])
@@ -622,31 +642,50 @@ def qualify(segments: list[dict], rules: list[dict]) -> None:
                 c["text"] = text
                 for x in found:
                     _add(r, "unless", x)
-        for c in r.get("unless") or []:
-            if RE_NAMES_ITEM.search(c["text"]) and "목" in c["text"] and re.fullmatch(ITEMS, c["text"]):
-                r.setdefault("items", {})["except"] = c["text"]
-    before: tuple = ("", [], "")                                    # where, path, items of the sentence before
+    before: dict = {}                                # (where, path) -> (items, reduction conditions) of the sentence
     for s in segments:
         here = [r for r in rules if r.get("where") == s.get("where") and r.get("path") == s["path"]
                 and r["source"] == s["text"]]
         if not here:
             continue
+        for r in here:
+            for c in r.get("unless") or []:
+                if not (RE_NAMES_ITEM.search(c["text"]) and re.fullmatch(ITEMS, c["text"])):
+                    continue
+                if not c["text"].startswith("제"):
+                    m = re.search(r"(제\d+호)(?:의)?(?: ?개별 ?기준)? ?[(\[]\s*" + re.escape(c["text"]), s["text"])
+                    number = m[1] if m else \
+                        _own_number(s["path"]) if _sibling(segments, s, c["text"][0]) else ""
+                    c["text"] = number + c["text"]
+                c["text"] = _numbered(c["text"])
+                r.setdefault("items", {})["except"] = c["text"]
         m = RE_ITEM_LIMIT.search(exceptions(s["text"])[0])
-        words = m["items"] if m else ""
-        # a bare "가목" may be a general rule that computes the amount, not an item of the individual standards
-        if words and "제" not in words and "개별" not in s["text"] and any(
-                x.get("where") == s.get("where") and x["path"] and x["path"][-1].rstrip(".)") == words[0]
-                and re.search(r"산정|산출|곱", x["text"]) for x in segments):
-            words = ""
-        if not words and s["text"].startswith("이 경우") and before[0] == s.get("where") \
-                and s["path"][:len(before[1])] == before[1]:
-            words = before[2]
-        if words:
-            for r in here:
-                if r["kind"] in _LIMITABLE:
+        words, unsure = _numbered(m["items"]) if m else "", ""
+        if words and not words.startswith("제"):
+            words, unsure = "", "" if _sibling(segments, s, words[0]) else words
+        follows = s["text"].startswith("이 경우")
+        earlier = None
+        if follows:
+            earlier = before.get((s.get("where"), tuple(s["path"]))) or next(
+                (v for (w, p), v in reversed(list(before.items()))
+                 if w == s.get("where") and tuple(s["path"][:len(p)]) == p), None)
+        if not words and earlier:
+            words = earlier[0]
+        for r in here:
+            if r["kind"] in _LIMITABLE:
+                if words:
                     r.setdefault("items", {})["only"] = words
                     _add(r, "conditions", words, "items")
-        before = (s.get("where"), s["path"], words)
+                elif unsure:
+                    _add(r, "conditions", unsure)
+            if earlier and r["kind"] in ("reduction", "replacement"):
+                for text in earlier[1]:
+                    _add(r, "conditions", text, "carried")
+        stated = [c["text"] for r in here if r["kind"] == "reduction" for c in r["conditions"]
+                  if c.get("of") == "inline" and c.get("text")]
+        if not follows:
+            before.pop((s.get("where"), tuple(s["path"])), None)
+            before[s.get("where"), tuple(s["path"])] = (words, stated)
 
 
 def _match(part: str):
