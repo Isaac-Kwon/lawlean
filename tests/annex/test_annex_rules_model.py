@@ -275,3 +275,12 @@ def test_no_reduction_is_read_from_the_words(text, what):
     reading = {"rules": [{"kind": "exclusion", "number": [], "quote": text}]}
     (got,), _, _ = rules_model.map_sentence(text, reading)
     assert got["params"]["what"] == what
+
+
+def test_a_bar_on_one_ground_does_not_bar_every_reduction():
+    text = "이 경우에는 초범을 사유로 감경할 수 없다."
+    got = one(text, raw("exclusion", text, conditions=["이 경우에는"]))[0]
+    assert got[0]["params"] == {"what": "no reduction on one ground", "ground": "초범"}
+    text = "체납한 경우에는 줄일 수 없다."
+    got = one(text, raw("exclusion", text, conditions=["체납한 경우"]))[0]
+    assert got[0]["params"] == {"what": "no reduction"}
