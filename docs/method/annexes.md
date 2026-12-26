@@ -516,7 +516,9 @@ gives no record.
 경우에는") is no `repeat_window`; only a sentence that states over which period violations are counted gives one. A
 provision the sentence sets aside ("…에도 불구하고") is not what the rule refers to (`sets_aside`). "이 경우" is no
 condition: a ceiling is put on the rule of the sentence before it qualifies (`applies_to`), else the case pointed to is
-carried, and a definition or a way of counting goes on without one.
+carried, and a definition or a way of counting goes on without one. A ceiling stated "…경우에도" loses that
+condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
+only its own case.
 
 ## Limits
 
