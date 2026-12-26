@@ -223,3 +223,12 @@ def test_a_window_case_that_names_its_own_period():
                "부과받은 경우에 적용한다.")
     assert [r["params"]["years"] for r in got] == ["1", "3"]
     assert texts(got[1]) == ["제3조를 위반한 경우에는 조사의 주기가 1년 이상이면"]
+
+
+def test_total_of_an_operation_suspension_without_a_comma():
+    assert one(read("다만 가중하는 경우에도 운영정지 기간은 6개월을 넘을 수 없다."), "cap")["params"]["value"] == "6개월"
+
+
+def test_a_basis_that_says_when_it_does_not_apply_is_not_read():
+    not_read("이 경우 기준의 적용일은 행정처분을 받은 날과 다시 같은 위반행위를 적발한 날을 기준으로 하되, 품목이 다를 때에는 "
+             "이 기준을 적용하지 않는다.", "repeat_count_basis")
