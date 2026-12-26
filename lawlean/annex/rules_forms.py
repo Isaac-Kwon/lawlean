@@ -413,3 +413,48 @@ def resolve_pointers(annex: str, got: dict, stats: Counter, log: list[dict]) -> 
                     how = "carried" if how == "dropped" else how
             stats[f"pointer.{how}"] += 1
             log.append({"annex": annex, "outcome": how, "check": "pointer", "detail": " / ".join(carried), "text": text})
+
+
+# ---- a condition that does not restrict, and one that takes in too much ------------------------------------------
+# "늘리는 경우에도", "사유가 여러 개 있는 경우라도": the ceiling holds then too, which restricts nothing
+_EVEN_THEN = re.compile(r"(?:경우|때)(?:에도|라도)$")
+_RAISING = re.compile(r"가중|늘리|늘려|가산")
+_SUMMING = re.compile(r"합산|합하")
+# "A 경우에는 무거운 기준에 따르며, B 경우에는": the second case belongs to what follows, not to the heaviest
+_TWO_CLAUSES = re.compile(r"(?P<first>^.*?(?:경우|때)(?:에는|에)?) .*?(?:따르며|따르되|따르고|처분하되|부과하되),? .*(?:경우|때)(?:에는)?$")
+
+
+def trim_conditions(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A ceiling loses an "…경우에도" condition, and is put on the rule it is stated for where its figure is its own;
+    where that rule is not to be told, the condition stays. A heaviest standard keeps only its own case."""
+    order = {(s["text"], tuple(s["path"])): i for i, s in enumerate(got["segments"])}
+
+    def note(how: str, r: dict, detail: str) -> None:
+        stats[f"condition.{how}"] += 1
+        log.append({"annex": annex, "outcome": how, "check": "condition", "detail": detail, "text": r["source"]})
+
+    for r in got["rules"]:
+        for c in list(r.get("conditions") or []):
+            words = c.get("text", "").strip(" ,")
+            if r["kind"] == "heaviest" and (m := _TWO_CLAUSES.match(words)):
+                c["text"] = m["first"]
+                note("first_case", r, words)
+            if r["kind"] != "cap" or not _EVEN_THEN.search(words):
+                continue
+            own = (r.get("limit") or {}).get("kind") == "fixed" and not r["unparsed"]
+            if own and r.get("applies_to") is None:
+                kind = "sum_of_several" if _SUMMING.search(words) else "aggravation" if _RAISING.search(words) else None
+                at = order.get((r["source"], tuple(r.get("path") or ())))
+                near = [(order.get((x["source"], tuple(x.get("path") or ()))), n, x)
+                        for n, x in enumerate(got["rules"]) if x["kind"] == kind and x.get("path") == r.get("path")]
+                near = [t for t in near if at is not None and t[0] is not None and t[0] <= at]
+                if not near:
+                    continue
+                last = max(t[0] for t in near)                  # the nearest sentence before that states such a rule
+                found = [t for t in near if t[0] == last]
+                found = found if len(found) < 2 else [t for t in found if t[2].get("origin") == r.get("origin")]
+                if len(found) != 1:
+                    continue
+                r["applies_to"] = found[0][1]
+            r["conditions"] = [x for x in r["conditions"] if x is not c]
+            note("even_then", r, words)

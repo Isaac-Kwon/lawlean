@@ -153,3 +153,22 @@ def test_a_ceiling_after_a_formula_is_of_what_it_computes():
                 ("이 경우 계산식에 따른 과징금은 300만원을 초과할 수 없다.", [("cap", ["이 경우"])]))
     rules_forms.resolve_pointers("X", got, Counter(), [])
     assert _said(got["rules"][1]) == ["가목의 과징금은 다음의 계산식에 따라 산정한다."]
+
+
+def test_even_then_restricts_nothing():
+    got = _made(("2분의 1까지 늘릴 수 있다.", [("aggravation", [])]),
+                ("늘리는 경우에도 6개월을 넘을 수 없다.", [("cap", ["늘리는 경우에도"])]))
+    got["rules"][1]["limit"] = {"kind": "fixed", "value": "6개월"}
+    rules_forms.trim_conditions("X", got, Counter(), [])
+    assert got["rules"][1]["conditions"] == [] and got["rules"][1]["applies_to"] == 0
+    alone = _made(("합산하는 경우에도 6개월을 넘을 수 없다.", [("cap", ["합산하는 경우에도"])]))
+    alone["rules"][0]["limit"] = {"kind": "fixed", "value": "6개월"}
+    rules_forms.trim_conditions("X", alone, Counter(), [])
+    assert _said(alone["rules"][0]) == ["합산하는 경우에도"]
+
+
+def test_a_heaviest_keeps_its_own_case():
+    both = "위반행위가 둘 이상인 경우에는 그 중 무거운 처분기준에 따르며, 처분기준이 같은 사업정지인 경우에는"
+    got = _made((both + " 더하여 처분한다.", [("heaviest", [both])]))
+    rules_forms.trim_conditions("X", got, Counter(), [])
+    assert _said(got["rules"][0]) == ["위반행위가 둘 이상인 경우에는"]
