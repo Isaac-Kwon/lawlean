@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Two forms of a general rule whose content stands in a list under its sentence.
+
+`by_ground`: the lead sentence says that an amount is reduced or raised "as distinguished below" and each case of the
+list states its own share or amount. `application_order`: the list gives the order in which the items are applied.
+
+No calculator reads these kinds yet. The lead sentence therefore keeps its status (`partial` or `none`), the record says
+so in `unparsed`, and the segment names the kind in `missing`, so an answer that needs the sentence is still refused.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+
+from . import rules
+
+KINDS = ("by_ground", "application_order")
+
+_LEAD = re.compile(r"다음(?: 각 (?:호|목))?의 구분에 따[른라]")
+_CHANGES = {"raise": re.compile(r"가중|늘[리려릴]"), "lower": re.compile(r"감경|경감|줄[이여일]")}
+_ORDER = re.compile(r"다음의 순서에 따라 (?P<of>[^.]*?)(?:을|를) 가중하거나 감경한다")
+_STEP = re.compile(r"(?P<item>[가-하])목의 (?P<by>.+?)에 의한 (?P<direction>가중|감경)\.?")
+_FIGURE = (r"(?:(?P<share>100분의 ?\d+|\d+분의 ?\d+)|(?P<amount>\d[\d,]*(?:억|천|백)?만? ?원))")
+# "…인 경우: 100분의 20의 범위", "…: 직전에 부과된 과태료 금액의 2분의 1", "…: 제2호의 개별기준에 따른 과태료 금액"
+_CASE = re.compile(r"(?P<ground>.+?) ?: ?(?:(?P<base>[^:]*?(?:금액|과태료))(?:의 )?)??(?:" + _FIGURE + r"(?:의 범위)?)?\.?")
+_PREVIOUS = re.compile(r"직전에 부과")
+# the sentence itself gives the power ("감경할 수 있다"); a ceiling "as distinguished below" or a factor to multiply by does not
+_PERMITS = re.compile(r"(?:감경|경감|줄[이여일]|가중|늘[리려릴])[^.]{0,12}?수 있")
+_TABLE_ITSELF = re.compile(r"개별 ?기준에 따른 (?:과태료|과징금)(?: 금액)?")
+_NO_ADJUSTMENT = re.compile(r"^다만[^.]*(?:그렇지 ?아?니?|그러하지)")
+_GROUP = re.compile(r"(?P<mark>\d+\)) ?(?P<word>가중|감경) ?사유")
+_EXCEPTS = re.compile(r"\((?P<words>[^()]*?(?P<marks>\d+\))에 해당하는 경우는 제외한다)\)")
+
+
+def _share(text: str) -> str:
+    m = re.fullmatch(r"(\d+)분의 ?(\d+)", text)
+    return f"{m[2]}/{m[1]}" if m else ""
+
+
+def _below(segments: list[dict], at: int) -> list[dict]:
+    """The segments of the list under the sentence at `at` (a proviso beside it is passed over)."""
+    path, out = segments[at]["path"], []
+    for s in segments[at + 1:]:
+        if s["path"][:len(path)] != path:
+            break
+        if len(s["path"]) > len(path):
+            out.append(s)
+    return out
+
+
+def _combining(segments: list[dict], at: int) -> dict:
+    """How several cases of one list come together, where a sentence of the same item says it."""
+    path = segments[at]["path"]
+    for s in segments:
+        t = s["text"]
+        if s["path"][:len(path) - 1] != path[:-1] or not re.search(r"사유", t):
+            continue
+        if m := re.search(r"(?:2개|둘|2) ?이상.{0,60}?합(?:하여|산하여).{0,80}?(100분의 ?\d+|\d+분의 ?\d+)", t):
+            return {"how": "summed", "at_most": _share(m[1]), "source": t}
+    return {"how": "not_stated", "at_most": "", "source": ""}
+
+
+def _case(mark: str, text: str, direction: str, of: str) -> dict | None:
+    excluded = [m["marks"] for m in _EXCEPTS.finditer(text)]
+    m = _CASE.fullmatch(_EXCEPTS.sub("", text).strip())
+    if not m or not (m["share"] or m["amount"] or m["base"]):
+        return None
+    base = (m["base"] or "").strip()
+    share, amount = _share(m["share"] or ""), (m["amount"] or "").replace(" ", "")
+    if not share and not amount:
+        if not _TABLE_ITSELF.search(base):
+            return None
+        share = "1/1"                                   # "…: 제2호의 개별기준에 따른 과태료 금액": that amount itself
+    if amount:
+        kind, base = "none", ""
+    elif _PREVIOUS.search(base):
+        kind = "previous_imposed"
+    else:
+        kind, base = "table_amount", base.removeprefix("해당 ") or of
+    return {"mark": mark, "direction": direction, "ground": [m["ground"].strip()], "share": share, "amount": amount,
+            "base": kind, "base_words": base, "mode": "up_to", "excluded_marks": excluded}
+
+
+def _cases_of_the_list(below: list[dict], direction: str, of: str) -> tuple[list[dict], list[str]]:
+    """The cases written as list items; an item under a case is one of its grounds."""
+    cases: list[dict] = []
+    why: list[str] = []
+    depth = len(below[0]["path"]) if below else 0
+    for s in below:
+        mark = s["path"][-1]
+        if len(s["path"]) == depth:
+            case = _case(mark, s["text"], direction, of)
+            if case:
+                if re.fullmatch(r"다음의 어느 하나에 해당하는 경우", case["ground"][0]):
+                    case["ground"] = []
+                cases.append(case)
+            elif not s["text"].startswith("삭제"):
+                why.append(f"{mark} states no share or amount")
+        elif cases and len(s["path"]) == depth + 1 and s["path"][depth - 1] == cases[-1]["mark"]:
+            cases[-1]["ground"].append(s["text"])
+    return cases, why
+
+
+def _cases_of_a_table(blocks: list[dict] | None, lead: str, of: str, direction: str) -> list[dict]:
+    """The cases written as rows of a table drawn under the sentence: "1) …" beside "100분의 20"."""
+    flat = re.sub(r"\s", "", lead)
+    for block in blocks or []:
+        rows = block.get("rows") or []
+        for i, row in enumerate(rows):
+            if not any(flat in re.sub(r"\s", "", c) for c in row if isinstance(c, str)):
+                continue
+            cases = []
+            for below in rows[i + 1:]:
+                cells = [c for j, c in enumerate(below) if isinstance(c, str) and c.strip() and c not in below[:j]]
+                m = len(cells) == 2 and re.fullmatch(r"(\d+\)|[가-하]\)) ?(.+)", cells[0].strip())
+                share = m and _share(cells[1].strip())
+                if share:
+                    cases.append({"mark": m[1], "direction": direction, "ground": [m[2]], "share": share, "amount": "",
+                                  "base": "table_amount", "base_words": of, "mode": "up_to", "excluded_marks": []})
+                elif cases or len(cells) != 2:
+                    break
+            return cases
+    return []
+
+
+def _grouped(lines: list[str], lead: str, share: str, of: str) -> list[dict]:
+    """One share for the whole list, the list split under "1) 가중사유" and "2) 감경사유"."""
+    its = rules.items(lines)
+    at = next((i for i, it in enumerate(its) if lead in it["text"]), None)
+    cases: list[dict] = []
+    direction = ""
+    for it in its[at + 1:] if at is not None else []:
+        if m := _GROUP.fullmatch(f"{it['mark']} {it['text']}".strip()) or _GROUP.fullmatch(it["text"]):
+            direction = "raise" if m["word"] == "가중" else "lower"
+        elif direction and rules._is_ground(it["text"]):
+            cases.append({"mark": it["mark"], "direction": direction, "ground": [it["text"]], "share": share,
+                          "amount": "", "base": "table_amount", "base_words": of, "mode": "up_to",
+                          "excluded_marks": []})
+        elif cases:
+            break
+    return cases if {c["direction"] for c in cases} == {"raise", "lower"} else []
+
+
+def _by_ground(segments: list[dict], at: int, lines: list[str], blocks: list[dict] | None) -> dict | None:
+    lead = segments[at]["text"]
+    said = [d for d, rx in _CHANGES.items() if rx.search(lead)]
+    if not _LEAD.search(lead) or not said or not _PERMITS.search(lead):
+        return None
+    of = re.search(r"(?:제[\d]+호(?: 및 제\d+호)?의 (?:개별 ?기준에 따른 )?|제\d+호에 따른 )?"
+                   r"(?P<of>(?:과태료|과징금|업무정지)(?: 금액| 기간)?)", _LEAD.sub("", lead))
+    of = of["of"] if of else ""
+    share = re.search(r"(100분의 ?\d+|\d+분의 ?\d+)(?:의)? 범위", lead)
+    why: list[str] = []
+    if share:
+        cases = _grouped(lines, lead, _share(share[1]), of)
+    else:
+        direction = said[0] if len(said) == 1 else ""
+        below = _below(segments, at)
+        cases, why = _cases_of_the_list(below, direction, of)
+        if below and (first := re.fullmatch(r"(\d+)\)", below[0]["path"][-1])) and int(first[1]) > 1:
+            why.append(f"the list begins at {below[0]['path'][-1]}")
+        if not cases:
+            cases, why = _cases_of_a_table(blocks, lead, of, direction), []
+    if not cases or any(w.endswith("states no share or amount") for w in why):
+        return None                                     # a list read only in part is not held
+    exceptions = [s["text"] for s in segments if s["path"] == segments[at]["path"] and _NO_ADJUSTMENT.search(s["text"])]
+    return {"exceptions": exceptions, "direction": "both" if len(said) == 2 else said[0], "of": of, "cases": cases,
+            "combine": _combining(segments, at), "incomplete": why}
+
+
+def _application_order(segments: list[dict], at: int) -> dict | None:
+    m = _ORDER.search(segments[at]["text"])
+    if not m:
+        return None
+    steps, why = [], []
+    for s in _below(segments, at):
+        step = _STEP.fullmatch(s["text"].strip())
+        if step:
+            steps.append({"mark": s["path"][-1], "item": step["item"], "by": step["by"],
+                          "direction": "raise" if step["direction"] == "가중" else "lower"})
+        else:
+            why.append(f"{s['path'][-1]} is not read")
+    if not steps:
+        return None
+    return {"of": m["of"], "steps": steps, "incomplete": why}
+
+
+def attach(annex: str, got: dict, record: dict, blocks: list[dict] | None, stats: Counter, log: list[dict]) -> None:
+    """Adds the records of the two forms to `got` (of `parse_annex`, after the model readings and the checks). `record`
+    is the annex_tables record. Earlier records keep their places (`applies_to` counts them)."""
+    for where in ("general_rules", "notes"):
+        segments = [s for s in got["segments"] if s.get("where") == where]
+        lines = [x for e in record.get(where) or [] for x in rules.entry_lines(e, blocks)]
+        for at, s in enumerate(segments):
+            if s["status"] not in ("partial", "none"):
+                continue
+            for kind, params in (("by_ground", _by_ground(segments, at, lines, blocks)),
+                                 ("application_order", _application_order(segments, at))):
+                if not params:
+                    continue
+                same = [r for r in got["rules"] if r["source"] == s["text"] and r.get("path") == s["path"]]
+                heads = [{c["text"] for c in r.get("conditions") or []} for r in same]
+                shared = set.intersection(*heads) if heads else set()
+                rec = rules._rec(kind, "may" if re.search(r"수 있다", s["text"]) else "must",
+                                 conditions=[c for c in (same[0]["conditions"] if same else []) if c["text"] in shared])
+                rec.update(params=params, source=s["text"], path=s["path"], where=where, origin="pattern",
+                           unparsed=f"not read by the calculator: {kind}")
+                got["rules"].append(rec)
+                s["missing"] = [*(s.get("missing") or []), [kind, s["text"]]]
+                s.setdefault("unparsed", s["text"])
+                stats[f"forms.{kind}"] += 1
+                log.append({"annex": annex, "outcome": "partial", "check": "form", "detail": kind, "text": s["text"]})
+
+
+# ---- what limits a sentence, on each record it limits ---------------------------------------------------------------
+_LIMITED = re.compile(r"에만|만 ?해당|에 ?한정|로 ?한정|에 ?한하|에 ?한해")
+# a limit that opens the sentence: it is of everything the sentence says
+_OPENING = re.compile(r"^(?:\(주\)|비 ?고|[\s:：]|\d+\.)*(?P<l>(?:(?![은는] )[^,.()\d]){2,30}?에 ?(?:한하여|한해|한정하여))(?= )")   # no topic: it is no clause
+# a limit in brackets on the step the sentence begins with: "…을 산정할 때(…만 해당한다)"
+_OF_THE_STEP = re.compile(r"^[^.(]{0,60}?할 때\((?P<l>[^()]*(?:만 해당|로 한정)[^()]*)\)")
+# a limit in brackets that says which of a thing is meant; later records about the same thing are limited with it
+_OF_A_THING = re.compile(r"\((?P<l>[^()]*?(?P<n>[가-힣]{2,8})만 해당한다)\)")
+_TWO_DAMAGES = re.compile(r"인명 ?피해(?:와|가)[^.]{0,30}?재산 ?피해가 (?:같이 )?발생")
+
+
+def _texts(r: dict) -> str:
+    return " ".join([*(c.get("text", "") for c in r.get("conditions") or []), str(r.get("scope") or ""),
+                     *(str(v) for v in r["params"].values())])
+
+
+def _limit_on(r: dict, words: str) -> None:
+    held = [c["text"] for c in r.get("conditions") or [] if _LIMITED.search(c["text"])]
+    if words not in _texts(r) and not any(x in words for x in held):
+        r["conditions"] = [*r.get("conditions", []), {"mark": "", "text": words, "of": "inline"}]
+
+
+def hold(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Puts a limit of a sentence on every record it limits, and refuses a record that cannot hold it. Records keep
+    their places."""
+    for s in got["segments"]:
+        text = s["text"]
+        same = [(n, r) for n, r in enumerate(got["rules"]) if r["source"] == text and r.get("path") == s["path"]]
+        if not same:
+            continue
+
+        def note(check: str, detail: str) -> None:
+            stats[f"limit.{check}"] += 1
+            log.append({"annex": annex, "outcome": "held", "check": check, "detail": detail, "text": text})
+
+        for check, found in (("opening", _OPENING.search(text)), ("of_the_step", _OF_THE_STEP.search(text))):
+            if found:
+                for _, r in same:
+                    _limit_on(r, found["l"])
+                note(check, found["l"])
+        if m := _OF_A_THING.search(text):
+            kinds = {r["kind"] for _, r in same if m["l"] in _texts(r)}
+            for _, r in same:
+                if r["kind"] in kinds and m["n"] in _texts(r) and m["l"] not in _texts(r):
+                    _limit_on(r, m["l"])
+                    note("of_a_thing", m["l"])
+        # "…사이의 부상이 중복된 경우에만 … 한 등급 높은 금액": a record of the heaviest alone says neither
+        if "경우에만" in text:
+            for _, r in same:
+                if r["kind"] == "heaviest" and "에만" not in _texts(r):
+                    why = "not held: limit: the case the sentence is confined to"
+                    r["unparsed"] = why
+                    s.update(status="partial", unparsed=text,
+                             missing=[*(s.get("missing") or []), ["heaviest", text]])
+                    note("refused", why)
+        if _TWO_DAMAGES.search(text):
+            sums = [n for n, r in same if r["kind"] == "sum_of_several"]
+            for n, r in same:
+                if r["kind"] == "sum_of_several":
+                    r["scope"] = "two kinds of damage of one case"
+                    note("damage_scope", r["scope"])
+                elif r["kind"] == "cap" and sums and r.get("applies_to") is None:
+                    r["applies_to"] = sums[0]           # "합산하는 경우에도 …을 초과할 수 없다": a ceiling on that sum
+                    note("ceiling_of_the_sum", text[:80])
