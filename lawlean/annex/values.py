@@ -308,8 +308,9 @@ def parse_expression(text: str) -> dict | None:
         return {"type": "alternatives", "value": s, "options": options}
     m = RE_PER_ONE.match(s)
     if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]):
-        return {"type": "product", "value": s, "of": f"{m['of'].strip()} ({m['u']})", "factor": _won(m["per"]), "cap": None,
-                "floor": None, "at_most": False, "unit": "원"}
+        # its own type, not a product: the bounds of such a charge ("과징금 하한은 150만원") stand in the general rules,
+        # and a calculator must not take the cell for the whole amount before it reads them
+        return {"type": "per_unit", "value": s, "of": f"{m['of'].strip()} ({m['u']})", "factor": _won(m["per"]), "unit": "원"}
     m = RE_CAPPED_PER.match(s)
     if m and not RE_NOT_PER.search(m["of"]) and _won(m["per"]) and _won(m["cap"]):
         return {"type": "product", "value": s, "of": f"{m['of'].strip()} ({m['u']})", "factor": _won(m["per"]),

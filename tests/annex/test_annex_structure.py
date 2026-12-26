@@ -373,7 +373,7 @@ def test_a_sanction_with_its_period_and_alternatives():
 
 def test_an_amount_per_named_thing_and_a_capped_amount_per_count():
     got = values.parse_expression("1일 과징금 금액: 생산능력(수입량) 1톤당 1,500원")
-    assert (got["type"], got["factor"], got["cap"]) == ("product", "1500", None)
+    assert (got["type"], got["factor"], got["of"]) == ("per_unit", "1500", "생산능력(수입량) (톤)")
     got = values.parse_expression("300만원 한도에서 통지하지 않은 자동차 1대당 3천원")
     assert (got["factor"], got["cap"]) == ("3000", "3000000")
     assert values.parse_expression("2천만원 한도에서 지급을 거부한 금액의 2배에 해당하는 금액")["cap"] == "20000000"

@@ -44,7 +44,13 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
 - **Stacked rows.** A row is split when at least two cells hold the same number (over 1) of parallel lines, each column
   of one kind. A cell of words is cut at its item numbers, or by line unless it looks like one wrapped or vertical label.
   Such cells carry `part`, and the typed part lists `unstacked: [{row, parts, original}]` with source row numbers.
-  A split is a reading of the layout: check `original` when the pairing matters.
+  A split is a reading of the layout: check `original` when the pairing matters. A sanction and its period wrapped over
+  two lines ("영업정지" / "180일") count as one line, and a column of charges per unit ("1GB당 10원") that has a line for
+  only some brackets does not stop the other columns from splitting.
+- **Amount before brackets.** Where the first columns are numbers under a header that names an amount of money in a
+  declared unit, and every later column shares one header over ranges only, the ranges are the row keys and the
+  amounts the values.
+- **General rules inside one cell** are also found under a heading "가. 일반기준" or "가. 개별기준".
 
 - **Parent items.** A row numbered under an item of an earlier row (가. > 1) > 가) > (1)) carries that item in
   `row_key`.
@@ -90,15 +96,18 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
 | `number` | a bare number with no declared unit | unit `null` |
 | `range` | `이상`, `초과`, `이하`, `미만`, `이내`, `≤` | `lower`/`upper` with `closed`; `a~b` leaves `closed` null |
-| `action` | `등록취소`, `경고`, `시정명령` | the sanction's name |
-| `suspension` | `영업정지 1개월 15일` | action and period |
+| `action` | `등록취소`, `경고`, `시정명령`, `등록취소 영업폐쇄` | the sanction's name |
+| `suspension` | `영업정지 1개월 15일`, `운영중단 10일`, `6개월간 … 지급정지` | action and period |
 | `product` | `정가의 6배`, `매출액의 100분의 3`, `총액 × 20/100`, `건수에 50만원을 곱한 금액` | `of`, `factor`, `cap`, `floor`, `at_most` |
 | `linear` | `500만원 + [(수익액 - 1천만원) × 0.2]` | `base` + (`of` - `over`) x `factor` |
+| `per_unit` | `1일 과징금 금액: 생산능력 1톤당 1,500원` | `of`, `factor`; bounds stand in the general rules |
+| `stepped` | `1만원에 11일째부터 계산하여 1일마다 4천원을 더한 금액` | `base`, `from_day`, `per_day`, `cap` |
+| `alternatives` | `영업정지 6개월 또는 영업폐쇄` | `options`, each an action or a suspension; none is chosen |
 | `shares` | `국고 70% 지방비 30%` (adds to 100) | `shares` |
 | `period` | `다음 연도 2월 18일부터 2월 말일까지` | `from`, `to` (`year_after`, `month`, `day`) |
 | `at_cost` | `실비(상한액: 160)` | `cap`; the currency stays in the caption |
 
-The last five are computed values: typed in value cells only, from the whole cell, with `value` repeating the words. A
+The values from `product` on are computed values or choices: typed in value cells only, from the whole cell, with `value` repeating the words. A
 reader must skip a type it does not handle. `까지` closes a range of money only.
 
 `unit_from` says whether a unit came from a header, the row key or a caption (`단위: 만원`). A caption unit reaches a
@@ -106,7 +115,7 @@ column when its header names the unit or a word of its kind (an amount or a rate
 column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
 column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no second unit, and the cell is not a sentence. Those cells
 have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
-whole text is one value: other formulas and prose, alternatives, signed numbers, calendar years and code columns (번호, 세번) stay
+whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
 
@@ -191,7 +200,8 @@ Known structural limits (each seen in a read or a lookup; no general rule found)
 
 - Text tables without a typed column keep only the first column (or header cell) as key unless a column group or the
   numbering shows more (`L014875.T0`).
-- A table that gives the amount first and the brackets after it (`L013744.T1`) is read with the amount as the key.
+- Lines of a cell that the text stage drops as empty cannot be paired with their brackets again (`L012244.T3`).
+- A charge per unit with a condition in the same cell ("다만, … 1톤당 750원") stays untyped (`L003723.T1`).
 - A data row read as a header is still inherited by rows of the same shape.
 - A numbered list in one cell with sub-items is not split against its amounts (`L007842.T5`).
 - A title standing in a paragraph before a table is not its `section`, so equal tables of two classes of goods or

@@ -86,7 +86,7 @@ def _given(cell: str) -> bool:
     if _typed(cell):
         return True
     got = values.parse_expression(cell)
-    return bool(got) and got["type"] in ("product", "linear", "stepped", "alternatives", "suspension")
+    return bool(got) and got["type"] in ("product", "linear", "stepped", "per_unit", "alternatives", "suspension")
 
 
 def _fraction_rate(cell: str, head: str) -> bool:
