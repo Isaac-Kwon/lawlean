@@ -108,3 +108,12 @@ def test_a_lead_read_by_its_items_is_quoted_as_a_doubt():
     rules = calc_rules.Rules({"segments": segments, "rules": items}, False, {"reduce": True})
     assert rules._read_by_items(["다."], lead, "")
     assert any(lead in d and "query's statement" in d for d in rules.doubts)
+
+
+def test_a_ceiling_whose_only_reference_is_set_aside_limits_nothing():
+    text = "기준에도 불구하고 지급 최고한도액을 정하여 지급할 수 있다."
+    rec = {"kind": "cap", "path": ["비고"], "source": text, "sets_aside": "제2호", "params": {},
+           "unparsed": "no ceiling: the provision named is the one the sentence sets aside"}
+    rules = calc_rules.Rules({"rules": [rec], "segments": []}, False, {})
+    assert rules.set_aside_cap(text) and any(text in d for d in rules.doubts)
+    assert not rules.set_aside_cap("다른 문장은 상한을 정한다.")
