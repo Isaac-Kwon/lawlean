@@ -943,7 +943,11 @@ def _rated(value: dict | None, labels: list[str]) -> bool:
     if not value or value["type"] not in ("rate", "product") and "per" not in value:
         return False
     unit = re.sub(r"^.*\d\s*", "", value.get("per") or "").strip()
-    return "per" not in value or bool(unit) and any(re.search(rf"\d\s*{re.escape(unit)}", x) for x in labels)
+    if "per" not in value:
+        return True
+    # KB, MB, GB and TB measure the same quantity; "원" or a count word alone is matched as written
+    family = "[KMGT]B" if re.fullmatch(r"[KMGT]B", unit) else re.escape(unit)
+    return bool(unit) and any(re.search(rf"\d\s*{family}", x) for x in labels)
 
 
 def _basis(texts: list[str], pattern_for_excess: list) -> tuple[str, str] | None:
