@@ -173,6 +173,24 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
   "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
   `doubts`.
 
+**What the key does not hold** (`lawlean/annex/context.py`). Fields beside `row_key` and `columns`, which keep their
+meaning; a reader that uses a value alone should take these too.
+
+| Field | What it holds |
+|---|---|
+| `under` | titles and group labels above the row, outermost first, that neither `section` nor the row key holds |
+| `row_key_of` | beside `row_key`: what a key that is only a number or a bracket counts, from the header over its column |
+| `row_bracket` | brackets left of the value in its row that are not in the row key (an in-cell numbered list keys the number) |
+| `column_from: row_above` | the column name was taken from a header that counts (1, 2, 3; 1급, 2급) or cuts one scale |
+| `context_missing` | `column`, `row_key`, `section`, `row_key_of`: the direction whose words the key holds none of |
+
+`context_missing` is set by a second reading of the source, apart from the typing: the words above the value in its
+column (header-like rows of its table), the words left of it in its row, and whether a numbered title stands over it
+while the part has no section. It is a list of places to look, not of errors: on random draws from annexes that the
+rules were not adjusted on, 16 of 40 marked cells had lost nothing (mostly a value written in words above or beside
+the cell, a label of one letter, a form or drawing). A header with new columns after a note starts a table of its
+own, so the section above the note is dropped and the cell is marked `section`.
+
 **Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
 hold what a row gives), so that they do not move the line between the keys and the values of a table.
 
