@@ -182,7 +182,7 @@ def _mode(value: re.Match, words: str) -> tuple[str, str]:
     after = value.string[value.end():]
     if re.match(_BOUND, after):
         return "up_to", ""
-    if re.match(r"(?:의|을|를)? ?(?:이상|초과)", after):
+    if re.match(r"(?:의|을|를)? ?(?:이상|초과|넘(?:는|게))", after):
         return "exact", "a lower bound, not an amount"
     return "exact", "exact or up to is not clear" if re.search(r"이하|이내|범위", _bare(words)) else ""
 
@@ -383,6 +383,37 @@ def _params(kind: str, raw: dict, quote: str, text: str) -> tuple[dict, str, str
     return p, scope.strip(), why
 
 
+_LIST_JOIN = re.compile(r"(?:\s|,|ㆍ|·|및|또는|과|와|부터|까지|내지|의 규정|\d)*")
+
+
+def _listed_ref(ref: str, text: str) -> str:
+    """The whole list of provisions that `ref` is one of ("법 제32조제1항과 제2항", "제26조 내지 제28조, 제41조")."""
+    bare = rules_lost.unbracketed(text)
+    found = [m for m in re.finditer(rules.REF, bare) if re.search(r"\d", m[0])]
+    runs: list[list] = []
+    for m in found:
+        if runs and _LIST_JOIN.fullmatch(bare[runs[-1][-1].end():m.start()]):
+            runs[-1].append(m)
+        else:
+            runs.append([m])
+    for run in runs:
+        whole = bare[run[0].start():run[-1].end()].strip()
+        if len(run) > 1 and ref in whole and rules_lost.articles(whole):
+            return whole
+    return ref
+
+
+def _part_ref(ref: str, raw: dict, text: str) -> str:
+    """The provisions the words name for this ceiling: those after its own case, all of them when several are listed."""
+    if not rules_lost.articles(ref):
+        return ref
+    part = rules_lost.ceiling_part(text, raw.get("conditions") or [])
+    if not rules_lost.articles(part) or rules_lost.articles(part) == rules_lost.articles(ref):
+        return ref
+    found = [m for m in re.finditer(rules.REF, part) if re.search(r"\d", m[0])]
+    return part[found[0].start():found[-1].end()].strip() if found else ref
+
+
 # ---- one sentence ---------------------------------------------------------------------------------------------------
 _NUMERIC = ("fraction", "value", "min", "max", "years", "months", "month_days", "per", "add", "below")
 
@@ -451,6 +482,10 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
         else:
             params, scope, why = _params(kind, raw, quote, text)
             limit, note = None, []
+            if kind == "cap" and params.get("ref"):
+                params["ref"] = _part_ref(params["ref"], raw, text)
+            if kind in ("cap", "reference") and params.get("ref"):
+                params["ref"] = _listed_ref(params["ref"], text)
             if why:
                 note.append(("other" if kind == "other" else "params", why))
             conditions = [{"mark": "", "text": c, "of": "inline"} for c in raw.get("conditions") or [] if c]
@@ -689,6 +724,32 @@ def _check_lost(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
             stats[f"model.lost.{kind}"] += 1
         log.append({"annex": annex, "run": records[0].get("run"), "sentence_id": records[0].get("sentence_id"),
                     "outcome": "partial", "check": "lost", "detail": named, "text": s["text"]})
+
+
+def check_patterns(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """The same comparison over the sentences the patterns read. A piece of a hard kind (`rules_lost.HARD`) makes the
+    sentence partial; the others are only logged."""
+    second = any(re.search(r"제[3-9]호(?:[가-하]목)?(?:의)? ?개별 ?기준", s["text"]) for s in got["segments"])
+    for s in got["segments"]:
+        if s["status"] != "full" or s.get("read_by") == "model":
+            continue
+        records = [r for r in got["rules"] if r["source"] == s["text"] and r["path"] == s["path"]]
+        if not records:
+            continue
+        pieces = rules_lost.lost(s["text"], records, second, pattern=True)
+        if not pieces:
+            continue
+        hard = [(k, w) for k, w in pieces if k in rules_lost.HARD]
+        named = "; ".join(f"{k}: {w}" for k, w in hard or pieces)
+        for k in {k for k, _ in pieces}:
+            stats[f"pattern.flagged.{k}"] += 1
+        if hard:
+            s.update(status="partial", unparsed=s["text"], missing=[list(x) for x in hard])
+            for r in records:
+                _note(r, f"not held: {named}")
+            stats["pattern.lost.sentences"] += 1
+        log.append({"annex": annex, "outcome": "partial" if hard else "flagged",
+                    "check": "lost_pattern" if hard else "flag_pattern", "detail": named, "text": s["text"]})
 
 
 # ---- the control sentences ------------------------------------------------------------------------------------------
