@@ -86,3 +86,14 @@ def test_two_kinds_of_damage_are_not_several_violations():
     got = _held("인명피해와 항공기 또는 제3자의 재산피해가 같이 발생한 경우에는 업무정지 기간을 합산하여 처분하되, 6개월을 "
                 "초과할 수 없다.", ("sum_of_several", ""), ("cap", ""))
     assert got["rules"][0]["scope"] == "two kinds of damage of one case" and got["rules"][1]["applies_to"] == 0
+
+
+def test_a_limit_of_a_clause_of_its_own_stays_there():
+    got = _held("행정처분은 위반행위별로 해당 업종에 한정하여 처분하며, 가중된 기준은 최근 1년간 적용한다.", ("repeat_window", ""))
+    assert got["rules"][0]["conditions"] == [{"mark": "", "text": "", "of": "inline"}]
+
+
+def test_the_step_may_name_items():
+    got = _held("제2호가목1)부터 7)까지에 따른 과징금을 산정할 때(국내사업자만 해당한다) 소수점 이하는 버린다.",
+                ("rounding", ""))
+    assert "국내사업자만 해당한다" in _said(got["rules"][0])

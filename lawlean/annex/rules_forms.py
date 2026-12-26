@@ -215,9 +215,9 @@ def attach(annex: str, got: dict, record: dict, blocks: list[dict] | None, stats
 # ---- what limits a sentence, on each record it limits ---------------------------------------------------------------
 _LIMITED = re.compile(r"에만|만 ?해당|에 ?한정|로 ?한정|에 ?한하|에 ?한해")
 # a limit that opens the sentence: it is of everything the sentence says
-_OPENING = re.compile(r"^(?:\(주\)|비 ?고|[\s:：]|\d+\.)*(?P<l>[^,.()\d]{2,30}?에 ?(?:한하여|한해|한정하여))(?= )")
+_OPENING = re.compile(r"^(?:\(주\)|비 ?고|[\s:：]|\d+\.)*(?P<l>(?:(?![은는] )[^,.()\d]){2,30}?에 ?(?:한하여|한해|한정하여))(?= )")   # no topic: it is no clause
 # a limit in brackets on the step the sentence begins with: "…을 산정할 때(…만 해당한다)"
-_OF_THE_STEP = re.compile(r"^[^.()]{0,60}?할 때\((?P<l>[^()]*(?:만 해당|로 한정)[^()]*)\)")
+_OF_THE_STEP = re.compile(r"^[^.(]{0,60}?할 때\((?P<l>[^()]*(?:만 해당|로 한정)[^()]*)\)")
 # a limit in brackets that says which of a thing is meant; later records about the same thing are limited with it
 _OF_A_THING = re.compile(r"\((?P<l>[^()]*?(?P<n>[가-힣]{2,8})만 해당한다)\)")
 _TWO_DAMAGES = re.compile(r"인명 ?피해(?:와|가)[^.]{0,30}?재산 ?피해가 (?:같이 )?발생")
@@ -229,7 +229,8 @@ def _texts(r: dict) -> str:
 
 
 def _limit_on(r: dict, words: str) -> None:
-    if words not in _texts(r):
+    held = [c["text"] for c in r.get("conditions") or [] if _LIMITED.search(c["text"])]
+    if words not in _texts(r) and not any(x in words for x in held):
         r["conditions"] = [*r.get("conditions", []), {"mark": "", "text": words, "of": "inline"}]
 
 
