@@ -108,6 +108,9 @@ numbered table title that ends the cell of the annex heading ("1. … 기준표"
 `python tests/annex/lookup.py check annex_tables.jsonl tests/annex/lookup_questions.json` repeats the lookup test:
 questions written from source text, answered through row and column keys.
 
+**A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
+individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
+
 **Rows with no key.** A value row with no key under a keyed one (a table broken over pages, a row that goes on under
 a numbered one) takes a key only where the source shows which row it goes on from; its cells then say
 `row_key_from: the_row_it_continues`, and `continued_by` names the evidence:

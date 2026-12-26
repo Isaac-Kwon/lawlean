@@ -204,6 +204,31 @@ def proviso(s: str, unit: str | None, header: str) -> dict | None:
                                                      {"case": m["who"], "result": other}]}
 
 
+# "3,000 (법인이 아닌 자의 경우 1,500)": the second amount is for the persons the brackets name
+RE_FOR_PERSONS = re.compile(rf"^(?P<a>\d[\d,]*(?:\.\d+)?|{WON})\s?[(（]\s?(?P<who>[^()（）]{{0,60}}?(?:법인이 아닌|임직원|개인)"
+                            rf"[^()（）]{{0,40}}?)\s?(?:의\s)?(?:경우(?:에)?(?:는|은)?|[:：])?\s?"
+                            rf"(?P<b>{WON}|\d[\d,]*(?:\.\d+)?)(?:으로 한다)?\.?\s?[)）]$")
+
+
+def for_persons(s: str, unit: str | None, header: str) -> dict | None:
+    """An amount and, in brackets, another one for persons who are not corporations or for officers and staff: one value
+    for each case, never the first one alone. A bare figure needs the unit of the column."""
+    m = RE_FOR_PERSONS.match(s)
+    if not m:
+        return None
+    got = []
+    for text in (m["a"], m["b"]):
+        v = values.atom(text)
+        if v and v["type"] == "number":
+            v = values.apply_unit(v, unit, header) if unit in values.MONEY_SCALE else None
+        if not v or v["type"] != "money":
+            return None
+        got.append(v)
+    who = re.sub(r"(?:(?:의|인)?\s?경우(?:에)?(?:는|은)?|의)$", "", m["who"].strip()).strip()
+    return {"type": "by_case", "value": s, "cases": [{"case": "그 밖의 경우", "result": got[0]},
+                                                     {"case": who, "result": got[1]}]}
+
+
 RE_SUM_CAP = re.compile(rf"^(?P<a>\d[\d,]*|{WON})\.?\s?다만,\s?(?:(?:과태료|과징금|부과)\s?)?(?:금액의\s?)?"
                         rf"(?:합산액|총액|합산\s?금액|합한\s?금액)은\s(?P<b>{WON})을\s?(?:초과할|넘을)\s?수\s?없다\.?$")
 

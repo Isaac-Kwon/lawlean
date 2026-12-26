@@ -1144,6 +1144,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     flat = " ".join(literal.split())
                     v = values.parse_expression(literal) or cell_forms.parse(flat) \
                         or cell_forms.proviso(flat, unit[0] if unit else None, col_head[j]) \
+                        or cell_forms.for_persons(flat, unit[0] if unit else None, col_head[j]) \
                         or cell_forms.sum_capped(flat, unit[0] if unit else None, col_head[j]) \
                         or values.parse_measured(literal) or _measure_words(flat, col_head[j]) \
                         or _by_items(flat, cell["row_key"]) \

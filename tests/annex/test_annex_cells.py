@@ -490,3 +490,13 @@ def test_a_column_headed_as_a_condition_gives_the_value_its_condition():
     part = {"cells": [cell(1, "정원", "8명", {"type": "quantity", "value": "8"}), cell(2, "평가기간", "2026년까지")]}
     _condition_column(part)
     assert "condition" not in part["cells"][0]["value"]
+
+
+def test_an_amount_with_another_one_for_persons_in_brackets_is_one_value_per_case():
+    got = cells.for_persons("3,000 (법인이 아닌 자의 경우 1,500)", "만원", "과태료 금액")
+    assert [(c["case"], c["result"]["value"]) for c in got["cases"]] == [("그 밖의 경우", "30000000"),
+                                                                        ("법인이 아닌 자", "15000000")]
+    assert cells.for_persons("1,500 (임직원인 경우 600)", "만원", "")["cases"][1]["case"] == "임직원"
+    assert cells.for_persons("3,000 (법인이 아닌 자의 경우 1,500)", None, "") is None      # no unit for a bare figure
+    assert cells.for_persons("5억원 (용제정제업자 1억원)", None, "") is None
+    assert cells.for_persons("100 (개인용 컴퓨터 4대 이상)", "만원", "") is None
