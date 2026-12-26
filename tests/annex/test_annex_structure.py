@@ -441,3 +441,103 @@ def test_a_fraction_is_a_given_only_in_a_column_of_rates():
                                        ["30억원 초과", "1/1,000", "1일 평균수입금액 × 1/1,000"])])["tables"]
     assert part["key_columns"] == [0]
     assert values.parse("등록취소 영업폐쇄")["type"] == "action"
+
+
+def test_two_measures_in_one_cell_are_a_choice_both_at_once_or_left_untyped():
+    assert values.parse("경고 영업정지 10일") is None                    # two lines run together: which is meant is not told
+    assert values.parse_expression("경고 영업정지 10일") is None
+    got = values.parse_expression("자격취소 또는 자격정지 6개월")
+    assert [o["type"] for o in got["options"]] == ["action", "suspension"]
+    assert values.parse_expression("개선명령 및 사용정지 2일")["type"] == "combined"
+    assert values.parse("면허 또는 자격정지 1개월")["type"] == "suspension"     # one suspension of either
+    got = values.parse_expression("상담소 업무의 폐지 또는 보호시설의 인가취소")
+    assert got["type"] == "alternatives" and got["options"][0]["value"] == "상담소업무의폐지"
+    assert values.parse("제조업 (수입업) 허가취소")["type"] == "action"
+    assert values.parse("효력정지(180일)")["period"] == [{"value": "180", "unit": "일"}]
+
+
+def test_a_bracket_without_its_unit_is_read_in_the_declared_won():
+    assert values.range_in_won("1억 초과 〜 2억 이하")["upper"]["value"] == "200000000"
+    assert values.range_in_won("10명 이하") is None
+    (part,) = tables.type_annex([plain(["연간매출액(단위: 원)", "1일 과징금(단위: 원)"], ["1억 이하", "23,000"],
+                                       ["1억 초과 〜 2억 이하", "68,000"])])["tables"]
+    assert [c["value"]["type"] for c in part["cells"] if c["role"] == "key"] == ["range", "range"]
+
+
+def test_a_later_item_does_not_carry_its_sibling_in_the_parent_label():
+    cell = ["바. 진열한 때", "1) 제작한 때"]
+    block = grid([(0, 0, 1, 1, "위반행위"), (0, 1, 1, 1, "1차"), (1, 0, 1, 1, " ".join(cell)), (1, 1, 1, 1, "영업정지 3월"),
+                  (2, 0, 1, 1, "2) 유통한 때"), (2, 1, 1, 1, "영업정지 1월")], {"1,0": cell})
+    keys = [c["row_key"] for t in tables.type_annex([block])["tables"] for c in t["cells"] if c["role"] == "value"]
+    assert keys[1] == ["바. 진열한 때", "2) 유통한 때"]
+
+
+def test_empty_lines_of_a_cell_say_which_brackets_its_values_stand_beside():
+    places = readers._places([(0, 0, ["가", "1) 갑", "2) 을", "3) 병"]), (0, 1, ["", "1원", "2원", "3원"]),
+                              (0, 2, ["", "", "4원", "5원"])], [["x", "y", "z"]])
+    assert places == {"0,1": ["", "1원", "2원", "3원"], "0,2": ["", "", "4원", "5원"]}
+    items = ["나. 자료", "1) 갑", "2) 을", "3) 병"]
+    block = grid([(0, 0, 1, 1, "구분"), (0, 1, 1, 1, "수수료"), (0, 2, 1, 1, "가산"), (1, 0, 1, 1, " ".join(items)),
+                  (1, 1, 1, 1, "1원 2원 3원"), (1, 2, 1, 1, "4원 5원")],
+                 {"1,0": items, "1,1": ["1원", "2원", "3원"], "1,2": ["4원", "5원"]})
+    block["places"] = {"1,1": ["", "1원", "2원", "3원"], "1,2": ["", "", "4원", "5원"]}
+    got = [(c["c"], c.get("part"), c["literal"]) for t in tables.type_annex([block])["tables"] for c in t["cells"]
+           if c["role"] == "value" and c["c"] == 2]
+    assert got == [(2, 1, "4원"), (2, 2, "5원")]
+
+
+def test_digit_strings_that_write_codes_are_not_quantities():
+    def numbers(*rows):
+        (part,) = tables.type_annex([plain(*rows)])["tables"]
+        return [c["literal"] for c in part["cells"] if c["role"] != "header" and c["value"]]
+
+    # the item numbers of a budget classification
+    block = grid([(0, 0, 1, 4, "과목"), (0, 4, 2, 1, "인원"), (1, 0, 1, 2, "관"), (1, 2, 1, 2, "항"),
+                  (2, 0, 1, 1, "11"), (2, 1, 1, 1, "사무비"), (2, 2, 1, 1, "111"), (2, 3, 1, 1, "급여"),
+                  (2, 4, 1, 1, "7")])
+    (part,) = tables.type_annex([block])["tables"]
+    assert [c["literal"] for c in part["cells"] if c["role"] != "header" and c["value"]] == ["7"]
+    # a column that writes a leading zero: rates without their point, codes
+    assert numbers(["내용연수", "상각률"], ["2", "500"], ["42", "024"]) == ["2", "42"]
+    assert numbers(["품목", "수량"], ["갑", "1,000"], ["을", "05"]) == ["1,000"]
+    assert numbers(["품목", "수량"], ["갑", "0.5"], ["을", "0"]) == ["0.5", "0"]
+
+
+def test_a_part_of_a_split_row_that_holds_only_its_bracket_stays_a_row():
+    keys = ["1,000", "900", "800"]
+    block = grid([(0, 0, 1, 1, "정체량"), (0, 1, 1, 1, "가"), (0, 2, 1, 1, "나"), (1, 0, 1, 1, " ".join(keys)),
+                  (1, 1, 1, 1, "130 120"), (1, 2, 1, 1, "95 90")],
+                 {"1,0": keys, "1,1": ["130", "120"], "1,2": ["95", "90"]})
+    block["places"] = {"1,1": ["", "130", "120"], "1,2": ["", "95", "90"]}
+    typed = tables.type_annex([block])
+    assert [c["literal"] for t in typed["tables"] for c in t["cells"] if c["role"] == "key"] == keys
+    assert all(t["section"] is None for t in typed["tables"]) and not typed["general_rules"] + typed["notes"]
+
+
+def test_a_title_at_the_end_of_a_note_ends_at_the_next_item():
+    def span(row, lines):
+        return (row, 0, 1, 2, " ".join(lines))
+
+    first = ["1. 인력과 장비의 기준은 다음 각 목과 같으며 지정을 받으려는 기관은 모두 갖추어야 한다. " * 2, "가. 기본 인력 및 장비"]
+    second = ["나. 수탁하려는 사업장의 수에 따라 더 갖추어야 하는 인력과 장비", "인력은 다음의 구분에 따라 추가로 확보해야 한다. " * 3]
+    block = grid([span(0, first), (1, 0, 1, 1, "인력"), (1, 1, 1, 1, "1명"), span(2, second), (3, 0, 1, 1, "장비"),
+                  (3, 1, 1, 1, "2대")], {"0,0": first, "2,0": second})
+    got = {c["literal"]: t["section"] for t in tables.type_annex([block])["tables"] for c in t["cells"]}
+    assert got["1명"] == "가. 기본 인력 및 장비" and got["2대"] is None
+
+
+def test_empty_lines_do_not_split_a_row_into_fewer_brackets_than_a_cell_lists():
+    keys = ["9명까지", "10명 이상 29명 이하", "30명 이상"]
+    block = grid([(0, 0, 1, 1, "근무인원"), (0, 1, 1, 1, "대장"), (0, 2, 1, 1, "반장"), (1, 0, 1, 1, " ".join(keys)),
+                  (1, 1, 1, 1, "1명"), (1, 2, 1, 1, "1명 2명")],
+                 {"1,0": keys, "1,2": ["1명", "2명"]})
+    block["places"] = {"1,1": ["", "", "1명"], "1,2": ["", "1명", "2명"]}
+    assert tables.unstack(block)[2] == {}
+
+
+def test_a_numbered_sub_item_under_a_header_is_data_not_a_header():
+    block = grid([(0, 0, 1, 1, "위반내용"), (0, 1, 1, 1, "처분내용"), (1, 0, 1, 1, "가. 갑"), (1, 1, 1, 1, "경고"),
+                  (2, 0, 1, 2, "마. 사상자의 수가 다음에 해당하는 경우"), (3, 0, 1, 1, "1) 40명 이상"), (3, 1, 1, 1, "감차 (10대)"),
+                  (4, 0, 1, 1, "2) 30명 이상"), (4, 1, 1, 1, "사업정지 30일")])
+    typed = tables.type_annex([block])
+    assert [v["action"] for v in lookup(typed, ["2) 30명 이상"], ["처분내용"])] == ["사업정지"]

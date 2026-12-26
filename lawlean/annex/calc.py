@@ -37,7 +37,12 @@ UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY
 SPANS = {"개월": {"개월": 1, "년": 12}, "일": {"일": 1, "주": 7}}
 RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
 PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
-COMPUTED = ("product", "linear", "shares", "period")
+COMPUTED = ("product", "linear", "shares", "period", "per_unit", "stepped")
+# cells stated as their words only
+WORDS = ("action", "shares", "period", "alternatives", "combined")
+# cells that name two sanctions: one of them is chosen (alternatives), or both apply (combined)
+TWO = {"alternatives": "the annex names two sanctions and does not say which: neither is chosen",
+       "combined": "the annex names two measures that both apply"}
 
 
 class Refuse(Exception):
@@ -252,6 +257,16 @@ def _parts(v: dict, query: dict, unit: str) -> tuple:
         got = {"f": number(v["factor"]), **({"cap": number(cap)} if cap else {}),
                **({"floor": number(floor)} if floor else {})}
         return ("product", v["of"] if unit == "원" else None, bool(v.get("at_most")), tuple(sorted(got))), got
+    if t == "per_unit":
+        if unit != "원" or "of" not in query:
+            raise Refuse(f"per_unit: needs the quantity of '{v['of']}' as \"of\" and gives money")
+        return ("per_unit", v["of"]), {"f": number(v["factor"])}
+    if t == "stepped":
+        if unit != "원" or "of" not in query:
+            raise Refuse("stepped: needs the count of days as \"of\" and gives money")
+        got = {"base": number(v["base"]), "from": number(v["from_day"]), "per": number(v["per_day"]),
+               **({"cap": number(v["cap"])} if v.get("cap") else {})}
+        return ("stepped", tuple(sorted(got))), got
     if t == "linear":
         if unit != "원" or "of" not in query:
             raise Refuse(f"linear: needs the amount of '{v['of']}' and gives money")
@@ -283,6 +298,16 @@ def _computed(rows: list, pool: list, query: dict, unit: str, facts: dict, pad, 
     def tab(name: str) -> Fraction:
         return lookup([(k, p[name], unit) for k, p in same_kind], facts, unit, ref)
     of = number(query["of"]) if "of" in query else None
+    if shape[0] == "per_unit":
+        return of * tab("f"), of * tab("f")
+    if shape[0] == "stepped":
+        start = tab("from")
+        if of < start - 1:
+            raise Refuse(f"stepped: the formula starts at day {show(start)}, the count is under it")
+        x = tab("base") + max(Fraction(0), of - start + 1) * tab("per")
+        if "cap" in shape[1]:
+            x = min(x, tab("cap"))
+        return x, x
     if shape[0] == "linear":
         over = tab("over")
         if of < over:
@@ -303,7 +328,7 @@ def _computed(rows: list, pool: list, query: dict, unit: str, facts: dict, pad, 
 # ---- one lookup of a query --------------------------------------------------------------------------------------
 def _signature(v: dict, unit: str, units: tuple) -> str:
     if unit == "action":
-        return json.dumps([v.get("value") if v["type"] in ("action", "shares", "period") else v.get("action"),
+        return json.dumps([v.get("value") if v["type"] in WORDS else v.get("action"),
                            period_words(v)], ensure_ascii=False)
     if v["type"] in COMPUTED or v["type"] not in PLAIN:
         kept = {k: x for k, x in v.items() if k != "value"} if v["type"] in ("product", "linear") else v
@@ -311,11 +336,39 @@ def _signature(v: dict, unit: str, units: tuple) -> str:
     return str([cell_value(v, u) for u in units])
 
 
+RE_BRACKET_WORDS = re.compile(r"\d[^/]{0,20}?(?:이상|초과|이하|미만)")
+# one "sanction" that is two, typed together: "경고 영업정지 10일", "등록취소 또는 사업정지"
+RE_GLUED = re.compile(r"(?:경고|주의|시정명령|개선명령|시정권고).|(?:취소|폐쇄).*정지")
+
+
+def _unread_brackets(record: dict, query: dict) -> str:
+    """Why `num` picked nothing: the annex has bracket labels that were kept as words. "" if that is not so."""
+    if not query.get("num"):
+        return ""
+    for tb in record.get("tables", []):
+        for keys, _, _ in table_rows(tb):
+            for k in keys:
+                if k[0] == "is" and k[1] != "col" and RE_BRACKET_WORDS.search(str(k[2])):
+                    return (f"; the bracket labels (such as \"{' '.join(str(k[2]).split())[:40]}\") were not read as "
+                            "ranges, so num cannot pick one")
+    return ""
+
+
 def period_words(v: dict) -> str:
     """The period of a suspension cell as words ("3개월", "1개월 15일"); "" for another cell."""
     if v.get("type") != "suspension":
         return ""
     return " ".join(f"{p.get('value')}{p.get('unit')}" for p in v.get("period") or [])
+
+
+def _per_bracket(pool: list, labels: list) -> str:
+    """The quantity of a rate per unit that is also the quantity its rows are bracketed by ("1GB당 10원" in the row
+    "100GB 이상 ～ 1TB 미만"): the cell does not say whether it is charged on the whole or on the part above the floor."""
+    for _, v, _ in pool:
+        unit = re.sub(r"^.*\d\s*", "", str(v.get("per") or "")).strip()
+        if unit and any(re.search(rf"\d\s*{re.escape(unit)}\s*(?:이상|초과|이하|미만)", str(x)) for x in sum(labels, [])):
+            return unit
+    return ""
 
 
 def _summed(query: dict) -> dict:
@@ -347,7 +400,7 @@ def resolve(record: dict, query: dict) -> dict:
             return {**got, "value": {"mo": got["value"], "day": (Fraction(0), Fraction(0))}}
     hit = find(record, query)
     if not hit:
-        raise Refuse("no row fits")
+        raise Refuse("no row fits" + _unread_brackets(record, query))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
     ti = next(iter(hit))
@@ -355,12 +408,18 @@ def resolve(record: dict, query: dict) -> dict:
     signatures = {_signature(r[1], unit, units) for r in every}
     same = len(signatures) == 1
     if not same:
-        raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else ""))
+        raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else "")
+                     + _unread_brackets(record, query))
     pool = match
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
             raise Refuse(f"at_cost: actual cost, capped at {v.get('cap')}; the amount is not in the annex")
-        if v["type"] not in PLAIN + COMPUTED:
+        if v["type"] in TWO and unit != "action":
+            chosen = "neither is chosen" if v["type"] == "alternatives" else "both apply"
+            raise Refuse(f"the cell names two sanctions (\"{v.get('value')}\") and {chosen}: ask it as \"action\"")
+        if v["type"] == "suspension" and RE_GLUED.search(str(v.get("action"))):
+            raise Refuse(f"the cell is typed as one sanction \"{v.get('action')}\" and is two: it is not read yet")
+        if v["type"] not in PLAIN + COMPUTED + tuple(TWO):
             raise Refuse(f"unknown value type {v['type']}")
     calc = False
     if unit not in ("action", "susp") and any(r[1]["type"] in COMPUTED for r in pool):
@@ -397,7 +456,9 @@ def resolve(record: dict, query: dict) -> dict:
     out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every], "period": "",
            "labels": [[k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
                       for r in (x for _, m in hit.values() for x in m)],
-           "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"})}
+           "actions": sorted({r[1].get("action") or "" for r in pool if r[1]["type"] == "suspension"}),
+           "kinds": sorted({r[1]["type"] for r in pool})}
+    out["per_bracket"] = _per_bracket(pool, out["labels"])
     ref = f"{record['id']}#{ti}"
 
     if unit in ("action", "날짜"):
@@ -435,7 +496,7 @@ def _word(rows, match, query, unit, facts, pad, ref) -> tuple[str, str]:
         if unit == "날짜":
             word = _date_range(v, int(number(query["year"]))) if v["type"] == "period" else None
         else:
-            word = (v.get("value") if v["type"] in ("action", "shares", "period")
+            word = (v.get("value") if v["type"] in WORDS
                     else v.get("action") if v["type"] == "suspension" else None)
         if word is None or not (keys and first and keys[0][2] == first[0][2]):
             continue
@@ -484,15 +545,26 @@ def evaluate(e, vals: dict, rule=None):
         if isinstance(got, str):
             raise Refuse("a number was expected, the cell is words")
         return got
+    if op == "unstated":                                # an amount the case does not state: from 0, no upper end
+        return Fraction(0), None
+
+    def closed(x):
+        got = num(x)
+        if got[1] is None:
+            raise Refuse("an amount that is not stated can only be added to another")
+        return got
     if op == "choose":
-        return num(args[0])[0], num(args[1])[1]
+        return closed(args[0])[0], closed(args[1])[1]
     if op == "round_down":
-        u = number(args[0])
-        lo, hi = num(args[1])
+        u = closed(args[0])[0]
+        if u <= 0:
+            raise Refuse("round_down needs a positive step")
+        lo, hi = closed(args[1])
         return (lo // u) * u, (hi // u) * u
-    (al, ah), (bl, bh) = num(args[0]), num(args[1])
     if op == "add":
-        return al + bl, ah + bh
+        (al, ah), (bl, bh) = num(args[0]), num(args[1])
+        return al + bl, None if ah is None or bh is None else ah + bh
+    (al, ah), (bl, bh) = closed(args[0]), closed(args[1])
     if op == "sub":
         return al - bh, ah - bl
     if op == "min":
@@ -515,7 +587,7 @@ def _condition(c, vals: dict, rule) -> bool:
             raise Refuse("words were expected, the cell is a number")
         return sq(got) == sq(b)
     x, y = evaluate(a, vals, rule), evaluate(b, vals, rule)
-    if op not in ("lt", "le") or isinstance(x, str) or isinstance(y, str):
+    if op not in ("lt", "le") or isinstance(x, str) or isinstance(y, str) or None in (x[1], y[1]):
         raise Refuse("values cannot be compared")
     if (x[1] < y[0]) if op == "lt" else (x[1] <= y[0]):
         return True
