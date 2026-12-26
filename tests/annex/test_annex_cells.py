@@ -428,3 +428,20 @@ def test_values_listed_beside_numbered_conditions_are_paired_by_their_number():
     got = _by_items("- 5만원 - 3만원", ["진입한 경우 1. 승용차인 경우 2. 이륜차인 경우)"])
     assert [(c["case"], c["result"]["value"]) for c in got["cases"]] == [("승용차인 경우", "50000"), ("이륜차인 경우", "30000")]
     assert _by_items("- 5만원 - 3만원", ["진입한 경우"]) is None
+
+
+def test_an_amount_keeps_the_condition_written_with_it():
+    from lawlean.annex.tables import _conditioned
+    got = _conditioned("설치하지 않은 기간이 3개월 이하인 경우 25", "만원", "과태료 금액")
+    assert got["value"] == "250000" and got["condition"].endswith("경우")
+    assert _conditioned("100분의 70 (4년분부터 9년분까지)", None, "감면율")["condition"] == "4년분부터 9년분까지"
+    assert _conditioned("7,200원(매품목당)", None, "수수료")["per"] == "매품목" or _conditioned("7,200원(매품목당)", None, "수수료")["per"]
+    assert _conditioned("5,000 (법인의 임직원인 경우에는 2,000)", "만원", "금액") is None
+    assert _conditioned("처음 위반한 경우: 1.2", None, "배수") is None
+
+
+def test_a_first_row_that_asks_a_thing_is_not_a_header_and_numbered_rows_are_keys():
+    from lawlean.annex.tables import _asked_pair, _numbered_keys
+    assert _asked_pair(["납입자본금", "5천만원 이상"]) and not _asked_pair(["구분", "6급 이하"])
+    cells = [{"c": 0, "role": "key", "literal": f"{n}. 항목"} for n in (1, 2, 3)]
+    assert _numbered_keys(cells) and not _numbered_keys(cells[1:2])

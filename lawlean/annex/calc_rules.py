@@ -60,7 +60,7 @@ from fractions import Fraction
 
 from . import ceilings as statute
 from . import calc_bands, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
-from .calc import TWO, UNNUMBERED, ByCase, Refuse, action_guard, evaluate, find, number, resolve, show, show_span, sq
+from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -450,6 +450,36 @@ class Rules:
         yes, no = ([w for w in self.facts.get(k, []) if names(w)] for k in ("holds", "not_holds"))
         self.consumed.update(yes + no)
         return None if bool(yes) == bool(no) else bool(yes)
+
+    def cell_conditions(self, conditions: list, q: dict) -> None:
+        """A value its cell states only under a condition ("(4년분부터 9년분까지)") is never given bare: the query
+        says whether the condition holds, or gives the number it is a bracket of, or the answer is conditional on it."""
+        for said in conditions:
+            key = key_of(said)
+            got = self._row_fact(key)
+            if got is None and (rng := values.sentence_range(said)) and rng["unit"] in (nums := _summed(q).get("num") or {}):
+                got = inside(rng, number(nums[rng["unit"]]))
+            if got is False:
+                raise Refuse(f"the cell states its value only for \"{said}\", and that is not the case")
+            if got is None and not any(x["holds"] and (key_of(x["condition"]) in key or key in key_of(x["condition"]))
+                                       for x in self.row_open):
+                self.row_open.append({"id": id_of(key), "condition": said,
+                                      "source": f"the cell states its value for \"{said}\"", "holds": True})
+
+    def one_of_each(self, name: str, got: dict, q: dict, compute) -> None:
+        """An amount per unit, where the case states how many of the unit there are and nothing multiplies by it, is
+        not the total: refused."""
+        same = {"kg": "㎏", "제곱미터": "㎡"}
+        nums = {same.get(k, k): x for k, x in (_summed(q).get("num") or {}).items()}
+        for v in got["matched"]:
+            per = str(v.get("per") or "") if v.get("type") == "money" else ""
+            words = re.sub(r"^.*\d\s*", "", per).rstrip("당").split()
+            if not words or (word := same.get(words[-1], words[-1])) not in nums:
+                continue
+            lead = re.match(r"\s*(\d+)", per)
+            if number(nums[word]) != number(lead[1] if lead else 1) and not _multiplied(compute, name):
+                raise Refuse(f"the amount is per {per} and the case states {nums[word]} of them: the total is asked "
+                             "with a computation that multiplies the two")
 
     def among(self, words: str) -> bool | None:
         """Is every looked-up row among the items `words` names (True), none of them (False), or unclear (None)?"""
@@ -1119,6 +1149,10 @@ def _own_case(rules: Rules, lookups: list, money: bool) -> None:
         if not when or not asked & set(segment.get("rules") or []):
             return False
         cases = [about(w["text"]) for w in when]
+        # a sentence for a cancellation or closure alone, over rows that state a period of suspension
+        if all(c == {"end"} for c in cases) and not rules.facts.get("aggravate") and rules.actions \
+                and all(len(a) == 1 and re.search(r"(?:정지|제한|중단|중지)$", a[0]) for a in rules.actions):
+            return True
         if not all(cases) or not looked or not all(looked):
             known = None
         else:
@@ -1235,7 +1269,8 @@ def _other_row(record: dict, got: dict, note: str, out: dict) -> dict | None:
     beside = [c for c in cells if len(c["row_key"]) > level and tuple(c["row_key"][:level]) == mine[:level]
               and c["row_key"][level] != mine[level]]
     rest = [c for c in beside if bare(c["row_key"][level]).startswith("그밖")]
-    if not rest or len({c["row_key"][level] for c in rest}) != 1 or any(len(c["row_key"]) != level + 1 for c in rest):
+    if not rest or any((c.get("value") or {}).get("condition") for c in rest) \
+            or len({c["row_key"][level] for c in rest}) != 1 or any(len(c["row_key"]) != level + 1 for c in rest):
         return None
     label = rest[0]["row_key"][level]
     noun = re.sub(r"^그밖의?", "", bare(label))
@@ -3197,6 +3232,24 @@ def _one_period(record: dict, q: dict, rules: Rules) -> tuple | None:
     return [m.get("value") for m in v["measures"] if m is not periods[0]], periods[0]
 
 
+# an annex that states what has to be had: its "… 이상" cells are minimums
+RE_REQUIREMENT = re.compile(r"요건|(?:등록|허가|지정|면허|인가|시설|인력) ?기준")
+
+
+def _shortfall(compute) -> bool:
+    """"a" less an amount of the case: what is still missing of a requirement."""
+    return isinstance(compute, list) and len(compute) == 3 and compute[0] in ("-", "sub") and compute[1] == "a" \
+        and isinstance(compute[2], dict) and "given" in compute[2]
+
+
+def _multiplied(compute, name: str) -> bool:
+    def uses(e) -> bool:
+        return e == name or isinstance(e, list) and any(map(uses, e[1:]))
+    if not isinstance(compute, list) or not compute:
+        return False
+    return compute[0] in ("*", "×", "mul") and uses(compute) or any(_multiplied(x, name) for x in compute[1:])
+
+
 def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     facts = query.get("facts", {})
     if facts.get("unsupported"):
@@ -3256,6 +3309,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         beside = two
         lookups = [{**lookups[0], "unit": "susp", "_measure": True}]
     lookups = list(lookups)
+    if len(lookups) == 1 and lookups[0].get("unit") == "원" and _shortfall(query.get("compute")) \
+            and RE_REQUIREMENT.search(str(record.get("title") or "")):
+        lookups[0] = {**lookups[0], "_minimum": True}
     if (said := facts.get("grade_shift")) is not None:
         if len(lookups) != 1 or combining or facts.get("reduce") or facts.get("aggravate"):
             raise Refuse("facts.grade_shift moves the row of one lookup: nothing is combined or adjusted beside it")
@@ -3306,6 +3362,9 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             out["disposition"] = got["matched"][0]["action"]
         looked.append((name, got))
         rules.row_exceptions(got.get("notes") or [])
+        rules.cell_conditions(got.get("conditions") or [], q)
+        if not combining:
+            rules.one_of_each(name, got, q, query.get("compute", "a"))
         adjusted = any(facts.get(k) for k in ("reduce", "aggravate", "combine"))
         if "compute" in query and (open_ := [x for x in got.get("rule_cells") or [] if rules.said(x) is None]):
             raise Refuse("the table states a sentence in a cell of its own, over the looked-up row, that may limit or "

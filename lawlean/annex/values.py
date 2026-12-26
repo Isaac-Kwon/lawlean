@@ -241,7 +241,7 @@ def sentence_range(text: str) -> dict | None:
 
 # units of measure read only where they cannot move the line between the keys and the values of a table: in the labels
 # that bracket rows and columns, and in cells already known to hold what a row gives
-MEASURES = ("인", "차로", "학급", "병상", "필지", "호봉", "Hz", "kHz", "MHz", "GHz", "㎐", "㎑", "㎒", "㎓", "MW", "GW",
+MEASURES = ("W", "kW", "㎾", "인", "차로", "학급", "병상", "필지", "호봉", "Hz", "kHz", "MHz", "GHz", "㎐", "㎑", "㎒", "㎓", "MW", "GW",
             "kWh", "MWh", "㎾h", "kVA", "MVA", "㎸", "t/h", "톤/일", "㎥/일", "㎥/h", "m/s", "㎞/h", "g/km", "g/㎞", "g/kWh",
             "g/㎾h", "g/㎾H", "g/테스트", "㎉/㎏", "㎫", "MPa", "kPa", "㎘", "㎤", "㏄", "cc", "㎜", "㎝", "㎠", "㎍", "lx", "룩스",
             "데시벨", "베크렐", "테라베크렐", "미터", "밀리미터", "센티미터", "킬로미터", "제곱미터", "세제곱미터",

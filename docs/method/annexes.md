@@ -182,6 +182,16 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
   that look like two cells run together stay untyped. A price per area written out ("제곱미터당 4,000", and the
   ditto under it) is money with `per`. Amounts listed beside numbered conditions ("1. 승용차 2. 이륜차") are a
   `by_case` value. In a numbered list with a column of names (품명, 명칭), the name is added to the row key.
+- **An amount with its condition.** "… 3개월 이하인 경우 25" (one condition, then the amount) and "100분의 70
+  (4년분부터 9년분까지)" (an amount, then what limits it) are typed with `condition`, and the words are added to
+  `columns`; "(매품목당)" becomes `per`. A second amount in the words ("… 경우에는 2,000") leaves the cell untyped.
+  Where the cells of a row state the steps of one quantity, each step starts where the one before ends and the words
+  also stand as a header cell with that range.
+- **Brackets as a header row.** A row of brackets under one title over all value columns, with only figures below,
+  names the columns.
+- **No header.** A row "납입자본금 | 5천만원 이상" followed by another such row or by a sentence is data.
+- **Keys by numbering.** A text table whose first column numbers its rows (1. 2. 3. …) with a name each does not
+  carry the doubt `keys_unproven`.
 - A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
   "(원/…)" left in a label and a number without a unit are visible on the cell itself; `annex_calc` names them in
   `doubts`.
@@ -1033,6 +1043,17 @@ words of the query.
 annex states that limit ("각 처분기준을 합산한 기간을 초과할 수 없다", or a `cap` record `sum_of_parts`). Where it does
 not, the range its words give is the answer, and a doubt names the sum it exceeds. A ceiling of the annex or a maximum
 of the Act applies as before.
+
+**A value under a condition.** A cell that states beside its value when it holds (`value.condition`) is never given
+bare: `facts.holds` / `not_holds` settles it, or a number of the query where the condition is a bracket of that number;
+otherwise the answer is conditional and quotes it. A price per unit (`value.per`) is for one, and a doubt says so; where
+the query states how many there are and nothing multiplies by it, the query is refused.
+
+**A minimum.** A money cell "… 이상" is read as its bound only where the annex states requirements (요건, 등록 기준,
+…) and the computation is the amount less what the case has; never for "초과" or a bracket.
+
+**A row that runs on.** A cell of words is not given as it stands where rows without a key of their own follow it (a
+table broken over pages).
 
 **A row moved one grade.** `facts.grade_shift`: `{"sentence": "<the whole sentence of the annex>", "other": "9급"}`
 with a `row` that names the grade the case falls under. The sentence is checked: it is one of the annex, it orders a move
