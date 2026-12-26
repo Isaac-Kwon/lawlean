@@ -855,6 +855,8 @@ def type_annex(blocks: list[dict]) -> dict:
             run = []
 
         for i, spanning in _rows(block):
+            if spanning and origin[i][1] is not None:  # a part of a split row is a row, never a title
+                spanning = None
             if spanning is None:
                 if run and _header_again(block, run, header, i):
                     flush()

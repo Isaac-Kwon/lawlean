@@ -501,3 +501,14 @@ def test_digit_strings_that_write_codes_are_not_quantities():
     assert numbers(["내용연수", "상각률"], ["2", "500"], ["42", "024"]) == ["2", "42"]
     assert numbers(["품목", "수량"], ["갑", "1,000"], ["을", "05"]) == ["1,000"]
     assert numbers(["품목", "수량"], ["갑", "0.5"], ["을", "0"]) == ["0.5", "0"]
+
+
+def test_a_part_of_a_split_row_that_holds_only_its_bracket_stays_a_row():
+    keys = ["1,000", "900", "800"]
+    block = grid([(0, 0, 1, 1, "정체량"), (0, 1, 1, 1, "가"), (0, 2, 1, 1, "나"), (1, 0, 1, 1, " ".join(keys)),
+                  (1, 1, 1, 1, "130 120"), (1, 2, 1, 1, "95 90")],
+                 {"1,0": keys, "1,1": ["130", "120"], "1,2": ["95", "90"]})
+    block["places"] = {"1,1": ["", "130", "120"], "1,2": ["", "95", "90"]}
+    typed = tables.type_annex([block])
+    assert [c["literal"] for t in typed["tables"] for c in t["cells"] if c["role"] == "key"] == keys
+    assert all(t["section"] is None for t in typed["tables"]) and not typed["general_rules"] + typed["notes"]
