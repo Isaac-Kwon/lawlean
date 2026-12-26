@@ -481,6 +481,14 @@ alone (that list is in `rules_lost`). There only attached grounds, figures and a
 items ("제2호의 개별기준") is recorded; the calculator applies the rule only to the rows under them (*Scopes that name
 items*).
 
+**Spellings and exceptions.** "Several violations" is also read when written with a count ("2개 이상") or as
+"동시에 둘 이상의 위반행위가 있는 경우". A sentence that only says which sanction is named in place of a named one
+("견책을 감경하는 경우에는 경고로 감경하고 …") is a `replacement` that may be given, with its ceiling on a raised suspension
+as a `cap`. A listed ground that ends in a proviso saying which record of the person does not count ("… 경력은
+제외한다") is a ground; its quoted text keeps the proviso. A proviso that excepts persons, items or cases is a rule of
+its own and leaves the rule `partial`. A waiver the authority may give ("면제하거나 … 할 수 있다") is never recorded as a
+`must` exclusion.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -986,6 +994,10 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
+- a row the words fit is marked `row_key_above`: the refusal names the key above and quotes the row;
+- a row the words fit is marked `row_runs_on`: the row found by its key may be only the first part of its item, and the
+  refusal lists the rows that follow. A query has no word for a row beyond its key (a row word starts a label of the
+  key), so no exception is made for a query that fits the first part;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
 - a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
