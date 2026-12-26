@@ -1064,6 +1064,21 @@ annex states that limit ("각 처분기준을 합산한 기간을 초과할 수 
 not, the range its words give is the answer, and a doubt names the sum it exceeds. A ceiling of the annex or a maximum
 of the Act applies as before.
 
+**Several results over the same facts.** `"also": [query, …]` (up to 8): each is a query of its own (lookup, `unit`,
+`compute`) over the same `annex` and, unless it states its own, the same `facts`. Each is answered or refused on its
+own and listed under `also` in the answer; `status`, `value` and `unit` at the top are those of the first.
+
+```json
+{"id": "x", "annex": "L006972.T24", "row": ["301개 이상"], "column": ["추출"], "unit": "개",
+ "also": [{"row": ["301개 이상"], "column": ["채점"], "unit": "개"}]}
+```
+
+**A count in a bare number.** A cell that is a bare number answers in 개, 명 and the like where its column heading
+("추출 개수", "(마리)") or the title ("단위: 개") names the unit; otherwise ask it as `num`.
+
+**Listed grounds.** The items under a sentence that announces the grounds of a reduction or aggravation ("다음 각 목의
+사유를 고려하여 … 가볍게 할 수 있다") count as that rule's grounds for a `facts.holds` word.
+
 **A value under a condition.** A cell that states beside its value when it holds (`value.condition`) is never given
 bare: `facts.holds` / `not_holds` settles it, or a number of the query where the condition is a bracket of that number;
 otherwise the answer is conditional and quotes it. A price per unit (`value.per`) is for one, and a doubt says so; where
