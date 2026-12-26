@@ -34,7 +34,7 @@ def test_lighter_sanction_for_a_named_one():
     status, records = read("이 경우 견책을 감경하는 경우에는 경고로 감경하고, 그 처분이 업무정지인 경우에는 "
                            "가중한 업무정지기간은 6개월을 초과할 수 없다.")
     assert status == "full"
-    assert [(r["kind"], r["modality"]) for r in records] == [("replacement", "may"), ("cap", "may_not")]
+    assert [(r["kind"], r["modality"]) for r in records] == [("replacement", "may"), ("cap", "must")]
     assert (records[0]["params"]["from"], records[0]["params"]["to"]) == ("견책", "경고")
     assert records[1]["conditions"][0]["text"] == "그 처분이 업무정지인 경우"
 

@@ -504,6 +504,19 @@ as a `cap`. A listed ground that ends in a proviso saying which record of the pe
 its own and leaves the rule `partial`. A waiver the authority may give ("면제하거나 … 할 수 있다") is never recorded as a
 `must` exclusion.
 
+**A model reading against its sentence.** A model record is refused, and its sentence stays `partial` or unread, when:
+`may` or `must` is not what the clause says (for reductions, aggravations, replacements, waivers and the rules for
+several violations); a fraction or amount is followed by "이상", "초과" or "미만"; a `repeat_window` states another
+period than its words, or the sentence counts no earlier violations; a reference is part of another word or is set aside
+by "…에도 불구하고". The standard 차수 sentence ("…의 다음 차수로 한다") keeps no conditions: its cases are what
+`next` and `window_item` mean. A "limit" that only repeats the share ("2분의 1 범위에서") is no separate ceiling, and
+"각 처분기준을 합산한 기간을 넘지 않는 범위에서" is a `cap` record of the sum.
+A share said as a ceiling ("그 합은 100분의 75의 범위를 초과할 수 없다") is no share to reduce or raise by. A period that says
+which years or how long ("4년분", "1년간 적용"), or that a period is set to ("180일로 한다"), is no amount of change.
+An exclusion needs excluding words outside brackets: "…에만 …한다" says when a rule applies. What a bracket leaves out
+of an offence count is an exception (`unless`) of the `repeat_window` record. A pattern `reference` record names the
+source (`ref`) and the term (`scope`), not its whole sentence.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -1006,6 +1019,16 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - A sentence that names a share ("2분의 1", "100분의 50") which no rule read from it holds refuses an answer that
   applies another rule of that sentence, whatever its wording.
 
+**Items named or chosen by the looked-up row.** An exception that names an item of the annex ("제2호파목의 위반행위는
+제외한다") is decided by the item of the looked-up row, as an item-limited rule is; where that item is not known it
+stays open. Under a lead sentence that says "다음의 구분에 따라", an item for one kind of sanction ("영업정지처분의
+경우", "등록취소의 경우") is chosen by the word of the row's sanction: applied where every cell states one of the
+kinds, left out where every cell states a sanction of another family, open otherwise. Such a lead on a mild or special
+ground, itself not read, is read by its items only where `facts.reduce` is true, every item under it is read in full
+and the lead names no items of the table. An item under a lead about several violations applies only where they are
+combined, and under "각각의 처분기준이 다른 경우" only where the standards differ. A value read from an amount printed
+once for numbered rows (`joined_by: printed_once`) says so in a doubt.
+
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
@@ -1013,6 +1036,10 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - a row the words fit is marked `row_runs_on`: the row found by its key may be only the first part of its item, and the
   refusal lists the rows that follow. A query has no word for a row beyond its key (a row word starts a label of the
   key), so no exception is made for a query that fits the first part;
+- the cell asked for is `not_printed`: the refusal quotes the row. The blank cells of a row do not compete with an amount
+  the same row prints for the words asked (one amount that covers every column);
+- a row the words fit is marked `parent_label` and another row has its key: the refusal names the label above. Where no
+  other row of the annex has every label of its key, the value is given with a doubt that says so;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
 - a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
