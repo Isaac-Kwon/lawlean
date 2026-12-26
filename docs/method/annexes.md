@@ -9,7 +9,7 @@ pinned annex readable and its tables usable in calculations. They are rule-based
 | `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
 | `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
 | `annex_rules` | `scripts/annex_rules.py` | `annex_rules.jsonl`: rules read from 일반기준 and 비고, and the sentences not read |
-| `annex_ceilings` | `scripts/annex_ceilings.py` | `annex_ceilings.jsonl`: the statutory maximum behind each article reference of the general rules, with its sentence, or why not |
+| `annex_ceilings` | `scripts/annex_ceilings.py` | `annex_ceilings.jsonl`: the statutory maximum behind each article reference of the general rules, and the longest suspension the Act allows behind each sanction annex, with its sentence, or why not |
 | `annex_calc` | `scripts/annex_calc.py` | `calc_answers.jsonl`: each query answered with a value, a range or a refusal with its reason |
 | `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
 
@@ -77,6 +77,18 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   left untyped; the cell and its part carry `doubt` (`formula_fragment`, `equation_object`). A formula drawn without
   any operator is not recognised.
 
+- **Titles of nested tables.** A table nested in a cell carries `lead`, the lines of that cell since the table before
+  it. Where every table of the group has a numbered title as its last lead line, the chain of those titles ("2. … 라. …
+  2) …") is the `section`, and a titled table does not inherit a header.
+- **Merged cells off the grid.** Where the merged cells of a run of rows do not fit the header, each row's cells are
+  matched to the header names in order (the same cuts in every row, one cell per name). The header of an earlier part of
+  the block may be used for violation counts. The part carries `realigned_by_order`; `c` and `cs` stay source positions.
+- **One amount for every count.** Items graded by a measure (a period, a size) that print money only in the first
+  violation column, all siblings alike and other rows filling several counts, get `columns_covered` for all the counts
+  and `one_amount_for_all_counts`. This is a reading of the layout, not of a sentence.
+- **Labels of several levels** in one cell that only descend ("6. …" over "가. …") stay one label; the other items of
+  an earlier split cell are cut out of a parent label.
+
 A part with `header_inherited` has no header rows of its own: read `header`, not `header_rows`. A header is inherited
 only when the part is as wide, no cell lies across the border of two column names, no name gets more cells in a row than
 before, and the columns still hold the same kind of thing. Otherwise `columns` is empty and the part carries
@@ -133,6 +145,17 @@ whole text is one value: other formulas and prose, alternatives that are not two
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
 
+A suspension may stop something other than business (`정지`, `중단`, `중지`, `금지`, `배제`, `제한`, `감봉`, `정직`:
+"사용중지 1개월", "재정지원 제한 1년"). The same sanction written two or three times in one cell is two or three items run
+together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
+("자동차 1대").
+
+**Rate beside an amount bracket.** A `rate`, a `product`, or money per unit of the bracketed quantity, in a row
+bracketed by money or quantity, has `band`: `{"basis": "excess"|"whole"|"unknown", "words": …}`. `excess` means the
+text says the rate applies to the part within or above the band (초과하는 금액, 초과분, 누진, 구간별), `whole` that it
+applies to all of it, and `words` quotes the sentence. `unknown` means the annex has no such words (or two that
+disagree); it is not evidence for `whole`, and it does not say what the rate is multiplied with.
+
 ## General rules
 
 `lawlean/annex/rules.py` reads the prose of 일반기준 and 비고 by fixed patterns. Text is cut into list items (by the
@@ -142,8 +165,9 @@ under a `full` sentence that announces it, kept as quoted text and not interpret
 every segment is read.
 
 A record has `kind` (reduction, aggravation, repeat_window, repeat_count_basis, heaviest, sum_of_several, cap, floor,
-per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference), `params` (strings;
-fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
+per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference,
+added_sanction, per_repetition), `params` (strings;
+fractions as "1/2"), `scope`, `modality` (`must`: "가중한다"; `may`: "할 수 있다"; every record has it), `conditions` (quoted), `limit`, `applies_to` (the record an
 exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
 
 A record whose `unparsed` is not empty is partial, although its own sentence was read: an exception after it
@@ -170,6 +194,18 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
   with two ceilings ("합산한 기간 또는 6개월을 넘을 수 없다") gives two `cap` records.
 - A second window for some violations ("최근 1년간(… 위반은 3년간으로 한다)") gives two `repeat_window` records, the
   first with that case in `unless` and the second with it in `conditions`.
+- A window may be counted in `days` or `months` instead of `years`; one for certain items has `items.only`, and
+  `other_items` marks the "그 밖의 경우" window.
+- `added_sanction` ("경고를 함께 부과할 수 있다"): `sanction`, and `included` (what has to be among the standards). Where
+  the same sentence speaks of "둘 이상의 기준이 동일한 업무정지", the kind is `params.among` and not a scope over all the
+  violations.
+- `per_repetition` ("그 위반 횟수마다 처분기준의 2분의 1씩 더하여"): `fraction`, `base` (처분기준), `mode` (`add` or
+  `up_to`), `cap` and `cap_unit` where the sentence or the one after it gives a total.
+- A raise or reduction by one amount per ground that holds has `mode: per_ground`, `value` and `money`. A second
+  fraction for some listed grounds ("2분의 1[1) 및 2)의 경우에는 4분의 3]") gives two records with `ground_marks`.
+- A note that puts a heavier sanction in place of another has `replacement` with `direction: heavier`. "…처분에 갈음하여"
+  without a number is read as a reduction only under a parent item that says 감경할 수 있다.
+- Items left out of a rule by a following proviso ("제N호… 해당하는 경우는 제외한다") stand in its `unless`.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
@@ -215,6 +251,11 @@ in won, `cutDown`) where it maps directly. The table rules cannot state: choosin
 count is a fact the caller supplies), per-unit additions and formulas (expressions), a floor, an exception to another
 rule (a rule's `unless_`), a ceiling given only by reference to an article, replacement of one sanction by another, and
 a limit to certain items.
+
+**Text outside the tables.** A sentence outside 일반기준 and 비고 that names a rule or a limit is a `general_rules`
+entry with `unheaded: true` and `after_table` (index of the table part before it). All other text of an annex that is in
+neither a table nor the rules or notes is kept in `other_text`. The run summary counts both
+(`clauses_without_heading`, `texts_unassigned`).
 
 `python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
@@ -263,6 +304,17 @@ Annexes of decrees name the ceiling of a raised penalty only by article ("법 �
 - **Dates.** A version at the pin that takes effect after the pin date (2026-12-09), of the Act or of the decree, is
   listed in `doubts`; the answer that uses such a value is a review candidate.
 
+**Suspensions of sanction annexes.** An annex table may allow "2개월 이상" or add half to a standard although the Act
+behind it allows a suspension of at most 3 or 6 months. For every annex with a suspension cell, rows of kind
+`처분기간` give that maximum per legal-basis cell (근거 법조문; `ref` is the cell without blanks). Only provisions of an
+Act count, only a sentence that grants a suspension ("6개월 이내의 기간을 정하여 … 정지를 명할 수 있다"), and every
+cited provision has to state the same one; an item is read with its paragraph. Months written "6월" are read as months. A provision that only takes over others
+("…에 관하여는 제40조의3제4항 및 제5항을 준용한다") has the maximum of those, unless it rewords them ("…로 본다"). An annex without a basis column uses the
+one article of the Act its title names ("법 제N조 관련", `ref` `*`). Nothing is taken from a citation in a row label.
+`annex_over` lists cells and replacement sentences of the annex that go above the maximum of their provision: review
+candidates, not errors. The summary counts the sanction annexes (`sanction.*`). Cells that are not typed are not
+compared.
+
 One row per annex, reference and kind of penalty: `status` (`resolved`, `formula`, `per_provision`, `refused` with
 `reason_code`), `value`, `unit`, `uid`, `sentence`, `candidates`, `act`, `doubts` and `basis` (the legal-basis cells of
 the annex, resolved). Each value is a reading to check against its sentence.
@@ -288,6 +340,77 @@ the whole phrase, the id the answer prints, or words that fit one condition only
 be answered is refused. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
 (or 64 computed) refuse. When all outcomes agree the value is given and the conditions are listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
 without conditions takes those of the other records of its sentence.
+
+**The Act over a suspension.** A period (`개월`, `일`) is held to the maximum of the `처분기간` rows of the
+looked-up rows: both ends are cut to it, an open "X.." gets it as its upper end, `ceilings` shows the sentence with
+`source` `act`, and a doubt says when the annex itself went above.
+
+**A maximum that was not read is said.** Where no maximum can be applied (no `annex_ceilings` run, no legal basis named
+for the annex, the basis of the row not found, a provision not read, or several maxima that the value could exceed),
+`open_grounds` holds an entry with the annex id and the reason, and the answer is a review candidate; `facts.ceiling`
+settles it. An amount of money under a maximum that the annex names by article and that was not read has the same entry.
+A provision that was read, lets the suspension be imposed and states no limit (`reason_code` `no_limit`) leaves nothing
+unchecked and gets no entry. A period stated as words (`unit` `action`) is not cut; if it is above, that is an open
+ground.
+
+**Mandatory and discretionary aggravation.** A sentence that raises by its own force (a record of `modality` `must`,
+"가중한다", "더하여 처분한다", whose sentence gives no power to raise) does
+not leave the bare standard as an outcome: the value is `">3..4"` (above 3, up to 4) with `open_below`. A power
+("가중할 수 있다") keeps it: `"3..4"`. If a ceiling leaves nothing above the standard, the ceiling is the value and a
+doubt says so.
+
+**Additions per repetition.** `facts.repetitions` (the number of times the violation was repeated while a disposition
+was under way) is applied only through a rule record of kind `per_repetition`, read by `annex_rules`:
+
+| `params` field | Value |
+|---|---|
+| `fraction` | the part of the standard added for each repetition, as "1/2" |
+| `base` | what the fraction is of; only the disposition standard (처분기준) is computed |
+| `cap`, `cap_unit` | the longest total ("6", "개월"), or empty |
+| `condition` | the words of the case ("절차가 진행되는 기간 중에 반복하여 …"); stating `repetitions` asserts them |
+| `source` | the sentence (the record's `source`) |
+
+The record's `conditions` hold the words of the case; `mode` is `add` (the fraction is added for each repetition) or
+`up_to` (it may be added). With `add` the value is standard x (1 + fraction x n); with `up_to` it is the range from the
+standard up to that. It is cut to `cap`, to the annex's own ceilings and to the Act. It refuses without a usable record,
+with another adjustment in the same query, for a sanction the record's condition does not cover, or for a value that is
+not a period.
+
+**Other record kinds.**
+
+- One amount per ground (a reduction or aggravation of `mode` `per_ground`): the number of grounds is `facts.grounds`,
+  and the value is the standard plus or minus that many amounts. A record that states another amount for a short
+  standard period is used for that period. Without `facts.grounds` the query refuses.
+- A heavier sanction put in place of a suspension (`replacement` with `direction` `heavier`): applied only where every
+  condition of the record is stated to hold; otherwise it stays an entry of `open_grounds`. It is never treated as a
+  reduction.
+- A warning imposed beside the rest (`added_sanction`): it is set aside before the standards are combined and named in
+  `added_sanctions` with its `modality`. An addition limited to standards of one kind (`params.among`) applies when at
+  least two combined standards are of that kind and there is no other kind; a mix refuses.
+- A repeat window in days or months is converted to years. A prior within 1/200 of a year of its end refuses, since
+  `years_ago` does not say on which side it is. A window stated for particular items replaces the general one for them.
+
+**Exclusions by citation.** A condition or exception that only names provisions ("법 제19조제4항제1호에 해당하는 경우")
+is decided by the legal basis the looked-up rows cite: true if all of it is among them, false if none is related, open
+otherwise (a coarser citation, no basis column, or a bare article the annex's basis column never speaks of).
+
+**Stated facts are never dropped.** A key of `facts` that is not listed below refuses. A `holds` word, a `ground`, a
+`reduce` / `aggravate` of `true`, `combine_extra` or `repetitions` that no applied, ruled-out or conditional rule reads
+refuses, and the reason quotes the sentence it seems to be about (a `holds` that only makes the case the offence number
+already looked up, "2차 위반한 것으로 본다", is read). A `not_holds`, `arrears`, `disposition` or `as` that nothing reads
+cannot change the value and is listed in `unused_facts`. An offence count has to be the one the query's "N차" word
+looks up (or a header "N차 이상" covers it).
+
+**Rates by bands.** Whether the rate of a bracketed row is taken on the whole amount or on the part in its bracket
+is read from the typed cell (`band.basis` of `annex_tables`; `unknown` means the annex is silent). For bands of an amount
+of money with different rates: `excess` applies each rate to the part of the amount in its band, `whole` the rate of the
+band to the whole amount, and `unknown` refuses with both amounts when they differ (a first band, where they agree, is
+answered). Where the annex is silent and the two cannot be compared (another amount, a bracket of a quantity) the answer
+names that in `open_grounds`. An `excess` rate over other brackets is named, and not computed with.
+
+A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
+
+A column header that is a range of percentages ("4% 이상 5% 미만") is held against `num.ratio` of the query.
 
 A `floor` whose sentence speaks of lowering ("감경 후 … 미만") holds a reduced value only. Any other floor on an amount
 of money ("과징금 하한은 150만원") holds the answer whether or not it was reduced; if it is not read and the answer is
@@ -321,7 +444,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `row` | list of words from the row labels |
 | `column` | list of words from the column headers |
 | `section` | list of words; each must occur in the title of the table (to pick one table of several) |
-| `num` | `{unit of the bracket: number}`, picks a bracket row such as "20억원 이상" (`{"원": 2500000000}`, `{"㎡": 330}`, `{"일": 40}`). Numbers may be strings with commas. A list is summed: give the amounts of the case, not their total |
+| `num` | `{unit of the bracket: number}`, picks a bracket row such as "20억원 이상" (`{"원": 2500000000}`, `{"㎡": 330}`, `{"일": 40}`). Numbers may be strings with commas. A list is summed: give the amounts of the case, not their total. `{"average": [..]}` is their mean |
 | `of` | the amount or count a computed cell is taken of (turnover, quantity, days). A list is summed |
 | `share` | the name of one share, where a cell splits a sum between named parties |
 | `year` | the year, for a cell that states a period of the year (`unit` `날짜`) |
@@ -343,7 +466,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 Any other `unit` refuses.
 
 **Words.** A word matches a label that *starts* with it; blanks are ignored. A word of digits only must be the whole
-label. Several row words may together match one joined label. Every word must match, and the matching cells must agree
+label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
 **Columns for violation counts** are written as the header starts: `"1차"` or `"2차"` matches "1차", "1차 위반";
@@ -363,6 +486,7 @@ A node is a number, a name (`"a"`, `"b"`, ...; `"a.mo"` / `"a.day"` for the two 
 | Operators | Meaning |
 |---|---|
 | `add` `sub` `mul` `div` (also `+ - * / × ÷`), `min`, `max` | arithmetic |
+| `["avg", x, y, ...]` | the mean |
 | `["round_down", step, x]` | cut `x` down to a multiple of `step` |
 | `["choose", x, y]` | anything from `x` to `y` |
 | `["ite", ["lt"\|"le", x, y], a, b]`, `["ite", ["is", "a", "words"], x, y]` | a case distinction |
@@ -389,6 +513,8 @@ give the amount in `num` or as a `given`.
 | `as` | `"day"` or `"month"`: the unit of a suspension in the answer (needs the annex's days of a month) |
 | `ceiling` | the statute's maximum, in the unit of the answer; wins over the looked-up one |
 | `round` | `true`: cut as the rounding rule of the annex says |
+| `repetitions` | times the violation was repeated while a disposition was under way (`per_repetition`) |
+| `grounds` | the number of grounds that hold, where the annex adjusts by one amount for each |
 | `unsupported` | words: the case needs a rule the calculator does not have, so the query is refused |
 
 `offence` is `{"count": 2, "priors": [{"years_ago": 0.5, "ordinal": 1}]}`: `ordinal` is which offence the earlier
@@ -406,7 +532,7 @@ A value of the query that is not known (an amount, a row word) is written
 | Field | Meaning |
 |---|---|
 | `status` | `value`, `range`, `conditional` or `refused` |
-| `value` | a string: a number (`"3000000"`, `"1/2"`), a range (`"2..3"`), an open lower bound (`"3.."`, with `open_above`), months and days (`"3;15"`), a period, or words (a suspension cell asked as `action` keeps its period: "업무정지 3개월") |
+| `value` | a string: a number (`"3000000"`, `"1/2"`), a range (`"2..3"`), a range without its lower end (`">3..4"`, with `open_below`), an open upper end (`"3.."`, with `open_above`), months and days (`"3;15"`), a period, or words (a suspension cell asked as `action` keeps its period: "업무정지 3개월") |
 | `unit` | unit of the **answer**; null if it cannot be worked out (see `doubts`) or if refused or conditional |
 | `cases` | for `conditional`: one entry per outcome with `assume` (`id`, `condition`, `source`, `holds`), `value`, `unit`, `disposition`, `otherwise`. No case is a default |
 | `not_material` | open conditions that do not change the value |
@@ -416,6 +542,8 @@ A value of the query that is not known (an amount, a row word) is written
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
 | `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
+| `unused_facts` | stated facts that no rule reads and that cannot change the value |
+| `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
 | `reason` | for `refused` |
@@ -446,6 +574,8 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - an offence count that the earlier dispositions do not give;
 - more outcomes than 16 (64 computed), or one outcome of a conditional answer cannot be answered;
 - a sentence that may replace or add a sanction is not read and `facts.holds` says it applies;
+- a stated fact that no rule reads, or a fact of another name;
+- a rate in a band of the amount it is taken of, where the annex does not say how the bands apply;
 - `facts.unsupported`.
 
 #### Worked example

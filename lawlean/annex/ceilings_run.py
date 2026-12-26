@@ -6,6 +6,7 @@ stage 01 (laws and units of the pinned corpus). One row per annex, reference and
 with its reason (annex_ceilings.jsonl). No model is called."""
 from __future__ import annotations
 
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -70,6 +71,72 @@ def build_rows(st: ceilings.Statutes, found: list[tuple], tables: dict) -> list[
     return list(rows.values())
 
 
+def suspends(record: dict) -> bool:
+    """Does a cell of the annex state a suspension?"""
+    def one(v) -> bool:
+        return isinstance(v, dict) and (v.get("type") == "suspension"
+                                        or any(map(one, v.get("options") or v.get("measures") or [])))
+    return any(one(c.get("value")) for tb in record.get("tables", []) for c in tb.get("cells", []))
+
+
+def sanction_refs(record: dict) -> list[tuple[str, str]]:
+    """[(ref, text to parse)] of a sanction annex: its legal-basis cells; without a basis column, the one article of
+    the Act its title names ("법 제N조 관련"), as ref "*"."""
+    cells = list(dict.fromkeys(c["literal"] for tb in record.get("tables", []) for c in ceilings.basis_cells(tb)))
+    if cells:
+        return [(ceilings.text_key(x), x) for x in cells]
+    named = [c for c in (record.get("belongs_to") or {}).get("citations", []) if "법" in c.get("prefix", "")]
+    if len(named) == 1:
+        return [("*", "법 " + named[0]["surface"])]
+    return []
+
+
+def months(value: str, unit: str) -> float:
+    return float(value) * (12 if unit == "년" else 1 / 30 if unit == "일" else 1)
+
+
+def above(record: dict, rule_record: dict | None, row: dict) -> list[str]:
+    """The periods of the annex text itself that are longer than the maximum of `row`: cells of the rows that cite it,
+    and the periods a replacement rule states."""
+    top = months(row["value"], row["unit"])
+    out = []
+    for tb in record.get("tables", []):
+        for c in tb.get("cells", []):
+            v = c.get("value") or {}
+            if c.get("role") != "value" or v.get("type") != "suspension":
+                continue
+            basis = ceilings.basis_of(record, [v])
+            if row["ref"] != "*" and row["ref"] not in {ceilings.text_key(x) for x in basis or []}:
+                continue
+            periods = v.get("period") or []
+            if periods and all(p.get("unit") in ("년", "개월", "일") for p in periods) \
+                    and sum(months(p["value"], p["unit"]) for p in periods) > top + 1e-9:
+                out.append(" ".join(c.get("literal", "").split()))
+    for r in (rule_record or {}).get("rules", []):
+        if r["kind"] != "replacement":
+            continue
+        for key in ("value", "min", "max"):
+            m = re.fullmatch(r"(\d+)\s*(년|개월|일)", str(r.get("params", {}).get(key) or ""))
+            if m and months(m[1], m[2]) > top + 1e-9:
+                out.append(" ".join(r.get("source", "").split())[:200])
+                break
+    return list(dict.fromkeys(out))
+
+
+def sanction_rows(st: ceilings.Statutes, records: list[dict], rules: dict) -> list[dict]:
+    """One row per sanction annex and legal basis: the longest suspension the Act allows. `rules`: {annex id:
+    annex_rules record}."""
+    out = []
+    for r in records:
+        for ref, text in sanction_refs(r):
+            row = {"annex": r["id"], "law_uid": r["law_uid"], "law": r.get("law"), "title": r.get("title"),
+                   **ceilings.suspension_maxima(st, r["law_uid"], text), "basis": {}, "source": text, "rules": 0}
+            row["ref"] = ref
+            row["annex_over"] = above(r, rules.get(r["id"]), row) if row["status"] == "resolved" else []
+            out.append(row)
+    return out
+
+
 def load_statutes(units_dir: Path, found: list[tuple], board: Board | None = None) -> ceilings.Statutes:
     """The laws of stage 01, with the units of the annex laws, the laws filed beside them and the laws they name."""
     laws_path, units_path = Path(units_dir) / "laws.jsonl", Path(units_dir) / "units.jsonl"
@@ -102,11 +169,20 @@ def annex_ceilings(a, cache: Cache, board: Board, dest: Path) -> None:
     board.step("references")
     found = [x for x in ceiling_refs(rule_path) if scope.has(x[0]["law_uid"], x[0]["law_uid"][1:], x[0].get("law"))]
     board.step("statutes")
-    st = load_statutes(a.units, found, board)
     wanted = {r["id"] for r, _, _ in found}
-    tables = {r["id"]: r for r in read_records(table_path) if r["id"] in wanted}
+    tables, sanctions = {}, []
+    for r in read_records(table_path):
+        if r["id"] in wanted:
+            tables[r["id"]] = r
+        if suspends(r) and scope.has(r["law_uid"], r["law_uid"][1:], r.get("law")):
+            sanctions.append(r)
+    ids = {r["id"] for r in sanctions}
+    rule_records = {r["id"]: r for r in read_records(rule_path) if r["id"] in ids}
+    st = load_statutes(a.units, found + [(r, {}, "") for r in sanctions], board)
     board.step("ceilings", len(found))
-    out = build_rows(st, found, tables)
+    named = build_rows(st, found, tables)
+    cut = sanction_rows(st, sanctions, rule_records)
+    out = named + cut
     Path(dest).mkdir(parents=True, exist_ok=True)
     atomicio.write_jsonl(Path(dest) / CEILINGS_FILE, out)
     res = Result("annex_ceilings", "Statutory maxima named by the annexes", "별표가 조문으로만 가리키는 법정 상한", CLASSES,
@@ -116,15 +192,22 @@ def annex_ceilings(a, cache: Cache, board: Board, dest: Path) -> None:
     rows = [{"class": r["status"], "annex": r["annex"], "law": r["law"], "title": r["title"], "ref": r["ref"],
              "kind": r["kind"], "value": r["value"] if r["value"] is not None else
              (f"{r['formula']['factor']} × {r['formula']['of'] or '?'}" if r["formula"] else None), "unit": r["unit"],
-             "reason": r["reason"], "sentence": r["sentence"]} for r in out]
+             "reason": r["reason"], "sentence": r["sentence"],
+             "above": " / ".join(r.get("annex_over") or []) or None} for r in out]
     stats = Counter(f"reason.{r['reason_code']}" for r in out if r["reason_code"])
+    capped = {r["annex"] for r in cut if r["status"] == "resolved"}
+    stats.update({"sanction.annexes": len(sanctions), "sanction.annexes_with_basis": len({r["annex"] for r in cut}),
+                  "sanction.annexes_with_a_maximum": len(capped),
+                  "sanction.annexes_all_bases_read": len(capped - {r["annex"] for r in cut if r["status"] != "resolved"}),
+                  "sanction.annexes_above_the_act": len({r["annex"] for r in cut if r["annex_over"]})})
     stats.update({"rows": len(out), "references": len(found), "annexes": len(wanted),
                   "rows.with_date_doubt": sum(bool(r["doubts"]) for r in out),
                   "rows.per_provision_with_basis": sum(bool(r["basis"]) for r in out)})
     columns = [C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"), C("ref", "Reference", "text", "인용"),
                C("kind", "Penalty", "text", "종류"), C("class", "Status", "text", "상태"), C("value", "Maximum", "text", "상한"),
                C("unit", "Unit", "text", "단위"), C("reason", "Reason", "text", "이유"),
-               C("sentence", "Sentence", "text", "근거 문장")]
+               C("sentence", "Sentence", "text", "근거 문장"),
+               C("above", "Annex text above the maximum", "text", "상한을 넘는 별표 문언")]
     emit(res, a, dest, cache, rows, columns, dict(sorted(stats.items())),
          ["법 is the Act filed with the decree or rule in the corpus, which has to agree with what the decree declares.",
           "A maximum is read only by fixed patterns from the named provisions; a sentence on the same penalty with a "

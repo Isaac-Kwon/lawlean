@@ -127,8 +127,36 @@ def inside(v: dict, x: Fraction) -> bool:
     return True
 
 
+# a count of violations, and the list marker a row label may carry before it ("4) 4차 이상 위반")
+RE_COUNT_WORD = re.compile(r"\d+[차회]")
+RE_MARKER = re.compile(r"^(?:\d+|[가-힣])[).]")
+RE_SUBMARK = re.compile(r"^(?:\d+|[가-힣])\)")
+RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:\d+|[가-힣])\) )")
+
+
+# a column header that is a range of percentages ("4% 이상 5% 미만"), held against a ratio of the query
+_PERCENT = r"(\d+(?:\.\d+)?)\s?(?:%|퍼센트)\s?(이상|초과|이하|미만)"
+RE_PERCENT_RANGE = re.compile(rf"^{_PERCENT}(?:\s?{_PERCENT})?$")
+
+
+def _percent_range(text: str) -> dict | None:
+    m = RE_PERCENT_RANGE.match(" ".join(text.split()))
+    if not m:
+        return None
+    out: dict = {}
+    for n, word in ((m[1], m[2]), (m[3], m[4])):
+        if n:
+            out["lower" if word in ("이상", "초과") else "upper"] = {"value": str(Fraction(n) / 100),
+                                                                     "closed": word in ("이상", "이하")}
+    return out
+
+
 def _has(labels: list, word: str) -> bool:
     w = sq(word)
+    if RE_SUBMARK.match(w):     # "2) 시설기준" inside a label that joins two levels ("다. … 2) 시설기준 …")
+        labels = [*labels, *(part for x in labels for part in RE_BEFORE_SUBMARK.split(str(x))[1:])]
+    if RE_COUNT_WORD.match(w):
+        labels = [*labels, *(RE_MARKER.sub("", sq(x)) for x in labels)]
     return any((sq(x) == w) if w.isdigit() else sq(x).startswith(w) for x in labels)
 
 
@@ -152,6 +180,8 @@ def _fits(keys: list, query: dict) -> bool:
     if not all(_has(col, w) for w in query.get("column", [])):
         return False
     nums = query.get("num", {})
+    if "ratio" in nums and not all(inside(r, number(nums["ratio"])) for p in col if (r := _percent_range(p))):
+        return False
     return all(inside(v, number(nums[v.get("unit")])) for kind, _, v in keys
                if kind == "range" and v.get("unit") in nums)
 
@@ -372,8 +402,13 @@ def _per_bracket(pool: list, labels: list) -> str:
 
 
 def _summed(query: dict) -> dict:
-    """A number of the query given as a list is the sum of the amounts the case states."""
+    """A number of the query given as a list is the sum of the amounts the case states; {"average": [...]} is their
+    mean."""
     def total(x):
+        if isinstance(x, dict) and set(x) == {"average"} and isinstance(x["average"], list):
+            if not x["average"]:
+                raise Refuse("an empty list of amounts")
+            return show(sum((number(y) for y in x["average"]), Fraction(0)) / len(x["average"]))
         if not isinstance(x, list):
             return x
         if not x:

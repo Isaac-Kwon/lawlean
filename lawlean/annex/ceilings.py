@@ -26,6 +26,8 @@ from .values import fmt
 
 MONEY = ("과태료", "과징금", "이행강제금")
 PERIOD = "기간"
+# the longest suspension the Act behind a sanction annex allows, by the legal basis of a row
+SANCTION = "처분기간"
 REF_DATE = "2026-12-09"                 # the corpus pin date: a later effective date is a future version
 
 # why a reference is not resolved; the report counts by these
@@ -41,6 +43,7 @@ REASONS = {
     "unread_sentence": "a sentence on this penalty holds a number no pattern reads",
     "kind_unclear": "the annex sentence does not say which kind of maximum is meant",
     "split_ceiling": "the sentence sets a maximum of its own for each of several cases",
+    "no_limit": "the article read lets the suspension be imposed and states no maximum",
     "not_a_sanction": "the ceiling is not of a 과태료, 과징금, 이행강제금 or a suspension period",
 }
 
@@ -316,15 +319,23 @@ _RATIO = re.compile(r"(?:(?P<whole>100|1천|1,000|1000|1만)\s?분의\s?(?P<part
 _RATIO_MAX = re.compile(r"(?:에 해당하는 (?:금액|액))?\s?(?:을|를)?\s?(?:이하|이내|초과하지|넘지|의 범위|를 곱한|을 곱한|곱한|범위|에 상당하는"
                         r"|에 해당|의 금액)")
 _RATIO_OF = re.compile(r"((?:[가-힣ㆍ·]+ ){0,3}[가-힣ㆍ·]*(?:액|가액|수입|비용|금액|이익|가격|대금|사업비|공사비|부과금))(?:\([^()]*\))?\s?(?:의|에)\s?$")
-_SPAN = re.compile(r"(?P<n>\d+)\s?(?P<u>년|개월|일)\s?(?=(?:이내|이하|을 초과|를 초과|의 범위))")
+_SPAN = re.compile(r"(?P<n>\d+)\s?(?P<u>년|개월|월|일)\s?(?=(?:이내|이하|을 초과|를 초과|의 범위))")
 _SPAN_MAX = re.compile(r"(?:(?:이내|이하)(?:의)?|(?:을|를)\s?초과하지 (?:아니하는|않는)|(?=의 범위))\s?"
                        r"(?:(?:의\s)?(?:기간|범위)|(?:[가-힣]{0,8}\s?)?(?:정지|제한))")
 _STOP = re.compile(r"정지|제한|금지")
+_MONTH = {"월": "개월"}                  # "6월 이내의 기간": the older wording of months
+# a bounded period of any wording: where an article has one, it is not said that it sets no maximum
+_ANY_SPAN = re.compile(r"\d+\s?(?:년|개월|월|주|일)\s?(?:간)?\s?(?:이내|이하|을 초과|를 초과|을 넘|를 넘|의 범위)")
 _PERIOD_OF = re.compile(r"(?:정지|제한|금지)\s?기간은\s?$")
 
 
 def sentences(text: str, portion: str) -> list[str]:
-    got = [x.strip() for x in _SENTENCE.split(" ".join((text or "").split())) if x.strip()]
+    got: list[str] = []
+    for x in (x.strip() for x in _SENTENCE.split(" ".join((text or "").split())) if x.strip()):
+        if got and got[-1].count("(") > got[-1].count(")"):          # "…(… 말한다. 이하 같다)의 정지": one sentence
+            got[-1] += " " + x
+        else:
+            got.append(x)
     if portion == "본문":
         return [x for x in got if not _PROVISO.match(x)]
     if portion == "단서":
@@ -342,9 +353,9 @@ def read_sentence(s: str, kind: str, about: bool) -> tuple[list[dict], bool]:
             tail = s[m.end():]
             bound = _SPAN_MAX.match(tail)
             if bound and _STOP.search(tail[:160]):
-                out.append({"value": m["n"], "unit": m["u"]})
+                out.append({"value": m["n"], "unit": _MONTH.get(m["u"], m["u"])})
             elif bound and _PERIOD_OF.search(s[:m.start()]):
-                out.append({"value": m["n"], "unit": m["u"]})
+                out.append({"value": m["n"], "unit": _MONTH.get(m["u"], m["u"])})
             elif _STOP.search(s) and not re.match(r"(?:이내|이하)(?:에|의 (?:징역|금고|벌금))", tail):
                 unread = True
         return out, unread
@@ -556,3 +567,81 @@ def choose(row: dict, basis: list[str]) -> dict | None:
             return None
         picked += fit
     return picked[0] if len({_identity(c) for c in picked}) == 1 else None
+
+
+# ---- the longest suspension behind a sanction annex ------------------------------------------------------------
+# a sentence that lets the authority suspend ("6개월 이내의 기간을 정하여 업무의 정지를 명할 수 있다")
+_GRANTS = re.compile(r"정지.{0,80}?(?:명(?:할|하거나|하여야|한다|해야)|처분(?:을 )?(?:할|하여야|하거나|한다)|할 수 (?:있|없)|시킬)")
+
+
+_INCORPORATES = re.compile(r"에 관하여는 (?P<what>제\s?\d+\s?조[^.]*?)(?:을|를) 준용한다\.")
+
+
+def _granted(st: Statutes, uid: str, portion: str) -> list[dict]:
+    """The maxima of the sentences of `uid` that grant a suspension. A provision that only takes over others ("…에
+    관하여는 제40조의3제4항 및 제5항을 준용한다") has those of the provisions it names, unless it rewords them."""
+    try:
+        mine = [c for c in maxima(st, uid, PERIOD, portion) if _GRANTS.search(c["sentence"])]
+    except Unresolved as e:
+        if e.code != "no_maximum":
+            raise
+        mine = []
+    if mine:
+        return mine
+    text = " ".join(st.units[uid].get("text", "").split())
+    if (m := _INCORPORATES.search(text)) and "본다" not in text:
+        title = st.laws[_law_of(uid)]["title"]
+        for _, other, part in provisions(st, _law_of(uid), f"「{title}」 {m['what']}"):
+            if _law_of(other) == _law_of(uid) and other != uid:
+                try:
+                    mine += [c for c in maxima(st, other, PERIOD, part) if _GRANTS.search(c["sentence"])]
+                except Unresolved as e:
+                    if e.code != "no_maximum":
+                        raise
+        if mine:
+            return mine
+    # the whole article: a limit may stand in another paragraph of it
+    parts = uid.split(".")
+    texts = [" ".join(st.units[x].get("text", "").split()) for x in st.below(".".join(parts[:2]))]
+    bare = any(_GRANTS.search(s) for t in texts for s in sentences(t, "")) and not any(map(_ANY_SPAN.search, texts))
+    raise Unresolved("no_limit" if bare else "no_maximum", st.units[uid].get("label_ko", uid))
+
+
+def suspension_maxima(st: Statutes, annex_law: str, text: str) -> dict:
+    """The row of the Act's maximum for the sanction provision(s) a 근거 법조문 cell cites. Only provisions of the Act
+    count (a decree cited beside it states no maximum of its own), only a sentence that grants a suspension, and every
+    cited provision has to state the same one."""
+    row = {"ref": text_key(text), "kind": SANCTION, "status": "refused", "reason": None, "reason_code": None,
+           "value": None, "unit": None, "formula": None, "uid": [], "sentence": None, "candidates": [], "act": [],
+           "doubts": []}
+    try:
+        got = [(law, uid, portion) for law, uid, portion in provisions(st, annex_law, " ".join(text.split()))
+               if citations.level(st.laws[law].get("kind", "")) == citations.ACT]
+        if not got:
+            raise Unresolved("no_law_word", f"no provision of an Act in {text}")
+        row["uid"] = [u for _, u, _ in got]
+        laws = list(dict.fromkeys(law for law, _, _ in got))
+        row["act"] = [{"uid": x, "title": st.laws[x]["title"], "mst": st.laws[x].get("mst"),
+                       "effective": st.laws[x].get("effective")} for x in laws]
+        row["doubts"] = date_doubts(st.laws[annex_law], [st.laws[x] for x in laws])
+        found: list[dict] = []
+        bare: list[Unresolved] = []
+        for _, uid, portion in got:
+            try:
+                found += [{**c, "provision": uid} for c in _granted(st, uid, portion)]
+            except Unresolved as e:
+                if e.code != "no_limit":
+                    raise
+                bare.append(e)
+        if bare:            # "no maximum" only when no cited provision states one; else the row is not read
+            raise bare[0] if not found else Unresolved("no_maximum", "some cited provisions state one and some none")
+    except Unresolved as e:
+        row.update(reason=str(e), reason_code=e.code)
+        return row
+    row["candidates"] = list({(c["provision"], c["uid"], _identity(c)): c for c in found}.values())
+    if len({_identity(c) for c in row["candidates"]}) == 1:
+        c = row["candidates"][0]
+        row.update(status="resolved", value=c["value"], unit=c["unit"], sentence=c["sentence"])
+    else:
+        row["status"] = "per_provision"
+    return row

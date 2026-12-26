@@ -291,7 +291,7 @@ def _rejoined(lines: list[str]) -> list[str]:
     when that leaves lines which are all values; otherwise the lines as they are."""
     out: list[str] = []
     for x in lines:
-        if out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(r"(?:정지|중단|감봉|정직)$", out[-1]):
+        if out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(rf"(?:{values.LASTING})$", out[-1]):
             out[-1] += " " + x
         else:
             out.append(x)
@@ -339,7 +339,9 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
-    return lines if len(lines) == n and not wrapped else None
+    levels = [_level(x) for x in lines]
+    chain = None not in levels and len(levels) > 1 and all(a < b for a, b in zip(levels, levels[1:]))
+    return lines if len(lines) == n and not wrapped and not chain else None
 
 
 def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, int]]:
@@ -352,6 +354,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
     rows, anchor, paras = block["rows"], block["anchor"], block.get("paras") or {}
     places = block.get("places") or {}
     out_rows, out_anchor, origin, done = [], [], [], {}
+    split: dict[str, list[str]] = {}                # a split label -> its lines, so an item below it can name it
     for i, row in enumerate(rows):
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
@@ -370,6 +373,13 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 got = _label_parts(ls, n)
             if got:
                 same[j] = got
+                if got is not ls:
+                    for part in got:
+                        at = [a for a, x in enumerate(ls) if _level(x) is not None and part.endswith(x)]
+                        first = next((a for a, x in enumerate(ls) if a and _level(x) == _level(ls[at[0]])), 0) \
+                            if at else 0
+                        if first:
+                            split[f"split {len(split)}"] = [*ls[:first], ls[at[0]]]
         # a column is values of one type or labels; values with labels among them are not parallel lines
         mixed = any(not _alike(parts) and any(values.parse(x) for x in parts) for parts in same.values())
         # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
@@ -389,7 +399,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
             out_anchor.append([anchor[i][j] and (owner[j] in same or k == 0) for j in range(len(row))])
             origin.append((i, k))
         done[i] = n
-    return {**block, "rows": out_rows, "anchor": out_anchor}, origin, done
+    return {**block, "rows": out_rows, "anchor": out_anchor, **({"paras": {**paras, **split}} if split else {})}, \
+        origin, done
 
 
 def _key_span(head: list[list[str]], width: int, body: list[list[str]]) -> int:
@@ -628,14 +639,110 @@ def _mark_ranges(cells: list[dict]) -> None:
             c["range_as"] = "condition" if picks else "answer"
 
 
+def _by_order(tbl: dict, idx: list[int], header: list[list[str]], layout: dict | None,
+              counts_only: bool = False) -> tuple[dict, dict] | None:
+    """A run whose merged cells are cut at other grid columns than the header's, matched to its names by order: every
+    row has one cell for each name from the first value column on, all rows are cut alike, and each cell lies mostly
+    inside its own name. Returns the run redrawn on the header's columns and (row, column) -> (source column, span);
+    None when any of this fails."""
+    if not layout or not header or len(header[-1]) != len(tbl["rows"][idx[0]]):
+        return None
+    width = len(header[-1])
+    starts = _name_starts(header)
+    spans = list(zip(starts, starts[1:] + [width]))
+    seen = layout.get("seen") or layout.get("kinds", {})
+    valued = [k for k, (a, b) in enumerate(spans) if any(True in seen.get(j, ()) for j in range(a, b))]
+    if not valued:
+        return None
+    names = spans[valued[0]:]
+    first = names[0][0]
+    if len(names) < 2 or first == 0 or counts_only and not all(RE_COUNT.fullmatch(header[-1][a]) for a, _ in names):
+        return None
+    cuts, got = None, []
+    for i in idx:
+        row, anchor = tbl["rows"][i], tbl["anchor"][i]
+        if not anchor[first]:
+            return None
+        at = [j for j in range(first, width) if anchor[j]] + [width]
+        cells = list(zip(at, at[1:]))
+        if len(cells) != len(names) or cuts not in (None, cells):
+            return None
+        cuts = cells
+        if any(2 * max(0, min(b, y) - max(a, x)) <= b - a for (a, b), (x, y) in zip(cells, names)):
+            return None
+        got += [row[a].strip() for a, _ in cells]
+    if cuts == names or 2 * sum(c in ("", "-") or values.parse(c) is not None for c in got) < len(got):
+        return None
+    rows, anchors = [list(r) for r in tbl["rows"]], [list(a) for a in tbl["anchor"]]
+    back = {}
+    for i in idx:
+        for (a, b), (x, y) in zip(cuts, names):
+            rows[i][x:y] = [tbl["rows"][i][a]] * (y - x)
+            anchors[i][x:y] = [True] + [False] * (y - x - 1)
+            back[i, x] = (a, b - a)
+    return {**tbl, "rows": rows, "anchor": anchors}, back
+
+
+RE_GRADED = re.compile(r"^\s*(?:\d+\)|[가-하]\)|\(\d+\)).*\d[^)]{0,12}?(?:이상|초과|이하|미만|이내)")
+
+
+def _one_amount(tbl: dict, cells: list[dict], col_head: list[str], head: list[list[str]]) -> None:
+    """Items graded by a measure ("2) 지연신고기간이 3개월 이상 6개월 미만") in a table whose columns count violations:
+    when each of them prints one amount, under the first violation, and leaves the other violation columns empty, that
+    amount answers for every count. The cell says so (`one_amount_for_all_counts`) and covers those columns."""
+    counts = [j for j, h in enumerate(col_head) if head and RE_COUNT.fullmatch(head[-1][j])]
+    if len(counts) < 2 or counts != list(range(counts[0], counts[0] + len(counts))):
+        return
+    firsts, others = counts[0], counts[1:]
+    by_row: dict[int, dict[int, dict]] = {}
+    for c in cells:
+        if c["role"] == "value" and c["c"] in counts:
+            by_row.setdefault(c["r"], {})[c["c"]] = c
+    if not any(len(v) > 1 for v in by_row.values()):        # the columns are shown to differ elsewhere
+        return
+    families: dict[tuple, list] = {}
+    for r, got in by_row.items():
+        any_cell = next(iter(got.values()))
+        key = any_cell.get("row_key") or []
+        if len(key) > 1 and RE_GRADED.match(key[-1]):
+            families.setdefault(tuple(key[:-1]), []).append((r, got))
+    for members in families.values():
+        if len(members) < 2 or not all(
+                set(got) == {firsts} and (got[firsts]["value"] or {}).get("type") == "money" and got[firsts]["cs"] == 1
+                and got[firsts]["rs"] == 1 and all(tbl["anchor"][r][j] and not tbl["rows"][r][j] for j in others)
+                for r, got in members):
+            continue
+        for r, got in members:
+            cell = got[firsts]
+            cell["columns_covered"] = _unique(_distinct(h[j] for h in head) for j in counts)
+            cell["one_amount_for_all_counts"] = True
+
+
 def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: tuple[str, str] | None,
-              standalone: bool = False, layout: dict | None = None, carry: dict[int, str] | None = None) -> dict:
+              standalone: bool = False, layout: dict | None = None, carry: dict[int, str] | None = None,
+              earlier: list | None = None) -> dict:
     """One run of ordinary rows. `header` is the header inherited from the run before, and is replaced when the run has
     its own header rows."""
     rows, anchor = tbl["rows"], tbl["anchor"]
     nh = _header_count(tbl, idx, header)
     own = [rows[i] for i in idx[:nh]]
     misfit = not own and bool(header) and not _fits(tbl, idx, header, layout)
+    # the header in force, else an earlier one of the table that numbers violations: a sub-table with a header of its
+    # own stood between ("벌점기준") and the list goes on after it
+    for n, (other, its) in enumerate([(header, layout), *reversed(earlier or [])] if misfit else []):
+        if redrawn := _by_order(tbl, idx, other, its, counts_only=n > 0):
+            carry = {} if carry is None else carry
+            if n:
+                carry.clear()
+            part = type_part(redrawn[0], idx, other, caption_unit, standalone, {**its, "trusted": True}, carry)
+            for c in part["cells"]:
+                if (c["r"], c["c"]) in redrawn[1]:
+                    c["c"], c["cs"] = redrawn[1][c["r"], c["c"]]
+                    c.pop("columns_covered", None)
+            part["realigned_by_order"] = True
+            return part
+    if layout and layout.get("trusted"):
+        misfit, layout = False, {k: v for k, v in layout.items() if k != "trusted"}
     head = own or ([] if misfit else header)
     carry = {} if carry is None else carry
     if own or misfit:
@@ -737,12 +844,16 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                     if why:
                         cell["value"], cell["doubt"] = None, why
             cells.append(cell)
+    _one_amount(tbl, cells, col_head, head)
     _untype_digit_strings(cells)
     _mark_ranges(cells)
     found = sorted({c["doubt"] for c in cells if "doubt" in c}) + [DOUBT_SPARSE] * _sparse(tbl, idx) + [DOUBT_KEYS] * (value_col is None and width > 2) + [DOUBT_HEADER] * misfit
     doubt = {"doubt": found} if found else {}
     if own:
         layout = {"placed": _placed(tbl, body, own) or {}, "kinds": _kinds(tbl, body)}
+    if head and not misfit and layout is not None:      # what the columns have held under any run of this header
+        held = layout.get("seen") or layout["kinds"]
+        layout = {**layout, "seen": {j: held.get(j, set()) | k for j, k in {**held, **_kinds(tbl, body)}.items()}}
     return {**doubt, "layout": layout, "header_rows": idx[:nh], "header_inherited": bool(head) and not own,
             "header": head,
             "rows": [idx[0], idx[-1]], "width": width,
@@ -775,6 +886,39 @@ RE_NUMBERED = re.compile(r"^\s*\d+\.\s*[^.。:]{0,30}기준")
 MAX_TITLE = 100
 
 
+def _is_title(line: str) -> bool:
+    s = " ".join(line.split())
+    return _level(s) is not None and len(s) <= MAX_TITLE and not s.endswith((".", "다")) and "삭제" not in s
+
+
+def _nested_titles(blocks: list[dict]) -> dict[int, str]:
+    """Block number -> the titles above a table nested in a cell, outermost first ("라. 가축사육업 2) 돼지 사육업").
+    Only when every table of the cell has a numbered title of its own just above it: a cell that anchors its tables
+    elsewhere would give one table the title of another."""
+    out: dict[int, str] = {}
+    group: list[int] = []
+
+    def close() -> None:
+        leads = [[x for x in blocks[b].get("lead", []) if not RE_UNIT_ONLY.fullmatch(x.strip())] for b in group]
+        if group and all(x and _is_title(x[-1]) for x in leads):
+            stack: list[tuple[int, str]] = []
+            for b, lines in zip(group, leads):
+                for line in lines:
+                    s = " ".join(line.split())
+                    if (level := _level(s)) is not None:    # a numbered sentence ends the titles at its level
+                        stack = [x for x in stack if x[0] < level] + ([(level, s)] if _is_title(line) else [])
+                out[b] = " ".join(s for _, s in stack)
+        group.clear()
+
+    for b, block in enumerate(blocks):
+        if block["t"] == "tbl" and block.get("nested"):
+            group.append(b)
+        else:
+            close()
+    close()
+    return out
+
+
 def _segments(lines: list[str]) -> list[str]:
     """The paragraphs of a long cell joined again, cut at the section headings."""
     out: list[list[str]] = []
@@ -785,11 +929,88 @@ def _segments(lines: list[str]) -> list[str]:
     return [" ".join(x) for x in out]
 
 
+# whether a rate (or a charge per unit) of a bracket is taken on the part inside each bracket or on the whole amount
+# a bracket of an amount of money or of a quantity, not of years or grades
+RE_BRACKET_LABEL = re.compile(r"\d[\d,.]*\s?(?:[십백천만억조]*\s?원|[KMGT]B|톤|㎏|kg|㎡|㎥|kWh|kW)\s?(?:[을를]\s?)?(?:이상|초과|이하|미만)")
+RE_PROGRESSIVE = re.compile(r"누진|구간\s?별|각\s?구간|구간마다")
+RE_ON_EXCESS = re.compile(r"초과\s?(?:분|액)|초과하는\s?(?:금액|부분|분|용량|물량|면적|수량)")
+RE_ON_WHOLE = re.compile(r"누진[^.。]{0,10}?(?:않|아니)|전체\s?(?:금액|용량|물량|수량|면적|거래\s?금액)에[^.。]{0,20}?(?:적용|곱)")
+
+
+def _rated(value: dict | None, labels: list[str]) -> bool:
+    """A rate, a share of an amount, or a charge per unit of the quantity the row is bracketed in ("1GB당 20원" beside
+    "100GB 이상"); a fee per vehicle beside a weight bracket is none."""
+    if not value or value["type"] not in ("rate", "product") and "per" not in value:
+        return False
+    unit = re.sub(r"^.*\d\s*", "", value.get("per") or "").strip()
+    if "per" not in value:
+        return True
+    # KB, MB, GB and TB measure the same quantity; "원" or a count word alone is matched as written
+    family = "[KMGT]B" if re.fullmatch(r"[KMGT]B", unit) else re.escape(unit)
+    return bool(unit) and any(re.search(rf"\d\s*{family}", x) for x in labels)
+
+
+def _basis(texts: list[str], pattern_for_excess: list) -> tuple[str, str] | None:
+    """(basis, the sentence that says it) of the first of the texts that says either; "unknown" when they differ."""
+    said: dict[str, str] = {}
+    for text in texts:
+        for s in re.split(r"(?<=다\.)\s+|(?=※)", " ".join(text.split())):
+            if RE_ON_WHOLE.search(s):
+                said.setdefault("whole", s)
+            elif any(p.search(s) for p in pattern_for_excess):
+                said.setdefault("excess", s)
+    if not said:
+        return None
+    if len(said) > 1:
+        return "unknown", " / ".join(s[:150] for s in said.values())
+    basis, words = next(iter(said.items()))
+    return basis, words[:300]
+
+
+def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]) -> None:
+    """Every rate of a bracketed row says what the annex says it is taken on (`band`): "excess" (the part inside the
+    bracket: "누진 적용", "초과하는 금액의"), "whole", or "unknown" when no words say. Asked in turn: the cell, its
+    column and row names, the text that follows the table, and, when only one table has such rates, the general rules
+    and notes, which must then speak of brackets as such."""
+    found = []
+    for n, part in enumerate(parts):
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            rows.setdefault(c["r"], []).append(c)
+        cells = [c for c in part["cells"] if c["role"] == "value"
+                 and _rated(c["value"], [*c.get("row_key", []), *(x["literal"] for x in rows[c["r"]] if x is not c)]) and (
+            any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity")
+                or RE_BRACKET_LABEL.search(x["literal"])
+                for x in rows[c["r"]] if x is not c)
+            or any(RE_BRACKET_LABEL.search(k) for k in c.get("row_key", [])))]
+        if cells:
+            found.append((n, part, cells))
+    for n, part, cells in found:
+        near = _basis(after.get(n, []), [RE_PROGRESSIVE, RE_ON_EXCESS])
+        far = _basis(rules, [RE_PROGRESSIVE]) if len(found) == 1 else None
+        for c in cells:
+            got = _basis([c["literal"]], [RE_ON_EXCESS]) \
+                or _basis([*c.get("columns", []), *c.get("row_key", [])], [RE_PROGRESSIVE, RE_ON_EXCESS]) or near or far
+            c["band"] = {"basis": got[0], "words": got[1]} if got else {"basis": "unknown", "words": None}
+
+
+# a sentence that says how the amounts or measures of the tables are changed or bounded, wherever it stands
+RE_LIMIT = re.compile(r"초과할\s?수\s?없|넘을\s?수\s?없|넘지\s?(?:못|아니)|초과(?:하는|한)\s?경우.{0,40}?로\s?한다")
+RE_SENTENCE = re.compile(r"(?:다|함|음)\.|(?:한다|없다|있다)$")
+
+
+def _is_clause(s: str) -> bool:
+    return bool(RE_SENTENCE.search(s) and (tags_of(s) or RE_LIMIT.search(s)))
+
+
 def type_annex(blocks: list[dict]) -> dict:
-    """{"tables": [...], "general_rules": [...], "notes": [...]} of one annex."""
+    """{"tables": [...], "general_rules": [...], "notes": [...], "other_text": [...] if any} of one annex. Text outside the
+    tables' cells stands under 일반기준 or 비고; a sentence elsewhere that changes or bounds the amounts is a general rule
+    too (`unheaded`); the rest is kept in `other_text` with its place, so none is dropped silently."""
     parts: list[dict] = []
     general: list[dict] = []
     notes: list[dict] = []
+    other: list[dict] = []
     mode = None                                    # None | "general" | "note"
     unit: tuple[str, str] | None = None
     unit_age = 0
@@ -797,6 +1018,9 @@ def type_annex(blocks: list[dict]) -> dict:
     carried: list[list[str]] = []                  # header of the table just before, nothing but blanks since
     layout: dict | None = None                     # the columns the header in force has named
     carry: dict[int, str] = {}                     # key labels in force under it
+    after: dict[int, list[str]] = {}               # table -> the text between it and the next one
+    titles = _nested_titles(blocks)
+    earlier: list = []                             # (header, layout) of the runs of the table with headers of their own
 
     def text(block: int, row: int | None, s: str) -> None:
         nonlocal mode, unit, unit_age, alone
@@ -812,6 +1036,8 @@ def type_annex(blocks: list[dict]) -> dict:
             mode = "general"
         elif RE_SPECIFIC.search(s[:30]) or mode == "general" and RE_NUMBERED.match(s):
             mode = None
+        if parts:
+            after.setdefault(len(parts) - 1, []).append(s)
         entry = {"block": block, "row": row, "text": s, "rules": tags_of(s)}
         if mode == "general":
             general.append(entry)
@@ -819,6 +1045,10 @@ def type_annex(blocks: list[dict]) -> dict:
                 mode = None
         elif mode == "note":
             notes.append(dict(entry, after_table=len(parts) - 1 if parts else None))
+        elif _is_clause(s):
+            general.append(dict(entry, after_table=len(parts) - 1 if parts else None, unheaded=True))
+        else:
+            other.append(dict(entry, after_table=len(parts) - 1 if parts else None))
 
     for b, block in enumerate(blocks):
         if block["t"] == "p":
@@ -831,9 +1061,13 @@ def type_annex(blocks: list[dict]) -> dict:
             continue
         block, origin, stacked = unstack(block)
         source = blocks[b]
+        earlier.clear()
         run: list[int] = []
         header: list[list[str]] = carried if _continues(block, carried) else []
         section: str | None = None
+        title = titles.get(b)
+        if title:
+            carried, header, layout = [], [], None      # another table of its own: nothing is taken over
         from_note = False                          # the section is the last line of a long note
 
         def flush(cut: bool = False) -> None:
@@ -855,12 +1089,15 @@ def type_annex(blocks: list[dict]) -> dict:
             else:
                 mode = None
                 part = type_part(block, run, header, unit or values.declared_unit(flat[:300] if "단위" in flat[:300] else ""),
-                                 standalone=bool(unit) and alone, layout=layout, carry=carry)
+                                 standalone=bool(unit) and alone, layout=layout, carry=carry, earlier=earlier)
                 got = part.pop("layout")
                 if DOUBT_HEADER not in part.get("doubt", []):
                     header, layout = part["header"], got
+                    if header and got and not part.get("header_inherited"):
+                        earlier.append((header, got))
                 _to_source(part, block, origin, stacked, source)
-                part.update(block=b, part=len(parts), section=section)
+                part.update(block=b, part=len(parts),
+                            section=" ".join(x for x in (title, section) if x) or None)
                 parts.append(part)
             run = []
 
@@ -894,7 +1131,13 @@ def type_annex(blocks: list[dict]) -> dict:
         flush()
         unit = None
         carried = header
-    return {"tables": parts, "general_rules": general, "notes": notes}
+    _mark_bands(parts, after, [x["text"] for x in general + notes])
+    named = [" ".join(p["section"].split()) for p in parts if p["section"]]       # a title that names a table is its
+    other = [x for x in other if not any(n.endswith(" ".join(x["text"].split())) for n in named)]
+    if not parts:                       # no table to apply a clause to: the text is kept, not handed on as a rule
+        other += [x for x in general if x.get("unheaded")]
+        general = [x for x in general if not x.get("unheaded")]
+    return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {})}
 
 
 def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
@@ -957,4 +1200,6 @@ def summary_of(typed: dict) -> dict:
     cells = [c for t in typed["tables"] for c in t["cells"] if c["role"] == "value"]
     conditions = sum(1 for t in typed["tables"] for c in t["cells"] if c["value"] and c["value"]["type"] == "range")
     return {"tables": len(typed["tables"]), "value_cells": len(cells), "typed_value_cells": sum(c["value"] is not None
-            for c in cells), "range_cells": conditions}
+            for c in cells), "range_cells": conditions,
+            "clauses_without_heading": sum(bool(x.get("unheaded")) for x in typed.get("general_rules", [])),
+            "texts_unassigned": len(typed.get("other_text", []))}

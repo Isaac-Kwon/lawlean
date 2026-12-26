@@ -15,7 +15,7 @@ from .calc import Refuse, number, show, sq
 
 SIGNS = {"+": "add", "-": "sub", "*": "mul", "×": "mul", "/": "div", "÷": "div", "<": "lt", "<=": "le", "==": "is"}
 # operator -> (fewest, most) arguments; None: any number, taken two at a time from the left
-ARITY = {"add": (2, None), "sub": (2, 2), "mul": (2, None), "div": (2, 2), "min": (2, None), "max": (2, None),
+ARITY = {"avg": (2, None), "add": (2, None), "sub": (2, 2), "mul": (2, None), "div": (2, 2), "min": (2, None), "max": (2, None),
          "choose": (2, 2), "round_down": (2, 2), "ite": (3, 3), "is": (2, 2), "lt": (2, 2), "le": (2, 2),
          "text": (1, 1), "missing": (1, 1), "month_days": (0, 0), "unstated": (1, 1)}
 NAME = re.compile(r"[a-h](?:\.(?:mo|day))?")
@@ -37,8 +37,10 @@ def stated(quote: str) -> dict:
 
     def plain(text: str) -> Fraction:
         return Fraction(text.replace(",", ""))
-    take(r"(\d[\d,]*)\s*분의\s*(\d[\d,]*(?:\.\d+)?)",
-         lambda m: (plain(m[2]) / plain(m[1]), "ratio") if plain(m[1]) else None)
+    def over(m) -> Fraction:                          # "1천분의", "6천분의", "100분의"
+        return plain(m[1]) * {"십": 10, "백": 100, "천": 1000, "만": 10000, "": 1}[m[2]]
+    take(r"(\d[\d,]*)([십백천만]?)\s*분의\s*(\d[\d,]*(?:\.\d+)?)",
+         lambda m: (plain(m[3]) / over(m), "ratio") if plain(m[1]) else None)
     take(r"(\d[\d,]*(?:\.\d+)?)\s*(?:%|％|퍼센트)", lambda m: (plain(m[1]) / 100, "ratio"))
 
     def money(m):
@@ -60,7 +62,8 @@ def quoted(node: dict, texts: list) -> tuple:
     flat = sq(quote)
     if len(RE_HANGUL.findall(flat)) < 2:
         raise Refuse(f"the quote \"{quote}\" is too short: quote the number with the annex words around it")
-    edge = (r"(?<![\d,.])" if flat[0].isdigit() else "") + re.escape(flat) + (r"(?![\d,]|\.\d)" if flat[-1].isdigit()
+    # a comma or point before the first digit is punctuation unless a digit stands before it ("..., 700메가바이트")
+    edge = (r"(?<!\d)(?<!\d[,.])" if flat[0].isdigit() else "") + re.escape(flat) + (r"(?![\d,]|\.\d)" if flat[-1].isdigit()
                                                                              else "")
     if not any(re.search(edge, t) for t in texts):
         raise Refuse(f"the quote \"{quote[:80]}\" is not in the text of the annex")
@@ -125,6 +128,11 @@ def prepare(expr, texts: list, strict: bool) -> tuple:
         if op == "is" and isinstance(args[1], str) and not NAME.fullmatch(args[1]):     # words a cell may say
             return [op, walk(args[0]), args[1]]
         done = [walk(x) for x in args]
+        if op == "avg":                                     # the mean: the sum over the number of arguments
+            out = done[0]
+            for x in done[1:]:
+                out = ["add", out, x]
+            return ["div", out, str(len(done))]
         if high is not None:
             return [op, *done]
         out = done[0]
