@@ -639,3 +639,17 @@ def test_figures_in_ten_thousands_are_money_only_where_the_row_says_won():
     cells = [{"r": 1, "c": 0, "role": "value", "literal": "대수"}, {"r": 1, "c": 1, "role": "value", "literal": "2만1천"}]
     context.priced_strips([{"block": 0, "cells": cells}], [block])
     assert "value" not in cells[1] and "columns" not in cells[1]
+
+
+def test_figures_under_an_unread_row_of_brackets_have_their_column_in_doubt():
+    from lawlean.annex import context
+
+    def marks(over):
+        block = {"rows": [over, ["가구", "4·5", "6~8", "9~16"], ["지름", "25", "32", "40"]]}
+        cells = [{"r": r, "c": c, "role": "value", "literal": x}
+                 for r in (1, 2) for c, x in enumerate(block["rows"][r]) if c]
+        context.unread_scale_rows([{"block": 0, "cells": cells}], [block])
+        return [c.get("context_hint") for c in cells if c["r"] == 2]
+
+    assert marks(["급수관"] * 4) == [["column"]] * 3
+    assert marks(["", "가", "나", "다"]) == [None] * 3      # each column has a name of its own

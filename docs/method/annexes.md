@@ -132,6 +132,16 @@ down from a header row. It stays a row of values where the columns have names of
 name is. A label written low in its cell (a drawn line above the cell, none between the rows above the label and the
 label) keys those rows where one of them had been keyed by the label over the line.
 
+**Section titles.** A numbered title is over at the next item of its level, also where it is named inside a longer
+title ("2. 개별기준 (1) 설치자" ends its "(1) 설치자" at "(2)") and where the next item is numbered "4의2".
+
+**Amounts at the top of a table.** Won figures in ten thousands ("2만1천") each under a bracket of the first row are a
+row of values, not a second header row. They are money where the row is labelled "금액(원)" under the name of the
+quantity; the column is then that quantity and its bracket.
+
+**A scale row that was not read as a header.** Where nothing above gives the columns names of their own, the figures
+under it say `context_hint: column`, which the calculator reports as a doubt.
+
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
 

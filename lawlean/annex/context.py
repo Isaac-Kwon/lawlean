@@ -595,6 +595,48 @@ def bracket_rows(parts: list[dict], blocks: list[dict]) -> None:
                     c.pop(field, None)
 
 
+def _loose(brackets: list[dict]) -> list[dict]:
+    """"545점 ~ 568점" says neither end is left out: taken as closed for the question whether brackets follow on."""
+    return [{**x, **{k: {**x[k], "closed": x[k]["closed"] is not False} for k in ("lower", "upper") if x.get(k)}}
+            for x in brackets]
+
+
+def unread_scale_rows(parts: list[dict], blocks: list[dict]) -> None:
+    """A row that reads like a header of brackets and was not taken for one (some cells are not brackets, or they do
+    not cut one scale): the figures under it may belong to its cells and do not say so, so their column is in doubt.
+    Only where nothing above gives each of those columns a name of its own."""
+    for part in parts:
+        rows: dict[int, dict[int, dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], {})[c["c"]] = c
+        order = sorted(rows)
+        for n, r in enumerate(order[:-1]):
+            tail = []
+            for _, c in sorted(rows[r].items(), reverse=True):
+                if c["role"] == "value" and _bracket(c["literal"]):
+                    tail.append(c)
+                elif tail or c["role"] != "value":      # "… | 1년 미만 | 신 규 자": a word may close the scale
+                    break
+            tail.reverse()
+            if len(tail) < 2 or len({_one_line(c["literal"]) for c in tail}) < 2 or order[n + 1] != r + 1:
+                continue
+            found = [_bracket(c["literal"]) for c in tail]
+            over = [_one_line(blocks[part["block"]]["rows"][r - 1][c["c"]]) for c in tail] if r else []
+            above = [_bracket(x) for x in over]
+            if not (len(set(over)) <= 1 or all(x in ("", "～", "~", "∼") for x in over) and any(over)
+                    or all(above) and _one_scale(_loose(above)) and _one_scale(_loose(found))):
+                continue
+            for k in order[n + 1:]:
+                got = [x for x in rows[k].values() if x["c"] + x.get("cs", 1) > tail[0]["c"]]
+                if not got or not all(x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) for x in got):
+                    break
+                for x in rows[k].values():
+                    if x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) \
+                            and "column" not in (x.get("context_hint") or []):
+                        x["context_hint"] = sorted([*(x.get("context_hint") or []), "column"])
+
+
 RE_PRICE_LABEL = re.compile(r"^금액\s?\(원\)$")
 
 

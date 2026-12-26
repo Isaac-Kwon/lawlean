@@ -1890,6 +1890,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.labels_below(parts, blocks)
     context.bracket_rows(parts, blocks)
     context.priced_strips(parts, blocks)
+    context.unread_scale_rows(parts, blocks)
     for part in parts:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":
