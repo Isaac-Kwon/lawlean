@@ -66,7 +66,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 "review_candidate": False, "reason": f"converter error {type(e).__name__}: {e}"[:200],
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
                 "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
-                "ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
+                "ceilings": [], "checked_ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
                 "formula_from_text": False, "open_grounds": []}
 
 
@@ -81,6 +81,15 @@ def _said(got: dict) -> str | None:
 def _grounds(got: dict) -> str:
     """The sentences left open, quoted."""
     return "".join(f" (open, {g['why']}: \"{g['source']}\")" for g in got.get("open_grounds") or [])
+
+
+def _maximum(got: dict) -> str | None:
+    """The ceilings of an answer and the maxima of the Act it was checked against; None: nothing to say."""
+    said = {"act": "cut to the Act's maximum", "looked_up": "ceiling read", "facts": "ceiling given"}
+    out = [(said[c["source"]], c) for c in got.get("ceilings") or []]
+    out += [("within the Act's maximum", c) for c in got.get("checked_ceilings") or []]
+    return "; ".join(f"{words} {c['value']}{c['unit']} ({c['ref']})"
+                     + (f": \"{c['sentence']}\"" if c.get("sentence") else "") for words, c in out) or None
 
 
 def _shown(got: dict) -> str | None:
@@ -176,9 +185,10 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
             answers.append(got)
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
                          "title": got["title"], "answer": _shown(got), "unit": got["unit"], "reason": got["reason"],
-                         "review_candidate": got["review_candidate"]})
+                         "maximum": _maximum(got), "review_candidate": got["review_candidate"]})
             stats["queries"] += 1
             stats["queries.review_candidate"] += got["review_candidate"]
+            stats["queries.checked_ceilings"] += bool(got.get("checked_ceilings"))
             board.tick(i + 1, len(queries))
     Path(dest).mkdir(parents=True, exist_ok=True)
     atomicio.write_jsonl(Path(dest) / ANSWERS_FILE, answers)
@@ -187,11 +197,15 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
              dict(Counter(r["class"] for r in rows)))
     columns = ([C("id", "Query", "text", "질의"), C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"),
                 C("class", "Status", "text", "상태"), C("answer", "Answer", "text", "답"), C("unit", "Unit", "text", "단위"),
-                C("reason", "Reason", "text", "이유")] if queries is not None else
+                C("maximum", "Maximum", "text", "상한"), C("reason", "Reason", "text", "이유")] if queries is not None else
                [C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"), C("class", "Class", "text", "분류"),
                 C("cells", "Cells", "int", "칸"), C("stated", "Stated", "int", "진술 가능")])
     emit(res, a, dest, cache, rows, columns, {k: v for k, v in sorted(stats.items()) if v},
          ["A query is answered by the rows of the annex that its words and numbers fit; two values that fit refuse.",
+          f"Maxima of the Act: {stats['queries.checked_ceilings']} answers lie within a maximum that was read "
+          f"(`checked_ceilings`), {sum(any(c['source'] == 'act' for c in x.get('ceilings') or []) for x in answers)} "
+          "were cut to one (`ceilings`). The column `Maximum` of the rows gives the provision and the sentence; an "
+          "answer with nothing there was not checked against a maximum.",
           "An unknown value type or unit refuses. Nothing is estimated and no model is called.",
           "General rules are applied only as annex_rules records state them; one that is needed and not read, or only "
           "partly read, refuses the query and is named.",

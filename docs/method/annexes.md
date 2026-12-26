@@ -345,6 +345,14 @@ without conditions takes those of the other records of its sentence.
 looked-up rows: both ends are cut to it, an open "X.." gets it as its upper end, `ceilings` shows the sentence with
 `source` `act`, and a doubt says when the annex itself went above.
 
+**A maximum that was checked is said too.** A suspension that lies within the maximum of the Act keeps its value and
+status, and `checked_ceilings` records the maximum: the reference, the provision, the amount as the Act states it, the
+sentence and the doubts of the row, one entry per sentence. So "checked, within the maximum" does not read like "no information". Where the
+legal basis of the row does not pick one maximum and the answer is within every candidate, every candidate is listed.
+In a conditional answer an entry is listed only if it holds for every outcome. The run table shows `ceilings` and
+`checked_ceilings` in the column `Maximum`, and the README of the run counts both. Money is not compared with a maximum unless the standard is raised or the
+annex names the cap; that comparison stays in `ceilings`.
+
 **A maximum that was not read is said.** Where no maximum can be applied (no `annex_ceilings` run, no legal basis named
 for the annex, the basis of the row not found, a provision not read, or several maxima that the value could exceed),
 `open_grounds` holds an entry with the annex id and the reason, and the answer is a review candidate; `facts.ceiling`
@@ -542,6 +550,7 @@ A value of the query that is not known (an amount, a row word) is written
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
 | `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
+| `checked_ceilings` | maxima of the Act that were read and that the answer lies within, with provision and sentence |
 | `unused_facts` | stated facts that no rule reads and that cannot change the value |
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |

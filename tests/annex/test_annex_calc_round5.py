@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Stated facts, additions per repetition, rates by band, Act maxima of suspensions, mandatory aggravations and
 exclusions by citation. Hand-made tables; every repair has a near miss that must not fire."""
-from lawlean.annex import calc_expr, calc_rules, ceilings, rules
+from lawlean.annex import calc_expr, calc_rules, calc_run, ceilings, rules
 from test_annex_calc import rec, record, table
 from test_annex_calc_queries import susp
 from test_annex_ceilings import DECREE, statutes, unit, UNITS
@@ -408,3 +408,37 @@ def test_a_basis_that_is_a_key_of_the_row_picks_its_maximum():
     q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"]}
     got = calc_rules.answer(q, record(table(rows)), {"segments": [], "rules": []}, True, act_rows("6"))
     assert got["value"] == "6" and got["ceilings"][0]["ref"] == "법제10조제1항제1호"
+
+
+# ── a maximum that was read and does not cut the answer is on the answer ──────────────────────────────────────────
+
+def test_a_suspension_within_the_maximum_records_it():
+    got = held(3, act_rows(6))
+    assert got["status"] != "refused" and got["ceilings"] == []
+    [c] = got["checked_ceilings"]
+    assert (c["value"], c["unit"], c["source"]) == ("6", "개월", "act")
+    assert c["provision"] and c["sentence"] and c["ref"]
+    assert got["open_grounds"] == []
+
+
+def test_a_cut_answer_records_the_maximum_as_applied_and_not_as_checked():
+    got = held(9, act_rows(6))
+    assert got["ceilings"] and got["checked_ceilings"] == []
+
+
+def test_within_every_candidate_lists_every_candidate():
+    rows = act_rows(6, status="per_provision")
+    [row] = rows.values()
+    row["candidates"] = [*row["candidates"], {**row["candidates"][0], "value": 12, "provision": "L000001.A11"}]
+    got = held(3, rows)
+    assert sorted(c["value"] for c in got["checked_ceilings"]) == ["12", "6"]
+
+
+def test_no_maximum_read_records_nothing():
+    assert held(3, {})["checked_ceilings"] == []
+
+
+def test_the_maximum_is_shown_in_the_run_table():
+    said = calc_run._maximum(held(3, act_rows(6)))
+    assert said.startswith("within the Act's maximum 6개월 (")
+    assert calc_run._maximum(held(3, {})) is None

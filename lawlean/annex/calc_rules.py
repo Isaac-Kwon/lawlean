@@ -282,6 +282,7 @@ class Rules:
         self.ceilings = ceilings            # {(ref, kind): annex_ceilings row} of the annex; None: not given
         self.basis: list | None = []        # the legal-basis texts of the looked-up rows; None: one shows none
         self.used_ceilings: list[dict] = []
+        self.checked_ceilings: list[dict] = []     # maxima of the Act that were read and do not cut the answer
         self.day_cut = ""           # an unread sentence that drops a fraction of a day from an adjusted period
         self.doubts: list[str] = []         # of the ceilings used
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
@@ -1044,6 +1045,7 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
         least = min((_months(c["value"], c["unit"]) for r in rows if r for c in r.get("candidates", [])
                      if c.get("value")), default=None, key=lambda m: m[0] * (30 if m[1] == "개월" else 1))
         over = least is not None and (x[1] is None or x[1] > least[0] * _per(least[1], unit, 28))
+        _checked(x, unit, rows, rules)
         if all(r and r.get("reason_code") == "no_limit" for r in rows):
             pass                        # read, and the Act sets no limit: nothing was left unchecked
         elif over or x[1] is None or not (listed and all(r and r["status"] in ("resolved", "per_provision")
@@ -1058,6 +1060,7 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
         top = value
     else:
         if x[1] is not None and x[1] <= value * _per(of, unit, 28):
+            _checked(x, unit, rows, rules)
             return x
         try:
             top = value * _per(of, unit, rules.month_days())
@@ -1066,6 +1069,7 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
                                         f"and the answer is in {unit}; the days of a month are not stated"})
             return x
     if x[1] is not None and x[1] <= top:
+        _checked(x, unit, rows, rules)
         return x
     c = row["candidates"][0]
     rules.used_ceilings.append({"ref": row["ref"], "value": show(top), "unit": unit, "source": "act",
@@ -1075,6 +1079,26 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules) -> tuple:
         rules.doubts.append(f"the annex goes above the {show(value)}{of} the Act allows: {show_span((x[0], x[1] or x[0]))}"
                             f"{unit} is cut to the maximum")
     return min(x[0], top), top
+
+
+def _checked(x: tuple, unit: str, rows: list, rules: Rules) -> None:
+    """Records the maxima of the Act that a suspension was held against and lies within, so that the answer does not
+    read the same as one for which no maximum is known. Only where every row was read and the upper end is within
+    every amount it states: where the provision is not certain, that is every candidate."""
+    if x[1] is None or not all(r and r["status"] in ("resolved", "per_provision") and r.get("candidates") for r in rows):
+        return
+    found = [(r, c) for r in rows for c in r["candidates"]]
+    if not all(c.get("value") and not c.get("formula") and c["unit"] in ("년", "개월", "월", "일") for _, c in found):
+        return
+    held = [_months(c["value"], c["unit"]) for _, c in found]
+    if not all(x[1] <= value * _per(of, unit, 28) for value, of in held):
+        return
+    for (row, c), (value, of) in zip(found, held):
+        entry = {"ref": row["ref"], "provision": c.get("provision"), "value": show(value), "unit": of, "source": "act",
+                 "uid": c.get("uid"), "sentence": c.get("sentence"), "doubts": row.get("doubts", [])}
+        said = (entry["uid"], entry["value"], entry["unit"])
+        if all((e["uid"], e["value"], e["unit"]) != said for e in rules.checked_ceilings):   # one per sentence
+            rules.checked_ceilings.append(entry)
 
 
 def _unread_maximum(rules: Rules, why: str) -> None:
@@ -1311,6 +1335,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
         if out["status"] != "refused":
             out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
             out["ceilings"] = rules.used_ceilings
+            out["checked_ceilings"] = rules.checked_ceilings
             out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts))
             out["review_candidate"] = out["review_candidate"] or bool(rules.doubts or out["unadjusted"]) \
                 or any(c["differs"] for c in rules.used_ceilings)
@@ -1422,6 +1447,7 @@ def _all_read(out: dict, facts: dict, consumed: set, rule_record: dict | None, p
 def _empty(query: dict) -> dict:
     return {"id": query.get("id"), "annex": query.get("annex"), "review_candidate": False, "unread_rules": 0,
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
+            "checked_ceilings": [],
             "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
             "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": []}
 
@@ -1467,6 +1493,9 @@ def _together(leaves: list[tuple]) -> dict:
         for k, seen in gather.items():
             seen += [x for x in leaf[k] if x not in seen]
     out = {**out, **gather, "review_candidate": True}
+    # "within the maximum" is said of a conditional answer only where it holds for every outcome
+    out["checked_ceilings"] = [c for c in leaves[0][1]["checked_ceilings"]
+                               if all(c in leaf["checked_ceilings"] for _, leaf in leaves)]
     out["open_below"] = False
     every = {c["id"]: {k: c[k] for k in ("id", "condition", "source")} for conditions, _ in leaves for c in conditions}
     if len({_result(leaf) for _, leaf in leaves}) == 1:
