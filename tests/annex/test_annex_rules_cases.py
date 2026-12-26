@@ -237,3 +237,12 @@ def test_a_basis_that_says_when_it_does_not_apply_is_not_read():
 def test_an_exception_holds_for_both_fractions():
     got = rules.parse([GROUNDS[0] + " 다만, 과태료를 체납하고 있는 위반행위자의 경우에는 그렇지 않다.", *GROUNDS[1:]])["rules"]
     assert all(texts(r, "unless") for r in got if r["kind"] == "reduction")
+
+
+def test_beside_a_warning_the_kind_is_of_the_standards_not_of_all_violations():
+    head = "다만, 둘 이상의 기준이 동일한 업무정지인 경우에는 무거운 처분기준의 2분의 1의 범위에서 가중할 수 있"
+    status, got, _ = rules.parse_sentence(head + "고, 둘 이상의 처분기준 중 경고가 포함되어 있는 경우에는 경고를 함께 부과할 수 있다.")
+    added = [r for r in got if r["kind"] == "aggravation"]
+    assert status == "full" and added[0]["scope"] == "several violations" and added[0]["params"]["among"] == "업무정지"
+    near = [r for r in rules.parse_sentence(head + "다.")[1] if r["kind"] == "aggravation"]     # no warning proviso
+    assert near[0]["scope"] == "several violations all 업무정지" and "among" not in near[0]["params"]

@@ -1082,7 +1082,19 @@ def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
                 r["conditions"].insert(0, {"mark": "", "text": re.sub(r"(경우)(?:에는|로서)$", r"\1", m["lead"]), "of": "inline"})
                 r["source"] = sentence
             return again
+    _beside_warnings(got)
     return status, got, rest
+
+
+def _beside_warnings(got: list[dict]) -> None:
+    """Where the sentence adds a warning beside the rest, its "둘 이상의 기준이 동일한 업무정지" speaks of the standards
+    of that kind among several, not of all the violations: the kind goes to params.among."""
+    if not any(r["kind"] == "added_sanction" and r["params"].get("included") == "경고" for r in got):
+        return
+    for r in got:
+        if (r.get("scope") or "").startswith("several violations all "):
+            r["params"]["among"] = r["scope"].removeprefix("several violations all ")
+            r["scope"] = "several violations"
 
 
 def _join(parts: list[str], longest: bool) -> tuple[list[dict], list[str]]:
