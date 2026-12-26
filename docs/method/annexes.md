@@ -985,6 +985,10 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
+- a row the words fit is marked `row_key_above`: the refusal names the key above and quotes the row;
+- a row the words fit is marked `row_runs_on`: the row found by its key may be only the first part of its item, and the
+  refusal lists the rows that follow. A query has no word for a row beyond its key (a row word starts a label of the
+  key), so no exception is made for a query that fits the first part;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
 - a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
