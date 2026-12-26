@@ -121,6 +121,9 @@ RE_SEVERAL = re.compile(r"(?:(?:(?:과태료|과징금|처분)(?: ?부과)?의? 
 RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 (?:그에 해당하는 )?)?(?:(?:둘|2) ?이상의 )?(?:"
                        r"(?:각각의 )?처분 ?기준이 (?:모두|같은)|각각의 처분 ?기준이) ((?:[가-힣]+ ){0,2}[가-힣]*?정지)(?:인|일)" + _END)
 # "그 처분기준이 모두 영업정지 또는 반입정지인 경우": every standard is one of the kinds named
+# "둘 이상의 위반행위에 대한 처분기준이 검사중지인 경우에는": the standards of the violations themselves
+RE_TWO_ON = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:둘|2) ?이상의 위반행위에 대한 (?:각각의 )?처분 ?기준이 "
+                       r"(?:모두 )?(?P<kind>[가-힣]*?(?:정지|중지))(?:인|일)" + _END)
 RE_ALL_KINDS = re.compile(r"(?:다만, )?(?:그 |(?:(?:둘|2) ?이상의 )?(?:각각의 )?)처분 ?기준이 모두 "
                           r"(?P<kinds>(?:[가-힣]*?정지)(?:(?: 또는 |[ㆍ,] ?)[가-힣]*?정지)+)(?:인|에 해당하는)" + _END)
 RE_STANDARDS_CASE = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:그에 해당하는 )?(?:각각의 )?"
@@ -691,6 +694,10 @@ class Rules:
             return True                 # "500만원을 초과하면 500만원": a ceiling changes nothing where it is not exceeded
         if m := RE_ALL_OF.fullmatch(text):
             return self._disposition(sq(m[1]))
+        if m := RE_TWO_ON.fullmatch(text):
+            # all of two: true; with three or more of which only some are of the kind, the words do not say
+            got = self._disposition(sq(m["kind"]))
+            return None if got is False and f.get("combine") and len(self.actions) > 2 else got
         if (m := RE_ALL_KINDS.fullmatch(text)) and f.get("combine"):
             named = [sq(x) for x in re.split(r" 또는 |[ㆍ,]", m["kinds"])]
             if self.actions and all(len(a) == 1 and a[0] for a in self.actions):
@@ -1802,7 +1809,7 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         if not limit and p.get("ref"):
             limit = {"kind": "statutory_maximum", "ref": p["ref"]}
         if limit and (limit["kind"] == "sum_of_parts" or limit.get("value") == "sum of the separate standards"):
-            continue                                 # `_combine` never goes above the separate standards together
+            continue                                 # `_combine` holds it to the separate standards together
         at = r.get("applies_to")
         of_raising = (p.get("object") == "가중" or at is not None and 0 <= at < len(every)
                       and every[at]["kind"] == "aggravation" or bool(RE_RAISE_WORDS.search(r.get("source", ""))))
@@ -1816,6 +1823,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         open_ = rules.state(r)
         if open_ is None:
             continue
+        if limit and limit["kind"] == "reduction_at_most" and not facts.get("reduce"):
+            continue                                 # it bounds how far a value is reduced, not the value
+        if limit and limit["kind"] not in ("fixed", "sum_of_parts") and not limit.get("ref"):
+            raise Refuse(f"a ceiling of a kind that is not applied here: \"{r.get('source', '')[:160]}\"")
         fixed = bool(limit) and limit["kind"] == "fixed"
         kind_known = fixed and _limit_kind(limit["value"]) is not None
         top = None
@@ -2234,7 +2245,30 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         return top[0] + (f * low if fixed else 0), min(top[1] + f * high, total[1])
     if base == "others":                          # the heaviest, plus that fraction of every other one, or up to it
         return top[0] + (f * (total[0] - top[0]) if fixed else 0), min(top[1] + f * (total[1] - top[1]), total[1])
-    return top[0], min(top[1] * (1 + f), total[1])          # never more than the separate standards together
+    high = top[1] * (1 + f)
+    # never more than the separate standards together, but where the annex states its own ceiling of the raised value
+    # and speaks of no sum: then that ceiling is the limit of the raise, and the sum is not added to it
+    if high <= total[1] or not _own_ceiling(rules):
+        return top[0], min(high, total[1])
+    rules.doubts.append("the result is above the separate standards together: the annex states its own ceiling of the "
+                        "raised value and speaks of no sum of the standards, so it is not held to one")
+    return top[0], high
+
+
+RE_A_SUM = re.compile(r"합산|합한|합계|더한")
+
+
+def _own_ceiling(rules: Rules) -> bool:
+    """Does the annex state a fixed ceiling of a raised value and speak nowhere of a sum of the standards?"""
+    record = rules.record or {}
+    every = record.get("rules", [])
+    if any((r.get("limit") or {}).get("kind") == "sum_of_parts" for r in every):
+        return False
+    said = [r.get("source", "") for r in every]
+    said += [s.get("text", "") for s in record.get("segments", [])] + list(rules.paragraphs)
+    return not any(RE_A_SUM.search(s) for s in said) and any(
+        r["kind"] == "cap" and not r.get("unparsed") and re.search(r"가중|늘[리려]", r.get("source", ""))
+        and ((r.get("limit") or {}).get("kind") == "fixed" or r["params"].get("value")) for r in every)
 
 
 def _words(v) -> str:
@@ -2445,7 +2479,30 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     """`_solve`, with the keys of the query that the answer does not depend on listed in `unused_facts`."""
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
-    return calc_query.unused(query, solve(query), solve)
+    out = calc_query.unused(query, solve(query), solve)
+    out["established"] = established(query, out)
+    return out
+
+
+def established(query: dict, out: dict) -> str | None:
+    """What the calculator itself established of an answer: "looked_up" (the value of a cell, with the general rules
+    applied to it), "computed" (an expression the query wrote, over looked-up cells, numbers quoted from the annex and
+    facts of the question: that these are the sentence that decides is not checked), "query_text" (a choice between
+    texts the query wrote). None for a refusal."""
+    if out["status"] == "refused":
+        return None
+    if "compute" not in query:
+        return "looked_up"
+
+    def texts(e) -> set:
+        if not isinstance(e, list) or not e:
+            return set()
+        if e[0] == "text":
+            return set(e[1:2])
+        return set().union(*(texts(x) for x in e[1:]))
+    written = texts(query["compute"])
+    values = [out.get("value"), *(c.get("value") for c in out.get("cases") or [])]
+    return "query_text" if any(isinstance(v, str) and v in written for v in values) else "computed"
 
 
 def _about(word: str, rule_record: dict | None, paragraphs: list) -> str:
@@ -2811,6 +2868,15 @@ def _unit_of(e, units: dict, query: dict) -> str:
     return got.pop()
 
 
+def _words_only(e, vals: dict) -> bool:
+    """Can the expression only give words?"""
+    if isinstance(e, str):
+        return isinstance(vals.get(e), str)
+    if not isinstance(e, list):
+        return False
+    return e[0] in ("text", "missing") or e[0] == "ite" and all(_words_only(x, vals) for x in e[2:])
+
+
 # a rate or an amount the annex words as the most that may be charged
 RE_AT_MOST = re.compile(r"(?:\d(?:[\d,.]*\d)? ?(?:/ ?[\d,]+|%|퍼센트|[십백천만억]*원)|분의 ?\d+(?:\.\d+)?) ?이내")
 RE_FOREIGN = re.compile(r"\d[\d,.]*[만억]? ?(달러|센트|유로)")
@@ -3108,6 +3174,12 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     if len(lookups) > len(names):
         raise Refuse("too many lookups")
     offence = facts.get("offence")
+    if isinstance(offence, dict) and "count" not in offence:
+        raise Refuse("facts.offence needs \"count\": the offence number, or \"unknown\" with the earlier ones")
+    for q in [query, *lookups]:
+        for key in ("row", "column", "section"):
+            if key in q and not (isinstance(q[key], list) and all(isinstance(w, str) for w in q[key])):
+                raise Refuse(f"\"{key}\" is a list of words, not {q[key]!r}")
     counted = isinstance(offence, dict) and offence.get("count") == UNKNOWN
     rules.record = calc_steps.released(rules.record, calc_steps.bound(offence, lookups))
     if isinstance(offence, dict) and not counted:
@@ -3294,12 +3366,14 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             unit, why = None, str(e)
         currency = _currency(constants) if unit in (None, "ratio") else None
         if unit is None or currency:
-            if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")) or rules.of("cap") \
-                    or rules.of("floor"):
+            # an answer in words has no unit, and a ceiling or a floor of an amount has nothing to act on
+            words = _words_only(compute, vals)
+            if any(facts.get(k) for k in ("reduce", "aggravate", "round", "combine")) \
+                    or not words and (rules.of("cap") or rules.of("floor")):
                 raise Refuse(f"a general rule may apply and the unit of the formula is not known: {why}")
             if currency:
                 unit = currency
-            else:
+            elif not words:
                 out["doubts"].append(f"the unit is not stated: {why}")
     else:
         unit = units["a"]

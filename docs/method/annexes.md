@@ -1011,3 +1011,23 @@ A sanction cell that runs two entries of the source together is refused; one tha
 nothing typed is given only for unit `action`, with a row and a column named, where exactly one cell fits, it is not a
 mark or a repeat of its row label, and nothing flags its table, section or keys; the answer says it is the text as it
 stands.
+
+**Quoted numbers.** A quote needs at least two Korean characters of the annex beside the number ("2점" alone is too
+short; "월 0.042점" is not). It states a numeral with multipliers as one number ("1천8백" is 1800, "5천" is 5000, not 5),
+a proper fraction written without spaces as its value ("15/100" is 0.15; " / " is the break between two cells), and a
+percentage as a share ("60퍼센트" is 0.6). The bare 60 is accepted only where it is compared with a percentage the
+question states (`lt` / `le` against a `given`) or is itself the value (unit `%`). The two numbers of a fraction are
+accepted only as the numerator and the denominator of one `div`.
+
+**What the calculator established.** Every answer has `established`: `looked_up` (the value of a cell, with the general
+rules applied to it), `computed` (an expression the query wrote, over looked-up cells, numbers quoted from the annex and
+facts of the question; that the query picked the sentence that decides is not checked) or `query_text` (the expression
+chose between texts the query wrote itself; only the choice is computed). A refusal has none. It is also a column of
+`rows.jsonl` and of the view.
+
+**Answers in words.** A yes or no, a list or a text read from prose is not produced. A "no row fits" refusal of an
+`action` query says so, and quotes the cell (or, in an annex without tables, the line) only where exactly one has the
+words of the query.
+
+**A raise and the sum.** A raise of the heaviest standard is held to the sum of the separate standards, except where the
+annex states its own ceiling of the raised value and no sentence of it speaks of a sum; a doubt then says so.
