@@ -173,3 +173,65 @@ def test_the_raised_period_is_given_with_the_other_measure():
 
 def test_no_repetition_leaves_the_words_of_the_cell():
     assert ask(BOTH)["value"] == BOTH["value"]
+
+
+# ── conditions the row or the facts decide ──────────────────────────────────────────────────────────────────────
+
+def known(actions=(("업무정지",),), **more):
+    rules = calc_rules.Rules(None, True, {"reduce": True, "combine": "heaviest"})
+    rules.actions = [list(a) for a in actions]
+    for k, v in more.items():
+        setattr(rules, k, v)
+    return rules
+
+
+def test_the_looked_up_cell_decides_a_condition_on_the_kind_of_suspension():
+    judge = lambda rules: rules.judge("이 경우 그 처분이 업무정지인 경우에는", {"kind": "reduction"})
+    assert judge(known()) is True
+    assert judge(known((("지정취소",),))) is False
+    assert judge(known((("영업정지",),))) is None                      # another word may mean the same
+    assert known((("사업일부정지",),)).judge("사업전부정지, 사업일부정지 또는 운행정지의 경우에는",
+                                       {"kind": "reduction"}) is True
+
+
+def test_a_citation_of_several_items_is_decided_by_the_rows():
+    text = ("법 제8조제1항제1호부터 제3호까지 및 제6호의 어느 하나 또는 법 제20조제1항제1호ㆍ제2호 및 제8호의 "
+            "어느 하나에 해당하는 경우")
+    inside = known(cites=["법 제20조 제1항제2호"], table_basis=[])
+    assert inside._cited(text) is True
+    assert known(cites=["법 제20조 제1항제7호"], table_basis=[])._cited(text) is False
+    person = "법 제59조제1항제1호의 입찰참가자격 제한 사유에 해당하는 자"
+    assert known(cites=["법 제59조제1항제4호"], table_basis=[])._cited(person) is False
+
+
+def test_the_heading_of_a_row_is_its_citation():
+    got = {"matched": [], "labels": [["라. 법 제59조제1항제4호에 해당하는 경우", "2) 2급비밀"]]}
+    assert calc_rules._cites(record(table([])), got) == ["법 제59조제1항제4호"]
+    assert calc_rules._cites(record(table([])), {"matched": [], "labels": [["2) 2급비밀"]]}) is None
+
+
+def test_what_an_authority_weighs_is_no_condition_of_its_own():
+    assert calc_rules.weighed("위반행위의 내용 및 정도, 위반행위의 동기와 그 결과, 그 밖에 위원회가 고시하는 사유를 고려하여")
+    assert not calc_rules.weighed("위반행위의 내용이 경미한 경우로서 피해의 정도 등을 고려하여")
+
+
+# ── a rule that names another word for the suspensions of the table ─────────────────────────────────────────────
+
+def test_both_readings_of_another_word_for_suspension():
+    rules = known((("영업정지",), ("영업정지",)), suspensions={"영업정지"}, table_words="영업정지1개월")
+    assert rules._other_word("업무정지") == "영업정지"
+    assert known(suspensions={"영업정지", "업무정지"})._other_word("업무정지") is None
+    assert known((("영업정지",),), suspensions={"영업정지"}, table_words="업무정지")._other_word("업무정지") is None
+
+
+def test_the_outcomes_of_both_readings_are_given():
+    rule = {"segments": [], "rules": [
+        {"kind": "heaviest", "params": {"by": "heaviest standard"}, "source": "무거운 처분기준에 따른다."},
+        {"kind": "aggravation", "scope": "several violations all 업무정지", "source": "모두 업무정지인 경우에는 늘린다.",
+         "params": {"object": "heaviest standard", "fraction": "1/2", "fraction_of": "heaviest standard",
+                    "mode": "up_to"}}]}
+    rows = [(["가. 갑"], "1차", susp(2)), (["나. 을"], "1차", susp(1))]
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["가."], "column": ["1차"],
+         "b": {"row": ["나."], "column": ["1차"]}, "facts": {"combine": "heaviest", "combine_extra": True}}
+    got = calc_rules.answer(q, record(table(rows)), rule, True)
+    assert got["status"] == "conditional" and {c["value"] for c in got["cases"]} == {"2..3", "2"}

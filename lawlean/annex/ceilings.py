@@ -517,13 +517,13 @@ def text_key(text: str) -> str:
 _BASIS_HEADER = re.compile(r"근거|법조문|근거 ?법령")
 
 
-def basis_cells(table: dict) -> list[dict]:
+def basis_cells(table: dict, header: re.Pattern = _BASIS_HEADER) -> list[dict]:
     """The cells of the columns that name the legal basis of a row (근거 법조문)."""
     return [c for c in table.get("cells", []) if c.get("role") != "header"
-            and any(_BASIS_HEADER.search(x) for x in c.get("columns") or []) and c.get("literal", "").strip()]
+            and any(header.search(x) for x in c.get("columns") or []) and c.get("literal", "").strip()]
 
 
-def basis_of(record: dict, values: list[dict]) -> list[str] | None:
+def basis_of(record: dict, values: list[dict], header: re.Pattern = _BASIS_HEADER) -> list[str] | None:
     """The legal-basis texts of the rows whose value cells are `values`; None when one of them shows none. A row
     without its own takes that of the row of the item it is numbered under (its `row_key`)."""
     wanted = {id(v) for v in values}
@@ -533,7 +533,7 @@ def basis_of(record: dict, values: list[dict]) -> list[str] | None:
         for c in tb.get("cells", []):
             if c.get("role") != "value" or id(c.get("value")) not in wanted:
                 continue
-            named = basis_cells(tb) if named is None else named
+            named = basis_cells(tb, header) if named is None else named
 
             def at(row: int, part=None) -> list[str]:
                 return [x["literal"] for x in named if x["r"] <= row < x["r"] + x.get("rs", 1)

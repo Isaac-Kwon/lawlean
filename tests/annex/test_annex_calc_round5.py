@@ -161,7 +161,7 @@ def test_the_citation_of_the_row_settles_an_exclusion():
 def test_a_citation_that_the_row_does_not_settle_stays_open():
     assert calc_rules.cited("제10조제1항제1호부터 제3호까지") == [("10", "1", "1"), ("10", "1", "2"), ("10", "1", "3")]
     rules = calc_rules.Rules(None, True)
-    rules.basis, rules.table_basis = ["법 제10조제1항"], ["법 제10조제1항"]
+    rules.cites, rules.table_basis = ["법 제10조제1항"], ["법 제10조제1항"]
     assert rules._cited("법 제10조제1항제1호에 해당하는 경우") is None
     assert rules._cited("법 제10조제2항에 해당하는 경우") is False
     assert rules._cited("제12조에 해당하는 경우") is None
