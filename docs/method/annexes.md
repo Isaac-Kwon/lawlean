@@ -421,7 +421,7 @@ A value of the query that is not known (an amount, a row word) is written
 | `reason` | for `refused` |
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
-취소해야 한다"), or a replacement the query did not ask for. Sentences about several violations are listed only with
+취소해야 한다", or for an amount "… 수수료를 무료로 한다"), or a replacement the query did not ask for. Sentences about several violations are listed only with
 `combine`, and an added warning only where a looked-up sanction is a warning (or the like). To settle one, put words of
 its condition in `facts.not_holds` (it is dropped) or `facts.holds` (the query is then refused, since the sentence is
 not applied).
@@ -429,11 +429,17 @@ not applied).
 An addition to the heaviest standard taken as a part of each other standard is applied ("더한다": added; "범위에서
 가중할 수 있다": a range from the heaviest up); any other form of addition to it refuses.
 
+A cell that names two sanctions is stated with `unit` `action` only, and no general rule is applied to it: either one
+of the two is chosen ("또는") or both apply ("및"). A rate per unit whose rows are bracketed by the same unit ("1GB당
+20원" in "100GB 이상 ～ 1TB 미만") does not say whether it is charged on the whole quantity or on the part above the
+floor: the rate itself is stated, a `compute` that uses it is refused.
+
 #### When it refuses
 
 - no row fits, several values fit, or the query does not fix a key;
 - the cell is not typed, its unit is not the one asked, or its type cannot be said (actual cost, an open-ended range);
 - the unit of a formula or of combined values cannot be told;
+- a rate per bracketed unit is put into a computation, or a general rule is asked of a cell with two sanctions;
 - a rule the case needs is missing, or a sentence on its subject is only partly read;
 - two rules of one kind disagree;
 - a statutory maximum is needed and neither looked up nor given;
