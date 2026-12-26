@@ -176,6 +176,17 @@ whose cell in the same column names the sanction ("사업일부정지") is a `su
 "parent item"`. A cancellation may be of a permit, selection, recognition, certificate, finding, entrusted office or
 appointment.
 
+A suspension may say what stops ("해당 품목 제조ㆍ수입업무정지 3개월", "해당 명칭의 비료 영업정지 2개월"): the words are
+part of `action`. "1개월 이내 사업정지" is a limit, not a period, and stays untyped. A named order ("환경기술인 선임명령")
+is an `action`; goods dealt with beside a sanction ("…, 해당 제품 회수·폐기") make it `combined`. An amount with a
+limit on the sum of several ("120 다만, 과태료 금액의 합산액은 1,000만원을 초과할 수 없다") is `sum_capped` with `each` and
+`total_cap`. A header "(원/일)" types its numbers as money with `per: 일`.
+
+Where the two halves of one scale stand side by side with different numbers of lines, the right half follows the left
+one in rows of its own (cells keep their source column); this needs the right scale to begin where the left ends. A
+title in a single cell above the header row ("가. 생산업") is the `section`. An item and its count of violations in one
+label ("… 경우 1) 1차 위반행위를 한 경우") are two entries of `row_key`.
+
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
 words by a narrow column ("영업" / "정지" / "1개월") is put together before a row is split, and beside a numbered list

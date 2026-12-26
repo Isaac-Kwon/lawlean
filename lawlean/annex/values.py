@@ -320,6 +320,9 @@ def _sanction(s: str) -> dict | None:
     if RE_CLOSE_BUSINESS.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
     m = RE_PERIOD_FIRST.match(s)
+    # "1개월 이내 사업정지" is at most that long, not a suspension of that length
+    if m and re.match("이내|이상|이하|범위|미만|초과", m["action"]):
+        return None
     if m:
         return {"type": "suspension", "action": m["action"].replace(" ", ""),
                 "period": [{"value": m["a"], "unit": "개월" if m["au"] == "월" else m["au"]}]}

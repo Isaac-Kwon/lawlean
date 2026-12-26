@@ -13,7 +13,21 @@ WON = values.WON
 # measures that the plain patterns do not name
 RE_MORE_ACTION = re.compile(r"^(?:(?:영업장|사업장)\s?폐쇄(?:\s?명령)?|면직|공시\s?취소)$")
 # said only beside a sanction: what is done with the goods
-RE_DISPOSE = re.compile(r"^(?:해당\s?)?(?:제품|품목)(?:\s?및\s?원료)?\s?(?:의\s?)?(?:회수ㆍ)?폐기$")
+RE_DISPOSE = re.compile(r"^(?:(?:해당|당해)\s?)?(?:제품|품목|음식물)(?:\s?및\s?원료)?\s?(?:의\s?)?"
+                        r"(?:회수(?:\s?[ㆍ·]\s?(?:폐기|(?:양\s?)?도\s?금지))?|폐기)$")
+# a suspension that says what of the business stops: "해당 품목 제조ㆍ수입업무정지 3개월", "전 제조업무정지 1개월",
+# "해당 명칭의 비료 영업정지 2개월"
+_KIND = r"(?:제조|수입|판매|영업|업무|시험|검사|광고)"
+_OBJECT = (r"(?:(?:해당\s?)?(?:품목(?:\s?[ㆍ·]\s?원제)?(?:\s?[ㆍ·]\s?제품)?(?:의)?|제품|제제\s?또는\s?제형|명칭의\s?비료|"
+           r"시험\s?[ㆍ·]\s?검사)\s?|전(?:\s?\(全\))?\s)")
+RE_SCOPED = re.compile(rf"^(?P<action>(?P<object>{_OBJECT})?{_KIND}(?:\s?\(\s?수입\s?\))?(?:\s?(?:[ㆍ·]|및)\s?{_KIND})*"
+                       r"(?:\s?업무)?\s?정지)\s?(?P<open>\(\s?)?(?P<a>\d+)\s?(?P<au>개월|일|년)(?(open)\s?\))$")
+# "3개월 정지": the permit the column names stops for that long
+RE_STOPPED = re.compile(r"^(?P<a>\d+)\s?(?P<au>개월|일|년)\s?정지$")
+# orders with a name of their own, and one withdrawal of two kinds of permission
+RE_NAMED_ORDER = re.compile(r"^(?:개선|시설\s?개선|시설\s?개수|개수|업무\s?개선|표시\s?변경|선임|환경기술인\s?선임|조치|공사\s?중지|"
+                            r"사용\s?중지|조업\s?정지|보완|제출|노선\s?폐지|원상\s?회복|이행|이전|철거|폐쇄)\s?명령$")
+RE_PERMITS_BOTH = re.compile(r"^(?:영업\s?)?(?:허가|등록|지정|신고)(?:\s?[ㆍ·]\s?(?:영업\s?)?(?:허가|등록|지정|신고))+(?:의)?\s?취소$")
 RE_ORDER = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:{values.LASTING})\s?명령)\s?(?P<a>\d+)\s?(?P<au>개월|일|년)$")
 # "사업 정지 또는 제한 20일": two kinds of one measure sharing its period
 RE_SHARED = re.compile(r"^(?P<stem>[가-힣]{1,6}?)\s?(?P<a>정지|중지) 또는 (?P<b>제한|금지)\s(?P<n>\d+)\s?(?P<u>개월|일|년)$")
@@ -38,8 +52,16 @@ def measure(s: str) -> dict | None:
     got = values._sanction(s)
     if got:
         return got
-    if RE_MORE_ACTION.match(s):
+    if RE_MORE_ACTION.match(s) or RE_NAMED_ORDER.match(s) or RE_PERMITS_BOTH.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
+    m = RE_STOPPED.match(s)
+    if m:
+        return {"type": "suspension", "action": "정지", "period": [{"value": m["a"], "unit": m["au"]}]}
+    m = RE_SCOPED.match(s)
+    # without the words for its object, only a name that joins two kinds is read here; the rest is values.RE_SUSPEND's
+    if m and (m["object"] or re.search("[ㆍ·]|및", m["action"])):
+        return {"type": "suspension", "action": re.sub(r"\s", "", m["action"]),
+                "period": [{"value": m["a"], "unit": m["au"]}]}
     m = RE_ORDER.match(s)
     if m and not values.RE_NOT_ONE.search(m["action"].replace(" ", "")):
         return {"type": "suspension", "action": m["action"].replace(" ", ""), "period": [{"value": m["a"], "unit": m["au"]}]}
@@ -68,6 +90,7 @@ def measures(s: str) -> dict | None:
         period = [{"value": m["n"], "unit": m["u"]}]
         options = [{"type": "suspension", "action": m["stem"] + m[k], "period": period} for k in ("a", "b")]
         return {"type": "alternatives", "value": s, "options": [_requested(o) for o in options] if requested else options}
+    body = re.sub(r"(?<=개월|\d일|\d년|취소|폐쇄)(?:과|와) (?=(?:해당|당해)\s?(?:제품|품목|음식물))", " 및 ", body)
     body = re.sub(r"(?<=개월|\d일|\d년)(?:과|와) ", " 및 ", body)
     either, both = " 또는 " in body, " 및 " in body
     parts = [x.strip() for x in re.split(r" 또는 | 및 |\s?[,，]\s?(?!\d)", body)]
@@ -82,6 +105,8 @@ def measures(s: str) -> dict | None:
     if requested:
         got = [_requested(o) for o in got]
     disposal = any(RE_DISPOSE.match(x) for x in parts)
+    # goods are dealt with beside the sanction, never instead of it: a comma before them means both
+    both = both or disposal and not either
     if either and not both and not disposal:
         return {"type": "alternatives", "value": s, "options": got}
     if both and not either:
@@ -177,6 +202,25 @@ def proviso(s: str, unit: str | None, header: str) -> dict | None:
         return None
     return {"type": "by_case", "value": s, "cases": [{"case": "그 밖의 경우", "result": first},
                                                      {"case": m["who"], "result": other}]}
+
+
+RE_SUM_CAP = re.compile(rf"^(?P<a>\d[\d,]*|{WON})\.?\s?다만,\s?(?:(?:과태료|과징금|부과)\s?)?(?:금액의\s?)?"
+                        rf"(?:합산액|총액|합산\s?금액|합한\s?금액)은\s(?P<b>{WON})을\s?(?:초과할|넘을)\s?수\s?없다\.?$")
+
+
+def sum_capped(s: str, unit: str | None, header: str) -> dict | None:
+    """"120 다만, 과태료 금액의 합산액은 1,000만원을 초과할 수 없다.": the amount of one violation and the most that
+    several may come to. A type of its own: a reader that does not know the limit must not multiply past it."""
+    m = RE_SUM_CAP.match(s)
+    if not m:
+        return None
+    each = values.atom(m["a"])
+    if each and each["type"] == "number":
+        each = values.apply_unit(each, unit, header) if unit in values.MONEY_SCALE else None
+    cap = values.atom(m["b"])
+    if not (each and cap and each["type"] == cap["type"] == "money"):
+        return None
+    return {"type": "sum_capped", "value": s, "each": each, "total_cap": cap}
 
 
 def referred(s: str) -> dict | None:

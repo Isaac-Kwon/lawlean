@@ -174,3 +174,61 @@ def test_values_of_a_row_whose_items_stayed_in_one_cell_are_not_typed():
 def test_a_numbered_table_title_that_ends_the_heading_cell():
     assert tables.RE_TABLE_TITLE.match("1. 사업 수탁수수료의 요율 기준표")
     assert not tables.RE_TABLE_TITLE.match("1. 다음 각 호의 기준표.")
+
+
+# ---- round 12 ----------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("cell,action", [("해당 품목 제조ㆍ수입업무정지 3개월", "해당품목제조ㆍ수입업무정지"),
+                                         ("전 제조(수입) 업무정지 1개월", "전제조(수입)업무정지"),
+                                         ("해당 명칭의 비료 영업정지 2개월", "해당명칭의비료영업정지"),
+                                         ("시험ㆍ검사업무정지 7일", "시험ㆍ검사업무정지"), ("3개월 정지", "정지")])
+def test_a_suspension_that_says_what_stops(cell, action):
+    got = typed(cell)
+    assert (got["type"], got["action"]) == ("suspension", action)
+
+
+@pytest.mark.parametrize("cell", ["해당 품목 가격 인상 정지 3개월", "3개월 이내 정지", "업무 개선 요청", "영업허가 또는 등록"])
+def test_words_beside_a_period_that_are_no_suspension_of_a_business(cell):
+    assert typed(cell) is None
+
+
+def test_named_orders_and_goods_dealt_with_beside_a_sanction():
+    assert typed("환경기술인 선임명령") == {"type": "action", "value": "환경기술인선임명령"}
+    assert typed("영업허가·등록 취소") == {"type": "action", "value": "영업허가·등록취소"}
+    got = typed("영업정지 2개월, 해당 제품 회수·양도금지")
+    assert got["type"] == "combined" and got["measures"][1]["value"] == "해당제품회수·양도금지"
+    assert typed("영업정지 7일과 해당 음식물 폐기")["type"] == "combined"
+    assert typed("영업허가 취소 또는 영업소 폐쇄와 해당 제품 폐기")["type"] == "several"
+
+
+def test_an_amount_with_a_limit_on_the_sum():
+    got = cells.sum_capped("120 다만, 과태료 금액의 합산액은 1,000만원을 초과할 수 없다.", "만원", "과태료 금액")
+    assert (got["type"], got["each"]["value"], got["total_cap"]["value"]) == ("sum_capped", "1200000", "10000000")
+    assert cells.sum_capped("120 다만, 합산액은 1,000만원을 초과할 수 있다.", "만원", "금액") is None
+
+
+def test_a_title_in_one_cell_above_the_header_row():
+    block = _grid(["가. 생산업", "", ""], ["위반사항", "1차 위반", "2차 위반"], ["1) 거짓 등록", "경고", "등록취소"])
+    part = tables.type_annex([block])["tables"][0]
+    assert part["section"] == "가. 생산업" and part["header"][0] == ["위반사항", "1차 위반", "2차 위반"]
+
+
+def _halves(first_of_right):
+    lines = [["10 이하", "10 초과 20 이하", "20 초과 30 이하"], ["1,000", "2,000", "3,000"],
+             [first_of_right, "40 초과"], ["4,000", "5,000"]]
+    return _grid(["매출액", "기준금액 (원/일)", "매출액", "기준금액 (원/일)"], [" ".join(x) for x in lines],
+                 paras={f"1,{j}": x for j, x in enumerate(lines)})
+
+
+def test_two_halves_of_one_scale_with_different_numbers_of_lines():
+    found = _cells(_halves("30 초과 40 이하"))
+    money = _by_literal(found, "4,000")
+    assert (money["c"], money["row_key"], money["value"]["type"]) == (3, ["30 초과 40 이하"], "money")
+    assert _by_literal(found, "3,000")["row_key"] == ["20 초과 30 이하"]
+    # a right half that does not begin where the left one ends proves nothing
+    assert not any(c["literal"] == "4,000" for c in _cells(_halves("35 초과 40 이하")))
+
+
+def test_an_item_and_its_count_of_violations_are_two_labels():
+    assert tables._split_counts(["마. 명령을 위반한 경우 1) 1차 위반행위를 한 경우"]) == ["마. 명령을 위반한 경우", "1) 1차 위반행위를 한 경우"]
+    two = "경우 가) 1차 위반한 경우 나) 2차 위반한 경우"
+    assert tables._split_counts([two]) == [two]
