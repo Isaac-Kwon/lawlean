@@ -1442,6 +1442,13 @@ def _step_sanction(lookups: list, offence, rules: Rules, query: dict) -> tuple:
     return lookups, None
 
 
+def _within_period(p: dict, sanction: str, top: Fraction, unit: str) -> bool:
+    """Is the replacement a suspension of one of the sanctions, of a period no longer than `top`?"""
+    m = re.fullmatch(r"(\d+) ?(개월|일)", str(p.get("value") or ""))
+    return bool(m) and m[2] == unit and Fraction(int(m[1])) <= top and \
+        sq(p.get("to", "")) in {sq(x) for x in sanction.split("또는")}
+
+
 def _step_replacement(word: str, record: dict, lookups: list, offence, rules: Rules) -> tuple | None:
     """"…전 차수의 행정처분이 정지이면 그 처분기준의 2배 이하의 정지로 감경": the replacement of a cancellation by a multiple of
     the step before it, as `_replace` gives one. None: no such rule is about this case."""
@@ -1479,11 +1486,20 @@ def _step_replacement(word: str, record: dict, lookups: list, offence, rules: Ru
         raise rules.undecided(r, open_)
     others = [x for x in rules.of("replacement") if x["params"].get("direction") != "heavier"
               and (was := _replaced_from(x)) and bare(word).endswith(bare(was)) and rules.state(x) is not None]
-    if others:
-        if pending := rules.state(others[0]):
-            raise rules.undecided(others[0], pending)
-        raise Refuse(f"another rule also replaces \"{word}\": \"{others[0].get('source', '')[:160]}\"")
     top = number(p["times"]) * span[0]
+    for x in others:
+        if pending := rules.state(x):
+            raise rules.undecided(x, pending)
+    # two powers over one cancellation: the authority may use either, and the answer holds both where the other's
+    # period lies within what this one allows
+    for x in others:
+        if not (p["mode"] == "up_to" and r.get("modality") == "may" == x.get("modality") and not x.get("unparsed")
+                and _within_period(x["params"], sq(p["to"]), top, unit)):
+            raise Refuse(f"another rule also replaces \"{word}\": \"{x.get('source', '')[:160]}\"")
+        rules.use(x)
+        rules.doubts.append(f"a second rule may also replace \"{word}\" (\"{x['params']['to']} "
+                            f"{x['params']['value']}\"); it lies within the range given, and whether the two add up "
+                            "is not said")
     rules.use(r)
     low = Fraction(0) if p["mode"] == "up_to" else top
     return (low, None if p["mode"] == "at_least" else top), unit, p["to"], r.get("modality") == "may"

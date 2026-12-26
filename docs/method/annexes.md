@@ -610,6 +610,13 @@ names that in `open_grounds`. An `excess` rate over other brackets is named, and
 
 A legal basis that stands as a key of the row, not in a column, picks the maximum of that citation.
 
+**A fact the query does not mention.** A rule that needs a fact the query is silent on gives a `conditional` answer
+that names the fact, not a refusal, as long as every outcome can be computed: each case lists in `assume` what it
+supposes, and no case is a default. Where one outcome cannot be computed the query is refused and the reason begins
+"if <condition> = true: …", so the condition is still named. A missing number (of grounds, of repetitions, an amount)
+cannot be branched on and is refused by name. Where a second power to replace the same cancellation allows a period
+that lies within what a multiple of the earlier standard allows, the range is given and `doubts` names the second rule.
+
 **Scopes that name items.** A reduction, raise or replacement stated for some items ("제2호의 개별기준에 따른 …",
 "제2호나목 및 다목", "제2호다목부터 사목까지") is applied only to a looked-up row under them. The 호 of a row is that of the
 numbered heading of the annex it stands under, its 목 the mark of its row label or section title. A row outside the

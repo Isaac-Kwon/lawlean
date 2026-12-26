@@ -73,3 +73,12 @@ def test_what_no_record_holds_of_a_sentence_is_named():
     q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["1차"], "facts": {"reduce": True}}
     got = calc_rules.answer(q, record(table(FINES)), rec, True)
     assert got["status"] == "refused" and 'no record holds only "따로 정하는"' in got["reason"], got["reason"]
+
+
+@pytest.mark.parametrize("params, inside", [
+    ({"to": "영업정지", "value": "3개월"}, True), ({"to": "영업정지", "value": "9개월"}, False),
+    ({"to": "영업정지", "value": "3일"}, False), ({"to": "경고", "value": "3개월"}, False),
+    ({"to": "영업정지", "value": "2배"}, False),
+])
+def test_a_second_replacement_within_the_range_of_the_first(params, inside):
+    assert calc_rules._within_period(params, "영업정지또는자격정지", 6, "개월") is inside
