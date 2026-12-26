@@ -623,3 +623,19 @@ def test_the_next_item_ends_the_item_named_inside_a_title():
     assert titles.chain() == ["2. 개별기준", "(5) 사용자"]
     titles.open((0, 3), "3. 기준 (단위: 1. 원)")
     assert titles.chain() == ["3. 기준 (단위: 1. 원)"]
+
+
+def test_amounts_under_brackets_at_the_top_of_a_table_are_values():
+    found = _cells(_grid(["길이 검사", "배의 길이(m)", "45 미만", "45 이상 70 미만"],
+                         ["길이 검사", "금액(원)", "2만1천", "3만4천"]))
+    amounts = {c["literal"]: c for c in found if c["literal"] in ("2만1천", "3만4천")}
+    assert [(c["role"], c["value"]["value"], c["columns"]) for c in amounts.values()] == [
+        ("value", "21000", ["배의 길이(m)", "45 미만"]), ("value", "34000", ["배의 길이(m)", "45 이상 70 미만"])]
+
+
+def test_figures_in_ten_thousands_are_money_only_where_the_row_says_won():
+    from lawlean.annex import context
+    block = {"rows": [["총톤수", "1만 미만"], ["대수", "2만1천"]]}
+    cells = [{"r": 1, "c": 0, "role": "value", "literal": "대수"}, {"r": 1, "c": 1, "role": "value", "literal": "2만1천"}]
+    context.priced_strips([{"block": 0, "cells": cells}], [block])
+    assert "value" not in cells[1] and "columns" not in cells[1]

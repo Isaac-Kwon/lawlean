@@ -210,6 +210,16 @@ def _asked_pair(row: list[str]) -> bool:
     return bool(v) and v["type"] == "range" and v.get("unit") not in (None, "급")
 
 
+RE_BARE_AMOUNT = re.compile(r"^(?:\d[\d,]*[만억](?:\d[\d,]*[천백]?)?|\d[\d,]*천)\s?원?$")    # "2만1천"
+
+
+def _priced_row(row: list[str], over: list[str]) -> bool:
+    """Figures of money written in words of ten thousands ("2만1천"), each under a bracket of the row above: the row of
+    amounts of that scale, not a further level of names."""
+    got = [j for j, c in enumerate(row) if j and RE_BARE_AMOUNT.match(c.strip())]
+    return len({row[j] for j in got}) >= 2 and all((v := values.parse(over[j])) and v["type"] == "range" for j in got)
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
@@ -244,6 +254,8 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
         counts = _count_header(rows[i])
+        if _priced_row(rows[i], rows[prev]):
+            break
         if _upper_ends(tbl, idx, n):
             n += 1
             continue
@@ -1877,6 +1889,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.parent_labels(parts, blocks)
     context.labels_below(parts, blocks)
     context.bracket_rows(parts, blocks)
+    context.priced_strips(parts, blocks)
     for part in parts:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":

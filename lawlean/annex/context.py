@@ -595,6 +595,35 @@ def bracket_rows(parts: list[dict], blocks: list[dict]) -> None:
                     c.pop(field, None)
 
 
+RE_PRICE_LABEL = re.compile(r"^금액\s?\(원\)$")
+
+
+def priced_strips(parts: list[dict], blocks: list[dict]) -> None:
+    """Two rows written as a pair, "배의 길이(m) | 45 미만 | …" over "금액(원) | 2만1천 | …": the figures are money in won,
+    under the quantity and its bracket. Only where both names say so and every bracket reads as one."""
+    for part in parts:
+        rows = blocks[part["block"]]["rows"]
+        for label in [c for c in part["cells"] if c["role"] != "header" and c.get("part") is None
+                      and RE_PRICE_LABEL.match(_one_line(c["literal"])) and c["r"]]:
+            r, k = label["r"], label["c"]
+            quantity = _one_line(rows[r - 1][k])
+            got = [c for c in part["cells"] if c["r"] == r and c["c"] > k and c["role"] == "value"]
+            if not (re.search(r"\)$", quantity) and got):
+                continue
+            over = [_one_line(rows[r - 1][c["c"]]) for c in got]
+            if not all(_bracket(x) for x in over):
+                continue
+            for c, bracket in zip(got, over):
+                c["columns"] = [quantity, bracket]
+                figure = _one_line(c["literal"])
+                if RE_AMOUNT_TEXT.match(figure) and figure[0] != "`" and (money := values.parse(figure.rstrip("원") + "원")):
+                    c["value"] = money
+                    c.pop("context_hint", None)
+            label["role"], label["value"] = "header", None
+            for field in ("row_key", "columns", "under", "context_hint", "context_missing"):
+                label.pop(field, None)
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
