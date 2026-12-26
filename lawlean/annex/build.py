@@ -244,6 +244,7 @@ def annex_tables(a, cache: Cache, board: Board, dest: Path) -> None:
             why = r.get("why", "") if r["status"] == "error" else ""
             try:
                 typed = tables.type_annex(r["blocks"]) if r["status"] == "ok" else none
+                tables.type_bare_cancels(typed, r.get("title", ""))
                 s = tables.summary_of(typed)
                 cls = "not_read" if r["status"] != "ok" else "no_table" if not s["tables"] else \
                     "typed" if s["typed_value_cells"] else "conditions_only" if s["range_cells"] else "untyped"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from . import cells as cell_forms
 from . import values
 
 HEADER_WORDS = re.compile(r"\d차|위반")
@@ -286,12 +287,18 @@ def _computed(line: str) -> dict | None:
     return got if got and got["type"] in ("stepped", "product") else None
 
 
+RE_HEAD_WORD = re.compile("영업|사업|업무|조업|직무|지정|허가|등록|면허|인증|승인|자격")
+RE_TAIL_WORD = re.compile("(?:정지|취소|폐쇄|말소)(?:$|\\s)")
+
+
 def _rejoined(lines: list[str]) -> list[str]:
     """Lines of a cell with a sanction and its period, broken apart by wrapping ("영업정지" / "180일"), put together,
     when that leaves lines which are all values; otherwise the lines as they are."""
     out: list[str] = []
     for x in lines:
-        if out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(rf"(?:{values.LASTING})$", out[-1]):
+        if out and RE_HEAD_WORD.fullmatch(out[-1]) and RE_TAIL_WORD.match(x):       # "영업" / "정지" in a narrow cell
+            out[-1] += " " + x
+        elif out and re.fullmatch(r"\d+\s?(?:일|개월|월|년)", x) and re.search(rf"(?:{values.LASTING})$", out[-1]):
             out[-1] += " " + x
         else:
             out.append(x)
@@ -344,6 +351,18 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
     return lines if len(lines) == n and not wrapped and not chain else None
 
 
+def _shared_by_items(row: list[str], multi: dict, same: dict, whole: list[int]) -> bool:
+    """Beside a numbered list and as many amounts, a cell that says one quantity ("1점", "1kg 이상") speaks of every
+    item: it does not stand for one row only."""
+    numbered = any(sum(bool(re.match(mark, x)) for x in multi[j]) == len(same[j])
+                   for j in same for mark in ITEM_MARKS[:1])
+    amounts_only = all(all((v := values.parse(x)) and v["type"] == "number" for x in ls)
+                       for ls in same.values() if _alike(ls))
+    return numbered and amounts_only and all(
+        (v := values.parse(row[j]))["type"] == "quantity" or v["type"] == "range" and v["of_kind"] == "quantity"
+        for j in whole)
+
+
 def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, int]]:
     """A row whose cells hold parallel paragraphs (26 grades beside 26 brackets beside 26 amounts) as that many rows.
 
@@ -385,7 +404,10 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
         short = any(f"{i},{j}" in places for j in cells) and any(
             len(ls := paras.get(f"{i},{j}", [])) > n and all(re.search(r"\d", x) for x in ls) for j in cells if j not in same)
-        if len(same) < 2 or mixed or short or any(values.parse(row[j]) is not None for j in cells if j not in same):
+        whole = [j for j in cells if j not in same and values.parse(row[j]) is not None]
+        if whole and _shared_by_items(row, multi, same, whole):
+            whole = []
+        if len(same) < 2 or mixed or short or whole:
             out_rows.append(row)
             out_anchor.append(anchor[i])
             origin.append((i, None))
@@ -835,7 +857,7 @@ def type_part(tbl: dict, idx: list[int], header: list[list[str]], caption_unit: 
                 if v is None and role != "header" and unit and unit[0] == "원" and (got := values.range_in_won(literal)):
                     v = dict(got, unit_from={"source": source, "text": unit[1]})
                 if v is None and role == "value":
-                    v = values.parse_expression(literal)
+                    v = values.parse_expression(literal) or cell_forms.parse(" ".join(literal.split()))
                 cell["value"] = v
                 if v and role != "header":
                     why = next((formula[r] for r in range(i, i + rs) if r in formula), None)
@@ -1137,7 +1159,12 @@ def type_annex(blocks: list[dict]) -> dict:
     if not parts:                       # no table to apply a clause to: the text is kept, not handed on as a rule
         other += [x for x in general if x.get("unheaded")]
         general = [x for x in general if not x.get("unheaded")]
-    return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {})}
+    for p in parts:
+        if brackets := cell_forms.bracket_columns(p):
+            p["bracket_columns"] = brackets
+    beyond = cell_forms.beyond_table([x["text"] for x in general + notes + other])
+    return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {}),
+            **({"beyond_table": beyond} if beyond else {})}
 
 
 def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
@@ -1193,6 +1220,15 @@ def _head_alone(row: list[str]) -> bool:
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:
     """A blank spacer row does not cut a header off the rows it heads."""
     return not spanning and not any(_typed(c) for k in run for c in block["rows"][k])
+
+
+def type_bare_cancels(typed: dict, title: str) -> None:
+    """A cell that says only "취소" takes its object from a column header or the annex title that names one."""
+    for p in typed["tables"]:
+        for c in p["cells"]:
+            if c["role"] == "value" and c["value"] is None and not c.get("doubt") \
+                    and cell_forms.RE_BARE.match(" ".join(c["literal"].split())):
+                c["value"] = cell_forms.object_of_cancel(c.get("columns", []), title)
 
 
 def summary_of(typed: dict) -> dict:
