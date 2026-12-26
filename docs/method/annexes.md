@@ -1026,7 +1026,7 @@ chose between texts the query wrote itself; only the choice is computed). A refu
 `rows.jsonl` and of the view.
 
 **Answers in words.** A yes or no, a list or a text read from prose is not produced. A "no row fits" refusal of an
-`action` query says so, and quotes the cell (or, in an annex without tables, the line) only where exactly one has the
+`action` query says so, and quotes the cell (or, in an annex without tables, the sentence or item, if it is short) only where exactly one has the
 words of the query.
 
 **A raise and the sum.** A raise of the heaviest standard is held to the sum of the separate standards, except where the

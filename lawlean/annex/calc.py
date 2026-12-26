@@ -903,6 +903,8 @@ def resolve(record: dict, query: dict) -> dict:
 
 
 RE_LETTERS = re.compile(r"[가-힣A-Za-z]{2}")
+# where a block of prose goes on to its next sentence or numbered item
+RE_ITEM_BREAK = re.compile(r"\n|(?<=다\.) +|(?<!제) (?=(?:\d{1,2}|[가-하])\. |[①-⑳])")
 
 
 def _in_words(record: dict, query: dict) -> str:
@@ -928,10 +930,10 @@ def _in_words(record: dict, query: dict) -> str:
         return ""
     if not record.get("tables") and words:
         lines = [line for key in ("general_rules", "notes", "other_text") for e in record.get(key) or []
-                 for line in str(e.get("text", "") if isinstance(e, dict) else e).split("\n")
+                 for line in RE_ITEM_BREAK.split(str(e.get("text", "") if isinstance(e, dict) else e))
                  if all(sq(w) in sq(line) for w in words)]
-        if len(lines) == 1:
-            return f"{head}; the one line of the annex with these words is \"{' '.join(lines[0].split())[:300]}\""
+        if len(lines) == 1 and len(line := " ".join(lines[0].split())) <= 300:   # longer is a block, not a sentence
+            return f"{head}; the one sentence or item of the annex with these words is \"{line}\""
     return head
 
 
