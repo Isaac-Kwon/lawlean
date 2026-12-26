@@ -36,7 +36,7 @@ UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY
 # units a duration may be written in, as a multiple of the unit asked for
 SPANS = {"개월": {"개월": 1, "년": 12}, "일": {"일": 1, "주": 7}}
 RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
-PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension")
+PLAIN = ("money", "rate", "duration", "quantity", "number", "range", "action", "suspension", "sum_capped")
 COMPUTED = ("product", "linear", "shares", "period", "per_unit", "stepped")
 # cells stated as their words only
 WORDS = ("action", "shares", "period", "alternatives", "combined", "several", "sanction_span",
@@ -199,7 +199,7 @@ def _has(labels: list, word: str) -> bool:
     w = sq(word)
     if RE_SUBMARK.match(w):     # "2) 시설기준" inside a label that joins two levels ("다. … 2) 시설기준 …")
         labels = [*labels, *(part for x in labels for part in RE_BEFORE_SUBMARK.split(str(x))[1:])]
-    if RE_COUNT_WORD.match(w):
+    if RE_COUNT_WORD.match(w) or re.match(r"\d", w) and not w.isdigit():     # "10퍼센트 …" after "나)"
         labels = [*labels, *(RE_MARKER.sub("", sq(x)) for x in labels)]
     return any((sq(x) == w) if w.isdigit() else sq(x).startswith(w) for x in labels)
 
@@ -321,6 +321,8 @@ def _scalar(kind: str, x, u, unit: str):
 def cell_value(v: dict, unit: str):
     """(lower, upper, unit of the cell); lower == upper unless the cell is a range; None if it cannot be said."""
     t = v["type"]
+    if t == "sum_capped":            # the amount of one violation; `total_cap` holds what several may come to
+        return cell_value(v["each"], unit)
     if t == "suspension":
         x = span(v.get("period"), unit)
         return None if x is None else (x, x, unit)

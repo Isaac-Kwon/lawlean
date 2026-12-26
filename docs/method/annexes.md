@@ -649,7 +649,8 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 
 Any other `unit` refuses.
 
-**Words.** A word matches a label that *starts* with it; blanks are ignored. A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole
+**Words.** A word matches a label that *starts* with it; blanks are ignored. A word that begins with a number also
+matches a label that starts with a list marker before it ("10퍼센트 이상" matches "나) 10퍼센트 이상 …"). A sub-marker ("2)", "다.", "(가)") also starts a part inside a label that joins two levels. A word of digits only must be the whole
 label. Several row words may together match one joined label. A word that starts with a marker such as "2)" or "나)" also matches where that marker stands inside a label that joins two levels. Every word must match, and the matching cells must agree
 on one value.
 
@@ -663,7 +664,8 @@ it against the repeat window, or computes it.
 A node is a number, a name (`"a"`, `"b"`, ...; `"a.mo"` / `"a.day"` for the two parts of a `susp` lookup), an operation
 `[operator, argument, ...]`, or a constant:
 
-- `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed);
+- `{"given": 30, "unit": "일"}`: a number of the question (`unit` `원`, `일`, `개월` or `""`; a list is summed;
+  a count of things, `건`, `회` or `명`, is read as `""`);
 - `{"quote": "words of the annex", "value": 0.5}`: a number of the annex; the words must be in its text and state the
   value (needs `--text`).
 
@@ -688,7 +690,6 @@ give the amount in `num` or as a `given`.
 |---|---|
 | `reduce`, `aggravate` | `true`: a ground of reduction / aggravation holds, so apply the rule. `false`: none does. `"unknown"`: the answer lists both outcomes. **Left out**: the table's standard is given and `unadjusted` lists the rules that could still change it |
 | `ground` | words that pick one of several reduction or aggravation rules |
-| `applied` | the item of the reduction that is applied where the annex bars combining two (`"사목"`, for "바목에 따른 감경과 중복하여 적용하지 않는다"): give it when the question names which one. Left out, the answer lists both. Refused if no such rule reads it |
 | `applied` | the item of the reduction that is applied where the annex bars combining two (`"사목"`, the words of "바목에 따른 감경과 중복하여 적용하지 않는다"): give it when the question names which one. Left out, the answer lists both. Refused if no such rule reads it |
 | `arrears` | `true`, `false` or `"unknown"`: the person is in arrears (some annexes then forbid a reduction) |
 | `holds`, `not_holds` | lists of conditions or exceptions of the annex that are true / false in the case: the whole phrase, the id an answer prints (`c1a2b3c4d`), or words that fit one condition only (words that fit several refuse and name them). A condition in neither list is **unknown** |
@@ -712,6 +713,26 @@ number; it is replaced by each possible count. A prior with `"counts": false` is
 
 A value of the query that is not known (an amount, a row word) is written
 `{"either": [x, y], "name": "turnover"}` in its place; the answer covers each.
+
+#### What a query should always state
+
+An answer covers only what the query says. Where the question settles one of these, write it; a fact left out leads to
+a conditional or refused answer, or to a standard that the case does not get.
+
+- **Exceptions of the row.** A row may say "…는 제외한다" or "다만 … 경우는 …" about itself. When the facts settle it,
+  state its words in `facts.holds` or `facts.not_holds`. Left out, the answer is `conditional` on the row covering the
+  case.
+- **Which item was applied.** Where the annex bars combining two reductions, give the item the question names in
+  `facts.applied`.
+- **Combined measures.** A cell may impose a suspension together with a recall or destruction of goods ("영업정지 2개월
+  및 해당 제품 회수"). Ask the period (`susp`, `개월` or `일`): the answer states both measures. Other pairs (a warning
+  and a suspension, two suspensions) are asked as `action`. With `reduce` or `aggravate` the combined cell is refused,
+  because what the adjustment acts on is not read.
+- **Several violations.** Give every violation as a lookup of its own (`b`, `c`, …) with `facts.combine`, and
+  `combine_extra` when the question asks how far the heaviest standard may be raised.
+- **A limit on a sum.** A money cell may hold the amount of one violation and the most that several may come to
+  ("합산액은 1,000만원을 초과할 수 없다"). `compute` multiplies the amount; the limit is applied to the result, and the
+  answer is refused if amounts of different rows are added under such a limit and exceed it.
 
 #### The answer
 

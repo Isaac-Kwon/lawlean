@@ -78,3 +78,27 @@ def test_exceptions_beside_the_table_are_named():
     assert [g["source"] for g in got["open_grounds"]][:2] == ["군인은 제외한다", "다만, 섬 지역은 그러하지 아니하다"]
     assert calc_except.around(rec, {"segments": [{"text": "다만, 섬 지역은 그러하지 아니하다."}]}, {0}, []) \
         == [("the annex title", "군인은 제외한다")]
+
+
+def test_the_limit_on_a_sum_holds_after_a_multiplication():
+    cell = {"type": "sum_capped", "each": {"type": "money", "value": "1200000", "unit": "원"},
+            "total_cap": {"type": "money", "value": "10000000", "unit": "원"}, "value": "120"}
+    times = lambda n: {"compute": ["*", "a", {"given": n, "unit": "건"}]}
+    got = ask(cell, unit="원", **times(3))
+    assert (got["status"], got["value"]) == ("value", "3600000"), got["reason"]
+    got = ask(cell, unit="원", **times(12))
+    assert (got["status"], got["value"]) == ("value", "10000000"), got["reason"]
+
+
+def test_a_row_word_that_begins_with_a_number_passes_the_list_marker():
+    rec = record(table([(["나) 10퍼센트 이상인 경우"], "2차", susp(5))]))
+    got = ask(None, unit="일", rec=rec, row=["10퍼센트 이상"])
+    assert (got["status"], got["value"]) == ("value", "5"), got["reason"]
+
+
+def test_a_suspension_with_a_recall_gives_both():
+    cell = {"type": "combined", "value": "영업정지 2개월 및 제품 회수",
+            "measures": [susp(2, "개월", "영업정지"), {"type": "action", "value": "제품회수"}]}
+    got = ask(cell, unit="susp")
+    assert got["status"] == "value" and "제품회수" in got["value"] and "2개월" in got["value"], got["reason"]
+

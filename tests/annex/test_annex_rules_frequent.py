@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Forms that stop the reader in many annexes: each read form, with a near miss that stays unread."""
 
 import pytest

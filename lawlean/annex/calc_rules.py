@@ -307,6 +307,9 @@ def bare(word: str) -> str:
     return re.sub(r"의(?=(?:취소|말소|폐쇄)$)", "", sq(word))
 
 
+RE_OBJECT_NAMED = re.compile(r"^해당(?:명칭의)?(?:비료|제품|품목|사료|농약)의?")
+
+
 def covers(general: str, word: str) -> bool:
     """Is the suspension `word` of the kind `general`? "영업전부정지" and "영업일부정지" are both 영업정지; a general word
     is not of a qualified kind."""
@@ -504,7 +507,8 @@ class Rules:
             self.consumed.add("disposition")
             return kind in ([said] if isinstance(said, str) else said)
         if len(self.actions) > 1 and all(len(a) == 1 and a[0] for a in self.actions):     # what the cells say
-            return all(covers(kind, a[0]) for a in self.actions)
+            # "해당 명칭의 비료 영업정지": the words before the kind name what is stopped, not another kind
+            return all(covers(kind, RE_OBJECT_NAMED.sub("", a[0])) for a in self.actions)
         return None
 
     def _other_word(self, kind: str) -> str | None:
@@ -937,6 +941,31 @@ def _own_case(rules: Rules, lookups: list, money: bool) -> None:
         {**r, "unparsed": "", "not_this_case": True} if " ".join(str(r.get("source", "")).split()) in past else
         {**r, "unparsed": ""} if " ".join(str(r.get("source", "")).split()) in partly and r.get("unread_when") else r
         for r in record.get("rules", [])]}
+
+
+def _variables(e, names: set) -> set:
+    if isinstance(e, str):
+        return {e} & names
+    return set().union(set(), *(_variables(x, names) for x in e)) if isinstance(e, list) else set()
+
+
+def _sum_cap(x: tuple, looked: list, compute, rules: Rules) -> tuple:
+    """"…다만, 과태료 금액의 합산액은 1,000만원을 초과할 수 없다" in the cell: the amount of several violations of its row,
+    however it was multiplied, is held to it. Added to the amount of another row, what it limits is not one number."""
+    capped = {name: {number(v["total_cap"]["value"]) for v in got["matched"] if v.get("type") == "sum_capped"}
+              for name, got in looked}
+    capped = {k: v for k, v in capped.items() if v}
+    if not capped:
+        return x
+    top = min(min(v) for v in capped.values())
+    if x[1] <= top:
+        return x
+    used = _variables(compute, {name for name, _ in looked})
+    if len(used) > 1:
+        raise Refuse(f"a row limits the sum of its violations to {show(top)}원, and the amounts of several rows are "
+                     "put together: what the limit holds is not said")
+    rules.doubts.append(f"the cell limits the sum of the violations to {show(top)}원 and the amount is cut to it")
+    return min(x[0], top), top
 
 
 def _quotes(e) -> list:
@@ -2499,6 +2528,9 @@ def _parts_of(matched: list) -> dict | None:
     return None
 
 
+RE_GOODS = re.compile("회수|폐기")          # what is done with the goods, beside the suspension
+
+
 def _one_period(record: dict, q: dict, rules: Rules) -> tuple | None:
     """A cell of measures that all apply, one of them a suspension with a period: (the other measures, that one)."""
     try:
@@ -2508,7 +2540,7 @@ def _one_period(record: dict, q: dict, rules: Rules) -> tuple | None:
     if got["kinds"] != ["combined"]:
         return None
     v = got["matched"][0]
-    periods = [m for m in v["measures"] if m["type"] == "suspension"]
+    periods = [m for m in v.get("measures", []) if m["type"] == "suspension"]
     if len(periods) != 1 or len(periods[0].get("period") or []) != 1:
         return None
     return [m.get("value") for m in v["measures"] if m is not periods[0]], periods[0]
@@ -2562,6 +2594,16 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         beside = two
         lookups = [{**lookups[0], "unit": "susp", "_measure": True}]
     lookups = list(lookups)
+    together: list = []                     # (the other measures, the suspension) of cells that name several
+    if not beside and not any(facts.get(k) for k in ("reduce", "aggravate")):
+        for index, q in enumerate(lookups):
+            if q.get("unit") in ("susp", "개월", "일") \
+                    and (two := _one_period(record, {**q, "unit": "action"}, rules)) \
+                    and all(RE_GOODS.search(str(x)) for x in two[0]):
+                together.append(two)
+                lookups = [*lookups[:index], {**q, "_measure": True}, *lookups[index + 1:]]
+        if together:
+            beside = (list(dict.fromkeys(x for others, _ in together for x in others)), together[0][1])
     for index, (name, q) in enumerate(zip(names, lookups)):
         word = False
         try:
@@ -2840,6 +2882,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     if not isinstance(x, str) and not open_above:
         x = _cap(x, unit, raised, facts, rules)
     if not isinstance(x, str) and unit == "원":
+        x = _sum_cap(x, looked, compute, rules)
+    if not isinstance(x, str) and unit == "원":
         x = _amount_floor(x, rules)
         named = " ".join([str(w) for q in lookups for k in ("section", "row", "column") for w in q.get(k, [])]
                          + [str(record["tables"][g["table"]].get("section") or "") for _, g in looked])
@@ -2893,8 +2937,10 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     out["unread"] = _bearing(rules, facts, len(lookups) > 1 or bool(combining), constants)
     if beside and not isinstance(x, str):
         others, measure = beside
-        value = " 및 ".join([*others, f"{measure['action']} {value}{unit}"])
-        unit, spread = "action", False
+        named = {RE_OBJECT_NAMED.sub("", a[0]) for a in rules.actions if a and a[0]}
+        action = measure["action"] if len(named) <= 1 else "정지"      # several kinds are combined: none is picked
+        value = " 및 ".join([*others, f"{action} {value}{unit}"])
+        unit = "action"
     out.update(status="range" if spread else "value", value=value, unit=unit, open_above=open_above,
                open_grounds=grounds,
                unadjusted=_unadjusted(rules, facts, table_word), constants=constants, formula_from_text=formula,

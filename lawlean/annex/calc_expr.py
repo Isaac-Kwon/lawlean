@@ -105,6 +105,7 @@ def prepare(expr, texts: list, strict: bool) -> tuple:
             if "given" in e:
                 got = e["given"] if isinstance(e["given"], list) else [e["given"]]
                 unit = e.get("unit", "")
+                unit = "" if unit in ("건", "회", "명") else unit          # a count of things is a bare number
                 if unit not in ("", "원", "일", "개월") or not got:
                     raise Refuse('compute: a given fact is {"given": number, "unit": "원", "일", "개월" or ""}')
                 return const(sum((number(x) for x in got), Fraction(0)), unit, **{"from": "the question"})
