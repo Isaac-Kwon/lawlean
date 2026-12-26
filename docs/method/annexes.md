@@ -428,13 +428,19 @@ applies; else both are named and neither is applied. The pinned Acts have this f
 
 **Conditions the row or the facts decide.** A condition that names only suspensions ("그 처분이 업무정지인 경우") is
 decided by the sanction of the looked-up cell: true for a named one, false for a cancellation, closure, warning or
-order, open for another word for a suspension. A condition that only names provisions is decided by the basis column of
+order, open for another word for a suspension. A condition that names a cancellation is true where the cell states it,
+also in fuller words ("영업등록 취소" for a cell "등록취소") when the table knows one cancellation only. A clause that
+names items of the annex ("제2호가목부터 라목까지에 해당하는 경우") is settled by the item of the row. A condition that only names provisions is decided by the basis column of
 the rows, else by the heading of the table that says under which item of the Act the row comes. The list of what an
 authority weighs ("위반행위의 내용 및 정도 … 사유를 고려하여") is what `reduce` / `aggravate` states.
 
 **Another word for the suspensions of the table.** Where a rule about several violations names a suspension that no
 cell of the table has, and the table has one word only (영업정지 in the table, "모두 업무정지인 경우" in the rule), the
-answer is given for both readings: the rule applies, or it does not. 29 annexes of the typed tables have such a rule.
+answer is given for both readings: the rule applies, or it does not. It is taken to apply, and the answer says so, where
+the wording shows one sanction: one word is the other with a qualifier before it (인증업무 일부정지, 업무 일부정지), or
+they are 영업정지 and 사업정지. 29 annexes of the typed tables name another word.
+
+**A number below the lowest band** is refused with that reason: the table does not say what applies below it.
 
 **Formulas quoted from the annex.** Where a quoted rate or amount is worded "이내" the answer is `at_most` (and says so
 in a doubt). Quoted amounts in 달러 or 유로 give the unit of the answer; cents have to be turned into dollars by the

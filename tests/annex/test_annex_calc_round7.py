@@ -235,3 +235,45 @@ def test_the_outcomes_of_both_readings_are_given():
          "b": {"row": ["나."], "column": ["1차"]}, "facts": {"combine": "heaviest", "combine_extra": True}}
     got = calc_rules.answer(q, record(table(rows)), rule, True)
     assert got["status"] == "conditional" and {c["value"] for c in got["cases"]} == {"2..3", "2"}
+
+
+# ── what the row itself settles ─────────────────────────────────────────────────────────────────────────────────
+
+def test_the_cancellation_of_the_row_settles_a_condition_that_words_it_more_fully():
+    cell = known((("등록취소",),), cancellations={"등록취소"})
+    assert cell.judge("영업등록 취소인 경우", {"kind": "reduction"}) is True
+    two = known((("등록취소",),), cancellations={"등록취소", "영업등록취소"})
+    assert two.judge("영업등록 취소인 경우", {"kind": "reduction"}) is None
+    assert known((("영업정지",),), cancellations={"등록취소"}).judge("등록 취소인 경우", {"kind": "reduction"}) is None
+
+
+def test_a_clause_that_names_items_is_settled_by_the_row():
+    rules = known(rows=[("사",)])
+    assert rules.among("제2호가목부터 라목까지에 해당하는 경우") is False
+    assert known(rows=[("나",)]).among("제2호가목부터 라목까지에 해당하는 경우는 제외한다") is True
+    assert known(rows=[None]).among("제2호가목에 해당하는 경우") is None
+
+
+def test_every_item_of_a_paragraph_is_a_citation():
+    text = "법 제35조제1항 각 호의 어느 하나에 해당하는 경우"
+    assert known(cites=["법 제35조 제2항제1호"], table_basis=[])._cited(text) is False
+    assert known(cites=["법 제35조 제1항제3호"], table_basis=[])._cited(text) is True
+
+
+def test_two_words_name_one_suspension_only_where_the_wording_shows_it():
+    assert calc_rules.one_sanction("영업정지", "사업정지")
+    assert calc_rules.one_sanction("인증업무일부정지", "업무일부정지")
+    assert not calc_rules.one_sanction("자격정지", "사업정지")
+    assert not calc_rules.one_sanction("업무정지", "영업정지")
+    assert not calc_rules.one_sanction("영업정지", "정지")
+
+
+def test_a_number_below_every_band_is_said_to_be_below_it():
+    band = {"type": "range", "unit": "점", "lower": {"value": "5", "closed": True},
+            "upper": {"value": "10", "closed": False}}
+    tb = table([(["5점 이상 10점 미만"], "제한기간", susp(6))])
+    tb["cells"].append({"role": "key", "r": 0, "c": 0, "literal": "5점 이상 10점 미만", "columns": ["벌점"],
+                        "value": band})
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "num": {"점": 4}}
+    got = calc_rules.answer(q, record(tb), {"segments": [], "rules": []}, True)
+    assert got["status"] == "refused" and "below the lowest band" in got["reason"]

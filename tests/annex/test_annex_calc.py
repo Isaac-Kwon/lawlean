@@ -341,8 +341,10 @@ def test_a_revocation_is_replaced_by_a_suspension():
     assert go([swap], reduce=True, not_holds=["법 제1조에 해당하는 경우"])["value"] == "2..12"
     assert go([swap])["value"] == "지정취소"
     assert "cannot apply to words" in go([], reduce=True)["reason"]
-    swap["conditions"], swap["params"]["from"] = [cond("영업지정 취소인 경우")], "영업지정 취소"    # a narrower name: open
-    assert go([swap], reduce=True, not_holds=["법 제1조에 해당하는 경우"])["status"] == "conditional"
+    swap["conditions"], swap["params"]["from"] = [cond("영업지정 취소인 경우")], "영업지정 취소"    # worded more fully
+    assert go([swap], reduce=True, not_holds=["법 제1조에 해당하는 경우"])["value"] == "2..12"  # one cancellation only
+    rows["cells"] += table([(["가."], "2차", {"type": "action", "value": "영업지정취소"})])["cells"]
+    assert go([swap], reduce=True, not_holds=["법 제1조에 해당하는 경우"])["status"] == "conditional"  # two: open
 
 
 def test_a_statutory_ceiling_is_named():
