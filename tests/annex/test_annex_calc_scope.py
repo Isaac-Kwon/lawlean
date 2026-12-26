@@ -64,3 +64,12 @@ def test_a_row_word_that_is_the_title_of_a_table():
 def test_an_annex_without_a_table_says_so():
     got = calc_rules.answer({"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."]}, record())
     assert got["status"] == "refused" and "no table" in got["reason"], got
+
+
+def test_what_no_record_holds_of_a_sentence_is_named():
+    line = "감경은 따로 정하는 바에 따른다."
+    rec = {"rules": [], "segments": [{"text": line, "status": "partial", "unparsed": line,
+                                      "missing": [["only", "따로 정하는"]]}]}
+    q = {"id": "q", "annex": "L000001.T0", "unit": "원", "row": ["가."], "column": ["1차"], "facts": {"reduce": True}}
+    got = calc_rules.answer(q, record(table(FINES)), rec, True)
+    assert got["status"] == "refused" and 'no record holds only "따로 정하는"' in got["reason"], got["reason"]

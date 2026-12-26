@@ -487,6 +487,21 @@ class Rules:
         return [s["text"] for s in (self.record or {}).get("segments", [])
                 if s["status"] in ("partial", "none") and " ".join(s["text"].split()) not in self.taken]
 
+    def lost(self, named: str | None = None) -> list[str]:
+        """"sentence: what no record holds of it" for the segments quoted in `named`, else for those applied although
+        partly read."""
+        out = []
+        for s in (self.record or {}).get("segments", []):
+            if not s.get("missing"):
+                continue
+            starts = [sq(t)[:40] for t in (s.get("text"), s.get("unparsed")) if t]
+            if named is None and " ".join(s["text"].split()) not in self.taken or \
+                    named is not None and not any(t in sq(named) for t in starts):
+                continue
+            got = "no record holds " + ", ".join(f"{kind} \"{words}\"" for kind, words in s["missing"])
+            out += [got] if got not in out else []
+        return out
+
     def check_read(self, kind: str) -> None:
         for text in self.unread():
             if re.search(TOPICS[kind], text):
@@ -2184,7 +2199,10 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
                 explore({**assume, key: holds}, [*asked, item], filled)
             return
         except Refuse as e:
-            out.update(status="refused", value=None, unit=None, reason=str(e),
+            why = str(e)
+            if "partly read" in why:
+                why = "; ".join([why, *rules.lost(why)])
+            out.update(status="refused", value=None, unit=None, reason=why,
                        needs_ceiling=getattr(e, "ref", None), unadjusted=[], otherwise=None)
         out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
         if out["status"] != "refused":
@@ -2196,7 +2214,8 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
             out["open_caps"], out["ruled_out"] = rules.open_caps, rules.ruled_out
             out["ceilings"] = rules.used_ceilings
             out["checked_ceilings"] = rules.checked_ceilings
-            out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts))
+            out["doubts"] = sorted(set(out["doubts"]) | set(rules.doubts)
+                                  | {f"a sentence applied although partly read: {x}" for x in rules.lost()})
             out["review_candidate"] = out["review_candidate"] or bool(rules.doubts or out["unadjusted"]) \
                 or any(c["differs"] for c in rules.used_ceilings)
         leaves.append((asked, out))
