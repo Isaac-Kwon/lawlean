@@ -42,11 +42,11 @@ def annex_rules(a, cache: Cache, board: Board, dest: Path) -> None:
     rows: list[dict] = []
     stats: Counter = Counter()
     board.step("annexes")
-    wanted = {r["id"] for r in read_records(source) if r.get("general_rules") or r.get("notes")}
+    wanted = {r["id"] for r in map(rules.prose_only, read_records(source)) if r.get("general_rules") or r.get("notes")}
     blocks = {r["id"]: r.get("blocks") for r in read_records(texts) if r["id"] in wanted}
 
     def records():
-        for i, r in enumerate(read_records(source)):
+        for i, r in enumerate(map(rules.prose_only, read_records(source))):
             if r["id"] not in wanted or not scope.has(r["law_uid"], r["law_uid"][1:], r["law"]):
                 continue
             cls = title_class(r["title"])

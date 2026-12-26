@@ -206,6 +206,18 @@ Qualifiers have fields of their own, so that a reader of the record does not hav
 - A note that puts a heavier sanction in place of another has `replacement` with `direction: heavier`. "…처분에 갈음하여"
   without a number is read as a reduction only under a parent item that says 감경할 수 있다.
 - Items left out of a rule by a following proviso ("제N호… 해당하는 경우는 제외한다") stand in its `unless`.
+- Alternatives of one sentence ("A인 경우에는 …, B인 경우에는 X로, C인 경우에는 Y로 각각 감경") give one record each; a shared
+  bracketed exception stands in the `unless` of each replacement. "줄이고 … 줄인다" of a "이 경우" sentence is read as the
+  extent of the reduction above it (`modality: may`). A sentence that leaves detailed criteria to a rule is a
+  `reference`.
+- A ceiling named by the Act ("법 제N조에 따른 … 기간/상한을 넘을 수 없다") is a `cap` by reference; "법 …에 따라 6개월" is
+  fixed. "합산한 기간(1년을 초과하는 경우에는 1년)" gives the sum and the fixed ceiling.
+- "…에 해당하는 자에 대해서는 줄일 수 없다" is an `exclusion` (`no reduction`) conditional on the group.
+- A raise of the heaviest surcharge is read only where the standards are surcharges or surcharge amounts that differ;
+  one that speaks of suspensions replaced by surcharges stays unread.
+- A replacement said for a kind of sanction ("감차명령을 감경하는 경우에는 …로 할 것") is read; "one step lower standard"
+  is not.
+- An annex of a sanction that has no table is read from its running text.
 - `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
   same violation.
 
