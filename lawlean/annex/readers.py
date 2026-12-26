@@ -4,7 +4,8 @@
 A file is read into a `Doc`: `blocks` is a list of paragraphs `{"t": "p", "text": ...}` and tables
 `{"t": "tbl", "rows": [[cell text, ...], ...], "anchor": [[bool, ...], ...]}` (merged cells repeat their text over the
 cells they cover, so every row has the full width; `anchor` is true on the first cell of each merged cell; `paras` holds
-the paragraphs of the cells that have two or more, keyed "row,column"; `places` their lines with the empty ones, where
+the paragraphs of the cells that have two or more, keyed "row,column"; `lead`, on a table nested in a cell, the lines of
+that cell since the nested table before it; `places` their lines with the empty ones, where
 those tell which lines of a fuller neighbour they stand beside). PDF is not read (no parser is installed): the
 status says so. Files are untrusted data and are
 never executed; sizes are bounded; failures return a status, they do not raise."""
@@ -158,9 +159,10 @@ def _places(cells: list[tuple[int, int, list[str]]], rows: list[list[str]]) -> d
             and "" in lines}
 
 
-def _tbl(rows, anchor, paras, inner: bool, places: dict | None = None) -> dict:
+def _tbl(rows, anchor, paras, inner: bool, places: dict | None = None, lead: list | None = None) -> dict:
     return {"t": "tbl", "rows": rows, "anchor": anchor, **({"paras": paras} if paras else {}),
-            **({"places": places} if places else {}), **({"nested": True} if inner else {})}
+            **({"places": places} if places else {}), **({"nested": True} if inner else {}),
+            **({"lead": lead} if lead else {})}
 
 
 def _cell_parts(tc: ET.Element, marks: _Marks | None = None) -> list[str]:
@@ -206,10 +208,36 @@ def _own_cells(e: ET.Element):
             yield from _own_cells(c)
 
 
+def _hwpx_leads(tc: ET.Element, marks: _Marks | None = None) -> list[tuple[ET.Element, list[str]]]:
+    """The tables nested in a cell, each with the lines of the cell between it and the table before it: the titles that
+    say which table is which."""
+    out: list[tuple[ET.Element, list[str]]] = []
+    lines: list[str] = []
+
+    def walk(e: ET.Element) -> None:
+        nonlocal lines
+        for c in e:
+            n = _local(c.tag)
+            if n == "p":
+                text = _para_text(c, marks if marks is None else _Marks(marks.on)).strip()
+                lines += _lines([text])
+                for t in _top_tables(c):
+                    out.append((t, lines))
+                    lines = []
+            elif n == "tbl":
+                out.append((c, lines))
+                lines = []
+            else:
+                walk(c)
+
+    walk(tc)
+    return out
+
+
 def _hwpx_table(tbl: ET.Element, nested: list, marks: _Marks | None = None) -> tuple[list, list, dict]:
     cells, lines = [], []
     for tc in _own_cells(tbl):
-        nested.extend(_top_tables(tc))
+        nested.extend(_hwpx_leads(tc, marks))
         r = c = 0
         rs = cs = 1
         for ch in tc:
@@ -241,14 +269,14 @@ def _hwpx_blocks(root: ET.Element, marks: _Marks | None = None) -> list[dict]:
         text = _para_text(p, marks).strip()
         if text:
             blocks.append({"t": "p", "text": text})
-        todo = [(e, False) for e in _top_tables(p)]
+        todo = [(e, False, []) for e in _top_tables(p)]
         while todo:
-            e, inner = todo.pop(0)
+            e, inner, lead = todo.pop(0)
             nested: list = []
             rows, anchor, paras, places = _hwpx_table(e, nested, marks)
             if rows:
-                blocks.append(_tbl(rows, anchor, paras, inner, places))
-            todo[:0] = [(n, True) for n in nested]
+                blocks.append(_tbl(rows, anchor, paras, inner, places, lead))
+            todo[:0] = [(n, True, x) for n, x in nested]
 
     for p in root:
         if _local(p.tag) == "p":
@@ -383,9 +411,14 @@ def _hwp_table(ctrl: _Node, nested: list, marks: _Marks | None = None) -> tuple[
             col, row, cs, rs = struct.unpack_from("<HHHH", k.payload, 8)
             cur = [row, col, rs, cs, []]
             cells.append(cur)
+            lead: list[str] = []                            # lines since the last table nested in this cell
         elif k.tag == TAG_PARA_HEADER and cur is not None:
             cur[4].append(_text_of(k, marks))
-            nested.extend(c for c in k.kids if c.tag == TAG_CTRL_HEADER and c.payload[:4] == b" lbt")
+            lead += _lines([cur[4][-1]])
+            for c in k.kids:
+                if c.tag == TAG_CTRL_HEADER and c.payload[:4] == b" lbt":
+                    nested.append((c, lead))
+                    lead = []
     rows, anchor = _grid([(r, c, rs, cs, " ".join(x.strip() for x in parts if x.strip())) for r, c, rs, cs, parts in cells])
     lines = [(r, c, parts) for r, c, _, _, parts in cells]
     return rows, anchor, _paras(lines, rows), _places(lines, rows)
@@ -401,14 +434,14 @@ def _hwp_blocks(nodes: list[_Node], marks: _Marks | None = None) -> list[dict]:
             blocks.append({"t": "p", "text": text})
         for k in p.kids:
             if k.tag == TAG_CTRL_HEADER and k.payload[:4] == b" lbt":
-                todo = [(k, False)]
+                todo = [(k, False, [])]
                 while todo:
-                    e, inner = todo.pop(0)
+                    e, inner, lead = todo.pop(0)
                     nested: list = []
                     rows, anchor, paras, places = _hwp_table(e, nested, marks)
                     if rows:
-                        blocks.append(_tbl(rows, anchor, paras, inner, places))
-                    todo[:0] = [(n, True) for n in nested]
+                        blocks.append(_tbl(rows, anchor, paras, inner, places, lead))
+                    todo[:0] = [(n, True, x) for n, x in nested]
     return blocks
 
 

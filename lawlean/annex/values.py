@@ -47,12 +47,22 @@ RE_COMPARE = re.compile(rf"^(?P<sign>≤|≥|<|>)\s?(?P<a>{ATOM})$")
 COMPARE = {"≤": "이하", "≥": "이상", "<": "미만", ">": "초과"}
 RE_PER = re.compile(r"^(?P<per>(?:[가-힣㎏㎡㎥ℓ]{1,6}|kg|m|t|\d+\s?(?:KB|MB|GB|TB))\s?(?:\d[\d,]*\s?(?:[가-힣㎏㎡㎥ℓ]{1,3}|kg|m|t)?)?)\s?당\s?(?P<a>\S.*?원)$")
 # the period may stand in brackets: "효력정지(180일)"
-RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:정지|중단|감봉|정직))\s*(?P<open>\(\s?)?(?P<a>\d+)\s?(?P<au>개월|월|일|년)"
+# words that end the name of a sanction that lasts a time: "영업정지", "사용중지", "판매금지", "재정지원 제한"
+LASTING = "정지|중단|중지|금지|배제|제한|감봉|정직"
+RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:{LASTING}))\s*(?P<open>\(\s?)?(?P<a>\d+)\s?(?P<au>개월|월|일|년)"
                         r"(?:\s*(?P<b>\d+)\s?(?P<bu>개월|일))?(?(open)\s?\))$")
 # an action of a suspension that holds a whole measure before it, or a word joining two, is not one suspension:
 # "경고 영업정지 10일" (two lines run together), "자격취소 또는 자격정지 6개월" (a choice)
 # "제조 또는 판매업무 정지" names two businesses and stays one suspension: nothing before "또는" is a measure
-RE_NOT_ONE = re.compile("(?:취소|말소|폐쇄|폐지|경고|주의|명령|정지|중단)(?:또는|및)|^(?:경고|주의|시정명령|개선명령)(?=.)|(?:취소|폐쇄).*(?:정지|중단)")
+RE_NOT_ONE = re.compile("(?:취소|말소|폐쇄|폐지|경고|주의|명령|정지|중단|중지|금지|배제)(?:또는|및)|^(?:경고|주의|시정명령|개선명령)(?=.)"
+                        "|(?:취소|폐쇄).*(?:정지|중단|중지|금지|배제|제한)")
+# "지정취소 지정취소": the measures of two items run together in one cell, not one measure
+RE_SAID_TWICE = re.compile(r"((?:취소|말소|폐쇄)(?:\s?명령)?)$")
+
+
+def _twice(s: str) -> bool:
+    words = s.split(" ")
+    return len(words) in (2, 3) and len(set(words)) == 1 and bool(RE_SAID_TWICE.search(words[0]))
 
 
 def fmt(v: Fraction) -> str:
@@ -131,6 +141,8 @@ def parse(text: str) -> dict | None:
     a = atom(s)
     if a:
         return a
+    if _twice(s):
+        return None
     if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s) or RE_WITHDRAW_CLOSE.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
     m = RE_ALLOWED.match(s)
@@ -262,9 +274,10 @@ RE_PER_ONE = re.compile(rf"^(?:(?P<label>(?:1일\s?(?:당\s?)?)?[가-힣 ]{{0,12
 RE_NOT_PER = re.compile("초과|이상|이하|미만|마다|추가|가산")
 RE_CAPPED_PER = re.compile(rf"^(?P<cap>{WON})(?:의\s?범위|\s?한도)에서\s(?P<of>.{{2,40}}?)\s?1\s?(?P<u>대|건|명|개|회)당\s?(?P<per>{WON})$")
 RE_STEPPED = re.compile(rf"^(?P<base>{WON})에\s?(?P<from>\d+)일째부터\s?(?:계산|기산)하여\s?(?:매\s?)?1일(?:마다|당)\s?(?P<per>{WON})씩?을?"
-                        rf"\s?(?:더한|가산한)\s?금액(?:\.?\s?다만,\s?(?:과태료의\s?)?총액은\s?[^.]{{0,30}}?(?P<cap>{WON})을\s?넘지\s?못한다)?\.?$")
+                        rf"\s?(?:더한|가산한)\s?금액(?:\.?\s?다만,\s?(?:과태료의\s?)?총액은\s?(?P<cap_of>[^.]{{0,30}}?)(?P<cap>{WON})"
+                        rf"(?:을\s?(?:넘지\s?못한다|넘을\s?수\s?없다|초과하지\s?못한다|초과할\s?수\s?없다)))?\.?$")
 # "6개월간 유류세 보조금 지급정지", "1개월의 운항정지": a suspension written period first
-RE_PERIOD_FIRST = re.compile(r"^(?P<a>\d+)\s?(?P<au>개월|월|년|일)(?:간)?(?:의)?\s?(?P<action>[가-힣][가-힣 ]{0,20}?(?:정지|중단))$")
+RE_PERIOD_FIRST = re.compile(r"^(?P<a>\d+)\s?(?P<au>개월|월|년|일)(?:간)?(?:의)?\s?(?P<action>[가-힣][가-힣 ]{0,20}?(?:정지|중단|중지|금지|배제|제한))$")
 RE_AT_COST = re.compile(r"^실비\s?\(\s?상한액?\s?[:：]?\s?(?P<n>\d[\d,]*)\s?(?P<won>원)?\s?\)$")
 
 
@@ -343,8 +356,9 @@ def parse_expression(text: str) -> dict | None:
         got = {k: _won(m[k]) for k in ("base", "per", "cap")}
         if any(m[k] and got[k] is None for k in got):
             return None
+        per = re.search(r"(\S+ 1\s?[대건명개곳]|\S+\s?1대|1대|1건|1명)당", m["cap_of"] or "")
         return {"type": "stepped", "value": s, "base": got["base"], "from_day": int(m["from"]), "per_day": got["per"],
-                "cap": got["cap"], "unit": "원"}
+                "cap": got["cap"], "unit": "원", **({"cap_per": per[1]} if per else {})}
     m = RE_MULTIPLE.match(s)
     if m:
         of, f = m["of"].strip(), _factor(m["of_f"] or m["x_f"])
