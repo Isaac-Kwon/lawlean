@@ -500,3 +500,44 @@ def test_an_amount_with_another_one_for_persons_in_brackets_is_one_value_per_cas
     assert cells.for_persons("3,000 (법인이 아닌 자의 경우 1,500)", None, "") is None      # no unit for a bare figure
     assert cells.for_persons("5억원 (용제정제업자 1억원)", None, "") is None
     assert cells.for_persons("100 (개인용 컴퓨터 4대 이상)", "만원", "") is None
+
+
+def test_a_blank_cell_takes_the_amount_above_only_where_lines_are_drawn_beside_it_and_not_under_it():
+    from lawlean.annex.tables import joined_by_borders
+    rows = [["구분", "금액"], ["가", "1,000"], ["나", ""], ["다", "500"]]
+    block = {"t": "tbl", "rows": rows, "anchor": [[True] * 2 for _ in rows], "open_top": [[2, 1]]}
+    got, found = joined_by_borders(block)
+    assert found == [(1, 1)] and got["rows"][2][1] == "1,000" and got["anchor"][2][1] is False
+    for lines in ([[2, 0], [2, 1]], [], None):      # no line in the other column either, none open, lines not read
+        assert joined_by_borders(dict(block, open_top=lines))[1] == []
+
+
+def test_a_blank_cell_that_nothing_joins_says_that_no_amount_is_printed():
+    from lawlean.annex.tables import type_annex
+    rows = [["위반행위", "과태료"], ["가. 신고를 하지 않은 경우", "100만원"], ["나. 보고를 하지 않은 경우", ""]]
+    block = {"t": "tbl", "rows": rows, "anchor": [[True] * 2 for _ in rows], "open_top": [[2, 0], [2, 1]]}
+    got = [(c["r"], c["value"]["type"]) for p in type_annex([block])["tables"] for c in p["cells"] if c["role"] == "value"]
+    assert (1, "money") in got and (2, "not_printed") in got and (2, "money") not in got
+
+
+def test_a_row_gets_the_label_of_the_first_column_back_where_no_line_parts_it():
+    from lawlean.annex import context
+    rows = [["5. 위탁", "가. 소", "x"], ["", "나. 중", "y"], ["6. 판매", "", "z"]]
+    block = {"rows": rows, "anchor": [[True] * 3 for _ in rows], "open_top": [[1, 0]]}
+    cells = [{"r": 0, "c": 2, "role": "value", "row_key": ["5. 위탁", "가. 소"]},
+             {"r": 1, "c": 2, "role": "value", "row_key": ["나. 중"]}]
+    context.parent_labels([{"block": 0, "section": None, "cells": cells}], [block])
+    assert cells[1]["row_key"] == ["5. 위탁", "나. 중"] and cells[1]["parent_from"] == "open_border"
+
+
+def test_a_row_is_complete_where_the_row_after_it_begins_the_next_item():
+    from lawlean.annex import context
+    rows = [["", "가. 소", "1명"], ["", "나. 중", "2명"], ["", "다. 대", "3명"]]
+    cells = [{"r": r, "c": 2, "role": "value", "row_key": ["가. 소"] if not r else []} for r in range(3)]
+    context.continued_rows([{"block": 0, "section": None, "cells": cells[:1] + cells[2:]}],
+                           [{"rows": [rows[0], rows[0], rows[2]], "anchor": [[True] * 3] * 3}])
+    assert "row_runs_on" in cells[0]["context_missing"]                  # "다." after "가.": something may be between
+    cells = [{"r": 0, "c": 2, "role": "value", "row_key": ["나. 중"]}, {"r": 1, "c": 2, "role": "value", "row_key": []}]
+    context.continued_rows([{"block": 0, "section": None, "cells": cells}],
+                           [{"rows": rows[1:], "anchor": [[True] * 3] * 2}])
+    assert "context_missing" not in cells[0] and cells[1]["context_missing"] == ["row_key_above"]

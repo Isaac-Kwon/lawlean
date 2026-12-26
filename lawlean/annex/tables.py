@@ -1522,12 +1522,113 @@ def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]
 
 
 # a sentence that says how the amounts or measures of the tables are changed or bounded, wherever it stands
+RE_GROUP_AMOUNT = re.compile(r"^(?:\d[\d,.]*\s?(?:[십백천만억]*\s?원|일|개월|년|점|퍼센트|%)?|\d+분의\s?\d+)$")
+# "38×13", "30×18㎜", "76.5×90×3": a size, kept as the words of the cell
+RE_SIZE = re.compile(r"^\d+(?:\.\d+)?\s?(?:㎜|mm|㎝|cm)?\s?[×xX*]\s?\d+(?:\.\d+)?(?:\s?[×xX*]\s?\d+(?:\.\d+)?)?\s?(?:㎜|mm|㎝|cm|m)?$")
 RE_LIMIT = re.compile(r"초과할\s?수\s?없|넘을\s?수\s?없|넘지\s?(?:못|아니)|초과(?:하는|한)\s?경우.{0,40}?로\s?한다")
 RE_SENTENCE = re.compile(r"(?:다|함|음)\.|(?:한다|없다|있다)$")
 
 
 def _is_clause(s: str) -> bool:
     return bool(RE_SENTENCE.search(s) and (tags_of(s) or RE_LIMIT.search(s)))
+
+
+# ---- lines that are not drawn: a cell that is blank only because no line parts it from the value above or below ----
+def _linked(block: dict, r: int, j: int, open_top: set) -> bool:
+    """Is cell (r, j) visibly one with the cell above: merged with it, or no line drawn between them."""
+    return (r, j) in open_top or not block["anchor"][r][j]
+
+
+def _open_groups(block: dict, j: int, open_top: set) -> list[list[int]]:
+    """The rows of column j, parted where a line is drawn."""
+    groups = [[0]]
+    for r in range(1, len(block["rows"])):
+        if _linked(block, r, j, open_top):
+            groups[-1].append(r)
+        else:
+            groups.append([r])
+    return groups
+
+
+def _one_in_group(block: dict, g: list[int], j: int, open_top: set) -> str | None:
+    """The one text of a group that also has blank cells, where another column draws a line at each of its borders."""
+    rows, anchor = block["rows"], block["anchor"]
+    starts = [r for r in g if anchor[r][j] or r == g[0]]
+    full = [r for r in starts if rows[r][j].strip()]
+    if len(full) != 1 or len(starts) < 2 or g[0] == 0 or not all(
+            any(c != j and anchor[r][c] and (r, c) not in open_top for c in range(len(rows[r]))) for r in starts[1:]):
+        return None
+    return rows[full[0]][j]
+
+
+def joined_by_borders(block: dict) -> tuple[dict, list[tuple[int, int]]]:
+    """A blank cell that no line parts from an amount, where the other columns of its rows do draw lines: the amount
+    covers the group, which is read as one merged cell, and so is a label of those rows that is written the same way.
+    Returns the block so read and the (row, column) of each amount it merged. Where the file does not say what lines
+    are drawn, or no other column draws one, nothing is joined."""
+    open_top = {(r, c) for r, c in block.get("open_top") or []}
+    if not open_top:
+        return block, []
+    rows = block["rows"]
+    merges: list[tuple[list[int], int, str]] = []
+    found = []
+    for j in range(1, len(rows[0])):
+        for g in _open_groups(block, j, open_top):
+            text = _one_in_group(block, g, j, open_top)
+            if text is None or not RE_GROUP_AMOUNT.match(text.strip()) or len(re.sub(r"\D", "", text)) < 2:
+                continue
+            if not all(any(rows[r][c].strip() for c in range(j)) for r in g):
+                if not all(rows[r][j - 1].strip() for r in g):
+                    continue
+            merges.append((g, j, text))
+            found.append((g[0], j))
+    if not found:
+        return block, []
+    # "4급" written beside the fifth of its rows: the rows above it are not the grade before
+    for j in range(min(j for _, j, _ in merges)):
+        for g in _open_groups(block, j, open_top):
+            text = _one_in_group(block, g, j, open_top)
+            if text is not None and any(set(g) & set(amounts) for amounts, _, _ in merges):
+                merges.append((g, j, text))
+    new_rows, new_anchor = [list(x) for x in rows], [list(x) for x in block["anchor"]]
+    for g, j, text in merges:
+        for r in g:
+            new_rows[r][j], new_anchor[r][j] = text, r == g[0]
+    return dict(block, rows=new_rows, anchor=new_anchor), found
+
+
+def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
+    """A blank cell of a value column that no line parts from the cell above or below, and that nothing joins to an
+    amount: the row says that no amount is printed in it, so that no neighbour's amount is taken for it."""
+    for part in parts:
+        block = blocks[part["block"]]
+        open_top = {(r, c) for r, c in block.get("open_top") or []}
+        if not open_top or "drawing_or_form" in (part.get("doubt") or []) or block.get("moved"):
+            continue
+        rows, anchor = block["rows"], block["anchor"]
+        columns: dict[int, list] = {}
+        keys: dict[int, list] = {}
+        taken: set[tuple[int, int]] = set()
+        for c in part["cells"]:
+            if c["role"] == "header":
+                continue
+            for r in range(c["r"], c["r"] + c.get("rs", 1)):
+                taken.update((r, j) for j in range(c["c"], c["c"] + c.get("cs", 1)))
+            if any(str(x).strip() for x in c.get("row_key") or []):
+                keys.setdefault(c["r"], c["row_key"])
+            if c["role"] == "value" and (c.get("value") or {}).get("type") in ("money", "rate"):
+                columns.setdefault(c["c"], c.get("columns") or [])
+        for r, key in sorted(keys.items()):
+            label = " ".join(str(key[-1]).split())
+            if RE_SENTENCE.search(label) or any(len(other) > len(key) and other[:len(key)] == key
+                                               for other in keys.values()):
+                continue                    # a sentence of the table, or a row that only heads the rows below it
+            for j, head in sorted(columns.items()):
+                if r >= len(rows) or j >= len(rows[r]) or (r, j) in taken or rows[r][j].strip() or not anchor[r][j] \
+                        or not ((r, j) in open_top or (r + 1, j) in open_top):
+                    continue
+                part["cells"].append({"r": r, "c": j, "rs": 1, "cs": 1, "role": "value", "literal": "",
+                                      "value": {"type": "not_printed"}, "row_key": list(key), "columns": list(head)})
 
 
 def type_annex(blocks: list[dict]) -> dict:
@@ -1546,6 +1647,12 @@ def type_annex(blocks: list[dict]) -> dict:
     layout: dict | None = None                     # the columns the header in force has named
     carry: dict[int, str] = {}                     # key labels in force under it
     after: dict[int, list[str]] = {}               # table -> the text between it and the next one
+    joined: set[tuple[int, int, int]] = set()      # (block, row, column) of a cell merged because no line parts it
+    blocks = list(blocks)
+    for n, block in enumerate(blocks):
+        if block.get("open_top"):
+            blocks[n], found = joined_by_borders(block)
+            joined.update((n, r, j) for r, j in found)
     titles = _nested_titles(blocks)
     earlier: list = []                             # (header, layout) of the runs of the table with headers of their own
 
@@ -1721,6 +1828,14 @@ def type_annex(blocks: list[dict]) -> dict:
         unit = None
         carried = header
     context.continued_rows(parts, blocks)
+    context.parent_labels(parts, blocks)
+    for part in parts:
+        for c in part["cells"]:
+            if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":
+                c["joined_by"] = "open_border"
+            elif c["role"] == "value" and not c.get("value") and RE_SIZE.match(c["literal"].strip()):
+                c["kind"] = "size"
+    _not_printed(parts, blocks)
     _mark_bands(parts, after, [x["text"] for x in general + notes])
     named = [" ".join(p["section"].split()) for p in parts if p["section"]]       # a title that names a table is its
     other = [x for x in other if not any(n.endswith(" ".join(x["text"].split())) for n in named)]
