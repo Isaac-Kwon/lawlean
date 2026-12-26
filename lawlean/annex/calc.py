@@ -476,8 +476,9 @@ def find(record: dict, query: dict, untyped: bool = False) -> dict:
 
 # ---- cell values ------------------------------------------------------------------------------------------------
 def span(periods, unit: str) -> Fraction | None:
-    """A suspension period in "개월" or "일"; None if there is no period or a unit is unknown."""
-    if not periods or any(p.get("unit") not in SPANS["개월"] and p.get("unit") not in SPANS["일"] for p in periods):
+    """A suspension period in "개월" or "일"; None if there is no period, a unit is unknown, or the unit asked for is not
+    one of a period."""
+    if unit not in SPANS or not periods or any(p.get("unit") not in SPANS["개월"] and p.get("unit") not in SPANS["일"] for p in periods):
         return None
     return sum((number(p["value"]) * SPANS[unit][p["unit"]] for p in periods if p["unit"] in SPANS[unit]), Fraction(0))
 
@@ -784,8 +785,10 @@ def resolve(record: dict, query: dict) -> dict:
         if got := _carried_on(record, query) or _text_cell(record, query):
             return got
         if not record.get("tables"):
-            raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up")
-        raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query)))
+            raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up"
+                         + _in_words(record, query))
+        raise Refuse("no row fits" + (_below_bands(record, query) or _unread_brackets(record, query))
+                     + _in_words(record, query))
     if unread := next((r[1] for _, m in find(record, query, True).values() for r in m if r[1]["type"] == "untyped"),
                       None):
         raise Refuse(f"the words also fit a cell nothing was read from (\"{str(unread['value'])[:60]}\"): the answer "
@@ -900,6 +903,38 @@ def resolve(record: dict, query: dict) -> dict:
 
 
 RE_LETTERS = re.compile(r"[가-힣A-Za-z]{2}")
+# where a block of prose goes on to its next sentence or numbered item
+RE_ITEM_BREAK = re.compile(r"\n|(?<=다\.) +|(?<!제) (?=(?:\d{1,2}|[가-하])\. |[①-⑳])")
+
+
+def _in_words(record: dict, query: dict) -> str:
+    """What a refusal for "no row fits" adds where the annex answers in words: nothing is read from them here, and the
+    cell or the sentence is named only where exactly one fits the words of the query."""
+    words = query.get("row", [])
+    found = []
+    for tb in record.get("tables", []):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+            continue
+        for c in tb.get("cells", []):
+            if c["role"] != "value" or c.get("value"):
+                continue
+            keys = [("is", f"r{i}", x) for i, x in enumerate(c.get("row_key") or [])]
+            keys += [("is", "col", " / ".join(c.get("columns") or []))]
+            if (words or query.get("column")) and _fits(keys, query):
+                found.append(" ".join(str(c.get("literal", "")).split()))
+    head = "; the annex answers this in words, and no value or answer is read from them"
+    if found:
+        return (f"{head}; the one cell that fits says \"{found[0][:300]}\"" if len(found) == 1
+                else f"{head}; {len(found)} cells of words fit") if query.get("unit") == "action" or len(found) == 1 else ""
+    if query.get("unit") != "action":
+        return ""
+    if not record.get("tables") and words:
+        lines = [line for key in ("general_rules", "notes", "other_text") for e in record.get(key) or []
+                 for line in RE_ITEM_BREAK.split(str(e.get("text", "") if isinstance(e, dict) else e))
+                 if all(sq(w) in sq(line) for w in words)]
+        if len(lines) == 1 and len(line := " ".join(lines[0].split())) <= 300:   # longer is a block, not a sentence
+            return f"{head}; the one sentence or item of the annex with these words is \"{line}\""
+    return head
 
 
 def _text_cell(record: dict, query: dict) -> dict | None:

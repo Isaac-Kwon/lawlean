@@ -67,9 +67,11 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 "applied": [], "open_caps": [], "unread_rules": 0, "doubts": [],
                 "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
                 "ceilings": [], "checked_ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-                "formula_from_text": False, "open_grounds": [], "unread": []}
+                "formula_from_text": False, "open_grounds": [], "unread": [], "established": None}
 
 
+ESTABLISHED = {"looked_up": "looked up in a cell", "computed": "computed by the query's expression",
+               "query_text": "a text the query wrote, chosen by it"}
 PARTS = {"one of": "one of these; which is not said", "all": "all of these apply",
          "not stated": "whether all apply is not stated", "span": "a span of grades; which is not said"}
 
@@ -200,6 +202,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
             answers.append(got)
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
                          "title": got["title"], "answer": _shown(got), "unit": got["unit"], "reason": got["reason"],
+                         "established": ESTABLISHED.get(got.get("established")),
                          "maximum": _maximum(got), "unread": _unread(got), "review_candidate": got["review_candidate"]})
             stats["queries"] += 1
             stats["queries.review_candidate"] += got["review_candidate"]
@@ -212,6 +215,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
              dict(Counter(r["class"] for r in rows)))
     columns = ([C("id", "Query", "text", "질의"), C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"),
                 C("class", "Status", "text", "상태"), C("answer", "Answer", "text", "답"), C("unit", "Unit", "text", "단위"),
+                C("established", "What the calculator established", "text", "계산기가 확인한 것"),
                 C("maximum", "Maximum", "text", "상한"),
                 C("unread", "Unread sentences that may bear", "text", "영향을 줄 수 있는 읽지 못한 문장"), C("reason", "Reason", "text", "이유")] if queries is not None else
                [C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"), C("class", "Class", "text", "분류"),

@@ -1011,3 +1011,38 @@ A sanction cell that runs two entries of the source together is refused; one tha
 nothing typed is given only for unit `action`, with a row and a column named, where exactly one cell fits, it is not a
 mark or a repeat of its row label, and nothing flags its table, section or keys; the answer says it is the text as it
 stands.
+
+**Quoted numbers.** A quote needs at least two Korean characters of the annex beside the number ("2점" alone is too
+short; "월 0.042점" is not). It states a numeral with multipliers as one number ("1천8백" is 1800, "5천" is 5000, not 5),
+a proper fraction written without spaces as its value ("15/100" is 0.15; " / " is the break between two cells), and a
+percentage as a share ("60퍼센트" is 0.6). The bare 60 is accepted only where it is compared with a percentage the
+question states (`lt` / `le` against a `given`) or is itself the value (unit `%`). The two numbers of a fraction are
+accepted only as the numerator and the denominator of one `div`.
+
+**What the calculator established.** Every answer has `established`: `looked_up` (the value of a cell, with the general
+rules applied to it), `computed` (an expression the query wrote, over looked-up cells, numbers quoted from the annex and
+facts of the question; that the query picked the sentence that decides is not checked) or `query_text` (the expression
+chose between texts the query wrote itself; only the choice is computed). A refusal has none. It is also a column of
+`rows.jsonl` and of the view.
+
+**Answers in words.** A yes or no, a list or a text read from prose is not produced. A "no row fits" refusal of an
+`action` query says so, and quotes the cell (or, in an annex without tables, the sentence or item, if it is short) only where exactly one has the
+words of the query.
+
+**A raise and the sum.** A result of several violations is held to the sum of the separate standards only where the
+annex states that limit ("각 처분기준을 합산한 기간을 초과할 수 없다", or a `cap` record `sum_of_parts`). Where it does
+not, the range its words give is the answer, and a doubt names the sum it exceeds. A ceiling of the annex or a maximum
+of the Act applies as before.
+
+**A row moved one grade.** `facts.grade_shift`: `{"sentence": "<the whole sentence of the annex>", "other": "9급"}`
+with a `row` that names the grade the case falls under. The sentence is checked: it is one of the annex, it orders a move
+of one grade ("한 등급 높은 / 낮은", "1등급 위") with no discretion or exception, the named grade is one it covers, and
+where it limits how far below a second injury may stand ("하위 3등급"), `other` is within it. The amount of the next
+grade is looked up, and one on the wrong side refuses. That the sentence's case holds is the query's statement, and a
+doubt says so. Other notes about cases of their own are denied in `facts.not_holds` as usual. Nothing is combined or
+adjusted beside it.
+
+**A denied raise.** With `facts.aggravate` false, the raise for circumstances of the case, the ceiling its record carries
+and a ceiling that speaks of that raise are not applied; the addition for several violations is not such a raise.
+
+Discretion by a share ("… 의 2분의 1 범위에서 … 줄일 수 있다") is read whatever names the amount, with the circumstances before it kept as the condition; a lighter sanction in place of a cancellation, waivers, and the last sentence of an item without a full stop are read too. A window counted in periods of its own for named items ("1년 단위로") is kept as partly read with those items as its condition, so that it bears on their rows only.
