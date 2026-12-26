@@ -398,12 +398,22 @@ A value of the query that is not known (an amount, a row word) is written
 | `not_material` | open conditions that do not change the value |
 | `otherwise`, `disposition` | the replacement is a power ("감경할 수 있다"): `value` of `disposition` may be imposed, `otherwise` stands if the power is not used |
 | `unadjusted` | the query was silent on `reduce` / `aggravate`; these sentences could still change the value |
+| `open_grounds` | sentences of the annex that may replace the sanction or add one and are **not applied**, each with its text (`source`, `why`). The value does not account for them: read each |
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
 | `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
 | `reason` | for `refused` |
+
+An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
+취소해야 한다"), or a replacement the query did not ask for. Sentences about several violations are listed only with
+`combine`, and an added warning only where a looked-up sanction is a warning (or the like). To settle one, put words of
+its condition in `facts.not_holds` (it is dropped) or `facts.holds` (the query is then refused, since the sentence is
+not applied).
+
+An addition to the heaviest standard taken as a part of each other standard is applied ("더한다": added; "범위에서
+가중할 수 있다": a range from the heaviest up); any other form of addition to it refuses.
 
 #### When it refuses
 
@@ -415,11 +425,13 @@ A value of the query that is not known (an amount, a row word) is written
 - a statutory maximum is needed and neither looked up nor given;
 - an offence count that the earlier dispositions do not give;
 - more outcomes than 16 (64 computed), or one outcome of a conditional answer cannot be answered;
+- a sentence that may replace or add a sanction is not read and `facts.holds` says it applies;
 - `facts.unsupported`.
 
 #### Worked example
 
-Two queries, run on the `annex_tables`, `annex_rules` and `annex_ceilings` runs of 2026-12-26 (`ex1`, `ex2`).
+Two queries, run on `annex_tables` run `20261226-061155-annex_tables-1478`, `annex_rules` run `20261226-205329-annex-rules-89e6` and
+`annex_ceilings` run `20261226-083833-annex-ceilings-b45a`.
 
 A production company faces closure for a third unpaid-wage violation and a ground for reduction holds; the exception
 for items 1 and 4 of the Act does not apply to it:
