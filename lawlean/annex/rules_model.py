@@ -502,7 +502,9 @@ def map_sentence(text: str, reading: dict) -> tuple[list[dict], list[str], list[
             elif ceiling and kind not in ("other", "replacement", "floor"):
                 note.append(("params", "the limit is not expressed"))
             where = quote if "수 " in quote else text
-            may = "수 있" in where if kind in ("reduction", "aggravation", "replacement") else \
+            # a waiver the authority may give ("면제하거나 ... 할 수 있다") is not one it must give
+            waiver = kind == "exclusion" and re.search(r"면제(?:하거나|할 수)", where)
+            may = "수 있" in where if kind in ("reduction", "aggravation", "replacement") or waiver else \
                 bool(re.search(r"수 있(?:다|으며|고|되)\.?$", quote))
             if kind == "replacement" and not params.get("from") and not params.get("to") \
                     and not re.search(r"감경|경감|줄[이여일]|갈음", quote):
