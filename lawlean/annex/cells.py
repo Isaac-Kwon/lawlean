@@ -305,7 +305,8 @@ def bracket_columns(table: dict) -> dict | None:
     result = lambda o: bool(RE_RESULT.search(" ".join(by_col[o][0].get("columns") or [])))
     most = lambda j, end: sum(_end(c) in (end, "both") for c in by_col[j]) > len(by_col[j]) / 2
     first = [by_col[after[j][0]][0].get("columns") or [""] for j in cols if after[j]]
-    if len(cols) == 2 and len(set().union(*(scale(j) for j in cols))) == 1 and not after[cols[0]] \
+    # both ends are of the same scales: one scale, or one per group of rows ("t/h" for boilers, "MW" for furnaces)
+    if len(cols) == 2 and scale(cols[0]) == scale(cols[1]) and not after[cols[0]] \
             and head[cols[0]] == head[cols[1]] and most(cols[0], "lower") and most(cols[1], "upper"):
         out["relation"], shared = "both_ends", after[cols[1]]
     elif len(first) == len(cols) and head[cols[0]] and head[cols[0]][-1] \

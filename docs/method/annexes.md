@@ -156,6 +156,22 @@ A suspension may stop something other than business (`정지`, `중단`, `중지
 together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"; `cap_per` holds what the ceiling is per
 ("자동차 1대").
 
+**Brackets in labels.** These are read only in the labels that pick a row or a column (and in cells already known to
+hold what a row gives), so that they do not move the line between the keys and the values of a table.
+
+- Units of measure beyond the common ones (`values.MEASURES`: "9㎑ 초과 535㎑ 이하", "0.58MW 초과"). The unit is kept
+  as written; nothing is converted.
+- A label that states its bracket in a sentence that ends with it ("…재산 피해가 50억원 이상 100억원 미만인 경우").
+  `of` keeps the words before it. Not read with another figure in the label or with a second branch ("…하거나…").
+- Column headers "1개월 이하 | 2개월 이하 | 3개월 초과": the open last column shows that the columns cut one scale, so
+  each upper end after the first also gets the begin (`word: implied`).
+- "6개월 미만의 기간을 단위로 하여 총 1년 이내": a range up to the total, with `in_steps`.
+
+**Lists and bands inside one cell** (`tables.unstack`). A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
+split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
+with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
+it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 
