@@ -127,3 +127,17 @@ def test_outcomes_that_agree_are_merged():
     got = with_rules(many, facts={"reduce": True})
     assert got["status"] == "conditional" and len(got["cases"]) == 6 and {c["value"] for c in got["cases"]} == \
         {"1000000..2000000", "2000000"}
+
+
+def test_a_disposition_that_does_not_count_is_left_out():
+    window = rec("repeat_window", params={"years": "1"})
+    prior = {"years_ago": "0.5", "ordinal": 1, "counts": False}
+    got = ask([window], row=["다."], facts={"offence": {"count": 1, "priors": [prior]}})
+    assert got["value"] == "업무정지 3개월"
+
+
+def test_a_phrase_that_fits_two_conditions_names_both():
+    two = [rec("reduction", params=HALF, conditions=[cond("소상공인인 경우")]),
+           rec("reduction", "둘.", params=HALF, conditions=[cond("소상공인이 아닌 경우")])]
+    reason = with_rules(two, facts={"reduce": True, "not_holds": ["소상공인"]})["reason"]
+    assert "소상공인인경우" in reason and "소상공인이아닌경우" in reason

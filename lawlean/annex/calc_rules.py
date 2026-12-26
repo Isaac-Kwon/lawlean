@@ -641,7 +641,8 @@ def _window(offence: dict, rules: Rules) -> int:
     """The offence number the priors give; refuses if the query states another."""
     rules.check_read("repeat_window")
     years = rules.one("repeat_window", rules.usable("repeat_window"), lambda r: number(r["params"]["years"]))
-    inside = [p.get("ordinal", 1) for p in offence.get("priors", []) if number(p["years_ago"]) <= years]
+    inside = [p.get("ordinal", 1) for p in offence.get("priors", [])
+              if p.get("counts") is not False and number(p["years_ago"]) <= years]
     count = max(inside, default=0) + 1
     if offence.get("count") not in (count, UNKNOWN):
         raise Refuse(f"within {show(years)} years this is offence {count}, the query asks for {offence['count']}")
