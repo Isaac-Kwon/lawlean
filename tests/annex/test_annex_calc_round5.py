@@ -389,3 +389,15 @@ def test_a_percentage_header_is_held_against_the_ratio_of_the_query():
 def test_a_closure_read_as_the_disposition_a_lighter_suspension_replaces():
     got = rules.parse(["폐쇄인 경우에는 6개월 이상의 사용중지 처분으로 감경할 수 있다."])["rules"]
     assert [(r["kind"], r["params"]["from"], r["params"]["to"]) for r in got] == [("replacement", "폐쇄", "사용중지")]
+
+
+def test_a_marker_word_is_found_inside_a_label_of_two_levels():
+    rows = [(["다. 적합하지 않은 경우 1) 인력기준 미달"], "1차", susp(3)), (["다. 적합하지 않은 경우 2) 시설기준 미달"], "1차", susp(1))]
+    q = {"id": "q", "annex": "L000001.T0", "unit": "susp", "row": ["다.", "2) 시설기준"], "column": ["1차"]}
+    assert calc_rules.answer(q, record(table(rows)))["value"] == "1"
+    assert calc_rules.answer({**q, "row": ["다.", "시설기준"]}, record(table(rows)))["status"] == "refused"
+
+
+def test_a_limit_of_support_is_a_kind_of_suspension_of_the_heaviest_rule():
+    got = rules.parse(["둘 이상의 처분기준이 재정지원 제한인 경우에는 가장 무거운 처분기준에 나머지 각각의 처분기준의 2분의 1 범위에서 가중한다."])
+    assert [r["kind"] for r in got["rules"]] == ["aggravation"]

@@ -130,6 +130,8 @@ def inside(v: dict, x: Fraction) -> bool:
 # a count of violations, and the list marker a row label may carry before it ("4) 4차 이상 위반")
 RE_COUNT_WORD = re.compile(r"\d+[차회]")
 RE_MARKER = re.compile(r"^(?:\d+|[가-힣])[).]")
+RE_SUBMARK = re.compile(r"^(?:\d+|[가-힣])\)")
+RE_BEFORE_SUBMARK = re.compile(r"(?<=\S) (?=(?:\d+|[가-힣])\) )")
 
 
 # a column header that is a range of percentages ("4% 이상 5% 미만"), held against a ratio of the query
@@ -151,6 +153,8 @@ def _percent_range(text: str) -> dict | None:
 
 def _has(labels: list, word: str) -> bool:
     w = sq(word)
+    if RE_SUBMARK.match(w):     # "2) 시설기준" inside a label that joins two levels ("다. … 2) 시설기준 …")
+        labels = [*labels, *(part for x in labels for part in RE_BEFORE_SUBMARK.split(str(x))[1:])]
     if RE_COUNT_WORD.match(w):
         labels = [*labels, *(RE_MARKER.sub("", sq(x)) for x in labels)]
     return any((sq(x) == w) if w.isdigit() else sq(x).startswith(w) for x in labels)
