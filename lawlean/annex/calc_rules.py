@@ -118,7 +118,7 @@ RE_ANNOUNCED = re.compile(r"(?:위반행위(?:자)?(?:가|의 행위가)? )?다�
 RE_SEVERAL = re.compile(r"(?:(?:(?:과태료|과징금|처분)(?: ?부과)?의? ?(?:사유|대상)에 해당하는 )?위반행위가 )?(?:동시에 )?"
                         r"둘 이상 ?(?:있는|인|일)" + _END + r"|(?:위반행위가 둘 이상인 경우로서 )?"
                         r"그에 해당하는 각각의 처분 ?(?:기준|내용)이 다른" + _END)
-RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 )?(?:(?:둘|2) ?이상의 )?(?:"
+RE_ALL_OF = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우로서 (?:그에 해당하는 )?)?(?:(?:둘|2) ?이상의 )?(?:"
                        r"(?:각각의 )?처분 ?기준이 (?:모두|같은)|각각의 처분 ?기준이) ((?:[가-힣]+ ){0,2}[가-힣]*?정지)(?:인|일)" + _END)
 # "그 처분기준이 모두 영업정지 또는 반입정지인 경우": every standard is one of the kinds named
 RE_ALL_KINDS = re.compile(r"(?:다만, )?(?:그 |(?:(?:둘|2) ?이상의 )?(?:각각의 )?)처분 ?기준이 모두 "
@@ -127,12 +127,19 @@ RE_STANDARDS_CASE = re.compile(r"(?:위반행위가 (?:둘|2) ?이상인 경우�
                                r"처분 ?(?:기준|내용)이 (?:각각 |서로 )?(?:다른|같은|동일한) ?(?:경우|때)(?:에는|에)?")
 # a clause that names the standards anew as alike ("둘 이상이 같은 영업정지인", "둘 이상의 처분기준이 모두 업무정지인"): it is
 # not inside the case of the standards that differ. "각각의 처분기준이 모두 …" after "다른 경우" is, and settles nothing more
-RE_ALIKE_ANEW = re.compile(r"(?:둘|2) ?(?:개 )?이상(?:의)?(?:(?!다른)[^,.]){0,20}?(?:모두 |같은 |동일한 )")
+RE_ALIKE_ANEW = re.compile(r"(?:둘|2) ?(?:(?:개|가지) )?이상(?:의)?(?:(?!다른)[^,.]){0,20}?(?:모두 |같은 |동일한 )")
+# the case opened again after the standards that differ: "…다른 경우에는 …, 위반행위가 둘 이상인 경우로서 … 업무정지인 경우"
+RE_ANEW_OPENING = re.compile(r"다른 ?(?:경우|때).*?(?:둘|2) ?이상인 (?:경우|때)로서 (?:그에 해당하는 )?(?:각각의 )?"
+                             r"처분 ?(?:기준|내용)이 (?!다른)")
+# a clause on a kind of standard that may or may not be inside the case of those that differ ("…다른 경우에는 …, 각각의
+# 처분기준이 업무정지인 경우에는 …"): both readings are given
+RE_DEPENDENT = re.compile(r"(?:각각의 |둘 ?이상의 |2 ?이상의 )처분 ?(?:기준|내용)이 (?:(?!다른)[^,.]){0,30}?"
+                          r"(?:정지|제한|중지|금지)(?:(?!다른)[^,.]){0,8}?(?:인|에 해당하는|일) ?(?:경우|때)")
 RE_OVER_ITSELF = re.compile(r"(?:[가-힣 ]*?(?:금액|기간)[이은] )?(?P<n>[\d,]+(?:억|만)?원|\d+(?:년|개월|일))[을를]? ?"
                             r"(?:초과하(?:면|는 (?:경우|때)(?:에는|에)?)|넘(?:으면|는 (?:경우|때)(?:에는|에)?))")
 # the kinds of rule that adjust a standard: what `reduce` / `aggravate` false leaves out
 ADJUSTING = ("reduction", "replacement", "aggravation", "cap", "floor")
-RE_KINDS_JOINED = re.compile(r" 또는 |이거나 |, |(?<=정지)[와과] ")
+RE_KINDS_JOINED = re.compile(r" ?또는 ?|이거나 ?|, ?|(?<=정지)[와과] ")
 RE_RAISING = re.compile(r"(?:(?:과태료|과징금|처분)[을를]? )?(?:늘리는|늘려 (?:부과|처분)하는|가중(?:하여 (?:부과|처분))?하는)" + _END)
 RE_ARREARS = re.compile(r"(?:(?:과태료|과징금)[를을] )?(?:체납|미납)하고 있는 (?:위반행위자|" + _END.strip() + r")")
 RE_SAME = re.compile(r"같은 (?:유형의 )?위반행위로 [^,]{0,20}?(?:처분|부과)[^,]{0,8}?받은" + _END)
@@ -321,7 +328,7 @@ def bare(word: str) -> str:
     return re.sub(r"의(?=(?:취소|말소|폐쇄)$)", "", sq(word))
 
 
-RE_OBJECT_NAMED = re.compile(r"^해당(?:명칭의)?(?:비료|제품|품목|사료|농약)의?")
+RE_OBJECT_NAMED = re.compile(r"^(?:해당(?:명칭의)?(?:비료|제품|품목|사료|농약)의?|시설의)")
 
 
 def covers(general: str, word: str) -> bool:
@@ -344,12 +351,30 @@ def weighed(text: str) -> bool:
     return bool(m) and not _WEIGHED_WORDS.sub("", m["what"]) and bool(RE_WEIGHED_REST.fullmatch(m["rest"]))
 
 
+def _opened_again(record: dict | None) -> dict | None:
+    """A raise of "처분기준" in a case opened again after the standards that differ ("…위반행위가 둘 이상인 경우로서 그에
+    해당하는 각각의 처분기준이 업무정지인 경우에는 처분기준의 2분의 1까지 가중") raises the heaviest standard of it."""
+    if not record:
+        return record
+    def read(r: dict) -> dict:
+        source = r.get("source", "")
+        if r.get("kind") != "aggravation" or r.get("scope") or r["params"].get("object") != "처분기준" \
+                or not RE_ANEW_OPENING.search(source):
+            return r
+        kind = re.search(r"처분 ?기준이 ((?:[가-힣]+ )?[가-힣]*?정지)인", source[source.find("다른 "):])
+        if not kind:
+            return r
+        return {**r, "scope": f"several violations all {kind[1]}",
+                "params": {**r["params"], "object": "heaviest standard"}}
+    return {**record, "rules": [read(r) for r in record.get("rules", [])]}
+
+
 class Rules:
     """The annex_rules record of one annex (None: there is none, or no annex_rules run was given)."""
 
     def __init__(self, record: dict | None, given: bool, facts: dict | None = None,
                  assume: dict | None = None, ceilings: dict | None = None, consumed: set | None = None) -> None:
-        self.record, self.given, self.facts = record, given, facts if isinstance(facts, dict) else {}
+        self.record, self.given, self.facts = _opened_again(record), given, facts if isinstance(facts, dict) else {}
         self.applied: list[dict] = []
         self.applied_records: list[dict] = []
         self.money = False          # the answer is an amount of money
@@ -532,9 +557,26 @@ class Rules:
         if note not in self.doubts:
             self.doubts.append(note)
 
+    def denied_sentence(self, text: str) -> bool:
+        """Does the query deny the condition that heads a sentence not read in full? Every record read from the
+        sentence has to state it, and the sentence has to begin with it, so that nothing of it stands without it."""
+        def dotted(s: str) -> str:
+            return key_of(s).replace("·", "ㆍ")         # one sentence writes the middle dot both ways
+        flat = dotted(text)
+        found = [r for r in (self.record or {}).get("rules", []) if dotted(r.get("source", "")) == flat]
+        heads = [{c["text"] for c in r.get("conditions") or [] if c.get("text") and flat.startswith(dotted(c["text"]))}
+                 for r in found]
+        both = set.intersection(*heads) if heads else set()
+        return any(self.said(c) is False for c in sorted(both))
+
     def check_read(self, kind: str) -> None:
         for text in self.unread():
             if re.search(TOPICS[kind], text):
+                if self.denied_sentence(text):
+                    note = f"a sentence not read in full is left out, the case denying its condition: \"{text[:160]}\""
+                    if note not in self.doubts:
+                        self.doubts.append(note)
+                    continue
                 if kind in ADJUSTING and self.excluded_by_query(text):
                     self.left_unread(text)
                     continue
@@ -741,6 +783,10 @@ class Rules:
             self.left_unread(source)
             return None
         standards = r["params"].get("standards")
+        # "이 경우 각각의 처분기준이 모두 …" refers back to the sentence before it: the case of the standards that differ
+        if not standards and r["kind"] != "heaviest" and source.startswith("이 경우") and RE_DEPENDENT.search(source) \
+                and any(x["params"].get("standards") == "differ" for x in self.of("heaviest")):
+            standards = "differ"
         if standards and self.standards != "":
             if self.standards is None:
                 words = f"the standards combined {'are equal' if standards == 'equal' else 'differ'}"
@@ -752,15 +798,26 @@ class Rules:
                 elif not got:
                     self._ruled_out(r)
                     return None
-            elif standards != self.standards and not (
-                    # a clause that names the standards anew speaks of this case too: a raise stands, and a clause
-                    # not read in full is not passed over with the rest of the sentence
-                    standards == "differ" and RE_ALIKE_ANEW.search(source)
-                    and (r["kind"] != "heaviest" or r.get("unparsed"))):
-                self._ruled_out(r)
-                if r not in self.unsettled:
-                    self.unsettled.append(r)
-                return None
+            elif standards != self.standards:
+                # a clause that names the standards anew speaks of this case too: a raise stands, and a clause not
+                # read in full is not passed over with the rest of the sentence
+                anew = standards == "differ" and bool(RE_ALIKE_ANEW.search(source) or RE_ANEW_OPENING.search(source))
+                applies = anew and (r["kind"] != "heaviest" or bool(r.get("unparsed")))
+                m = RE_DEPENDENT.search(source) if standards == "differ" and self.standards == "equal" else None
+                if not anew and m and r["kind"] != "heaviest":
+                    words = (f"the clause \"{m[0]}\" is a case of its own for several violations and covers equal "
+                             "standards too (it does not depend on the \"다른 경우\" before it)")
+                    got = self.said(words)
+                    if got is None:
+                        got = self.assume.get(key_of(words))
+                    if got is None:
+                        open_.append((key_of(words), words, source))
+                    applies = got is not False
+                if not applies:
+                    self._ruled_out(r)
+                    if r not in self.unsettled:
+                        self.unsettled.append(r)
+                    return None
         at = r.get("applies_to")
         if at is not None:
             every = (self.record or {}).get("rules", [])
@@ -964,11 +1021,11 @@ class Rules:
             self.use(r)
         return got.pop()
 
-    def not_settled(self) -> Refuse:
+    def not_settled(self) -> "NotSettled":
         """The annex states its rule only for standards that differ (or only for equal ones) and these are not."""
         other = {"differ": "standards that differ, and these are equal",
                  "equal": "equal standards, and these differ"}[self.unsettled[0]["params"]["standards"]]
-        return Refuse(f"the annex does not settle this case: its rule on several violations is stated for {other}: "
+        return NotSettled(f"the annex does not settle this case: its rule on several violations is stated for {other}: "
                       f"\"{self.unsettled[0].get('source', '')[:220]}\"")
 
     def month_days(self) -> Fraction:
@@ -2321,6 +2378,8 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
                 why = "; ".join([why, *rules.lost(why)])
             out.update(status="refused", value=None, unit=None, reason=why,
                        needs_ceiling=getattr(e, "ref", None), unadjusted=[], otherwise=None)
+            if isinstance(e, NotSettled):
+                out["not_settled"] = why
         out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
         if out["status"] != "refused":
             out["open_grounds"] = out["open_grounds"] + [g for g in rules.found_grounds
@@ -2543,8 +2602,12 @@ def _together(leaves: list[tuple]) -> dict:
     asked, out = leaves[0]
     if not asked:
         return out
+    # an outcome the annex does not settle is listed beside the answered ones; with none answered the query is refused
+    answered = [(conditions, leaf) for conditions, leaf in leaves if leaf["status"] != "refused"]
+    if answered:
+        out = answered[0][1]
     for conditions, leaf in leaves:
-        if leaf["status"] == "refused":
+        if leaf["status"] == "refused" and not (answered and leaf.get("not_settled")):
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
     gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
@@ -2555,8 +2618,8 @@ def _together(leaves: list[tuple]) -> dict:
             seen += [x for x in leaf.get(k) or [] if x not in seen]
     out = {**out, **gather, "review_candidate": True}
     # "within the maximum" is said of a conditional answer only where it holds for every outcome
-    out["checked_ceilings"] = [c for c in leaves[0][1]["checked_ceilings"]
-                               if all(c in leaf["checked_ceilings"] for _, leaf in leaves)]
+    out["checked_ceilings"] = [c for c in answered[0][1]["checked_ceilings"]
+                               if all(c in leaf["checked_ceilings"] for _, leaf in answered)]
     out["open_below"] = False
     every = {c["id"]: {k: c[k] for k in ("id", "condition", "source")} for conditions, _ in leaves for c in conditions}
     if len({_result(leaf) for _, leaf in leaves}) == 1:
@@ -2569,7 +2632,9 @@ def _together(leaves: list[tuple]) -> dict:
             "otherwise": None, "not_material": [v for k, v in every.items() if k not in used],
             "cases": [{"assume": list(path.values()), "value": leaf["value"], "unit": leaf["unit"],
                        "disposition": leaf["disposition"], "open_above": leaf["open_above"],
-                       "otherwise": leaf["otherwise"], "open_below": leaf["open_below"]} for path, leaf in merged]}
+                       "otherwise": leaf["otherwise"], "open_below": leaf["open_below"],
+                       **({"not_settled": leaf["not_settled"]} if leaf.get("not_settled") else {})}
+                      for path, leaf in merged]}
 
 
 def _kinds_order(record: dict) -> set:
@@ -2641,6 +2706,10 @@ def _compared(parts: list, units: list, periods: list) -> str | None:
     same = [len({(x[0] * (n if u == "개월" else 1), x[1] * (n if u == "개월" else 1)) for x, u in zip(parts, units)}) == 1
             for n in range(28, 32)]
     return None if any(same) else "differ"
+
+
+class NotSettled(Refuse):
+    """No rule of the annex speaks of this case: an outcome of its own where other outcomes are answered."""
 
 
 class NeedsMonth(Exception):
@@ -3232,6 +3301,10 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                 unit = None                 # the value is the expression's; the query's label is not repeated
                 out["doubts"].append(f"the unit is not stated: {e}")
     _at_most(constants, compute, out)
+    for c in constants:
+        if c.get("from") == "the question" and not c["unit"]:     # a count: what a query may have worked out itself
+            out["doubts"] = sorted(set(out["doubts"]) | {f"the computation takes the count {c['value']} from the question "
+                                                         "(\"given\"): that the question states it is not checked"})
     rules.part_quotes = {number(c["value"]) for c in constants if c.get("quote")}
     rules.money = unit == "원"
     sanctions = [a for acts in rules.actions for a in acts if a] + [sq(v) for v in vals.values() if isinstance(v, str)]

@@ -77,6 +77,8 @@ PARTS = {"one of": "one of these; which is not said", "all": "all of these apply
 def _said(got: dict) -> str | None:
     """A value with what goes with it: the other side of a power, or that nothing was adjusted."""
     value = got["value"]
+    if got.get("not_settled"):
+        return "not settled by the annex"
     if parts := got.get("parts"):
         value = f"{value} ({PARTS[parts['relation']]})"
     if got.get("at_most"):

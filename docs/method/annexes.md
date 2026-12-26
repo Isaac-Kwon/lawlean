@@ -664,7 +664,12 @@ month of 28 to 31 days makes them equal (the answer is then conditional), else d
 not the same word. A rule stated for the other case is not applied. Where nothing else is left the query is refused: "the
 annex does not settle this case", with the sentence. A clause that names the standards anew ("둘 이상의 처분기준이 모두
 업무정지인", "둘 이상이 같은 영업정지인") speaks of equal standards too; "각각의 처분기준이 …" after "다른 경우" does not. Such a
-clause not read in full is not passed over with the rest of its sentence. A clause for "영업정지, 업무정지 또는 자격정지"
+clause not read in full is not passed over with the rest of its sentence. Three forms are kept apart. The differing case alone: not settled for equal
+standards. A clause on "각각의 처분기준이 업무정지인" (or "둘 이상의 처분기준이 업무정지인" without 모두/같은/동일) after
+it: the answer is `conditional` on whether that clause is a case of its own; the other case carries `not_settled` in place
+of a value. A case named anew, or opened again with "위반행위가 둘 이상인 경우로서": applied. The same holds for a rule
+that names another word for the suspension than the table's: where one reading leaves nothing settled, it is listed as
+such beside the other. Only where no outcome is answered is the query refused. A clause for "영업정지, 업무정지 또는 자격정지"
 covers standards of each of the kinds.
 
 **Months against days.** Where 일 and 개월 are combined and no rule states the days of a month, the whole answer is
@@ -673,7 +678,9 @@ computed with months of 28, 29, 30 and 31 days, in the unit of the longer standa
 addition to it may apply, and otherwise the query is refused.
 
 **Partly read sentences of an excluded kind.** With `reduce` false, a sentence only about a reduction that is not read in
-full does not refuse the query (the same for `aggravate` and a raise); it is named in `doubts`. Rules on how violations
+full does not refuse the query (the same for `aggravate` and a raise); it is named in `doubts`. A sentence not read in full whose every record states the condition the sentence begins with is
+left out where `facts.not_holds` denies that condition. A count a computation takes from the question (a `given` without a
+unit) is named in `doubts`: the calculator has no question text to check it against. Rules on how violations
 are counted or combined are never left out this way. A ceiling conditioned on exceeding itself ("500만원을 초과하면
 500만원으로") is applied without asking.
 
