@@ -959,6 +959,7 @@ give the amount in `num` or as a `given`.
 | `repetitions` | times the violation was repeated while a disposition was under way (`per_repetition`) |
 | `grounds` | the number of grounds that hold, where the annex adjusts by one amount for each |
 | `unsupported` | words: the case needs a rule the calculator does not have, so the query is refused |
+| `previous_imposed` | the amount imposed the time before, where a list of grounds takes a share of it |
 
 `offence` is `{"count": 2, "priors": [{"years_ago": 0.5, "ordinal": 1}]}`: `ordinal` is which offence the earlier
 disposition was for (default 1), `years_ago` how long ago. A `count` that does not agree with the priors and the repeat
@@ -1054,7 +1055,26 @@ kinds, left out where every cell states a sanction of another family, open other
 ground, itself not read, is read by its items only where `facts.reduce` is true, every item under it is read in full
 and the lead names no items of the table. An item under a lead about several violations applies only where they are
 combined, and under "각각의 처분기준이 다른 경우" only where the standards differ. A value read from an amount printed
-once for numbered rows (`joined_by: printed_once`) says so in a doubt.
+once for numbered rows (`joined_by: printed_once`) says so in a doubt. A lead read by its items is quoted in a doubt,
+since that the case is mild or special is the query's statement.
+
+**A list of grounds** (`by_ground` records, `calc_forms.py`). `facts.holds` names a case by words of its ground (four
+characters or more; words that fit several cases of one direction refuse). The share or amount of that case is taken as
+"up to", so the answer is a range from the amount the calculator gives for the same query without these facts. With
+`reduce` or `aggravate` and no case named, the answer is `conditional`, one outcome per case. Several cases are added
+only where the sentence says they are summed, up to the stated limit; otherwise each is given alone. A share of the
+amount imposed before needs `facts.previous_imposed`. A raise is cut to the ceiling given or looked up; where the text
+names a ceiling and none is known, the query refuses. A list that is not complete refuses, and a further reduction for
+voluntary payment is named beside it. A list for a first violation needs that to be said, and one with an exception for
+arrears is conditional while `arrears` is not said.
+
+**A stated order of raises and reductions** (`application_order` records). `facts.holds` names the steps (the words of
+the order, such as "상습"); `reduce` or `aggravate` alone names none and refuses. The steps are applied one after the
+other to the result of the one before, and a doubt gives the result the shares would have if added. A step whose share
+is not read refuses, as does a step for offences under an article the row is not shown to be under. An amount under
+10원 is dropped, and the ceiling of the statutory fine is not compared (a doubt).
+
+A ceiling record whose only reference is the provision its sentence sets aside limits nothing; the sentence is quoted.
 
 #### When it refuses
 
