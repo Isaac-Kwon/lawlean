@@ -9,6 +9,7 @@ pinned annex readable and its tables usable in calculations. They are rule-based
 | `annex_text` | `scripts/annex_text.py` | `annexes.jsonl`: one record per pinned annex, with paragraphs and tables |
 | `annex_tables` | `scripts/annex_tables.py` | `annex_tables.jsonl`: header rows, row keys, typed cells, rules and notes |
 | `annex_rules` | `scripts/annex_rules.py` | `annex_rules.jsonl`: rules read from 일반기준 and 비고, and the sentences not read |
+| `annex_ceilings` | `scripts/annex_ceilings.py` | `annex_ceilings.jsonl`: the statutory maximum behind each article reference of the general rules, with its sentence, or why not |
 | `annex_calc` | `scripts/annex_calc.py` | `calc_answers.jsonl`: each query answered with a value, a range or a refusal with its reason |
 | `annex_check` | `scripts/annex_check.py` | `cells.jsonl`: a seeded sample of typed cells to verify |
 
@@ -118,15 +119,36 @@ under a `full` sentence that announces it, kept as quoted text and not interpret
 every segment is read.
 
 A record has `kind` (reduction, aggravation, repeat_window, repeat_count_basis, heaviest, sum_of_several, cap, floor,
-per_unit_addition, unit_conversion, rounding, proportional_formula, exclusion, reference), `params` (strings;
+per_unit_addition, unit_conversion, rounding, proportional_formula, replacement, exclusion, reference), `params` (strings;
 fractions as "1/2"), `scope`, `modality` (`may`, `must`), `conditions` (quoted), `limit`, `applies_to` (the record an
 exception or ceiling belongs to), `source` (the sentence) and `unparsed`.
 
 A record whose `unparsed` is not empty is partial, although its own sentence was read: an exception after it
 (다만, 이 경우) was not read, or its list of grounds is incomplete. Each condition says where it comes from: `inline`,
-`listed`, `deleted` (an item the text marks 삭제) or `unread` (a listed item that says more than the name of a case).
+`listed`, `deleted` (an item the text marks 삭제), `unread` (a listed item that says more than the name of a case) or
+`items` (see below).
 A skipped number in a list also makes the rule partial.
 So does a proviso (다만), or a limit (이 경우), on a sentence of the same item that was not read.
+
+Qualifiers have fields of their own, so that a reader of the record does not have to search quoted text:
+
+- `unless`: an exception written in brackets ("…(법 …에 해당하는 경우는 제외한다)") is taken out of the condition or the
+  clause and listed here. A condition and its exception are answered separately.
+- `items`: `only` when the sentence is about certain items of the individual standards ("제2호나목에 따른 처분을 감경"),
+  also on the records of a following "이 경우" sentence; `except` when items are left out. `only` is repeated as a
+  condition with `of: items`, so a reader that does not know the field leaves the question open and does not apply the
+  rule to every item. An exception of items stands in `unless`. A bare mark ("가목에 따른 과징금 금액") that names a
+  general rule computing the amount is not an item limit.
+- `replacement` (a lighter sanction in place of a cancellation, closure or suspension): `from`, `to`, `mode` and
+  `value`, or `min` and `max`. `mode` is `exact`, `up_to`, `at_least`, `range` or `replace` (no amount). With
+  `at_least` the record also says `upper: not stated`; no upper bound is supplied. A sentence that names two
+  dispositions gives one record for each.
+- A ceiling in brackets ("가중(최대 1년으로 한정한다)") is a `cap` with `applies_to` naming the aggravation. A sentence
+  with two ceilings ("합산한 기간 또는 6개월을 넘을 수 없다") gives two `cap` records.
+- A second window for some violations ("최근 1년간(… 위반은 3년간으로 한다)") gives two `repeat_window` records, the
+  first with that case in `unless` and the second with it in `conditions`.
+- `params.includes` and `params.same_means` keep what the sentence says counts as the kind of suspension or as the
+  same violation.
 
 Records carry `origin`: `pattern` or `model`. With `--reading` the stage takes finished model readings of the
 sentences the patterns left unread (`lawlean/annex/rules_model.py`; no model is called by the stage). A sentence read in
@@ -135,13 +157,14 @@ parameters are read from the Korean words of the quote, never from the model's E
 kind is unknown, a number it lists is not in the sentence, or a phrase is not copied from the sentence. It is partial
 when the reading leaves words out (`left`), a 경우/때 or 제외 clause of the sentence is held by no condition, exception,
 limit or `left`, another record of the sentence was refused, a parameter cannot be read, the list of grounds is
-incomplete, or it qualifies a sentence that was not read. Kinds `replacement` (`from`, `to`, `value`) and `base_amount`
-(`of`, `basis`, `years`) come only from readings; `other` is quoted text (`params.text`) and is never computed. A model
+incomplete, or it qualifies a sentence that was not read. Kind `base_amount`
+(`of`, `basis`, `years`) comes only from readings; `other` is quoted text (`params.text`) and is never computed. A model
 record has no `slot`.
 
 A number parameter has to stand in the record's own `quote`; a fraction shared by one coordination (2분의 1 범위에서
 가중하거나 감경) belongs to both. An amount followed by 이하, 이내, 범위 or 까지 is `up_to`; an `exact` amount in words
-that have one of these elsewhere is partial. A replacement by a range has `min`, `max` and `mode: range`. A reduction,
+that have one of these elsewhere is partial. A reading that names nothing taking another's place is
+kept as `other`, not as a replacement. A reduction,
 aggravation or replacement with a number that reaches no parameter is partial. "X에도 불구하고" sets X aside and is
 never a `reference`; the other records of
 that sentence name it in `sets_aside`.
@@ -150,7 +173,8 @@ that sentence name it in `sets_aside`.
 in won, `cutDown`) where it maps directly. The table rules cannot state: choosing or combining several violations
 (heaviest, sum; these are expressions over a list of facts), the repeat window and how violations are counted (the
 count is a fact the caller supplies), per-unit additions and formulas (expressions), a floor, an exception to another
-rule (a rule's `unless_`), a ceiling given only by reference to an article, and replacement of one sanction by another.
+rule (a rule's `unless_`), a ceiling given only by reference to an article, replacement of one sanction by another, and
+a limit to certain items.
 
 `python tests/annex/rules_lookup.py check annex_rules.jsonl tests/annex/rules_questions.json` repeats a lookup test.
 Patterns were chosen from the sentence frequencies of penalty annexes; prose of facility, staffing and technical
@@ -180,15 +204,38 @@ Known structural limits (each seen in a read or a lookup; no general rule found)
 - Borders are not read: cells whose borders are hidden to look merged stay separate and empty (`L007079.T28`, the
   30 points printed beside items 8 to 12).
 
+## Statutory maxima (`annex_ceilings`)
+
+Annexes of decrees name the ceiling of a raised penalty only by article ("법 제60조제1항에 따른 과태료 금액의 상한").
+`lawlean/annex/ceilings.py` reads it from the pinned Act (stage 01 `laws.jsonl`, `units.jsonl`), without a model.
+
+- **Reference.** Parsed by the extractor of the reference graph (lists, ranges, 의-numbers, "같은 조", 「other law」). "법"
+  is the Act filed with the decree or rule in the corpus, which has to agree with what the decree declares
+  (「…」(이하 "법"이라 한다)); without one, the declared law, then the title. Titles are not unique in the corpus
+  (repealed and pre-1948 namesakes), so a title alone picks only a single current law. A reference without a law word
+  ("제1항 및 제2항") is not resolved.
+- **Maximum.** Fixed patterns over the sentences of the named units: amounts ("500만원 이하의 과태료", "…을 초과하지
+  아니하는 범위에서"), periods of a suspension, and ratios ("매출액의 100분의 3", "3배"), which stay formulas and are
+  never turned into an amount. A sentence on the same penalty with a figure that no pattern reads refuses the reference.
+- **Several maxima** are listed per provision (`per_provision`). `annex_calc` takes one only when the 근거 법조문 cell
+  of the looked-up row names a provision that states it.
+- **Dates.** A version at the pin that takes effect after the pin date (2026-12-09), of the Act or of the decree, is
+  listed in `doubts`; the answer that uses such a value is a review candidate.
+
+One row per annex, reference and kind of penalty: `status` (`resolved`, `formula`, `per_provision`, `refused` with
+`reason_code`), `value`, `unit`, `uid`, `sentence`, `candidates`, `act`, `doubts` and `basis` (the legal-basis cells of
+the annex, resolved). Each value is a reading to check against its sentence.
+
 ## Lookups and calculations (`annex_calc`)
 
 `lawlean/annex/calc.py` turns typed cells into lookups; `calc_rules.py` applies the general rules that `annex_rules`
-read. It takes an `annex_tables` run, optionally an `annex_rules` run, and a file of queries (the format is in the two
-module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
+read. It takes an `annex_tables` run, optionally an `annex_rules` run and an `annex_ceilings` run, and a file of queries
+(the format is in the two module docstrings). It refuses rather than guesses: an unknown type or unit, two matching tables that disagree, a row
 the query does not fix, a rule that is needed and was not read, or a sentence on the same subject that was only partly
-read. A rule's amount or fraction is taken from the annex record only; the one exception is `facts.ceiling`, the
-statutory maximum that annexes name by article and do not state (without it the answer refuses and names the article in
-`needs_ceiling`). Answers that involve discretion are marked `review_candidate`.
+read. A rule's amount or fraction is taken from the annex record only; the one exception is the statutory maximum that
+annexes name by article and do not state: `facts.ceiling`, else the `annex_ceilings` row (without either the answer
+refuses and names the article in `needs_ceiling`). `facts.ceiling` wins over the looked-up value; `ceilings` in the
+answer shows both and whether they differ. An annex that names several ceilings with different maxima refuses. Answers that involve discretion are marked `review_candidate`.
 
 A rule record with `unparsed` words is never applied; on the subject of a query it refuses and is quoted. A record with
 `conditions`, `unless`, a scope of several violations, `applies_to` or `sets_aside` applies only when they are met.
@@ -209,5 +256,5 @@ Without queries the stage counts the typed cells it can state.
 The lookup is the rule of `Lawlean.Effect.Table.lookup` (`lean/Lawlean/Effect.lean`) written again in Python; no
 proof connects the two.
 
-`python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl] [--no-ceiling]` runs the benchmark fixture
+`python tests/annex/calc_bench.py annex_tables.jsonl [annex_rules.jsonl [annex_ceilings.jsonl]] [--no-ceiling]` runs the benchmark fixture
 (`tests/annex/fixtures/calc_bench.jsonl`: 71 cases, and 14 drawn blind for the converter).
