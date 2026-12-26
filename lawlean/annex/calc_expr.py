@@ -87,6 +87,27 @@ def after_item_numbers(raw: str) -> list:
     return [sq(raw[m.end():]) for m in RE_ITEM_NUMBER.finditer(raw)]
 
 
+# what a number carries with it and does not say what it measures: its bound and its unit
+RE_BOUNDS = re.compile(r"이상|이하|미만|초과|이내|까지|부터|정도|최소|최대|약|각")
+RE_UNITS = re.compile(r"센티미터|밀리미터|킬로미터|제곱미터|세제곱미터|킬로그램|퍼센트|개월|시간|미터|센티|그램|리터|"
+                      r"[원년월일주분초시명개회차점배세호건대평도층매장부톤]|[A-Za-z㎜㎝㎞㎎㎏㎖㎡㎥℃°µμℓ%％‰]")
+RE_NUMERAL = re.compile(r"(?:\d[\d,./]*\s*(?:분의\s*)?[십백천만억조]*)")
+
+
+def bare(words: str) -> bool:
+    """Do the words hold nothing but a number, its unit and a bound ("4mm 이상", "20만원", "100분의 10")?"""
+    rest = RE_UNITS.sub(" ", RE_NUMERAL.sub(" ", RE_BOUNDS.sub(" ", words)))
+    return bool(re.search(r"\d", words)) and not re.search(r"[가-힣A-Za-z]", rest)
+
+
+def holding(quote: str, lines: list) -> list:
+    """The lines and cells of the annex that the words of a quote stand in, each once."""
+    flat = sq(re.split(r"\s+/\s+", quote)[0])
+    edge = (r"(?<!\d)(?<!\d[,.])" if flat[:1].isdigit() else "") + re.escape(flat) \
+        + (r"(?![\d,]|\.\d)" if flat[-1:].isdigit() else "")
+    return sorted(dict.fromkeys(" ".join(x.split()) for x in lines if re.search(edge, sq(x))), key=len)
+
+
 def quoted(node: dict, texts: list) -> tuple:
     """(value, unit, quote) of a quoted constant; refused unless the annex text holds the words and they state it."""
     quote, value = node.get("quote"), node.get("value")

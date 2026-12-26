@@ -59,7 +59,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
+from . import calc_bands, calc_base, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -422,6 +422,7 @@ class Rules:
         self.rows: list = []                # the item of every looked-up row (None: not shown)
         self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
         self.texts: list = []               # the text of the annex, for quoted constants
+        self.lines: list = []               # its lines and cells, to show where a quoted number stands
         self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
         self.consumed = set() if consumed is None else consumed    # the stated facts some rule read
         self.taken: set = set()             # unread sentences that were applied all the same
@@ -1501,6 +1502,8 @@ def _floor(x: tuple, unit: str, before: tuple, rules: Rules) -> tuple:
     """The floors of the annex on a reduced value; one that may bind and cannot be read refuses."""
     rules.check_read("floor")
     for r in rules.of("floor"):
+        if (calc_base.limit_of(r) or ("",))[0] == "base":
+            continue
         open_ = rules.state(r)
         if open_ is None:
             continue
@@ -1922,7 +1925,8 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     every = (rules.record or {}).get("rules", [])
     for i, r in enumerate(every):
         if r["kind"] == "cap" and (_of_other_rows(r.get("source", ""), rules)
-                                   or rules.set_aside_cap(r.get("source", ""))):
+                                   or rules.set_aside_cap(r.get("source", ""))
+                                   or (calc_base.limit_of(r) or ("",))[0] == "base"):
             continue
         p, limit = r["params"], r.get("limit")
         if r["kind"] not in ("cap", "aggravation") or r["kind"] == "aggravation" and not (limit and raised):
@@ -2020,6 +2024,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             continue
         if open_:
             raise rules.undecided({**r, "kind": "cap"}, open_)
+        if r["kind"] == "cap" and not r.get("items") and (named := calc_base.own_items(r.get("source", ""))) \
+                and rules.among(" 및 ".join(named)) is not True:
+            raise Refuse(f"the ceiling names items of the annex ({', '.join(named)}) and the record holds none: whether "
+                         f"it limits this row is not decided: \"{r.get('source', '')[:200]}\"")
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
     return x
@@ -2546,6 +2554,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
     texts = [sq(s) for s in raw]
     texts += [t for s in raw for t in calc_expr.after_item_numbers(s)]
     texts += [_cell_run(b) for b in (text or {}).get("blocks", []) if b.get("t") == "tbl"]
+    lines = _lines(record, text)
     consumed: set = set()
 
     def room() -> None:
@@ -2562,6 +2571,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings, consumed)
             rules.texts, rules.paragraphs, rules.annex = texts, paragraphs, q.get("annex") or ""
+            rules.lines = lines
             rules.month = month
             out["unread_rules"] = len(rules.unread())
             if record is None:
@@ -3303,6 +3313,88 @@ RELATION = {"alternatives": "one of", "combined": "all", "several": "not stated"
 RE_OTHERWISE = re.compile(r"\s*(?:그 ?밖|그 ?외|기타|이 ?외)")
 
 
+def _held_to_base(record: dict, q: dict, got: dict, rules: Rules) -> tuple[dict, dict]:
+    """(lookup, its result) with the amount a rate is taken of held to the ceiling or floor the annex puts on that
+    amount; refused where the sentence does not show whether it limits that amount or what comes out."""
+    if "of" not in q or q.get("unit") != "원":
+        return q, got
+    given = q["of"] if isinstance(q["of"], list) else [q["of"]]
+    base = sum((number(x) for x in given), Fraction(0))
+    for r in [*rules.of("cap"), *rules.of("floor")]:
+        limit = calc_base.limit_of(r)
+        if not limit:
+            continue
+        on, subject, top, floor = limit
+        if (base >= top) if floor else (base <= top):
+            continue
+        cell = {sq(str(v.get("of") or "")) for v in got["matched"]}
+        if on != "base" or len(cell) != 1 or sq(subject) not in next(iter(cell)):
+            raise Refuse(f"a limit of {show(top)}원 applies and whether it is on the amount the rate is taken of (here "
+                         f"\"{', '.join(sorted(cell)) or '?'}\") or on the result is not shown: \"{r.get('source', '')}\"")
+        q = {**q, "of": show(top)}
+        got = _looked(record, q, rules)
+        rules.use(r)
+        rules.doubts.append(f"the rate is taken of {show(top)}원 and not of {show(base)}원: \"{r.get('source', '')}\"")
+        base = top
+    return q, got
+
+
+def _unheld_base(constants: list, rules: Rules) -> None:
+    """A formula of the query that carries an amount beyond a limit on the base: which of its numbers is the base is
+    not known."""
+    for r in [*rules.of("cap"), *rules.of("floor")]:
+        limit = calc_base.limit_of(r)
+        if not limit or limit[3]:
+            continue
+        for c in constants:
+            if c.get("from") != "quoted from the annex" and c.get("unit") in ("원", "") and number(c["value"]) > limit[2]:
+                raise Refuse(f"the computation takes {c['value']} and the annex limits {limit[1]} to {show(limit[2])}원: "
+                             f"give the amount as the lookup's \"of\", or give it already held to that limit: "
+                             f"\"{r.get('source', '')}\"")
+
+
+def _lines(record: dict | None, text: dict | None) -> list:
+    """The lines of the text of an annex: each line of a paragraph and of a cell; without the text, of the typed cells."""
+    out: list = []
+    for b in (text or {}).get("blocks", []):
+        if b.get("t") == "p":
+            out += str(b.get("text", "")).split("\n")
+        elif b.get("t") == "tbl":
+            paras = b.get("paras") or {}
+            for i, row in enumerate(b.get("rows") or []):
+                for j, v in enumerate(row):
+                    out += paras.get(f"{i},{j}") or str(v).split("\n")
+    if not out:
+        out = [x for t in (record or {}).get("tables", []) for c in t["cells"]
+               for x in str(c.get("literal", "")).split("\n")]
+    return [x for x in out if x.strip()]
+
+
+def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, rules: Rules, out: dict) -> None:
+    """A quote that holds only a number, its unit and a bound does not say what the number measures. It stands alone
+    where it is a cell the query named by row or column; else the line it stands in is shown, and where every such line
+    holds no other words either, the query is refused."""
+    named = [(record["tables"][got["table"]], got) for (_, got), q in zip(looked, lookups)
+             if q.get("row") or q.get("column")]
+    for c in constants:
+        if not c.get("quote"):
+            continue
+        lines = calc_expr.holding(c["quote"], rules.lines)
+        if lines:
+            c["in"] = lines[:3]
+        if not all(calc_expr.bare(p) for p in re.split(r"\s+/\s+", c["quote"])):
+            continue
+        if any(sq(c["quote"]) in sq(x.get("literal", "")) and x.get("value") in got["matched"]
+               and list(x.get("row_key") or []) in got["labels"] for tb, got in named for x in tb["cells"]):
+            continue
+        worded = [x for x in lines if not calc_expr.bare(x)]
+        if not worded:
+            raise Refuse(f"the quote \"{c['quote']}\" is a number with its unit and stands alone in its line or cell: the "
+                         "annex does not say in words what the number measures")
+        out["doubts"] = sorted(set(out["doubts"]) | {f"the quote \"{c['quote']}\" holds only a number; what it measures is "
+                                                     f"not in the quote, which stands in: \"{worded[0][:200]}\""})
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
@@ -3488,6 +3580,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             q, got = period
             lookups[index] = q
             out["disposition"] = got["matched"][0]["action"]
+        q, got = _held_to_base(record, q, got, rules)
+        lookups[index] = q
         looked.append((name, got))
         rules.row_exceptions(got.get("notes") or [])
         rules.cell_conditions(got.get("conditions") or [], q)
@@ -3583,6 +3677,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     compute = query.get("compute", "a")
     if "compute" in query:
         compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
+        _unheld_base(constants, rules)
+        _alone_quotes(constants, record, looked, lookups, rules, out)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
     if formula:
