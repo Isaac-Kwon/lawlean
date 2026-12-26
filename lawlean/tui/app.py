@@ -14,7 +14,6 @@ import json
 import os
 import sys
 import time
-import uuid
 from urllib.parse import urlencode
 
 from textual import on
@@ -28,7 +27,7 @@ from textual.widgets import (Button, DataTable, Footer, Header, Label, ProgressB
 
 from lawlean.cli import schema
 from lawlean.daemon import client as daemon_client
-from lawlean.daemon import remote
+from lawlean.daemon import remote, submitkeys
 from lawlean.platform import config, hosts, stages
 from lawlean.tui.forms import CommandForm
 from lawlean.platform import view as viewdoc
@@ -302,15 +301,9 @@ class PlanView(Screen):
         from lawlean.cli import flowplan
         if self.plan_id:
             return
-        app, s, body = self.app, self.app.session, self.plan["jobs"]
-        key = app.submit_key(s, body)
-
-        def done(plan) -> None:
-            app.answered(s, body)
-            self.submitted(plan)
-
-        app.io(lambda c: flowplan.submit(c, self.plan, key), done,
-               fail=lambda e: app.submit_failed(s, body, e, "unknown_plan"), tag="submit")
+        app, s = self.app, self.app.session
+        app.io(lambda c: flowplan.submit(c, self.plan, app.keys, s.alias), self.submitted,
+               fail=lambda e: app.submit_failed(e, "unknown_plan"), tag="submit")
 
     def submitted(self, done) -> None:
         if done:
@@ -432,7 +425,7 @@ class Lawlean(App):
         self.session = self.sessions.setdefault(first, hostui.Session(first))
         self.closing = False
         self.lang = ui_lang()
-        self.unanswered: dict[str, str] = {}      # (host, request) -> Idempotency-Key of a submit not yet answered
+        self.keys = submitkeys.SubmitKeys(self.cfg.out)      # Idempotency-Keys of submits not yet answered
         self.commands = {c.id: c for c in schema.commands()}
         self.by_target = {c.target: c for c in schema.commands() if c.kind != "native"}
 
@@ -982,21 +975,14 @@ class Lawlean(App):
                                  "Submit?"),
                          lambda yes: self.guard(lambda: self.submit(cmd, {**values, "yes": True})) if yes else None)
 
-    # A submit carries an Idempotency-Key that stays with its request until the daemon answers it (as the web client
-    # does), so repeating a submit whose answer was lost gives the job or plan already queued, not a second one.
+    # A submit carries an Idempotency-Key that stays with its request until the daemon answers it (daemon/submitkeys.py),
+    # so repeating a submit whose answer was lost gives the job or plan already queued, not a second one.
 
-    def submit_key(self, s, body) -> str:
-        return self.unanswered.setdefault(json.dumps([s.alias, body], sort_keys=True), uuid.uuid4().hex)
-
-    def answered(self, s, body) -> None:
-        self.unanswered.pop(json.dumps([s.alias, body], sort_keys=True), None)
-
-    def submit_failed(self, s, body, error, unknown: str, **words) -> bool:
-        """Say what a failed submit means; -> True when its outcome is unknown (no answer: the key is kept)."""
+    def submit_failed(self, error, unknown: str, **words) -> bool:
+        """Say what a failed submit means; -> True when its outcome is unknown (no answer)."""
         if isinstance(error, daemon_client.Unreachable):
             self.notify(hostui.t(unknown, self.lang, why=error, **words), severity="warning", markup=False, timeout=20)
             return True
-        self.answered(s, body)
         self.notify(str(error), severity="error", markup=False)
         return False
 
@@ -1026,26 +1012,18 @@ class Lawlean(App):
                                       lookup=None if s.local else lookup_of(c))
             except (executor.StageError, ValueError, KeyError) as e:
                 return [], [str(e)]
-            sent = []
-            for body in bodies:
-                key = {"Idempotency-Key": self.submit_key(s, body)}
-                try:
-                    sent.append((body, c.post("/v1/jobs", body, key)["job_id"], None))
-                except daemon_client.DaemonError as e:
-                    sent.append((body, None, e))
-            return sent, []
+            return submitkeys.send(c, self.keys, s.alias, "/v1/jobs", bodies), []
 
         def got(result) -> None:
             sent, errors = result
             for error in errors:                                     # nothing was sent
                 self.notify(error, severity="error", markup=False)
             queued = []
-            for body, job_id, error in sent:
+            for _, job, error in sent:
                 if error is None:
-                    self.answered(s, body)
-                    queued.append(job_id)
+                    queued.append(job["job_id"])
                 else:
-                    self.submit_failed(s, body, error, "unknown_job")
+                    self.submit_failed(error, "unknown_job")
             if queued:
                 self.notify(f"queued {', '.join(queued)}", markup=False)
                 self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
@@ -1072,10 +1050,14 @@ class Lawlean(App):
             return self.chain_next(s)
         c["job"], c["unanswered"] = None, False
         body = {"stage": stage, "params": params}
-        key = {"Idempotency-Key": self.submit_key(s, body)}
+
+        def post(client):
+            ((_, job, error),) = submitkeys.send(client, self.keys, s.alias, "/v1/jobs", [body])
+            if error:
+                raise error
+            return job
 
         def queued(job: dict) -> None:
-            self.answered(s, body)
             c["job"], c["i"] = job["job_id"], c["i"] + 1
             self.notify(f"{where}{c['name']}: step {c['i']}/{len(c['steps'])} {stage} queued", markup=False)
             if s is self.session:
@@ -1083,16 +1065,16 @@ class Lawlean(App):
 
         def refused(e) -> None:
             if c["skip"] and e.code == "missing_input":
-                self.answered(s, body)      # `pipeline official`: a step without its data is skipped
+                # `pipeline official`: a step without its data is skipped
                 self.notify(f"{where}{c['name']}: {stage} skipped: {e}", markup=False)
                 c["i"] += 1
                 return self.chain_next(s)
-            if self.submit_failed(s, body, e, "unknown_chain", step=stage, name=c["name"]):
+            if self.submit_failed(e, "unknown_chain", step=stage, name=c["name"]):
                 c["unanswered"] = True                           # kept: starting the pipeline again goes on here
             else:
                 s.chain = None
 
-        self.io(lambda client: client.post("/v1/jobs", body, key), queued, session=s, fail=refused, always=True)
+        self.io(post, queued, session=s, fail=refused, always=True)
 
     def advance_chain(self, s) -> None:
         c = s.chain

@@ -28,6 +28,7 @@ from lawlean.extract import delegation
 from lawlean.graph.refs import Ctx, declared_scopes, iter_refs
 from lawlean.graph.repair import repair
 from lawlean.survey import abbrev, complexity, delegscope, style
+from lawlean.corpus.parents import load_laws
 
 RULE = "reader_lint/1"
 VOCAB = Path(__file__).resolve().parents[2] / "vocab"
@@ -54,16 +55,22 @@ def default_complexity_run(ws: Path | None = None) -> Path:
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if m.get("status") == "succeeded" and "SUPERSEDED" not in (m.get("note") or "") and ((d / METRICS_FILE).exists() or (d / "tool" / METRICS_FILE).exists()):
+        if m.get("status") == "succeeded" and "SUPERSEDED" not in (m.get("note") or "") and metrics_file(d).exists():
             return d
     raise SystemExit("no usable survey_complexity run in out/runs; give --complexity-run")
+
+
+def metrics_file(run: Path) -> Path:
+    """The article metrics of a PA2 run: in the run directory, or in ``tool/`` when the run was made by the daemon or CLI."""
+    top = run / METRICS_FILE
+    return top if top.exists() else run / "tool" / METRICS_FILE
 
 
 def load_limits(run: Path) -> dict:
     """95th percentile of each metric over the live articles of a PA2 run, with where it came from."""
     import csv
     import numpy as np
-    with (run / METRICS_FILE).open(encoding="utf-8", newline="") as fh:
+    with metrics_file(run).open(encoding="utf-8", newline="") as fh:
         rows = [r for r in csv.DictReader(fh, delimiter="\t") if r["deleted"] == "0"]
     lim = {k: float(np.percentile([float(r[k]) for r in rows], PERCENTILE)) for k in LIMIT_METRICS}
     return {"limits": {k: (int(v) if v == int(v) else round(v, 4)) for k, v in lim.items()}, "run": run.name,
@@ -118,7 +125,7 @@ class Env:
         self.graph = graph
         self.rows: dict[str, dict] = {}
         self.names: dict[str, str] = {}
-        rows = [json.loads(ln) for ln in (graph / "laws.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
+        rows = load_laws(graph / "laws.jsonl")
         for r in sorted(rows, key=lambda x: (x.get("status") == "시행", x.get("n_articles") or 0)):
             self.names[r["title_norm"]] = r["law_id"]
         self.by_id = {r["law_id"]: r for r in rows}

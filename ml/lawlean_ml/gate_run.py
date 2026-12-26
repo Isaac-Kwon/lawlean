@@ -26,6 +26,7 @@ from .bridge import Store, ir_schema, make_uid, repo, validate, article_slots
 from .triage import CHECKS, features, rule_category, triage
 
 from lawlean.lean import defects  # noqa: E402  (bridge puts lawlean on sys.path)
+from lawlean.corpus.parents import load_laws  # noqa: E402
 
 PIN_DATE = "2026-12-09"
 _RANK = {"pass": 0, "deferred": 1, "fail": 2}
@@ -267,7 +268,7 @@ def main(a) -> None:
         print(f"[{time.time() - t0:6.0f}s]", *x, file=sys.stderr, flush=True)
 
     out = a.lawlean_out
-    laws_rows = list(runs.read_jsonl(out / "laws.jsonl"))
+    laws_rows = load_laws(out / "laws.jsonl")
     kinds = {r["uid"]: r.get("kind") or "?" for r in laws_rows}
     parent = {r["uid"]: r.get("parent_uid") for r in laws_rows}
     mapped, accepted = read_answers(a.run, a.name, parent, set(a.laws.split(",")) if a.laws else None)

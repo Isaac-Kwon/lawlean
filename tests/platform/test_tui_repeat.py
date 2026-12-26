@@ -5,8 +5,11 @@ import asyncio
 import pytest
 
 from daemon_util import Daemon, make_app, make_corpus, settle
+from lawlean.cli import main as cli
 from lawlean.cli import schema
 from lawlean.daemon import client as daemon_client
+from lawlean.daemon import submitkeys
+from lawlean.platform import config
 from lawlean.tui.app import PlanView
 
 
@@ -96,7 +99,7 @@ def test_a_plan_repeated_with_s_after_a_lost_answer_is_queued_once(daemon):
         await pilot.press("s")
         await settle(pilot, lambda: view.plan_id)
         assert len(jobs(daemon)) == len(view.rows) and {j["plan_id"] for j in jobs(daemon)} == {view.plan_id}
-        assert proxy.keys[0] == proxy.keys[1] and not app.unanswered
+        assert proxy.keys[0] == proxy.keys[1] and not app.keys.pending()
 
     run(daemon, scenario)
 
@@ -114,3 +117,75 @@ def test_a_pipeline_started_again_goes_on_from_the_unanswered_step(daemon):
 
     assert "rules" in schema.PIPELINES
     run(daemon, scenario)
+
+
+def test_a_tui_started_again_repeats_an_unanswered_submit_with_the_same_key(daemon):
+    keys = []
+
+    async def lost(app, pilot, proxy, said):
+        proxy.lose = True
+        app.submit(app.commands["collection.enumerate"], {})
+        keys.extend(proxy.keys)
+
+    async def again(app, pilot, proxy, said):                  # a new TUI: nothing is left in memory
+        app.submit(app.commands["collection.enumerate"], {})
+        keys.extend(proxy.keys)
+        assert len(jobs(daemon)) == 1 and not app.keys.pending()
+
+    run(daemon, lost)
+    run(daemon, again)
+    assert keys[0] == keys[1]
+
+
+def test_the_cli_says_the_outcome_is_unknown_and_shares_the_keys_with_the_tui(daemon, monkeypatch, capsys):
+    post, lose, sent = daemon_client.Client.post, [True], []
+
+    def losing(self, path, body=None, headers=None):
+        done = post(self, path, body, headers)
+        if path in ("/v1/jobs", "/v1/plans"):
+            sent.append(headers["Idempotency-Key"])
+            if lose[0]:
+                raise daemon_client.Unreachable("daemon not reachable: timed out")
+        return done
+
+    monkeypatch.setattr(daemon_client.Client, "post", losing)
+    for argv, what in ((["jobs", "submit", "01_enumerate"], "job"), (["flow", "plan", "analysis.analyses", "--submit"], "plan")):
+        before = len(jobs(daemon))
+        lose[0] = True
+        assert cli.main(argv) == 1
+        err = capsys.readouterr().err
+        assert "outcome unknown" in err and "safe" in err and f"whether the {what} was queued" in err
+        queued = len(jobs(daemon))
+        assert queued > before
+        lose[0] = False
+        assert cli.main(argv) == 0, capsys.readouterr().err
+        assert len(jobs(daemon)) == queued and sent[-1] == sent[-2]
+        assert not submitkeys.SubmitKeys(config.load().out).pending()
+    lose[0] = True                                             # lost in the CLI, repeated in the TUI: queued once
+    assert cli.main(["jobs", "submit", "01_enumerate"]) == 1
+    queued, lose[0] = len(jobs(daemon)), False
+
+    async def scenario(app, pilot, proxy, said):
+        app.submit(app.commands["collection.enumerate"], {})
+        assert len(jobs(daemon)) == queued and proxy.keys[0] == sent[-2]
+
+    run(daemon, scenario)
+
+
+def test_a_list_with_a_lost_answer_keeps_the_keys_of_the_queued_ones(tmp_path):
+    lose, seen = [True], []
+
+    class Daemon_:
+        def post(self, path, body, headers):
+            seen.append((body["n"], headers["Idempotency-Key"]))
+            if body["n"] == 2 and lose[0]:
+                raise daemon_client.Unreachable("lost")
+            return body
+
+    bodies = [{"n": 1}, {"n": 2}, {"n": 3}]
+    done = submitkeys.send(Daemon_(), submitkeys.SubmitKeys(tmp_path), "local", "/v1/jobs", bodies)
+    assert [b["n"] for b, _, _ in done] == [1, 2] and submitkeys.SubmitKeys(tmp_path).pending() == 2
+    lose[0] = False
+    submitkeys.send(Daemon_(), submitkeys.SubmitKeys(tmp_path), "local", "/v1/jobs", bodies)
+    assert seen[2:4] == seen[:2] and not submitkeys.SubmitKeys(tmp_path).pending()
+    assert "local" not in (tmp_path / submitkeys.FILE).read_text(encoding="utf-8")

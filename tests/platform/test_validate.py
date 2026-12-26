@@ -87,6 +87,19 @@ def test_the_verify_refs_run_of_the_host_is_run_again_here(world, capsys):  # no
         assert c["status"] == "ok" and job["run_id"] in c["note"], (c, err)
 
 
+def test_a_job_script_works_in_the_workspace_it_was_given(tmp_path, monkeypatch):
+    """What the test above rests on: ``verify_refs`` takes its default law.go.kr cache from the job's workspace, not from
+    a workspace that happens to lie above the checkout."""
+    from lawlean.llmops import runs as script_runs
+    above = tmp_path / "above"
+    (above / "data" / "legalize-kr").mkdir(parents=True)
+    checkout = above / "lawlean"
+    monkeypatch.delenv("LAWLEAN_WORKSPACE", raising=False)
+    assert script_runs.workspace(checkout) == above
+    monkeypatch.setenv("LAWLEAN_WORKSPACE", str(tmp_path / "given"))
+    assert script_runs.workspace(checkout) == tmp_path / "given"
+
+
 def test_a_copy_that_does_not_match_the_manifest_of_the_host_is_a_difference(world, capsys):  # noqa: F811
     world.start_remote()
     enum_run, = submit(world, capsys, "collection.enumerate")

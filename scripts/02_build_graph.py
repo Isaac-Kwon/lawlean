@@ -83,6 +83,7 @@ from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.graph.refs import RE_AMENDING_TITLE, add_aliases, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
 from lawlean.graph.repair import repair  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
+from lawlean.corpus.parents import fix_parents  # noqa: E402
 
 DELEG_TO_SUFFIX = {"대통령령": "시행령"}
 RE_MINISTRY = re.compile(r"[가-힣]{1,15}부령|총리령")
@@ -529,14 +530,7 @@ def main() -> None:
     if args.aliases:
         add_aliases(name_index, json.loads(args.aliases.read_text(encoding="utf-8")),
                     {l["law_id"] for l in laws})
-    # 01 links a subordinate statute to whichever law of the parent's title it saw last, which may be a
-    # superseded one; take the one the name index takes
-    for l in laws:
-        for key in ("parent_uid", "law_uid_root"):
-            old = by_uid.get(l.get(key) or "")
-            best = old and name_index.get(old["title_norm"])
-            if best and by_uid.get(law_uid(best), {}).get("title_norm") == old["title_norm"]:
-                l[key] = law_uid(best)
+    fix_parents(laws, ld.promulgated)     # a laws.jsonl of an older 01 run may link to a superseded namesake
     treaty_idx, args.treaty_input = load_treaties(args.treaties)
     stats = Counter()
     links = instruments = snapshot_files = None

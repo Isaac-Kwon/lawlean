@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log  # noqa: E402
+from lawlean.corpus.parents import load_laws  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "합리적", "사회통념",
                 "신의성실", "선량한 풍속", "공공복리", "중대한 과실", "업무상", "고의", "지체 없이"]
@@ -76,7 +77,7 @@ def main() -> None:
     ad.mkdir(exist_ok=True)
     stats: dict[str, int | float] = {}
 
-    laws = {l["uid"]: l for l in jl(out / "laws.jsonl")}
+    laws = {l["uid"]: l for l in load_laws(out / "laws.jsonl")}
     ords = {d["uid"]: d for d in jl(out / "docs_ordinance.jsonl")}
     adms = {d["uid"]: d for d in jl(out / "docs_admrule.jsonl")}
     precs = {d["uid"]: d for d in jl(out / "docs_precedent.jsonl")}
