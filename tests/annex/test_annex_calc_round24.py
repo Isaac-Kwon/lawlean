@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A ceiling on the base of a rate and a ceiling or reduction of named items."""
+"""A ceiling on the base of a rate, a ceiling or reduction of named items, violations disposed of one by one, a
+lookup nothing uses, and a ceiling written "notwithstanding" other items."""
 import pytest
 
 from lawlean.annex import calc_base, calc_rules, calc_run
@@ -64,3 +65,51 @@ def test_a_formula_may_hold_the_base_itself():
     calc_rules._unheld_base(["mul", held, "a"], rules)
     with pytest.raises(Refuse, match="limits"):
         calc_rules._unheld_base(["mul", given, "a"], rules)
+
+
+EACH = "위반행위가 둘 이상인 경우에는 각 위반행위에 따라 각각 처분한다."
+
+
+def periods(kind="suspension"):
+    def cell(r, months):
+        value = {"type": "suspension", "action": "업무정지", "period": [{"value": months, "unit": "개월"}]} if kind == "suspension" \
+            else {"type": "money", "value": months * 1000000, "unit": "원"}
+        return {"r": r, "c": 0, "rs": 1, "cs": 1, "role": "value", "literal": f"업무정지 {months}개월",
+                "columns": ["1차"], "row_key": [f"항목{r}"], "value": value}
+    return {"id": "A", "title": "행정처분", "tables": [{"cells": [cell(1, 3), cell(2, 6)]}]}
+
+
+def rule(source, **params):
+    return {"kind": "sum_of_several", "source": source, "params": params, "conditions": [], "path": ["1."],
+            "scope": "several violations", "modality": "must"}
+
+
+def two(unit, **facts):
+    return {"unit": unit, "row": ["항목1"], "column": ["1차"], "b": {"row": ["항목2"]}, "facts": facts}
+
+
+def test_periods_disposed_of_one_by_one_are_not_added():
+    got = ask(two("susp", combine="sum"), periods(), [rule(EACH, mode="imposed separately")])
+    assert got["value"] == "a: 3개월; b: 6개월" and got["unit"] == "each" and EACH[:20] in got["doubts"][0]
+
+
+def test_amounts_are_each_due_and_the_parts_are_named():
+    got = ask(two("원", combine="sum"), periods("money"), [rule(EACH, how="separately")])
+    assert got["value"] == "9000000" and any("a: 3000000원; b: 6000000원" in d for d in got["doubts"])
+
+
+def test_another_sentence_about_several_violations_refuses_the_sum():
+    other = {**rule("다만, 모두 영업정지인 경우에는 긴 처분기준에 따른다."), "kind": "heaviest"}
+    got = ask(two("susp", combine="sum"), periods(), [rule(EACH, mode="imposed separately"), other])
+    assert got["status"] == "refused" and "sets a case apart" in got["reason"]
+
+
+def test_a_lookup_nothing_uses_refuses():
+    got = ask(two("susp"), periods(), [])
+    assert got["status"] == "refused" and "looks up b" in got["reason"]
+
+
+def test_notwithstanding_other_items_is_no_condition():
+    for words in ("나목부터 라목까지의 규정에도 불구하고", "제2호 과징금의 산정방법에도 불구하고"):
+        assert calc_rules.RE_NOTWITHSTANDING.fullmatch(words)
+    assert not calc_rules.RE_NOTWITHSTANDING.fullmatch("조치를 하였음에도 불구하고")
