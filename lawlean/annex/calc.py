@@ -918,6 +918,17 @@ def resolve(record: dict, query: dict) -> dict:
     ti = next(iter(hit))
     rows, match = hit[ti]
     signatures = {_signature(r[1], unit, units) for r in every}
+    longer = ""
+    if len(signatures) > 1 and (exact := _exact(hit, query)):
+        only = [r for _, m in exact.values() for r in m]
+        if len(found := {_signature(r[1], unit, units) for r in only}) == 1:
+            left = dict.fromkeys(str(r[2].cell.get("row_key", [""])[-1]) for r in every
+                                 if isinstance(r[2], Doubts) and not any(r is x for x in only))
+            longer = ("a row is named exactly as asked and is taken; rows whose labels only begin so are left out: "
+                      + ", ".join(list(left)[:5]))
+            hit, every, signatures = exact, only, found
+            ti = next(iter(hit))
+            rows, match = hit[ti]
     same = len(signatures) == 1
     if not same:
         raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else "")
@@ -929,6 +940,11 @@ def resolve(record: dict, query: dict) -> dict:
     if left := next((r[2].cell for r in every if isinstance(r[2], Doubts) and r[2].cell.get("unpaired_lines")), None):
         raise Refuse(f"the cell lists {left['unpaired_lines']} lines that were not paired with the lines beside them "
                      f"(\"{left.get('literal', '')[:120]}\"): none of them is stated alone")
+    # the reader marked that the unit of the figure is stated somewhere it was not taken from
+    if lost := next((r[2].cell for r in every if isinstance(r[2], Doubts) and r[1]["type"] not in WORDS
+                     and "unit" in (r[2].cell.get("context_missing") or [])), None):
+        raise Refuse(f"the unit of the figure is stated outside the cell and was not read "
+                     f"(\"{str(lost.get('literal', ''))[:80]}\"): the number alone is not the answer")
     pool = match
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
@@ -977,7 +993,7 @@ def resolve(record: dict, query: dict) -> dict:
                 facts[name] = number(nums[v.get("unit")])
         elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
             facts[name] = v
-    doubts = sorted({d for _, _, dd in match for d in (dd or [])})
+    doubts = sorted({*(d for _, _, dd in match for d in (dd or [])), *([longer] if longer else [])})
     out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every], "period": "",
            "labels": [[k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
                       for r in (x for _, m in hit.values() for x in m)],
@@ -1031,6 +1047,18 @@ def resolve(record: dict, query: dict) -> dict:
         values[u] = (ends[0], ends[-1])
     out["value"] = {"mo": values["개월"], "day": values["일"]} if unit == "susp" else values[unit]
     return out
+
+
+def _exact(hit: dict, query: dict) -> dict:
+    """The matching rows that have a label equal to every row word of the query, where some are only longer."""
+    words = [sq(w) for w in query.get("row", [])]
+
+    def named(r) -> bool:
+        labels = [k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
+        have = {sq(x) for x in labels} | {sq(RE_MARKER.sub("", str(x).strip())) for x in labels}
+        return all(w in have for w in words)
+    out = {t: (rows, [r for r in m if named(r)]) for t, (rows, m) in hit.items()}
+    return {t: v for t, v in out.items() if v[1]} if words else {}
 
 
 def _minimums(hit: dict) -> tuple:
@@ -1185,14 +1213,19 @@ def _text_cell(record: dict, query: dict) -> dict | None:
 def _word(rows, match, query, unit, facts, pad, ref) -> tuple[str, str]:
     """An action or a period as words: every row that shares the first row label and is not excluded by the facts must
     be decided, and those that hold must say the same."""
-    said, open_keys = set(), set()
+    said, open_keys, plain = set(), set(), set()
     first = match[0][0]
-    for keys, v, _ in rows:
+    for keys, v, d in rows:
         if unit == "날짜":
             word = _date_range(v, int(number(query["year"]))) if v["type"] == "period" else None
         else:
             word = (v.get("value") if v["type"] in WORDS
                     else v.get("action") if v["type"] == "suspension" else None)
+        # a figure asked for as words ("3.5㎠ 이상" beside "14포인트 이상"): the cell as it stands, where no words are
+        literal = " ".join(str(d.cell.get("literal", "")).split()) \
+            if word is None and unit == "action" and v["type"] in PLAIN and isinstance(d, Doubts) else ""
+        if literal and any(r[0] is keys for r in match) and not any(_holds(k, facts) is False for k in pad(keys)):
+            plain.add((literal, ""))
         if word is None or not (keys and first and keys[0][2] == first[0][2]):
             continue
         got = [(_holds(k, facts), k[1]) for k in pad(keys)]
@@ -1204,6 +1237,8 @@ def _word(rows, match, query, unit, facts, pad, ref) -> tuple[str, str]:
         said.add((word, period_words(v) if unit == "action" else ""))
     if open_keys:
         raise Refuse(f"the query does not fix {', '.join(sorted(open_keys))} of {ref}")
+    if not said and len(plain) == 1:
+        return plain.pop()
     if not said:
         raise Refuse(f"no row of {ref} applies")
     if len(said) > 1:

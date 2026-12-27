@@ -64,7 +64,8 @@ def test_a_text_cell_whose_row_runs_on_is_not_the_whole_answer():
     cells = [cell(1, 1, "가로등 설치공사", keys=("3. 도로",), columns=("예시",))]
     q = {"row": ["3. 도로"], "column": ["예시"], "unit": "action"}
     assert ask(cells, q)["value"] == "가로등 설치공사"
-    assert ask([*cells, cell(2, 1, "공항 전기설비공사", keys=(), columns=("예시",))], q)["status"] == "refused"
+    got = ask([*cells, cell(2, 1, "공항 전기설비공사", keys=(), columns=("예시",))], q)
+    assert got["status"] == "passage" and got["passages"][0]["items"] == ["공항 전기설비공사"]
 
 
 def test_a_sentence_about_cancellations_says_nothing_of_a_suspension_row():

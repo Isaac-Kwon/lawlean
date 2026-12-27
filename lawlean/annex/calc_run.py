@@ -14,7 +14,7 @@ from lawlean.official_net.article_dates import C, Scope, emit
 from lawlean.official_net.common import Board, Cache, MissingData, Result
 from lawlean.platform import atomicio
 
-from . import calc, calc_forms, calc_rules
+from . import calc, calc_forms, calc_passage, calc_rules
 from .calc import Refuse
 from .build import TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 from .ceilings_run import CEILINGS_FILE
@@ -23,6 +23,7 @@ from .rules_run import RULES_FILE
 ANSWERS_FILE = "calc_answers.jsonl"
 CLASSES = {"value": ("answered with one value", "값 하나로 답함"), "range": ("answered with a range", "범위로 답함"),
            "conditional": ("answered for each outcome of an open condition", "열린 조건의 경우별로 답함"),
+           "passage": ("answered with the words of the annex, nothing read from them", "별표의 글을 그대로 답함(값으로 읽지 않음)"),
            "refused": ("refused, with the reason", "거절(이유 기록)"),
            "all_cells": ("every typed cell can be stated", "타입 붙은 칸을 모두 진술 가능"),
            "some_cells": ("some typed cells can be stated", "일부 칸만 진술 가능"),
@@ -79,6 +80,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                        _refused({"id": f"{query.get('id')}#{n}", "annex": query.get("annex")},
                                 f"\"also\" is a list of 1 to {MOST_PARTS} queries without id, annex or also of their own")
                        for n, p in enumerate(parts, 2)]
+        _not_added(got, [first, *(p or {} for p in parts)], record, rule_record)
         return got
     def run(q: dict) -> dict:
         return calc_rules.answer(q, record, rule_record, rules_given, ceilings, text)
@@ -91,9 +93,29 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 return _refused(query, str(e))
             if got is not None:
                 return got
-        return run(query)
+        return calc_passage.apply(run(query), query, record)
     except Exception as e:      # noqa: BLE001
         return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
+
+
+def _not_added(got: dict, queries: list, record: dict | None, rule_record: dict | None) -> None:
+    """Fines of different rows asked side by side: nothing is added, and whether they are due together is said."""
+    if "과태료" not in str((record or {}).get("title")):
+        return
+    fines = [(a, q) for a, q in zip([got, *got["also"]], queries)
+             if a["status"] in ("value", "range", "conditional") and q.get("unit", queries[0].get("unit")) == "원"
+             and "compute" not in q]
+    if len({str(q.get("row", queries[0].get("row"))) for _, q in fines}) < 2:
+        return
+    sentences = [r.get("source", "") for r in (rule_record or {}).get("rules", [])
+                 if r["kind"] in ("sum_of_several", "heaviest")
+                 and not r.get("scope", "").startswith("one violation")]
+    said = (f"the annex says of several violations: \"{sentences[0][:200]}\"" if sentences else
+            "the annex does not say whether they are added: the general Act (질서위반행위규제법 제13조) decides")
+    note = f"the amounts of the rows are each given and no sum is made; {said}"
+    for a, _ in fines:
+        a["doubts"] = list(dict.fromkeys([*a["doubts"], note]))
+        a["review_candidate"] = True
 
 
 def _refused(query: dict, reason: str) -> dict:
@@ -138,6 +160,7 @@ def _maximum(got: dict) -> str | None:
     out = [(said[c["source"]], c) for c in got.get("ceilings") or []]
     out += [("within the Act's maximum", c) for c in got.get("checked_ceilings") or []]
     return "; ".join(f"{words} {c['value']}{c['unit']} ({c['ref']})"
+                     + (f" from {c['cut_from']}{c['unit']} of the annex" if c.get("cut_from") else "")
                      + (f": \"{c['sentence']}\"" if c.get("sentence") else "") for words, c in out) or None
 
 
@@ -148,6 +171,8 @@ def _unread(got: dict) -> str | None:
 
 def _shown(got: dict) -> str | None:
     """The answer in one cell of the table: a conditional one lists its outcomes."""
+    if got["status"] == "passage":
+        return " / ".join(_quoted(p) for p in got["passages"])
     if got["status"] != "conditional":
         value = f"{_said(got)} (formula taken from the text)" if got.get("formula_from_text") else _said(got)
         value = f"{value} (unadjusted standard)" if got.get("unadjusted") else value
@@ -155,6 +180,17 @@ def _shown(got: dict) -> str | None:
     return " | ".join(" or ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in path)
                                   for path in (c["assume"], *c.get("or_assume", [])))
                       + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"]) + _grounds(got)
+
+
+def _quoted(p: dict) -> str:
+    """A passage with its place, its items and the notes that name it."""
+    place = p["place"]
+    where = " > ".join([*place.get("item", []), *place.get("row", []), *place.get("column", [])])
+    out = (f"[{where}] " if where else "") + f"\"{p['text']}\""
+    out += "".join(f" + \"{x}\"" for x in p["items"])
+    if p["items_below"] > len(p["items"]):
+        out += f" ({p['items_below']} items below)"
+    return out + "".join(f" (note: \"{x}\")" for x in p["notes"])
 
 
 def _taken(got: dict) -> str | None:

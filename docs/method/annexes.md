@@ -681,6 +681,35 @@ lead's exception: its records carry the same `unless` and `items.except`. An exc
 direction (감경) stays with that direction. One written on a measure the later sentence does not speak of is not carried;
 where the words leave the reach open, the record is marked and not applied.
 
+An exception written on one of two measures (지급제한, 등록제한) excepts no row: it is kept in `except_of_measure` and the
+record is marked. A bracket after "가중하거나 감경" marks the raise as open. A mark of a 목 without its 호 ("가목 및 나목에 따른
+처분") names the general rules beside the sentence (`names` "paragraph").
+
+**Cases joined by "or".** Where the cases of one sentence are joined by "-거나", "경우 또는", "경우와" or a list that ends
+in "그 밖에", any one suffices: they are conditions of `of` "listed". Cases joined by "-고", "및" or a relative clause
+stay conditions that must all hold. A join that is not clear (an "or" inside a name, a second group of grounds) is
+marked. A case that names its own 호 ("해당 호에 따른") has a record of its own with that item.
+
+**What is weighed.** A phrase that only says what the authority weighs ("…을 고려하여", "…을 참작하여") is in
+`params.weighed` and is no condition: denying it rules nothing out.
+
+**A proviso about items.** "다만, 제2호가목 … 에 해당하면 낮출 수 없다" is an exclusion of those items (`items.only`);
+under a lead that goes on in sub-items, the reductions of the lead and the sub-items leave them out (`items.except`).
+
+**A repeat that brings another measure.** "…처분을 받은 날부터 3년 이내에 다시 같은 위반행위를 한 경우에는 … 처분을 해야
+한다" is a heavier replacement under that case; where the annex states no counting window, the sentence also gives it.
+
+**Words of a limit that set none** (the bracket on delegated detailed standards, an amount below an actual-cost ceiling)
+make no `floor` or `cap` record.
+
+**A list that a lead points at.** "다음 1) 및 2)의 사유", "1)부터 3)까지에 해당하는 사유" and "아래에 해당하는 사유" announce
+listed grounds, for the lead, the sentence that goes on and a lighter replacement. Where the record does not have the
+list, the words stay a condition and the record is marked. Listed items "…인지 여부" under a lead that says what is
+considered are matters weighed (`params.weighed`), not grounds.
+
+**One reduction only, and unread general sentences.** A limit or a bar that concerns the reduction on one ground is
+marked. An unread sum of periods, a cap on it, or another measure has a marked record, so nothing is computed past it.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -881,7 +910,24 @@ not a period.
   standard period is used for that period. Without `facts.grounds` the query refuses.
 - A heavier sanction put in place of a suspension (`replacement` with `direction` `heavier`): applied only where every
   condition of the record is stated to hold; otherwise it stays an entry of `open_grounds`. It is never treated as a
-  reduction.
+  reduction. The word "heavier" is the reader's label for such a note and not the text's: the calculator does not
+  compare or rank the two measures, it applies the replacement because the sentence orders it. An answer that did not
+  apply it names it in `open_grounds`, also where the same sentence was read for its counting window.
+- What the authority weighs (`params.weighed`) changes no value. Where a rule that has it is applied, the phrase is
+  named in `doubts`.
+- An exception of one of two measures (`except_of_measure`): the columns of the looked-up cells show which measure is
+  asked; the named items are excepted for that measure only, and the other stays adjustable. A record marked
+  `unparsed` is still refused.
+- A sentence that is partly read only for the raise ("가중(…)하거나 감경할 수 있다", the bracket open for the raise)
+  does not refuse a reduction that a record of that sentence holds whole. A limit or a further case of both in the
+  sentence ("초과할 수 없다" outside the raise's own bracket, "감경하는 경우에는", a second "이 경우") still refuses.
+- A replacement the text orders ("해야 한다") whose case is not stated makes the answer conditional: the other measure
+  where the case holds, and the looked-up one, named with its sanction, where it does not. A stated case gives the
+  replacement alone, and a period only where the sentence states one. It is not asked where every case needs an
+  earlier violation of the same kind and the offence number leaves none. A replacement the authority may apply stays
+  an entry of `open_grounds`.
+- A lead that only announces grounds is met by a stated ground, also where a further condition follows it; that
+  condition is judged alone ("행정처분기준이 업무정지에 해당하는 때에는" by the looked-up cells).
 - A warning imposed beside the rest (`added_sanction`): it is set aside before the standards are combined and named in
   `added_sanctions` with its `modality`. An addition limited to standards of one kind (`params.among`) applies when at
   least two combined standards are of that kind and there is no other kind; a mix refuses.
@@ -1169,7 +1215,8 @@ a conditional or refused answer, or to a standard that the case does not get.
 
 | Field | Meaning |
 |---|---|
-| `status` | `value`, `range`, `conditional` or `refused` |
+| `status` | `value`, `range`, `conditional`, `passage` or `refused` |
+| `passages` | for `passage` only: each with `text`, `place`, `items`, `items_below`, `notes` (below) |
 | `value` | a string: a number (`"3000000"`, `"1/2"`), a range (`"2..3"`), a range without its lower end (`">3..4"`, with `open_below`), an open upper end (`"3.."`, with `open_above`), months and days (`"3;15"`), a period, or words (a suspension cell asked as `action` keeps its period: "업무정지 3개월") |
 | `unit` | unit of the **answer**; null if it cannot be worked out (see `doubts`) or if refused or conditional |
 | `cases` | for `conditional`: one entry per outcome with `assume` (`id`, `condition`, `source`, `holds`), `value`, `unit`, `disposition`, `otherwise`. No case is a default |
@@ -1179,7 +1226,7 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `open_grounds` | sentences of the annex that may replace the sanction or add one and are **not applied**, each with its text (`source`, `why`). The value does not account for them: read each |
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
-| `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
+| `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing. Where the Act cuts a suspension, `cut_from` holds what the annex alone gives and a doubt says both |
 | `checked_ceilings` | maxima of the Act that were read and that the answer lies within, with provision and sentence |
 | `unused_facts` | stated facts that no rule reads and that cannot change the value |
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
@@ -1187,6 +1234,38 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
 | `sources` | for every `compute` answer, where each number was taken from: the cell of each lookup (text, row, column) and each quoted constant with the line or cell it stands in (the view column "Numbers taken from") |
 | `reason` | for `refused` |
+
+**Passages.** Where a question is answered by words, the answer is `passage`: the cell, item or sentence that fits
+`row` / `column` / `section`, word for word. It is not a value (`value` and `unit` are null), nothing is read from it,
+the calculator makes no yes or no of it, and no rule or stated fact is applied to it. Each entry of `passages` has
+
+- `text`: the cell, the item or sentence, or, where a table row is asked without a column, its cells joined with " | ";
+- `place`: for a table `table`, `section`, `row` (the labels) and `column` (the headers); for an annex without a table
+  `item`, the marks down to it (`["3.", "가."]`);
+- `items`: the items below it (in a table, the rows with no key of their own under the cell), and `items_below`
+  their number. One passage has them all. Where several passages fit, one with more than 10 items below it
+  (`calc_passage.MOST_ITEMS`) keeps its place and heading and has `items` empty: ask for one place to read them;
+- `notes`: the notes and general rules that name it by its item ("제3호", "제3호가목") or its row label.
+
+Given as a passage: a question for which no row of values fits and the words stand in cells, items or sentences (any
+`unit` for a cell; `action` for an annex without a table), and a cell asked as `action` whose text is a list or a
+sentence. One name, mark or sanction ("지정취소", "경고") stays a `value`. Up to five that fit are all listed; more are
+`refused` with their number. A query that computes (`compute`, `b` …) is never answered with a passage, and no passage
+is taken from a table with a doubt other than `keys_unproven`, from strips side by side, or where the row the words
+belong to is not shown. Asked in a unit other than `action`, a cell with more than one figure, or with a figure in a
+row that leaves a case out ("제외"), is not shown. The `answer` column of the run view quotes each passage with its place.
+
+**Reading the query (round 26).**
+- `aggravate` with `combine: heaviest`, where every aggravation of the annex is an addition to the heaviest standard,
+  asks for that addition (as `combine_extra` does).
+- Where a row word is the whole label of one row and only the beginning of others, and the values differ, the row named
+  exactly is taken and a doubt names the others.
+- `unit: action` on a cell that states a figure ("3.5㎠ 이상") gives the cell as it stands.
+- A cap or floor with no figure read, in the very sentence that reduces or raises, does not block the value of the table
+  where the case states no ground for either; a doubt quotes it.
+- Fines of different rows asked with `also` are never added; a doubt says whether the annex speaks of several
+  violations, else that 질서위반행위규제법 제13조 decides.
+- A figure whose cell is marked `context_missing: unit` is refused.
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
 취소해야 한다", or for an amount "… 수수료를 무료로 한다"), or a replacement the query did not ask for. Sentences about several violations are listed only with

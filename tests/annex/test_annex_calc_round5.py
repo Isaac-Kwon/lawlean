@@ -265,8 +265,8 @@ def heavier():
 
 
 def test_a_heavier_disposition_only_where_its_case_is_stated():
-    got = ask([heavier()])
-    assert got["value"] == "3" and got["open_grounds"]
+    got = ask([heavier()])                                      # ordered and not stated: both
+    assert [c["value"] for c in got["cases"]] == ["등록취소", "업무정지 3개월"], got
     assert ask([heavier()], facts={"holds": ["최근 5년간 2회 정지를 받은 자"]})["value"] == "등록취소"
     assert ask([heavier()], facts={"not_holds": ["최근 5년간 2회 정지를 받은 자"]})["value"] == "3"
 
