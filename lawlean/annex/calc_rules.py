@@ -2410,9 +2410,16 @@ def _act_ceiling(x: tuple, unit: str, rules: Rules, calendar: bool = True) -> tu
         _checked(x, unit, rows, rules)
         return x
     c = row["candidates"][0]
+    # what the annex gives without the Act's limit is said beside the answer
+    alone = f"{show(x[0])}.." if x[1] is None else show_span(x)
     rules.used_ceilings.append({"ref": row["ref"], "value": show(top), "unit": unit, "source": "act",
-                                "looked_up": show(top), "differs": False, "uid": c["uid"], "sentence": c["sentence"]})
+                                "looked_up": show(top), "differs": False, "uid": c["uid"], "sentence": c["sentence"],
+                                "cut_from": alone})
     rules.doubts += [d for d in row["doubts"] if d not in rules.doubts]
+    note = (f"the annex alone gives {alone}{unit}; the Act ({row['ref']}) allows at most {show(value)}{of}, and the "
+            f"answer is cut to it: \"{c['sentence']}\"")
+    if x[0] <= top and note not in rules.doubts:     # wholly above the limit: the note below says both
+        rules.doubts.append(note)
     if x[0] > top:
         rules.doubts.append(f"the annex goes above the {show(value)}{of} the Act allows: {show_span((x[0], x[1] or x[0]))}"
                             f"{unit} is cut to the maximum")

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """A raise asked of several violations, a row named exactly, a figure asked as words, a limit that cannot change the
 value, fines side by side and a figure whose unit was not read."""
-from lawlean.annex import calc_run
+from lawlean.annex import calc_rules, calc_run
 
 
 def cell(r, literal, row, column, value=None, **more):
@@ -80,3 +80,19 @@ def test_fines_of_two_rows_are_not_added_and_that_is_said():
 def test_a_figure_whose_unit_was_not_read_is_refused():
     cells = [cell(1, "3", "가. 업", "1차", number(3), context_missing=["unit"])]
     assert "unit of the figure" in ask(cells, unit="num", row=["가."], column=["1차"])["reason"]
+
+
+def test_what_the_annex_gives_is_shown_beside_the_limit_of_the_act():
+    rows = {("법제1조", "suspension"): {"ref": "법제1조", "kind": "suspension", "status": "resolved", "value": "6",
+                                     "unit": "개월", "doubts": [], "candidates": [
+                                         {"uid": "u", "provision": "p", "value": "6", "unit": "개월",
+                                          "sentence": "6개월 이내의 기간을 정하여 정지를 명할 수 있다."}]}}
+    rules = calc_rules.Rules(None, True, {})
+    original = calc_rules._act_rows
+    calc_rules._act_rows = lambda r: list(rows.values())
+    try:
+        assert calc_rules._act_ceiling((6, 9), "개월", rules) == (6, 6)
+    finally:
+        calc_rules._act_rows = original
+    assert rules.used_ceilings[0]["cut_from"] == "6..9"
+    assert any("the annex alone gives 6..9개월" in d and "6개월 이내" in d for d in rules.doubts)

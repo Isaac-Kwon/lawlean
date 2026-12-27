@@ -1180,7 +1180,7 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `open_grounds` | sentences of the annex that may replace the sanction or add one and are **not applied**, each with its text (`source`, `why`). The value does not account for them: read each |
 | `applied`, `ruled_out` | the rules used, and those dropped because a condition is false, each with its sentence |
 | `open_caps` | ceilings or floors left undecided because they do not change the value |
-| `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing |
+| `ceilings`, `needs_ceiling` | statutory maxima used; the article whose maximum is missing. Where the Act cuts a suspension, `cut_from` holds what the annex alone gives and a doubt says both |
 | `checked_ceilings` | maxima of the Act that were read and that the answer lies within, with provision and sentence |
 | `unused_facts` | stated facts that no rule reads and that cannot change the value |
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |

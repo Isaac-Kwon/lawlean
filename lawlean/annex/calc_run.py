@@ -160,6 +160,7 @@ def _maximum(got: dict) -> str | None:
     out = [(said[c["source"]], c) for c in got.get("ceilings") or []]
     out += [("within the Act's maximum", c) for c in got.get("checked_ceilings") or []]
     return "; ".join(f"{words} {c['value']}{c['unit']} ({c['ref']})"
+                     + (f" from {c['cut_from']}{c['unit']} of the annex" if c.get("cut_from") else "")
                      + (f": \"{c['sentence']}\"" if c.get("sentence") else "") for words, c in out) or None
 
 
