@@ -313,6 +313,10 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 
 **Figures that name columns.** "1점 | 2점 | 3점 …" and a rising scale under one name ("가슴높이 지름" over "8 | 10 | … | 30 이상") are header rows. Values under a section title that is a picture carry `context_missing: section_title`.
 
+**Where a header stops** (`tables.py`). A second band of names inside a table (names with units in brackets, or the same names with other figures) ends the reach of the first, for names and for units. The first line of a piece carried over after another table is not read as its header, and a row under a label merged down from rows of values is data.
+
+**Keys that tell rows apart** (`context.bands_beside`, `context.ticks_beside`). Where rows of one key differ by a band to the left of a cell, the band joins the key of the cells to its right; in a table of ticks, every cell left of the ticks that covers the row joins it.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 
