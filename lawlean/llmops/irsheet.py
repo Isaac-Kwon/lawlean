@@ -12,6 +12,9 @@ takes sheet A's verdicts and the second half sheet B's, so the shared rows are j
 Beside the count: the two readers' agreement and Cohen's kappa on "faulty row" over the shared rows, and the faulty
 share with a shared row counted when either reader, or both, marked it.
 
+sym/p9 (`full`): every slot is a row, ordinary ones too, with kind, who is bound, the formula, conditions, and the
+severity of a faulty row; a shared row is faulty when either reader marked it.
+
 Counts. A row is faulty when any filled column is not a good value. The share of faulty rows is over judged rows. The
 share of faulty articles is over the read list without the articles that had nothing to judge; an article with no
 accepted answer counts as faulty.
@@ -34,16 +37,30 @@ SEED = "ir-p8-tranche1"
 SHARED = 20
 REPAIR_NOTE = "[이전 답의 오류"
 COLUMNS = ("key", "slot", "candidate", "read", "verdict", "effect", "end", "sanction", "condition", "holder", "note")
+FULL_COLUMNS = (*COLUMNS[:4], "kind", "who", *COLUMNS[4:-1], "severity", "note")
 VALUES = {"verdict": ("complete", "small_gap", "kind_wrong", "meaning_reversed"),
           "effect": ("right", "wrong", "missing", "rightly_none"), "end": ("there", "missing", "none_stated"),
-          "sanction": ("right", "wrong", "left_out", "no_entry", "none_due"), "condition": ("kept", "lost", "reversed"),
-          "holder": ("right", "wrong", "missing", "none_stated")}
+          "sanction": ("right", "wrong", "left_out", "no_entry", "none_due"), "condition": ("kept", "lost", "reversed", "none_stated"),
+          "holder": ("right", "wrong", "missing", "none_stated"), "kind": ("right", "wrong"),
+          "who": ("right", "wrong", "missing", "none_stated")}
 GOOD = {"verdict": {"complete"}, "effect": {"right", "rightly_none"}, "end": {"there", "none_stated"},
-        "sanction": {"right", "none_due"}, "condition": {"kept"}, "holder": {"right", "none_stated"}}
-NEED = {"meaning": ["verdict"], "effect": ["effect", "end"], "sanction": ["sanction"]}
+        "sanction": {"right", "none_due"}, "condition": {"kept", "none_stated"}, "holder": {"right", "none_stated"},
+        "kind": {"right"}, "who": {"right", "none_stated"}}
+NEED = {"meaning": ["verdict"], "effect": ["effect", "end"], "sanction": ["sanction"],
+        "body": ["kind", "who", "verdict", "condition"]}
+SEVERITY = ("severe", "minor")
+FULL_RULES = """
+This sheet has a row for every slot. Columns of `body`: `kind` (`right` | `wrong`; for a skipped slot, the skip class),
+`who` (who is bound or empowered: `right` | `wrong` | `missing` | `none_stated`), `verdict` (the formula, or the entry
+that carries a skipped slot: `complete` | `small_gap` | `kind_wrong` | `meaning_reversed`), `condition` (conditions,
+exceptions, provisos and parenthetical limits of the sentence and what it leans on: `kept` | `lost` | `reversed` |
+`none_stated`). A row with any value that is not good also gets `severity`: `severe` (someone acting on X would decide a
+case differently) | `minor`. The `note` under an entry of X is the model's own remark: it is not part of the formula, so
+what only the note says is missing. An item of "…하기 위하여 … 둔다" is `constitutive` (decided in advance).
+"""
 KEEP = ("slot", "skip", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides", "tgt", "tgt_class",
         "obj", "obj_class", "effect", "effect_none")
-HIDDEN = {"p", "note", "review"}          # "review" holds what the code read where it differs from the answer
+HIDDEN = {"p", "review"}                  # "review" holds what the code read where it differs from the answer
 
 RULES = """# Reading rules
 
@@ -124,13 +141,13 @@ def _unit_entry(ans: dict, req: dict, slot: str) -> bool:
     return False
 
 
-def rows_of(req: dict, ans: dict) -> dict[str, str]:
+def rows_of(req: dict, ans: dict, full: bool = False) -> dict[str, str]:
     """slot -> what a reader judges for it."""
     out = {}
     cut = set(req.get("cannot") or []) | cut_slots(req["user"])
     for s in req["slots"]:
         n = s["slot"]
-        what = ["meaning"] * (n in cut)
+        what = ["body"] if full else ["meaning"] * (n in cut)
         what += ["effect"] * (n in (req.get("marked") or {}) or any(isinstance(e, dict) for e in PT.effects_of(ans, n)))
         what += ["sanction"] * (s["hint"] == "sanction" or n in (req.get("penalties") or {}) or _unit_entry(ans, req, n))
         if what:
@@ -145,22 +162,23 @@ def _hide(x):
 
 
 def block(req: dict, ans: dict) -> str:
-    lines = [json.dumps(_hide({k: n[k] for k in KEEP if n.get(k) not in (None, "", [])}), ensure_ascii=False)
+    lines = [json.dumps(_hide({k: n[k] for k in (*KEEP, "effect_none", "note") if n.get(k) not in (None, "", [])}), ensure_ascii=False)
              for n in ans.get("norms") or [] if isinstance(n, dict)]
     for name in ("sanctions", "deemings"):
         lines += [name[:-1] + " " + json.dumps(_hide(x), ensure_ascii=False) for x in ans.get(name) or [] if isinstance(x, dict)]
     known = {v["name"] for v in req.get("lex") or []}
     new = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
-    if new:
-        lines.append("new predicates: " + "; ".join(
-            f"{v.get('name')}({v.get('arity')}, {v.get('kind')}): {v.get('gloss') or v.get('what') or v.get('phrase') or ''}"
-            for v in new))
+    if new:                                          # whole, so that a definition shows its formula
+        lines.append("new predicates:")
+        lines += ["  " + json.dumps(_hide({k: x for k, x in v.items() if k != "src"}), ensure_ascii=False) for v in new]
     return "```\n" + "\n".join(lines) + "\n```\n"
 
 
 def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = SHARED) -> tuple[dict, dict]:
     """({"A"|"B": {"sheet": text, "verdicts": text}}, the sealed map). The run has to be finished for every listed key."""
     reqs, prog = first_requests(run.rd), run.progress()
+    full = (getattr(run, "cfg", None) or {}).get("prompt_version") in IB.P9_VERSIONS
+    columns = FULL_COLUMNS if full else COLUMNS
     unknown = [k for k in keys if k not in run.articles]
     open_ = [k for k in keys if k not in prog or not prog[k]["final"]]
     if unknown or open_ or len(set(keys)) != len(keys):
@@ -174,7 +192,7 @@ def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = S
         elif rows[-1]["status"] != "accepted":
             no_answer.append(k)
         else:
-            what = rows_of(reqs[k], rows[-1]["answer"])
+            what = rows_of(reqs[k], rows[-1]["answer"], full)
             if what:
                 judged[k] = (what, rows[-1]["answer"])
             else:
@@ -191,17 +209,51 @@ def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = S
         count[s] += len(judged[k][0])
     out = {}
     for s, mine in on.items():
-        sheet, rows = [RULES], ["\t".join(COLUMNS)]
+        sheet, rows = [RULES + (FULL_RULES if full else "")], ["\t".join(columns)]
         for k in sorted(mine, key=lambda k: PT.seeded(seed, "order", s, k)):
             what, ans = judged[k]
             sheet.append(f"\n---\n\n## {k}\n\n```\n{reqs[k]['text']}\n```\n\n{shown_slots(reqs[k]['user'])}\n\n### X\n"
                          f"{block(reqs[k], ans)}")
-            rows += ["\t".join((k, n, "X", w, *[""] * 7)) for n, w in what.items()]
+            rows += ["\t".join((k, n, "X", w, *[""] * (len(columns) - 4))) for n, w in what.items()]
         out[s] = {"sheet": "\n".join(sheet) + "\n", "verdicts": "\n".join(rows) + "\n"}
-    sealed = {"seed": seed, "read": keys, "shared": primary, "no_rows": no_rows, "no_accepted_answer": no_answer,
+    sealed = {"full": full, "seed": seed, "read": keys, "shared": primary, "no_rows": no_rows, "no_accepted_answer": no_answer,
               "rows": {s: count[s] for s in on}, "articles": {s: len(on[s]) for s in on},
               "expected": {s: sorted(f"{k}\t{n}\t{w}" for k in on[s] for n, w in judged[k][0].items()) for s in on}}
     return out, sealed
+
+
+def sanction_sheet(run: IB.Run, keys: list[str], limit: int, seed: str = SEED) -> tuple[dict, dict]:
+    """sym/p9, term D: one sheet with the sanction rows only, whole articles in the order of the seed until `limit` rows
+    are on it. (`{"sheet", "verdicts"}`, the sealed map); the count is over its `sanction` column."""
+    reqs, prog = first_requests(run.rd), run.progress()
+    sheet, rows, expected, taken = [RULES + FULL_RULES], ["\t".join(FULL_COLUMNS)], [], []
+    for k in sorted(keys, key=lambda k: PT.seeded(seed, "sanction", k)):
+        if len(expected) >= limit:
+            break
+        tries = prog.get(k, {}).get("rows")
+        if not tries or tries[-1]["status"] != "accepted":
+            continue
+        ans = tries[-1]["answer"]
+        mine = [n for n, w in rows_of(reqs[k], ans).items() if "sanction" in w.split("+")]
+        if not mine:
+            continue
+        taken.append(k)
+        sheet.append(f"\n---\n\n## {k}\n\n```\n{reqs[k]['text']}\n```\n\n{shown_slots(reqs[k]['user'])}\n\n### X\n"
+                     f"{block(reqs[k], ans)}")
+        rows += ["\t".join((k, n, "X", "sanction", *[""] * (len(FULL_COLUMNS) - 4))) for n in mine]
+        expected += [f"{k}\t{n}\tsanction" for n in mine]
+    return ({"sheet": "\n".join(sheet) + "\n", "verdicts": "\n".join(rows) + "\n"},
+            {"seed": seed, "limit": limit, "articles": taken, "rows": len(expected), "expected": sorted(expected)})
+
+
+def add_sanction_rows(read: dict, extra: dict) -> dict:
+    """The reading counts with the rows of the sanction sheet in term D (and in E, the same rows' conditions)."""
+    got = [r for r in extra.values() if r.get("sanction")]
+    cond = [r["condition"] for r in got if r.get("condition") not in (None, "")]
+    return dict(read, sanction_rows=read["sanction_rows"] + len(got),
+                sanction_wrong=read["sanction_wrong"] + sum(r["sanction"] == "wrong" for r in got),
+                condition_rows=read["condition_rows"] + len(cond),
+                condition_lost_or_reversed=read["condition_lost_or_reversed"] + sum(v in ("lost", "reversed") for v in cond))
 
 
 # ── the count ────────────────────────────────────────────────────────────────────────────────────────
@@ -216,6 +268,8 @@ def verdicts(path: Path, expected: list[str]) -> dict[tuple[str, str], dict]:
         at = f"{r['key']} {r['slot']}"
         bad += [f"{at}: {c} is empty" for w in r["read"].split("+") for c in NEED.get(w, []) if not r.get(c)]
         bad += [f"{at}: {c} = {r[c]!r}" for c, ok in VALUES.items() if r.get(c) and r[c] not in ok]
+        if "severity" in r and (faulty(r) and r["severity"] not in SEVERITY or r["severity"] not in ("", *SEVERITY)):
+            bad.append(f"{at}: severity = {r['severity']!r}")
     if bad:
         raise IB.Stop(f"{path.name}: {len(bad)} problems, e.g. {bad[:5]}")
     return {(r["key"], r["slot"]): r for r in rows}
@@ -261,6 +315,9 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
     for s, mine in by.items():
         rows.update({k: r for k, r in mine.items() if sealed["shared"].get(k[0], s) == s})
     share_keys = sorted(k for k in a if k in b)
+    if sealed.get("full"):                               # either reader: the strict count
+        worse = lambda r: (faulty(r), r.get("severity") == "severe")
+        rows.update({k: max((a[k], b[k]), key=worse) for k in share_keys})
     per: dict[str, list[int]] = {}
     for (k, _), r in rows.items():
         f = per.setdefault(k, [0, 0])
@@ -271,8 +328,8 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
     articles = len(sealed["read"]) - len(sealed["no_rows"])
     values = {c: dict(Counter(r[c] for r in rows.values() if r.get(c))) for c in VALUES}
     sanction_rows = sum(values["sanction"].values())
-    cond_rows = sum(values["condition"].values())
-    lost = values["condition"].get("lost", 0) + values["condition"].get("reversed", 0)
+    ruled = [r["condition"] for r in rows.values() if r.get("condition") and "sanction" in (r.get("read") or "sanction")]
+    cond_rows, lost = len(ruled), sum(v in ("lost", "reversed") for v in ruled)
     other = lambda join: sum(join(faulty(a[k]), faulty(b[k])) for k in share_keys) - sum(faulty(rows[k]) for k in share_keys)
     return {
         "rows": n_rows, "faulty_rows": n_faulty, "faulty_row_share": round(n_faulty / n_rows, 4) if n_rows else None,
@@ -282,6 +339,7 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
         "articles_without_accepted_answer": len(sealed["no_accepted_answer"]),
         "faulty_rows_by_column": {c: sum(bool(r.get(c)) and r[c] not in GOOD[c] for r in rows.values()) for c in VALUES},
         "values": values, "sanction_rows": sanction_rows,
+        "severe_rows": sum(faulty(r) and r.get("severity") == "severe" for r in rows.values()),
         "sanction_wrong": values["sanction"].get("wrong", 0),
         "sanction_left_out_or_no_entry": values["sanction"].get("left_out", 0) + values["sanction"].get("no_entry", 0),
         "reversed_rows": sum(r.get("verdict") == "meaning_reversed" or r.get("condition") == "reversed" for r in rows.values()),
@@ -317,7 +375,7 @@ def run_counts(run: IB.Run) -> dict:
 
 
 # the bars of ACCEPTANCE.md: (value, at most for running the rest, over this it speaks against)
-def decide(run: dict, read: dict, plan_articles: int) -> dict:
+def decide(run: dict, read: dict, plan_articles: int, full: bool = False) -> dict:
     sent = run["articles_sent"] or 1
     rest = run["spent_usd"] / sent * max(0, plan_articles - sent)
     n = run["articles_of_run"] or 1
@@ -331,6 +389,13 @@ def decide(run: dict, read: dict, plan_articles: int) -> dict:
         "E_condition_lost_or_reversed": (share(read["condition_lost_or_reversed"], read["condition_rows"]), 0.05, None),
         "F_rest_usd": (round(rest, 2), 200, 250),
     }
+    if full:                                             # sym/p9: every slot is read; bars of its ACCEPTANCE.md
+        bars.update(A_failed_after_repair=(bars["A_failed_after_repair"][0], 0.01, 0.03),
+                    C_faulty_rows=(bars["C_faulty_rows"][0], 0.15, 0.25),
+                    C_severe_rows=(share(read["severe_rows"], read["rows"]), 0.05, 0.10),
+                    D_wrong_amount_or_kind=(bars["D_wrong_amount_or_kind"][0], 0.01, 0.02),
+                    D_reversed_rows=(share(read["reversed_rows"], read["rows"]), 0.005, 0.02),
+                    F_rest_usd=(bars["F_rest_usd"][0], 250, 300))
     out = {k: {"value": round(v, 4), "bar": hi, "holds": v <= hi, "against": no is not None and v > no}
            for k, (v, hi, no) in bars.items()}
     verdict = "against" if any(x["against"] for x in out.values()) else \

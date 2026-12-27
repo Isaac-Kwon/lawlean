@@ -134,7 +134,16 @@ def split_for(ids) -> bool:
 
 
 # prompt versions whose requests had the penalty-proviso slots and the recovery hint (article_slots(provisos=True))
-PROVISO_VERSIONS = ("sym/p7", "sym/p8")
+PROVISO_VERSIONS = ("sym/p7", "sym/p8", "sym/p9")
+# sym/p9 (`provisos=2`): a "다만" sentence that states a duty or a bar of its own gets a slot too ("may" made "must" for
+# some items among them)
+OWN_PROVISO_VERSIONS = ("sym/p9",)
+_OWN_PROVISO = ("obligation", "prohibition", "cannot")
+
+
+def proviso_level(version: str | None) -> int:
+    """The `provisos` argument of a prompt version: 0 none, 1 penalty provisos, 2 also provisos with their own duty."""
+    return 2 if version in OWN_PROVISO_VERSIONS else 1 if version in PROVISO_VERSIONS else 0
 # What code sets on an answer after it is received (`irbatch.replay`): 병과, a list lead's end date, multiples. A stored
 # sym/p7 or later answer says which replay it has had; one without is not the answer consumers may read.
 REPLAY = "replay/1"
@@ -153,7 +162,7 @@ def segmentation(answer: dict | None) -> dict:
         if answer.get("replay") != REPLAY:
             raise NotReplayed(f"a {answer['prompt_version']} answer without {REPLAY}: apply lawlean.llmops.irbatch.replay "
                               "with its request (irbatch.Run.answers does) before reading it")
-        return {"split": True, "provisos": True}
+        return {"split": True, "provisos": proviso_level(answer["prompt_version"])}
     norms = answer.get("norms")
     return {"split": split_for(n.get("slot") for n in norms if isinstance(n, dict)) if isinstance(norms, list) else False}
 
@@ -239,7 +248,7 @@ def penalty_proviso(sentence: str) -> bool:
     return hint(sentence) == "sanction" or bool(_PENALTY_LIMIT.search(_no_brackets(sentence)))
 
 
-def article_slots(lid: str, art: dict, split: bool = False, provisos: bool = False) -> list[dict[str, Any]]:
+def article_slots(lid: str, art: dict, split: bool = False, provisos: int = 0) -> list[dict[str, Any]]:
     """[{slot: "N1", unit: uid, hint, tail (last ~30 chars of the clause), part: "1/3" for coordinated clauses,
     proviso: bool, subst: bool, item_of: parent slot sentence for per-item slots}]
 
@@ -248,7 +257,10 @@ def article_slots(lid: str, art: dict, split: bool = False, provisos: bool = Fal
     was cut its id stays with the first predicate (the "tail" and "hint" are then that part's).
 
     `provisos` (sym/p7, with `split`): penalty provisos get slots too, and every slot of a proviso that speaks of a
-    penalty carries `except_of`, the id of the slot it excepts from."""
+    penalty carries `except_of`, the id of the slot it excepts from.
+
+    `provisos=2` (sym/p9): a proviso that states a duty or a bar of its own also gets a slot (`own_proviso`); an
+    exception ("그러하지 아니하다", "적용하지 아니한다") still does not."""
     out: list[dict[str, Any]] = []
     per_child_of: dict[int, str] = {}  # id() of units whose items are slots → hint
 
@@ -274,8 +286,12 @@ def article_slots(lid: str, art: dict, split: bool = False, provisos: bool = Fal
                 base = next((x for x in reversed(out) if not x.get("added")), None)
                 if base and base["unit"].startswith(uid):
                     base["proviso"] = True
-                    if split and _PRED_END.search(s) and (hint(s) == "permission|power" or provisos and penalty_proviso(s)):
+                    old = hint(s) == "permission|power" or bool(provisos) and penalty_proviso(s)
+                    own = not old and provisos >= 2 and hint(s) in _OWN_PROVISO
+                    if split and _PRED_END.search(s) and (old or own):
                         slot = {"unit": uid, "hint": hint(s), "tail": s[-30:], "added": True, "from_proviso": True}
+                        if own:
+                            slot["own_proviso"] = True
                         if provisos and (penalty_proviso(s) or _PENALTY_NOUN.search(s)):
                             slot["base_slot"] = penalised or base
                         out.append(slot)
@@ -361,7 +377,7 @@ def render(slots: list[dict]) -> str:
     for s in slots:
         extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "") \
             + (f" [병렬 {s['part']}]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "") \
-            + (" [단서의 술어]" if s.get("from_proviso") else "") \
+            + (" [단서의 별도 의무·금지]" if s.get("own_proviso") else " [단서의 술어]" if s.get("from_proviso") else "") \
             + (f" [{s['except_of']} 의 예외: 액수는 {s['except_of']} 의 제재 항목에 \"when\" 으로]" if s.get("except_of") else "")
         lines.append(f"  {s['slot']} {s['unit']} ({s['hint']}){extra} …{s['tail']}")
     return "\n".join(lines)

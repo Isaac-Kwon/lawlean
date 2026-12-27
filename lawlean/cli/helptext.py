@@ -568,6 +568,8 @@ KO: dict[str, str] = {
         "배치 실행 디렉터리",
     "TSV with a column article: the articles to read":
         "article 열이 있는 TSV: 읽을 조문",
+    "make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many":
+        "제재 읽기표만 만든다(sym/p9, 기준 D): 목록에 있는 조문의 제재 행을 이 수까지 담는다",
     "seed of the order, the split and the shared articles":
         "순서, 나누기, 공통 조문을 정하는 시드",
     "articles put on both sheets":

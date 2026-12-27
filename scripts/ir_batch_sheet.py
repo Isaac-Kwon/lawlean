@@ -46,6 +46,14 @@ def cmd_sheet(a) -> None:
         raise IB.Stop(f"{a.out / 'read'} has verdicts already; they are not written over")
     run = IB.Run(a.run_dir, PROMPTS)
     progress.phase("sheet", total=1, unit="run")
+    if a.sanction_rows:                               # sym/p9, term D
+        got, sealed = SH.sanction_sheet(run, SH.read_list(a.list), a.sanction_rows, a.seed)
+        done = [write(a.out / "read" / "sheet_C.md", got["sheet"]), write(a.out / "read" / "verdicts_C.tsv", got["verdicts"]),
+                write(a.out / "sealed" / "sanction_map.json", json.dumps(sealed, ensure_ascii=False, indent=1) + "\n")]
+        manifest(a.out, "ir-batch-sheet", a, done)
+        progress.update(done=1)
+        print(f"sanction sheet C: {len(sealed['articles'])} articles, {sealed['rows']} rows")
+        return
     sheets, sealed = SH.build_sheets(run, SH.read_list(a.list), a.seed, a.shared)
     done = []
     for s, got in sheets.items():
@@ -66,8 +74,12 @@ def cmd_score(a) -> None:
     progress.phase("score", total=1, unit="run")
     filled = {s: SH.verdicts(p, sealed["expected"][s]) for s, p in files.items()}
     read, counts = SH.reading_counts(sealed, filled["A"], filled["B"]), SH.run_counts(run)
+    extra = a.out / "sealed" / "sanction_map.json"
+    if extra.is_file():
+        files["C"] = a.out / "read" / "verdicts_C.tsv"
+        read = SH.add_sanction_rows(read, SH.verdicts(files["C"], json.loads(extra.read_text(encoding="utf-8"))["expected"]))
     got = {"note": "review candidates, not errors", "verdict_sha256": {s: runs.sha256(p) for s, p in files.items()},
-           "run": counts, "reading": read, "decision": SH.decide(counts, read, a.plan_articles)}
+           "run": counts, "reading": read, "decision": SH.decide(counts, read, a.plan_articles, bool(sealed.get("full")))}
     path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
     manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
     progress.update(done=1)
@@ -84,6 +96,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--list", type=Path, required=True, help="TSV with a column article: the articles to read")
     p.add_argument("--seed", default=SH.SEED, help="seed of the order, the split and the shared articles")
     p.add_argument("--shared", type=int, default=SH.SHARED, help="articles put on both sheets")
+    p.add_argument("--sanction-rows", type=int, default=0,
+                   help="make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many")
     p.set_defaults(fn=cmd_sheet)
     p = sub.add_parser("score", parents=[common])
     p.add_argument("--plan-articles", type=int, default=82866, help="articles of the whole plan, for the cost of the rest")

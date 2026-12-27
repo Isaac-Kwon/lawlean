@@ -36,6 +36,7 @@ from lawlean.annot import irscore              # noqa: E402
 from lawlean.llmops import certainty as CT      # noqa: E402
 from lawlean.llmops import penalty_read
 from lawlean.llmops import irbatch as IB        # noqa: E402
+from lawlean.llmops import ranges              # noqa: E402
 from lawlean.llmops import prompt_trial as PT   # noqa: E402
 from lawlean.llmops import runs                 # noqa: E402
 from lawlean.platform import progress           # noqa: E402
@@ -52,11 +53,17 @@ def load(name: str, file: str):
     return mod
 
 
+def _walk(n):
+    yield n.get("text") or ""
+    for c in n.get("children") or []:
+        yield from _walk(c)
+
+
 class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
     def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False,
-                 penalties: bool = False, provisos: bool = False) -> None:
+                 penalties: bool = False, provisos: int = 0) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
@@ -78,6 +85,9 @@ class Builder:
         if not slots:
             return None
         notes = {}
+        found = ranges.find(self.store, key, "\n".join(_walk(art))) if self.provisos >= 2 else []      # sym/p9
+        if found:
+            packet += "\n" + ranges.block(found)
         if self.marks:                               # sym/p5: effect marks and the lead of cut slots
             hints = {s["slot"]: s["hint"] for s in slots}
             link = {s["slot"]: s["except_of"] for s in slots if s.get("except_of")}
@@ -86,6 +96,13 @@ class Builder:
             notes = PT.slot_notes(spans)
             if self.penalties:
                 notes["penalties"] = penalty_read.slot_readings(law, art, spans)
+            if self.provisos >= 2:
+                items = {}
+                for s in slots:
+                    lead = self.store_lead(law, art, s["unit"])
+                    if s.get("item") and lead:
+                        items[s["slot"]] = lead
+                notes.update(PT.p9_notes(spans, items))
             packet = PT.annotate(packet, notes)
         if self.alts:
             refs = CT.open_refs(self.store.edges_from(key))
@@ -95,13 +112,14 @@ class Builder:
         if lex:
             lines = self.sym.trial.lexicon_text(lex).split("\n")[len(PT.CORE_ROLES):]
             lexicon += "\n### 이 조문에 나오는 기본 어휘 (이미 선언됨)\n" + "\n".join(lines)
+        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(_walk(art)),
+                **({"ranges": found} if found else {}), **notes}
 
-        def walk(n):
-            yield n.get("text") or ""
-            for c in n.get("children") or []:
-                yield from walk(c)
-        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(walk(art)),
-                **notes}
+    @staticmethod
+    def store_lead(law: str, art: dict, unit: str) -> str:
+        """The text of the unit that holds the item `unit`."""
+        texts = dict(irscore._nodes(law, art))
+        return texts.get(unit.rsplit(".", 1)[0], "")
 
     def __call__(self, keys: list[str]) -> dict:
         return {k: self.one(k) for k in keys}
@@ -197,7 +215,7 @@ def cmd_init(a) -> None:
 
 def builder_of(run: IB.Run) -> Builder:
     return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False),
-                   run.cfg.get("penalty_read", False), run.cfg.get("prompt_version") in IB.PROVISO_VERSIONS)
+                   run.cfg.get("penalty_read", False), IB.slots_mod.proviso_level(run.cfg.get("prompt_version")))
 
 
 def cmd_run(a) -> None:

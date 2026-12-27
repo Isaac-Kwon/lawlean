@@ -37,7 +37,7 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
-from lawlean.llmops import answer_schema, penalty_read
+from lawlean.llmops import answer_schema, penalty_read, ranges as ranges_mod
 from lawlean.corpus import slots as slots_mod
 
 OPEN_STATES = ("submitting", "submitted")
@@ -82,6 +82,8 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
 
 
 PROVISO_VERSIONS = slots_mod.PROVISO_VERSIONS      # whose slots include penalty provisos (slots.article_slots)
+P9_VERSIONS = slots_mod.OWN_PROVISO_VERSIONS       # ranges, deeming `when`/`to`, certain slot notes
+BUILT_KEYS = ("marked", "cannot", "penalties", "ranges", "named", "set_up", "effort")    # what a request keeps to check
 
 
 # ── which prompt version with which code ──────────────────────────────────────────────────────────────
@@ -203,12 +205,17 @@ def replay(ans: dict, req: dict) -> None:
     penalty_read.multiples(ans, req)
     penalty_read.apply_joint(ans, req)
     pass_until(ans, req)
+    ranges_mod.expand(ans, req.get("ranges"))
+    PT.set_kinds(ans, req.get("set_up"))
 
 
 def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tuple[list[str], list[str], dict]:
     """(errors to ask about, penalty differences left open, result of the check) of one parsed answer. The answer is
     marked for review where it says less than the text, and a sym/p7 answer records its prompt version, which says how
     its slots were cut (`slots.segmentation`)."""
+    shape = PT.shape_problems(ans)                       # a value of the wrong type: said, and nothing else is read
+    if shape:
+        return ["wrong type: " + e for e in shape[:12]], [], {"ok": False, "strict": False}
     # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
     replay(ans, req)                                     # before anything is asked
     read = penalty_read.problems(ans, req)
@@ -217,6 +224,9 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
     errors = ([] if v["ok"] else v["errors"]) + PT.effect_problems(ans, req["text"]) + PT.sanction_problems(ans, req)
     if req.get("marked") is not None:                    # packets of sym/p5
         errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
+    if version in P9_VERSIONS:
+        errors += PT.quote_problems(ans, req["text"])
+        read = read + PT.soft_problems(ans, req)
     if read and not repeat:
         errors, read = errors + read, []
     if version in PROVISO_VERSIONS:
@@ -285,12 +295,15 @@ class Run:
             s = out.setdefault(r["key"], {"final": False, "next": None, "note": "", "rows": [], "lost": 0, "repaired": False})
             s["rows"].append(r)
             s["repaired"] |= r["phase"] == "repair"
+            s["fresh"] = s.get("fresh", 0) + (r["phase"] == "fresh" and r["status"] not in ("unanswered", "truncated"))
             if r["status"] in ("unanswered", "truncated"):
                 s["lost"] += 1
                 s["note"] = r["note"] or s["note"]
                 s["final"], s["next"] = s["lost"] > self.cfg["resubmits"], "resubmit"
             elif r["status"] == "rejected" and not s["repaired"]:
                 s["final"], s["next"], s["note"] = False, "repair", r["note"]
+            elif r["status"] == "rejected" and s["fresh"] < self.cfg.get("fresh_resends", 0):
+                s["final"], s["next"], s["note"] = False, "fresh", ""
             else:
                 s["final"], s["next"] = True, None
         for k in self.state["empty"]:
@@ -357,7 +370,7 @@ class Run:
         user = self.tail.replace("{lexicon}", built["lexicon"]).replace("{packet}", built["packet"]) + note
         return {"key": key, "law": built["law"], "user": user, "slots": built["slots"], "lex": built["lex"],
                 "text": built["text"], "est_in": est_tokens(self.system) + est_tokens(user),
-                **{k: built[k] for k in ("marked", "cannot", "penalties") if k in built}}
+                **{k: built[k] for k in BUILT_KEYS if k in built}}
 
     # -- planning the next part
     def queue(self, tranche: int) -> tuple[str, list[str]]:
@@ -368,12 +381,15 @@ class Run:
         lost = [k for k in mine if k in prog and not prog[k]["final"] and prog[k]["next"] == "resubmit"]
         bad = [k for k in mine if k in prog and not prog[k]["final"] and prog[k]["next"] == "repair"]
         new = [k for k in mine if k not in prog]
+        again = [k for k in mine if k in prog and not prog[k]["final"] and prog[k]["next"] == "fresh"]
         size = self.cfg["part_requests"]
         if lost:
             return "resubmit", lost
         if bad and (len(bad) >= size or not new):
             return "repair", bad
-        return ("first", new) if new else ("done", [])
+        if new:
+            return "first", new
+        return ("fresh", again) if again else ("done", [])
 
     def tranche_done(self, tranche: int) -> bool:
         return self.queue(tranche)[0] == "done" and not any(p["status"] != "collected" and p["tranche"] == tranche
@@ -401,11 +417,17 @@ class Run:
         n = len(self.state["parts"]) + 1
         pid = f"part-{n:04d}"
         notes = {k: (prog[k]["note"] if phase == "repair" else "") for k in keys}
+        # a resend of a rejected article, or of a lost one of that kind: the first request again, without the note
+        fresh = {k for k in keys if phase == "fresh" or prog.get(k, {}).get("rows") and
+                 (prog[k]["rows"][-1]["phase"] == "fresh")}
         if phase == "resubmit":          # an unanswered repair is sent again as the repair it was
             for k in keys:
-                if prog[k]["repaired"]:
+                if prog[k]["repaired"] and k not in fresh:
                     notes[k] = prog[k]["note"]
-        reqs = [dict(self.request(k, built[k], notes[k]), custom_id=f"p{n:04d}_{i:06d}") for i, k in enumerate(keys)]
+        for k in fresh:
+            notes[k] = ""
+        reqs = [dict(self.request(k, built[k], notes[k]), custom_id=f"p{n:04d}_{i:06d}", **({"fresh": True} if k in fresh else {}))
+                for i, k in enumerate(keys)]
         if self.cfg.get("review_tranche"):               # a first request is sent only as it was frozen
             other = [r["key"] for r in reqs if not notes[r["key"]]
                      and body_sha256(self.params(r)) != self.cfg["body_sha256"].get(r["key"])]
@@ -457,6 +479,8 @@ class Run:
             row = {"key": req["key"], "custom_id": cid, "phase": part["phase"], "note": ""}
             if part["phase"] == "resubmit" and "[이전 답의 오류" in req["user"]:
                 row["phase"] = "repair"
+            if req.get("fresh"):
+                row["phase"] = "fresh"
             if res.get("type") != "succeeded":
                 rows.append(dict(row, status="unanswered", errors=[res.get("type") or "no result line"]))
                 continue
@@ -484,8 +508,13 @@ class Run:
                 rows.append(dict(row, status=status, errors=[str(e)[:300]],
                                  note=f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"))
                 continue
-            repeat = "[이전 답의 오류" in req["user"]
-            errors, read, v = judge(trial, ans, req, self.cfg.get("prompt_version"), repeat)
+            repeat = "[이전 답의 오류" in req["user"] or bool(req.get("fresh"))
+            try:
+                errors, read, v = judge(trial, ans, req, self.cfg.get("prompt_version"), repeat)
+            except (TypeError, ValueError, AttributeError, KeyError) as e:    # a shape no check foresaw; the raw result is kept
+                text = f"check failed on the answer: {type(e).__name__}: {str(e)[:200]}"
+                rows.append(dict(row, status="rejected", errors=[text], note=f"\n\n[이전 답의 오류 — JSON 하나만]\n- {text}"))
+                continue
             if read:
                 row["penalty_open"] = read
             note = ""
@@ -608,6 +637,9 @@ class Run:
             c["unanswered"] += r["status"] == "unanswered"
             c["first_requests"] += first
             c["first_accepted"] += first and r["status"] == "accepted"
+            if r["phase"] == "fresh":                        # the one resend of a final rejection
+                c["fresh_resends"] += 1
+                c["fresh_accepted"] += r["status"] == "accepted"
         for k, s in self.progress().items():
             if s["final"] and s["rows"]:
                 c = out[f"tranche{self.articles[k][1]}"]

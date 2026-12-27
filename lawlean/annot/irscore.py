@@ -54,7 +54,7 @@ def _nodes(lid: str, art: dict):
     yield from walk(art, [])
 
 
-def slot_spans(lid: str, art: dict, split: bool = False, provisos: bool = False) -> list[dict]:
+def slot_spans(lid: str, art: dict, split: bool = False, provisos: int = 0) -> list[dict]:
     """The norm slots of one article, each with its unit uid, unit text and clause span [start, end) in that text."""
     nodes = list(_nodes(lid, art))
     out, at, cursor = [], 0, 0

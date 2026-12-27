@@ -11154,6 +11154,23 @@
       "positional": false,
       "required": false,
       "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "sanction_rows",
+      "flags": [
+       "--sanction-rows"
+      ],
+      "help": "make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sanction_rows",
+      "positional": false,
+      "required": false,
+      "type": "int"
      }
     ],
     "subcommands": {}
