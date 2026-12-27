@@ -1346,7 +1346,7 @@ def side_halves(parts: list[dict]) -> None:
                     # a key that is only a number or a bracket is again named by the header over its own column
                     of = [((x.get("columns") or [None])[-1] if bare_range(t) or RE_NUMBER_ONLY.fullmatch(_clean(t))
                            else None) for x, t in zip(own, lits)] if u and sure else []
-                    if any(of) and c["role"] == "value" and c.get("value"):      # as name_keys: typed values only
+                    if any(of) and c["c"] not in cols[u:u + keys] and c.get("value"):      # typed values, not the keys
                         c["row_key_of"] = of
                 for c in filter(None, own):
                     c["role"] = "key"
