@@ -275,9 +275,32 @@ def _two_level_names(rows: list[list[str]], anchor: list[list[bool]], prev: int,
     return spans and bool(carried) and bool(divided) and max(map(len, (*row, *sub))) <= 30
 
 
+def _carried_over(rows: list, anchor: list) -> bool:
+    """The first row of a piece that follows another table is data carried over, not a header: a single line under
+    none of the first names, the numbered items of the row below it, or the same kind of thing as that row in two
+    columns or more."""
+    if len(rows) < 2 or len(rows[0]) < 4 or rows[0][0].strip():
+        return False
+    first, second = rows[0], rows[1]
+    filled = [j for j, c in enumerate(first) if c.strip() and c != first[j - 1]]
+    if len(filled) == 1:
+        return filled[0] > 1 and len(first[filled[0]].strip()) > 12
+    alike = 0
+    for j in filled:
+        a, b = first[j].strip(), second[j].strip()
+        x, y = values.parse(a), values.parse(b)
+        m, n = _item_of(a), _item_of(b)
+        if m and n and m[0] == n[0] and n[1] - m[1] in (0, 1) and re.match(r"\d{1,2}[.)]\s", a):
+            return True
+        u, w = (re.fullmatch(r"\d[\d,.]*\s?([가-힣]{1,4})", t) for t in (a, b))
+        alike += bool(b) and anchor[1][j] and (a == b or bool(u and w and u[1] == w[1]) or bool(
+            x and y and x["type"] == y["type"] != "range" and x.get("unit") == y.get("unit")))
+    return alike >= 2
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
-    if len(idx) < 2 or header and tbl.get("continued") and idx[0] == 0:
+    if len(idx) < 2 or tbl.get("continued") and idx[0] == 0:
         return 0
     first = rows[idx[0]]
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
@@ -2191,6 +2214,8 @@ def type_annex(blocks: list[dict]) -> dict:
             # two names, goes on the list above and is no header of its own
             if kept and len(first_row) > 4 and not any(first_row[:2]) and any(kept[-1][:2]):
                 header, block = kept, dict(block, continued=True)
+        if not header and b and blocks[b - 1]["t"] != "p" and not block.get("continued") and _carried_over(block["rows"], block["anchor"]):
+            block = dict(block, continued=True)
         section: str | None = None
         title = titles.get(b)
         if title:
@@ -2272,6 +2297,10 @@ def type_annex(blocks: list[dict]) -> dict:
             if spanning is None:
                 if run and (_header_again(block, run, header, i) or _next_strip(block, run, header, i)):
                     flush()
+                elif _next_band(block, run, header, i):
+                    flush()
+                    header, layout = [], None           # nothing of the band above reaches under these names
+                    carry.clear()
                 run.append(i)
                 ended = False
                 if block["anchor"][i][0] and (item := _item_of(block["rows"][i][0])) and titles_open.row(item):
@@ -2361,6 +2390,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.names_above_scores(parts, blocks)
     context.ordinals_beside(parts)
     _outer_units(parts, blocks)
+    _past_a_band(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:
@@ -2390,6 +2420,60 @@ def type_annex(blocks: list[dict]) -> dict:
     beyond = cell_forms.beyond_table([x["text"] for x in general + notes + other])
     return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {}),
             **({"beyond_table": beyond} if beyond else {})}
+
+
+def _names_with_units(row: list[str]) -> bool:
+    """A row of names that give their units ("윗몸말아올리기 (회) | 악력 (kg)"): two or more beside the first cell, and
+    most of what stands there."""
+    cells = [" ".join(c.split()) for c in _distinct(row[1:]) if c.strip()]
+    named = [c for c in cells if len(c) < 40 and not c[0].isdigit() and c[0] not in "(（" and _units_said(c, parens=True)
+             and values.parse(c) is None]
+    return len(named) >= 2 and 3 * len(named) >= 2 * len(cells)
+
+
+def _figures_between(rows: list, start: int, end: int) -> bool:
+    """Whether rows of data stand from `start` to `end`: names that follow names are one header of several rows."""
+    return any(sum(values.parse(c) is not None for c in _distinct(rows[r][1:])) >= 2 for r in range(start, end))
+
+
+def _next_band(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
+    """A second header band inside a table: names with their units again, over rows of their own. What the first band
+    names and measures ends here."""
+    rows = block["rows"]
+    if not run or i + 1 >= len(rows) or not _names_with_units(rows[i]) or not _figures_between(rows, run[0], i):
+        return False
+    above = header or [rows[k] for k in run[:4]]
+    return any(_units_said(c, parens=True) for row in above for c in row if len(c) < 40)
+
+
+def _past_a_band(parts: list[dict], blocks: list[dict]) -> None:
+    """Where a row of names stands between the header of a part and a cell, or the column of the cell says another
+    unit further down, the names and the unit from above are not the cell's: they are taken back and the cell says so."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        top = max(part.get("header_rows") or [-1], default=-1)
+        bands = [r for r in range(top + 2, len(rows)) if _names_with_units(rows[r]) and _figures_between(rows, top + 1, r)] \
+            if top >= 0 else []
+        for c in part["cells"]:
+            v = c.get("value")
+            if c["role"] != "value" or not v or c["r"] >= len(rows):
+                continue
+            frm = v.get("unit_from") or {}          # the words that declared it, not the unit after scaling
+            own = set(_units_said(frm.get("text", ""), parens=True)) if frm.get("source") in ("column", "header") else set()
+            lost = any(top < r < c["r"] for r in bands)
+            other = own and any(
+                set(_units_said(" ".join(rows[r][c["c"]].split()), parens=True)) - own - {"?"}
+                for r in range(top + 1, c["r"]) if c["c"] < len(rows[r]) and len(rows[r][c["c"]]) < 40
+                and values.parse(rows[r][c["c"]]) is None)
+            if not (lost or other):
+                continue
+            if v.get("unit_from"):
+                bare = values.parse(c["literal"])
+                c["value"] = bare if bare and not bare.get("unit") else None
+            if lost:
+                c["columns"] = []
+                context.add_missing(c, "column")
+            context.add_missing(c, "unit")
 
 
 def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:

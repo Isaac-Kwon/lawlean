@@ -950,3 +950,24 @@ def test_the_label_of_a_nested_strip_is_a_key_and_a_drawing_note_is_no_name():
     drawing_notes([drawn])
     assert drawn["section"] is None and drawn["cells"][0]["columns"] == []
     assert drawn["cells"][0]["context_missing"] == ["section_title"]
+
+
+def test_a_first_row_carried_over_a_page_is_no_header():
+    from lawlean.annex.tables import _carried_over
+
+    on = [[True] * 4, [True] * 4]
+    assert _carried_over([["", "", "저치하는경우2,000,000개", ""], ["18", "가", "나", "다"]], on)
+    assert _carried_over([["", "센터파이어", "25미터", "서서쏴"], ["", "공기권총", "10미터", "서서쏴"]], on)
+    assert not _carried_over([["", "인력", "시설", "장비"], ["1. 통신망", "가", "나", "다"]], on)
+    assert not _carried_over([["", "", "그림문자", ""], ["▲", "", "번호", ""]], on)
+
+
+def test_a_second_band_of_names_ends_the_names_and_units_above_it():
+    from lawlean.annex.tables import type_annex
+
+    rows = [["학년", "달리기 (초)", "오래달리기 (초)"], ["초3", "10", "20"], ["초4", "11", "21"],
+            ["학년", "말아올리기 (회)", "악력 (kg)"], ["초3", "5", "7"], ["초4", "6", "8"]]
+    rows[3][0] = ""
+    cells = [c for t in type_annex([{"t": "table", "rows": rows, "anchor": [[True] * 3 for _ in rows]}])["tables"]
+             for c in t["cells"] if c["r"] >= 4 and c["role"] == "value"]
+    assert cells and all((c["value"] or {}).get("unit") in ("회", "kg") for c in cells)
