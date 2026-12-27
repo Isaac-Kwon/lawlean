@@ -314,6 +314,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         if n < len(idx) - 2 and _two_level_names(rows, anchor, prev, i, idx[n + 1]):
             n += 2
             continue
+        if n < len(idx) - 1 and _subdivides(rows, anchor, prev, i):
+            n += 1
+            continue
         if _priced_row(rows[i], rows[prev]):
             break
         if _upper_ends(tbl, idx, n):
@@ -324,6 +327,26 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
             break
         n += 1
     return n
+
+
+def _subdivides(rows: list, anchor: list, prev: int, i: int) -> bool:
+    """A further level of names: every cell of the row above that spans columns is split into two or more names that span
+    columns themselves or head one, and nothing in the row is a value ("운반 용기" over "내장 용기 | 외장 용기")."""
+    above, row = rows[prev], rows[i]
+    if any(_typed(c) or len(c) > 12 or not c for c in row):
+        return False
+    spans, start = [], 0
+    for j in range(1, len(above) + 1):
+        if j == len(above) or above[j] != above[start]:
+            spans.append((start, j))
+            start = j
+    wide = [(a, b) for a, b in spans if b - a >= 2]
+    if not wide or len(wide) != len(spans) or len(row) != len(above):
+        return False
+    for a, b in wide:
+        if len(_distinct(row[a:b])) < 2 or (a and row[a] == row[a - 1]) or (b < len(row) and row[b - 1] == row[b]):
+            return False
+    return any(row[j] == row[j - 1] and anchor[i][j - 1] for j in range(1, len(row)))
 
 
 def _distinct(cells) -> list[str]:
@@ -2090,6 +2113,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.priced_strips(parts, blocks)
     context.speed_strips(parts)
     context.item_codes(parts)
+    context.neighbour_columns(parts)
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)

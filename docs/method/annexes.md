@@ -302,6 +302,8 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 
 **A row of bounds only** (`context.parallel_bounds`, `tables._column_and_figure`). "21 미만 | 15 미만" under its column names, with no column naming the row, is two values; "편도 4차로 이상" over "30 미만", each across the whole width, is a column name and its value, not two titles.
 
+**Names of columns.** A row under the header that splits every name above it into narrower names is a further header level ("운반 용기" over "내장 용기 | 외장 용기", `tables._subdivides`). Columns called "배점비율", "점수" or "의미" that repeat are named after the column to their left (`context.neighbour_columns`).
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 

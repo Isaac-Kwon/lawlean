@@ -778,3 +778,23 @@ def test_a_row_of_bare_bounds_under_its_columns_is_all_values():
     assert [(c["role"], c["literal"], c["row_key"]) for c in cells] == [
         ("value", "21 미만", []), ("value", "15 미만", []), ("value", "30 미만", [])]
     assert cells[2]["columns"] == ["30분 이상"]
+
+
+def test_a_ratio_column_is_named_after_the_column_to_its_left():
+    from lawlean.annex.context import neighbour_columns
+
+    names = ["법원사무", "배점비율(%)", "등기사무", "배점비율(%)"]
+    part = {"cells": [{"r": 1, "c": c, "role": "value", "columns": ["사법행정사무", x]} for c, x in enumerate(names)]}
+    neighbour_columns([part])
+    assert part["cells"][1]["columns"] == ["사법행정사무", "법원사무", "배점비율(%)"]
+    assert part["cells"][3]["columns"] == ["사법행정사무", "등기사무", "배점비율(%)"]
+
+
+def test_a_row_that_splits_every_name_above_it_is_a_further_level_of_names():
+    from lawlean.annex.tables import _subdivides
+
+    rows = [["운반 용기"] * 4 + ["종류"] * 4, ["내장", "내장", "외장", "외장", "1류", "1류", "2류", "2류"]]
+    anchor = [[True, False, False, False] * 2, [True, False] * 4]
+    assert _subdivides(rows, anchor, 0, 1)
+    assert not _subdivides([rows[0], ["내장", "내장", "10ℓ", "10ℓ", "1류", "1류", "2류", "2류"]], anchor, 0, 1)
+    assert not _subdivides([["품명"] + ["종류"] * 7, rows[1]], anchor, 0, 1)

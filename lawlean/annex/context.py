@@ -757,6 +757,37 @@ def parallel_bounds(parts: list[dict]) -> None:
             c.pop("context_hint", None)
 
 
+RE_OF_NEIGHBOUR = re.compile(r"(?:배점(?:비율)?|점수|의미)(?:\([%％점]\))?")
+
+
+def neighbour_columns(parts: list[dict]) -> None:
+    """"법원사무 | 배점비율 | 등기사무 | 배점비율": the columns of one name each say something of the column to their left,
+    and are named after it."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header" and c.get("columns")]
+        paths = {c["c"]: tuple(c["columns"]) for c in cells}
+        runs: list[tuple[tuple, list[int]]] = []
+        for j in sorted(paths):
+            key = tuple(map(_norm, paths[j]))
+            if runs and runs[-1][0] == key:
+                runs[-1][1].append(j)
+            else:
+                runs.append((key, [j]))
+        seen = [key for key, _ in runs]
+        named: dict[int, str] = {}
+        for key in set(seen):
+            at = [n for n, k in enumerate(seen) if k == key]
+            if len(at) < 2 or at[0] == 0 or not RE_OF_NEIGHBOUR.fullmatch(key[-1]):
+                continue
+            left = [seen[n - 1] for n in at]
+            if len(set(left)) < len(left) or any(seen.count(x) > 1 for x in left):
+                continue
+            named.update({j: paths[runs[n - 1][1][0]][-1] for n in at for j in runs[n][1]})
+        for c in cells:
+            if c["c"] in named:
+                c["columns"] = [*c["columns"][:-1], named[c["c"]], c["columns"][-1]]
+
+
 def side_halves(parts: list[dict]) -> None:
     """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
     columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
