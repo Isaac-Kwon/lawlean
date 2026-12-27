@@ -1133,6 +1133,18 @@ row and column labels of the answering cell ("… 까지 적용", "… 부터 �
 query is refused and the period named. The date is the query's: the clock of the machine is not read. A statement over
 a part that is not identified ("[시행일: …] 제2호카목", the expiry of one item) is warned of, and refused where `as_of` is
 outside it, since which rows that part is is not read. A period stated in a sentence of the notes is warned of only.
+**Periods of rows.** Some tables date each row: a "평가기간" column (head counts of organisations under evaluation), a
+"존속기한" column, or a heading "… (존속기한: D)" over the rows of a unit of temporary posts. The period of the answering
+row is held like the ones above: the column of its row, and otherwise the nearest heading row above it, the section
+title of the table, or its own column header (an inherited header is not used). A cell that is empty or is not a date
+("2029년 3년 31일까지") is quoted in the first doubt and refused with `as_of`; a table titled 한시정원 or 한시조직 with no
+존속기한 for what is asked is warned of.
+
+**Which table.** Where the query fits rows in more than one table of an annex (different section titles), it is refused
+and the titles are listed for `section`, also when the figures are equal, and also when only the unit a column word
+brackets ("제동초속도(㎞/h)" beside "제동초속도") told the tables apart. An answer from an annex of several tables names
+them in `from_table`; where another table has labels of the same kind, a doubt says so.
+
 **The date of the text.** The corpus holds one version of an instrument. Its 시행일자 (the front matter of the pinned
 file, taken from `laws.jsonl` of the enumerate run for the same MST) is carried as `in_force_from`, with
 `in_force_source`. An `as_of` before it, or before an amendment mark of the annex ("<개정 …>", "<신설 …>",

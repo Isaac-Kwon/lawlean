@@ -7,7 +7,13 @@ Read: a statement over the whole annex and one over the cells of the answer are 
 answer, a first-place warning without `as_of` and a refusal outside the period with it. The instrument's 시행일자 (`in_force` of the record) and the amendment marks of the annex ("<개정 …>") are the
 earliest date the pinned text speaks for: an `as_of` before either is refused. A statement over a part that
 is not identified ("[시행일: …] 제2호카목", a 부칙 expiry of one item) is warned of, and refused where `as_of` is outside
-it. A sentence of the notes that states a period is warned of only."""
+it. A sentence of the notes that states a period is warned of only.
+
+A row of a table may have a period of its own: a "평가기간" (head counts of organisations under evaluation) or
+"존속기한" column, or a heading over the rows that says "(존속기한: …)" (temporary posts). It is held like a validity
+date of the annex; one that is missing or cannot be read is said, and refused with `as_of`.
+
+The tables the values were taken from are named in the answer (`from_table`) where the annex has several."""
 from __future__ import annotations
 
 import calendar
@@ -23,6 +29,7 @@ RE_MARK = re.compile(
 RE_DAY = re.compile(r"((?:19|20)\d\d)\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})")
 
 _SEEN: ContextVar[list | None] = ContextVar("calc_valid_seen", default=None)
+_TABLES: ContextVar[list | None] = ContextVar("calc_valid_tables", default=None)
 
 _YMD = r"\d{4}\s*(?:년|\.)\s*\d{1,2}\s*(?:월|\.)\s*\d{1,2}(?:\s*일|\s*\.)?"
 _DATE = rf"(?:{_YMD}|\d{{4}}\s*년(?:\s*\d{{1,2}}\s*월)?(?:\s*도)?)"
@@ -32,6 +39,7 @@ RE_PERIOD = re.compile(
     rf"(?:(?P<from>{_DATE})\s*부터\s*)?(?:(?P<until>{_END})\s*까지(?:의)?\s*)?(?:관세율을\s*(?:인하|인상)하여\s*)?(?:만\s*)?"
     r"적용(?!\s*(?:하지|되지|을\s*제외|\s*제외))")
 RE_BRACKET = re.compile(r"\[([^\[\]]*(?:적용일자|시행일|유효|시행미지정)[^\[\]]*)\]")
+RE_TEMPORARY = re.compile(r"한시\s*(?:정원|조직)")
 RE_FROM = re.compile(rf"({_DATE})\s*부터")
 RE_UNTIL = re.compile(rf"({_END})\s*까지")
 RE_ONE = re.compile(_DATE)
@@ -53,6 +61,63 @@ def date_of(s: str, start: bool, year: int | None = None) -> dt.date | None:
 
 def _statement(start, end, quote: str, part: bool = False, unset: bool = False) -> dict:
     return {"from": start, "until": end, "quote": " ".join(quote.split())[:160], "part": part, "unset": unset}
+
+
+# the columns that date a row, and the words of a heading that dates the rows under it
+RE_TERM_COLUMN = re.compile(r"평가기간|존속기한")
+RE_TERM = re.compile(r"존속\s*기한")
+RE_TERM_DAY = re.compile(rf"존속\s*기한\s*[:：]?\s*({_YMD})")
+RE_TERM_CELL = re.compile(rf"(?:({_YMD})\s*부터\s*)?({_YMD})(?:\s*까지)?")
+
+
+def _flat(x) -> str:
+    return "".join(str(x).split())
+
+
+def _heading(text: str) -> dict:
+    """The period a heading "… (존속기한: D)" states; one with no readable day is said to be unread."""
+    found = RE_TERM_DAY.findall(str(text))
+    if len(found) == 1 and (end := date_of(found[0], False)):
+        return _statement(None, end, str(text))
+    return {**_statement(None, None, str(text), unset=True),
+            "why": f"the heading names a 존속기한 that cannot be read as a date: \"{' '.join(str(text).split())[:120]}\""}
+
+
+def terms(table: dict, cell: dict) -> list[dict]:
+    """The periods of the row of a cell: its "평가기간" / "존속기한" column, and the heading it stands under."""
+    cells, r, out = table.get("cells") or [], cell.get("r"), []
+    if r is None:
+        return out
+    dated: dict = {}
+    for x in cells:
+        if x.get("role") != "header":
+            for name in x.get("columns") or []:
+                if RE_TERM_COLUMN.fullmatch(_flat(name)):
+                    dated[x["c"]] = _flat(name)
+    for c, name in sorted(dated.items()):
+        said = next((" ".join(str(x.get("literal", "")).split()) for x in cells
+                     if x["c"] == c and x.get("role") != "header" and x["r"] <= r < x["r"] + (x.get("rs") or 1)), "")
+        m = RE_TERM_CELL.fullmatch(said)
+        end = date_of(m[2], False) if m else None
+        start = date_of(m[1], True) if m and m[1] else None
+        if end and (start or not (m and m[1])):
+            out.append(_statement(start, end, f"{name}: {said}"))
+        else:
+            label = " > ".join(" ".join(str(k).split()) for k in cell.get("row_key") or [])[:80]
+            why = (f"the {name} of the row \"{label}\" is written \"{said[:60]}\", which cannot be read as a date" if said
+                   else f"the table has a column \"{name}\" and the row \"{label}\" states nothing in it")
+            out.append({**_statement(None, None, f"{name}: {said}", unset=True), "why": why})
+    heads = [x for x in cells if x.get("role") != "value" and x["r"] <= r and RE_TERM.search(str(x.get("literal", "")))
+             and _flat(x.get("literal", "")) not in dated.values()]
+    section = str(table.get("section") or "")
+    # a heading row of the table is nearer than its section title, which is nearer than the (inherited) column header
+    if rows := [x for x in heads if x.get("role") != "header"]:
+        out.append(_heading(max(rows, key=lambda x: x["r"])["literal"]))
+    elif RE_TERM.search(section):
+        out.append(_heading(section))
+    elif heads and not table.get("header_inherited"):
+        out.append(_heading(max(heads, key=lambda x: x["r"])["literal"]))
+    return out
 
 
 def periods(text: str) -> list[dict]:
@@ -169,21 +234,70 @@ def _older_than_the_text(record: dict, day: dt.date) -> str:
 
 
 def of_cell(table: dict, cell: dict | None) -> list[dict]:
-    """The statements in the heading of the table and in the row and column labels of a cell."""
+    """The statements in the heading of the table and in the row and column labels of a cell, and the period of the
+    row of the cell."""
     words = [table.get("section")]
     if cell:
         words += [*(cell.get("row_key") or []), *(cell.get("columns") or [])]
-    return [p for w in words if w for p in periods(w)]
+    out = [p for w in words if w for p in periods(w)]
+    if cell:
+        return out + terms(table, cell)
+    section = str(table.get("section") or "")
+    return out + ([_heading(section)] if RE_TERM.search(section) else [])
 
 
 def start() -> None:
     _SEEN.set([])
+    _TABLES.set([])
 
 
 def seen(table: dict, cell: dict | None) -> None:
     """A cell (or table) a looked-up value was taken from."""
     if (now := _SEEN.get()) is not None:
         now.extend(of_cell(table, cell))
+        _TABLES.get().append(table)
+
+
+def _bare(name) -> str:
+    """A column name without the unit it brackets ("제동초속도(㎞/h)")."""
+    return _flat(re.sub(r"[(（][^()（）]*[)）]", "", str(name)))
+
+
+def alike(table: dict, other: dict) -> bool:
+    """Do two tables share row labels or column names, so that one can be taken for the other?"""
+    def labels(t: dict) -> set:
+        return {(n, _bare(x)) for c in t.get("cells") or [] if c.get("role") == "value"
+                for n in ("row_key", "columns") for x in (c.get(n) or [])[-1:] if _bare(x)}
+    mine, theirs = labels(table), labels(other)
+    return bool(mine & theirs)
+
+
+def name_of(table: dict) -> str:
+    """The words a table of an annex goes by: its section title, else its first header row; "" where it has neither."""
+    head = (table.get("header") or [[]])[0]
+    words = str(table.get("section") or "") or " | ".join(dict.fromkeys(str(x) for x in head if str(x).strip()))
+    return " ".join(words.split())[:120]
+
+
+def caption(table: dict, n: int) -> str:
+    return name_of(table) or f"table {n + 1} of the annex"
+
+
+def _taken_from(record: dict, out: dict) -> dict:
+    """`from_table` of an answer out of an annex with several tables, and a doubt where another is like it."""
+    tables = record.get("tables") or []
+    used = [n for n, t in enumerate(tables) if any(t is x for x in _TABLES.get() or [])]
+    if len(tables) < 2 or not used:
+        return out
+    out = {**out, "from_table": [caption(tables[n], n) for n in used]}
+    named = {caption(tables[n], n) for n in used}
+    others = [caption(t, n) for n, t in enumerate(tables)
+              if caption(t, n) not in named and any(alike(tables[u], t) for u in used)]
+    if others:
+        said = (f"taken from the table \"{'\" and \"'.join(named if len(named) < 2 else sorted(named))}\"; the annex has "
+                f"{len(others)} more with labels of the same kind (\"{others[0]}\"): see that it is the one meant")
+        out["doubts"] = [*(out.get("doubts") or []), said]
+    return out
 
 
 def asked(query: dict) -> dt.date | None:
@@ -197,6 +311,8 @@ def asked(query: dict) -> dt.date | None:
 
 
 def _named(s: dict) -> str:
+    if s.get("why"):
+        return "for a period that is not read"
     if s["unset"]:
         return "a date of force that is not set or not read"
     return " ".join(x for x in (s["from"] and f"from {s['from']}", s["until"] and f"until {s['until']}") if x)
@@ -229,11 +345,13 @@ def apply(query: dict, record: dict | None, out: dict) -> dict:
     out = {**out, **span}
     if out.get("status") == "refused":
         return out
+    out = _taken_from(record, out)
     if day:
         if why := _older_than_the_text(record, day):
             return _refuse(out, why)
         if s := next((s for s in whole if _outside(s, day)), None):
-            return _refuse(out, f"what is asked holds only {_named(s)} (\"{s['quote']}\"), and the query asks as of {day}")
+            return _refuse(out, f"{s['why']}: whether it holds on {day} is not established" if s.get("why") else
+                           f"what is asked holds only {_named(s)} (\"{s['quote']}\"), and the query asks as of {day}")
         if s := next((s for s in parts if not s.get("warn_only") and _outside(s, day)), None):
             return _refuse(out, f"a part of the annex holds only {_named(s)} (\"{s['quote']}\"), outside {day}: which "
                                 "rows that part is is not read")
@@ -241,7 +359,13 @@ def apply(query: dict, record: dict | None, out: dict) -> dict:
     if not day and pinned.get("date") and dt.date.fromisoformat(pinned["date"]) > CORPUS_DATE:
         early = [f"the text is not yet in force on {CORPUS_DATE}, the date of the corpus: it is in force from "
                  f"{pinned['date']}"]
-    warned = [] if day else [f"holds only {_named(s)}: \"{s['quote']}\"" for s in whole]
+    warned = [] if day else [s.get("why") or (f"holds only {_named(s)}: \"{s['quote']}\""
+                             + (f" (over before {CORPUS_DATE}, the date of the corpus)"
+                                if s["until"] and s["until"] < CORPUS_DATE else "")) for s in whole]
+    title = str(record.get("title") or "")
+    if (RE_TEMPORARY.search(title) and _SEEN.get() is not None and not any(s["until"] or s.get("why") for s in cells)):
+        warned.append("the annex is a table of temporary posts and no 존속기한 is read for what is asked: how long the "
+                      "posts last is not established")
     warned += [f"a part of the annex, which is not identified, holds only {_named(s)}: \"{s['quote']}\""
                for s in parts if not day or s.get("warn_only")][:3]
     if warned := early + warned:
