@@ -39,6 +39,8 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   (the same first label, spaces aside, or a declared unit) does not inherit the header above. A title that is the last
   line of a long note ("... 다음 각 목과 같다. / 가. 돼지") is the `section` too, until a later long row starts a later
   item. A part of a split row is never a title.
+- **Titles above a row** (`under`) end when the numbering shows they are over. A line that begins with a reference mark
+  (※) or only states the unit is not such a title.
 - **Further header levels.** A row of ranges only, each under a header cell that spans its columns, beside a column that
   continues from the header above, with mostly other cell kinds below, is a header: the column path holds both levels.
 - **Key columns** under one header cell ("구분" over two) are all row keys, unless a later one holds values, or a single
@@ -131,6 +133,16 @@ in the same columns, is read as their header when the brackets cut one scale ste
 down from a header row. It stays a row of values where the columns have names of their own, since it may say what each
 name is. A label written low in its cell (a drawn line above the cell, none between the rows above the label and the
 label) keys those rows where one of them had been keyed by the label over the line.
+
+**Section titles.** A numbered title is over at the next item of its level, also where it is named inside a longer
+title ("2. 개별기준 (1) 설치자" ends its "(1) 설치자" at "(2)") and where the next item is numbered "4의2".
+
+**Amounts at the top of a table.** Won figures in ten thousands ("2만1천") each under a bracket of the first row are a
+row of values, not a second header row. They are money where the row is labelled "금액(원)" under the name of the
+quantity; the column is then that quantity and its bracket.
+
+**A scale row that was not read as a header.** Where nothing above gives the columns names of their own, the figures
+under it say `context_hint: column`, which the calculator reports as a doubt.
 
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
@@ -234,6 +246,12 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
 - **Brackets as a header row.** A row of brackets under one title over all value columns, with only figures below,
   names the columns.
 - **No header.** A row "납입자본금 | 5천만원 이상" followed by another such row or by a sentence is data.
+- **Rows that name columns.** A row of codes or angles, no two alike, under one name that spans them, with its stub
+  carried down from the header, is part of the header. Speeds in a small table inside a table ("설계속도 (㎞/h)") head
+  the row below that stands in the same columns. A row at the top of a piece whose list number goes on in the next row
+  is data carried over a page, not a header. The ends of a bracket column ("이상 | 미만") and two rows of names divided
+  under group names are header rows too. A six-figure commodity number in a table of origin or item numbers is left
+  untyped.
 - **Keys by numbering.** A text table whose first column numbers its rows (1. 2. 3. …) with a name each does not
   carry the doubt `keys_unproven`.
 - A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
@@ -305,6 +323,11 @@ Where the two halves of one scale stand side by side with different numbers of l
 one in rows of its own (cells keep their source column); this needs the right scale to begin where the left ends. A
 title in a single cell above the header row ("가. 생산업") is the `section`. An item and its count of violations in one
 label ("… 경우 1) 1차 위반행위를 한 경우") are two entries of `row_key`.
+
+**Lines paired by order.** Where neighbouring cells of one row hold the same number of lines of one kind, the lines are
+the rows of the table, paired by their order. A column of upper ends written one line short of the lower ends is
+completed when every upper end given meets the next lower one. A value cell that stays whole although another cell of its
+row has as many lines carries `unpaired_lines`.
 
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into

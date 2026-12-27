@@ -595,6 +595,123 @@ def bracket_rows(parts: list[dict], blocks: list[dict]) -> None:
                     c.pop(field, None)
 
 
+def _loose(brackets: list[dict]) -> list[dict]:
+    """"545점 ~ 568점" says neither end is left out: taken as closed for the question whether brackets follow on."""
+    return [{**x, **{k: {**x[k], "closed": x[k]["closed"] is not False} for k in ("lower", "upper") if x.get(k)}}
+            for x in brackets]
+
+
+def unread_scale_rows(parts: list[dict], blocks: list[dict]) -> None:
+    """A row that reads like a header of brackets and was not taken for one (some cells are not brackets, or they do
+    not cut one scale): the figures under it may belong to its cells and do not say so, so their column is in doubt.
+    Only where nothing above gives each of those columns a name of its own."""
+    for part in parts:
+        rows: dict[int, dict[int, dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], {})[c["c"]] = c
+        order = sorted(rows)
+        for n, r in enumerate(order[:-1]):
+            tail = []
+            for _, c in sorted(rows[r].items(), reverse=True):
+                if c["role"] == "value" and _bracket(c["literal"]):
+                    tail.append(c)
+                elif tail or c["role"] != "value":      # "… | 1년 미만 | 신 규 자": a word may close the scale
+                    break
+            tail.reverse()
+            if len(tail) < 2 or len({_one_line(c["literal"]) for c in tail}) < 2 or order[n + 1] != r + 1:
+                continue
+            found = [_bracket(c["literal"]) for c in tail]
+            over = [_one_line(blocks[part["block"]]["rows"][r - 1][c["c"]]) for c in tail] if r else []
+            above = [_bracket(x) for x in over]
+            if not (len(set(over)) <= 1 or all(x in ("", "～", "~", "∼") for x in over) and any(over)
+                    or all(above) and _one_scale(_loose(above)) and _one_scale(_loose(found))):
+                continue
+            for k in order[n + 1:]:
+                got = [x for x in rows[k].values() if x["c"] + x.get("cs", 1) > tail[0]["c"]]
+                if not got or not all(x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) for x in got):
+                    break
+                for x in rows[k].values():
+                    if x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) \
+                            and "column" not in (x.get("context_hint") or []):
+                        x["context_hint"] = sorted([*(x.get("context_hint") or []), "column"])
+
+
+RE_PRICE_LABEL = re.compile(r"^금액\s?\(원\)$")
+
+
+def priced_strips(parts: list[dict], blocks: list[dict]) -> None:
+    """Two rows written as a pair, "배의 길이(m) | 45 미만 | …" over "금액(원) | 2만1천 | …": the figures are money in won,
+    under the quantity and its bracket. Only where both names say so and every bracket reads as one."""
+    for part in parts:
+        rows = blocks[part["block"]]["rows"]
+        for label in [c for c in part["cells"] if c["role"] != "header" and c.get("part") is None
+                      and RE_PRICE_LABEL.match(_one_line(c["literal"])) and c["r"]]:
+            r, k = label["r"], label["c"]
+            quantity = _one_line(rows[r - 1][k])
+            got = [c for c in part["cells"] if c["r"] == r and c["c"] > k and c["role"] == "value"]
+            if not (re.search(r"\)$", quantity) and got):
+                continue
+            over = [_one_line(rows[r - 1][c["c"]]) for c in got]
+            if not all(_bracket(x) for x in over):
+                continue
+            for c, bracket in zip(got, over):
+                c["columns"] = [quantity, bracket]
+                figure = _one_line(c["literal"])
+                if RE_AMOUNT_TEXT.match(figure) and figure[0] != "`" and (money := values.parse(figure.rstrip("원") + "원")):
+                    c["value"] = money
+                    c.pop("context_hint", None)
+            label["role"], label["value"] = "header", None
+            for field in ("row_key", "columns", "under", "context_hint", "context_missing"):
+                label.pop(field, None)
+
+
+RE_SPEED_LABEL = re.compile(r"속도\s?\((?:㎞|km|Km)/h\)$")                        # "설계속도 (㎞/h)"
+
+
+def speed_strips(parts: list[dict]) -> None:
+    """"설계속도 (㎞/h) | 20 | 30 | 40" inside a larger table: the speeds head the row below that stands in the same
+    columns. They are conditions, not values of the table's own columns."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], []).append(c)
+        for r, cells in rows.items():
+            for label in [c for c in cells if RE_SPEED_LABEL.search(_one_line(c["literal"]))]:
+                scale = sorted((c for c in cells if c["c"] > label["c"] and c["role"] == "value"), key=lambda c: c["c"])
+                said = [_one_line(c["literal"]) for c in scale]
+                if len(said) < 3 or not all(x.isdigit() for x in said) \
+                        or any(int(a) >= int(b) for a, b in zip(said, said[1:])):
+                    continue
+                at = {(c["c"], c.get("cs", 1)): x for c, x in zip(scale, said)}
+                below = [c for c in rows.get(r + 1, []) if c["role"] == "value" and c["c"] > label["c"]]
+                for c in scale:
+                    c["role"], c["value"] = "header", None
+                    for field in ("row_key", "row_key_of", "columns", "columns_covered", "under", "context_hint",
+                                  "context_missing"):
+                        c.pop(field, None)
+                if {(c["c"], c.get("cs", 1)) for c in below} == set(at):
+                    for c in below:
+                        c["columns"] = [_one_line(label["literal"]), at[c["c"], c.get("cs", 1)]]
+                        c.pop("columns_covered", None)
+
+
+RE_HS_CODE = re.compile(r"\d{4}\.\d{2}")                                         # "6402.91"
+RE_HS_TABLE = re.compile(r"품목\s?번호|원산지")
+
+
+def item_codes(parts: list[dict]) -> None:
+    """A six-figure commodity number in a table of origin or item numbers is a code, not a figure: left untyped."""
+    for part in parts:
+        said = " ".join([str(part.get("section") or "")] + [c["literal"] for c in part["cells"] if c["role"] == "header"]
+                        + [x for c in part["cells"] for x in (c.get("columns") or []) + (c.get("under") or [])])
+        if RE_HS_TABLE.search(said):
+            for c in part["cells"]:
+                if c["role"] == "value" and RE_HS_CODE.fullmatch(c["literal"].strip()):
+                    c["value"] = None
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
