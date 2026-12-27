@@ -80,6 +80,9 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
     return base.rstrip() + "\n\n" + head.rstrip() + "\n", tail
 
 
+PROVISO_VERSIONS = ("sym/p7",)             # whose slots include penalty provisos (slots.article_slots)
+
+
 # ── which prompt version with which code ──────────────────────────────────────────────────────────────
 def version_problems(cfg: dict, root: Path, checked: dict) -> list[str]:
     """Why this configuration may not run with the code at `root`: the configuration names `prompt_version` and
@@ -357,8 +360,7 @@ class Run:
             # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
             repeat = "[이전 답의 오류" in req["user"]
             read = penalty_read.problems(ans, req)
-            if repeat and read:
-                penalty_read.mark_review(ans, req)               # before the caps are made from the answer
+            penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
             v = PT.validate(trial, ans, req)
             effects = PT.effect_problems(ans, req["text"])
             errors = ([] if v["ok"] else v["errors"]) + effects + PT.sanction_problems(ans, req)

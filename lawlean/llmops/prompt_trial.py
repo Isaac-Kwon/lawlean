@@ -147,9 +147,9 @@ def wrong_delegation(answer: dict | None, spans: list[dict]) -> list[str]:
             and not DECOMPOSE_DELEGATION.search(s["clause"])]
 
 
-def user_packet(store, law: str, key: str, art: dict, hints, split: bool = False) -> tuple[list[dict], str]:
+def user_packet(store, law: str, key: str, art: dict, hints, split: bool = False, provisos: bool = False) -> tuple[list[dict], str]:
     """(slots, packet) as scripts/13_sym_run.py builds them."""
-    sl = slots_mod.article_slots(store.base(law), art, **({"split": True} if split else {}))
+    sl = slots_mod.article_slots(store.base(law), art, **({"split": True} if split else {}), **({"provisos": True} if provisos else {}))
     hint, _ = hints(art)
     return sl, (store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) +
                 "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint)

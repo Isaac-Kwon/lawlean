@@ -54,7 +54,7 @@ class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
     def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False,
-                 penalties: bool = False) -> None:
+                 penalties: bool = False, provisos: bool = False) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
@@ -62,6 +62,7 @@ class Builder:
         self.base = self.sym.load_base_vocab()
         self.articles, self.alts, self.marks = articles, alts, marks
         self.penalties = penalties                   # sym/p6: the penalties code reads, shown and compared
+        self.provisos = provisos                     # sym/p7: penalty provisos get slots, linked to their base
         self.cache: dict[str, dict] = {}
 
     def one(self, key: str) -> dict | None:
@@ -71,13 +72,15 @@ class Builder:
         art = self.cache[law].get(key)
         if art is None:
             return None
-        slots, packet = PT.user_packet(self.store, law, key, art, self.sym.hints, True)
+        slots, packet = PT.user_packet(self.store, law, key, art, self.sym.hints, True, self.provisos)
         if not slots:
             return None
         notes = {}
         if self.marks:                               # sym/p5: effect marks and the lead of cut slots
             hints = {s["slot"]: s["hint"] for s in slots}
-            spans = [dict(s, hint=hints[s["slot"]]) for s in irscore.slot_spans(law, art, True)]
+            link = {s["slot"]: s["except_of"] for s in slots if s.get("except_of")}
+            spans = [dict(s, hint=hints[s["slot"]], **({"except_of": link[s["slot"]]} if s["slot"] in link else {}))
+                     for s in irscore.slot_spans(law, art, True, self.provisos)]
             notes = PT.slot_notes(spans)
             if self.penalties:
                 notes["penalties"] = penalty_read.slot_readings(law, art, spans)
@@ -182,7 +185,7 @@ def cmd_init(a) -> None:
 
 def builder_of(run: IB.Run) -> Builder:
     return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False),
-                   run.cfg.get("penalty_read", False))
+                   run.cfg.get("penalty_read", False), run.cfg.get("prompt_version") in IB.PROVISO_VERSIONS)
 
 
 def cmd_run(a) -> None:

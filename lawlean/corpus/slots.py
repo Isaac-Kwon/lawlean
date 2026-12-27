@@ -182,13 +182,48 @@ def clauses(sentence: str) -> list[str]:
     return [c for c in out if c]
 
 
-def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, Any]]:
+# sym/p7 (`provisos=True`): a "다만" sentence gets a slot of its own when it imposes a penalty or states the limit of
+# one, and such a slot names the slot it is an exception to (`except_of`).
+_PENALTY_NOUN = re.compile(r"벌금|과태료|과징금|과료|이행강제금|부과금액")
+_PENALTY_LIMIT = re.compile(r"(?:벌금|과태료|과징금|과료|이행강제금|부과금액)[^.]*?(?:(?:으로|이내로)\s*한다|초과할\s*수\s*없다|초과하지\s*못한다)\.?\s*$"
+                            r"|매출액의\s*\S+\s*\d+를\s*초과하지\s*못한다")
+
+
+def _no_brackets(s: str) -> str:
+    out, depth = [], 0
+    for ch in s:
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth:
+            depth -= 1
+        elif not depth:
+            out.append(ch)
+    return "".join(out)
+
+
+# a tax, levy or subsidy collected back ("감면받은 취득세를 추징한다") is not a penalty, though the verb is the one of 형법
+_RECOVERY = re.compile(r"(?:[가-힣]세|세액|부담금|보조금|지원금|장려금|감면액|이자상당액)(?:\s*상당액)?(?:을|를|은|는)(?![^.]*몰수)"
+                       r"[^.]*추징(?:한다|하여야\s*한다|할\s*수\s*있다)")
+
+
+def recovery(sentence: str) -> bool:
+    return "몰수" not in sentence and bool(_RECOVERY.search(sentence))
+
+
+def penalty_proviso(sentence: str) -> bool:
+    return hint(sentence) == "sanction" or bool(_PENALTY_LIMIT.search(_no_brackets(sentence)))
+
+
+def article_slots(lid: str, art: dict, split: bool = False, provisos: bool = False) -> list[dict[str, Any]]:
     """[{slot: "N1", unit: uid, hint, tail (last ~30 chars of the clause), part: "1/3" for coordinated clauses,
     proviso: bool, subst: bool, item_of: parent slot sentence for per-item slots}]
 
     `split`: a second predicate joined without a comma and a "may" in a proviso get slots of their own. Their ids carry
     a letter ("N3b", after "N3") and `added`; every slot of the unsplit segmentation keeps its id, and where a clause
-    was cut its id stays with the first predicate (the "tail" and "hint" are then that part's)."""
+    was cut its id stays with the first predicate (the "tail" and "hint" are then that part's).
+
+    `provisos` (sym/p7, with `split`): penalty provisos get slots too, and every slot of a proviso that speaks of a
+    penalty carries `except_of`, the id of the slot it excepts from."""
     out: list[dict[str, Any]] = []
     per_child_of: dict[int, str] = {}  # id() of units whose items are slots → hint
 
@@ -208,13 +243,17 @@ def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, An
         if not ss or not _PRED_END.search(ss[0]):
             continue  # condition/list item
         prev_mutatis = False
+        penalised: dict | None = None          # the last slot of this unit whose sentence speaks of a penalty
         for s in ss:
             if s.startswith("다만"):
                 base = next((x for x in reversed(out) if not x.get("added")), None)
                 if base and base["unit"].startswith(uid):
                     base["proviso"] = True
-                    if split and _PRED_END.search(s) and hint(s) == "permission|power":
-                        out.append({"unit": uid, "hint": hint(s), "tail": s[-30:], "added": True, "from_proviso": True})
+                    if split and _PRED_END.search(s) and (hint(s) == "permission|power" or provisos and penalty_proviso(s)):
+                        slot = {"unit": uid, "hint": hint(s), "tail": s[-30:], "added": True, "from_proviso": True}
+                        if provisos and (penalty_proviso(s) or _PENALTY_NOUN.search(s)):
+                            slot["base_slot"] = penalised or base
+                        out.append(slot)
                 continue
             if s.startswith("이 경우") and prev_mutatis and re.search(r"(본다|읽는다)\.?\s*$", s):
                 next(x for x in reversed(out) if not x.get("added"))["subst"] = True
@@ -224,9 +263,12 @@ def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, An
             if not _PRED_END.search(s):
                 continue
             h = hint(s)
+            back = provisos and h == "sanction" and recovery(s)      # sym/p7: collecting a tax back is not a penalty
             if h == "sanction" and _SANCTION_LIST.search(s) and node.get("children"):
-                per_child_of[id(node)] = "sanction"
+                per_child_of[id(node)] = "obligation" if back else "sanction"
                 continue
+            if back:
+                h = "obligation"
             m = _ITEM_LIST.search(s)
             after = s[m.end():] if m else ""
             if m and (re.search(r"(경우|때|에 해당|갖춘|충족|요건)", after[:30])  # conditions, not a list of objects
@@ -239,12 +281,14 @@ def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, An
             cl = [s] if _PURPOSE.search(s) else clauses(s)  # a purpose clause stays one slot
             for j, c in enumerate(cl, 1):
                 for k, piece in enumerate(modal_parts(c) if split else [c]):
-                    slot = {"unit": uid, "hint": hint(_to_final(piece)), "tail": piece[-30:]}
+                    slot = {"unit": uid, "hint": "obligation" if back else hint(_to_final(piece)), "tail": piece[-30:]}
                     if len(cl) > 1:
                         slot["part"] = f"{j}/{len(cl)}"
                     if k:
                         slot["added"] = True
                     out.append(slot)
+                    if _PENALTY_NOUN.search(s):
+                        penalised = slot
             prev_mutatis = hint(_to_final(cl[-1])) == "mutatis"
     n, extra = 0, 0
     for s in out:
@@ -254,6 +298,9 @@ def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, An
         else:
             n, extra = n + 1, 0
             s["slot"] = f"N{n}"
+    for s in out:
+        if "base_slot" in s:
+            s["except_of"] = s.pop("base_slot")["slot"]
     return out
 
 
@@ -289,6 +336,7 @@ def render(slots: list[dict]) -> str:
     for s in slots:
         extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "") \
             + (f" [병렬 {s['part']}]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "") \
-            + (" [단서의 술어]" if s.get("from_proviso") else "")
+            + (" [단서의 술어]" if s.get("from_proviso") else "") \
+            + (f" [{s['except_of']} 의 예외: 액수는 {s['except_of']} 의 제재 항목에 \"when\" 으로]" if s.get("except_of") else "")
         lines.append(f"  {s['slot']} {s['unit']} ({s['hint']}){extra} …{s['tail']}")
     return "\n".join(lines)

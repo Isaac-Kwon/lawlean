@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Penalties read by code and the sym/p6 sanction form. The sentences are made up."""
+from lawlean.annot import irscore
+from lawlean.corpus import slots
 from lawlean.lean.symir import cap_of_penalties, check_penalties, penalty_notes, to_lean
 from lawlean.llmops import penalty_read as PR
 
@@ -65,7 +67,7 @@ def test_per_day_base_and_range_ceiling():
 def test_alternative_in_brackets_and_added_part():
     r = PR.read("예제_장관은 3억원(제2호의 경우에는 5억원) 이하의 과징금을 부과할 수 있다.")
     assert [p["max"] for p in r["penalties"]] == [300000000, 500000000] and r["penalties"][1]["alt"] == "제2호의 경우에는"
-    r = PR.read("예제_장관은 매출액의 100분의 5 이하의 금액과 정화비용을 더한 금액을 과징금으로 부과할 수 있다.")
+    r = PR.read("예제_장관은 매출액의 100분의 5 이하에 해당하는 금액과 정화에 드는 비용을 과징금으로 부과할 수 있다.")
     assert r["penalties"][0]["added"] and r["penalties"][0]["base"] == "매출액"
 
 
@@ -142,3 +144,91 @@ def test_lean_says_what_the_cap_leaves_out():
                    autofix=True)
     text = lean if isinstance(lean, str) else lean[0]
     assert "상한에서 뺌" in text and "1일당" in text and "capOk := fun w x m => True" in text
+
+
+PROVISO = ("예제_장관은 3억원 이하의 과징금을 부과할 수 있다. 다만, 과징금의 금액은 2억원을 초과할 수 없다. "
+           "다만, 매출액이 없는 경우에는 1억원 이하의 과징금을 부과할 수 있다.")
+ARTICLE = {"kind": "article", "num": 1, "branch": 0, "text": PROVISO, "children": []}
+
+
+def test_penalty_provisos_get_linked_slots_only_for_p7():
+    old = slots.article_slots("L1", ARTICLE, True)
+    new = slots.article_slots("L1", ARTICLE, True, True)
+    assert [s["slot"] for s in old] == ["N1", "N1b"] and not any("except_of" in s for s in old)
+    assert [(s["slot"], s.get("except_of")) for s in new] == [("N1", None), ("N1b", "N1"), ("N1c", "N1")]
+    assert "N1 의 예외" in slots.render(new) and "예외" not in slots.render(old)
+
+
+def test_proviso_amount_is_an_exception_and_not_a_second_ceiling():
+    listed = {s["slot"]: s for s in slots.article_slots("L1", ARTICLE, True, True)}
+    spans = [dict(s, hint=listed[s["slot"]]["hint"],
+                  **({"except_of": listed[s["slot"]]["except_of"]} if "except_of" in listed[s["slot"]] else {}))
+             for s in irscore.slot_spans("L1", ARTICLE, True, True)]
+    got = PR.slot_readings("L1", ARTICLE, spans)
+    assert got["N1c"]["except_of"] == "N1" and got["N1c"]["penalties"][0]["when"]
+    art = {"law": "L1", "slots": [{"slot": k, "unit": "L1.A1"} for k in ("N1", "N1c")],
+           "penalties": {k: got[k] for k in ("N1", "N1c")}}
+    item = lambda won, **kw: dict(kind="과징금", max=won, unit="원", **kw)
+    together = {"sanctions": [{"id": "A1", "penalties": [item(300000000), item(100000000, when="예제_매출없음(x)")]}]}
+    assert PR.problems(together, art) == [] and PR.mark_review(together, art) == 0
+    assert [c["when"] for c in cap_of_penalties(together["sanctions"][0], {})] == ["¬(예제_매출없음(x))", "예제_매출없음(x)"]
+    apart = {"sanctions": [{"id": "A1", "penalties": [item(300000000)]},
+                           {"id": "A1", "penalties": [item(100000000, when="예제_매출없음(x)")]}]}
+    assert any("함께" in p for p in PR.problems(apart, art))
+    PR.mark_review(apart, art)
+    assert all(cap_of_penalties(e, {}) == [] for e in apart["sanctions"])
+
+
+def test_fixed_amounts_and_decimals():
+    p = one("예제_장관은 예제_의무를 어긴 자에게 500만원의 이행강제금을 부과한다.")
+    assert p == [{"kind": "이행강제금", "max": 5000000, "unit": "원", "exact": True}]
+    assert one("예제_재산가액의 100분의 20에 해당하는 금액의 이행강제금을 부과한다.")[0]["exact"]
+    assert "exact" not in one("예제_재산가액의 100분의 20에 해당하는 금액 이하의 이행강제금을 부과한다.")[0]
+    assert one("예제_자는 이익의 1.5배에 상당하는 금액 이하의 벌금에 처한다.")[0]["max"] == 1.5
+    good = {"id": "A1", "penalties": [{"kind": "이행강제금", "max": 5000000, "unit": "원", "exact": True}]}
+    assert check_penalties(good) == [] and cap_of_penalties(good, {}) == [{"when": "⊤", "won": 5000000, "exact": True}]
+    half = {"penalties": [{"kind": "벌금", "max": 1.5, "unit": "배", "of": "예제_이익"}]}
+    assert cap_of_penalties(half, {"예제_이익": {"kind": "measure"}})[0]["ratio"] == [3, 2]
+
+
+def test_higher_of_is_one_ceiling_or_not_read():
+    r = PR.read("예제_자는 5년 이하의 징역 또는 관세액의 10배와 물품원가 중 높은 금액 이하에 상당하는 벌금에 처한다.")
+    money_items = [p for p in r["penalties"] if p["kind"] == "벌금"]
+    assert money_items == [{"kind": "벌금", "higher_of": [{"max": 10, "unit": "배", "base": "관세액"}, {"base": "물품원가"}]}]
+    entry = {"id": "A1", "penalties": [{"kind": "벌금", "higher_of": [{"max": 10, "unit": "배", "of": "예제_관세액"}, {"of": "예제_원가"}]}]}
+    vocab = {k: {"kind": "measure"} for k in ("예제_관세액", "예제_원가")}
+    assert check_penalties(entry) == [] and len(cap_of_penalties(entry, vocab)[0]["any"]) == 2
+    assert cap_of_penalties(entry, {"예제_원가": {"kind": "measure"}}) == []
+    r = PR.read("예제_자는 그가 판 물건값의 3배와 5억원 중 높은 금액 이하의 벌금에 처한다.")
+    assert r["unread"] and r["penalties"] == []
+
+
+def test_what_is_not_understood_is_not_read_and_not_asked():
+    r = PR.read("예제_자는 세율에서 1천분의 20을 뺀 세율로 산출한 금액의 5배 이하의 과태료에 처한다.")
+    assert r["unread"] and not PR.sure(r) and "못 읽음" in PR.note_of(r)
+    r = PR.read("예제_장관은 1일당 임대료를 더한 금액의 1천분의 3 이하의 이행강제금을 부과한다.")
+    art = {"law": "L1", "slots": [{"slot": "N1", "unit": "L1.A1"}], "penalties": {"N1": r}}
+    ans = {"sanctions": [{"id": "A1", "penalties": [{"kind": "이행강제금", "max": 5, "unit": "원"}]}]}
+    assert PR.problems(ans, art) == [] and PR.mark_review(ans, art, asked=False) == 1
+    assert cap_of_penalties(ans["sanctions"][0], {}) == []
+
+
+def test_narrowing_conditions_are_carried():
+    for sent in ("이 경우 그 물건을 판 때에는 그 판매금액의 4배 이상 10배 이하에 해당하는 벌금을 병과한다.",
+                 "제2항의 경우 그 물건을 판 때에는 그 판매가격의 10배 이하에 해당하는 벌금을 병과한다.",
+                 "예제_가액이 1억원을 초과하는 때에는 그 가액의 3배 이하의 벌금에 처한다."):
+        assert PR.read(sent)["penalties"][0]["when"], sent
+    got = one("다만, 이익이 없는 경우에는 3억원(예제_재범자의 경우에는 5억원)을 초과하지 아니하는 범위에서 과징금을 부과할 수 있다.")
+    assert all(p["when"] for p in got) and got[-1]["alt"]
+    assert one("예제_자는 1억원 이하의 벌금형을 과하되, 위반행위를 하면 해당 조문의 벌금형을 과한다.")[-1]["by_ref"]
+
+
+def test_tax_recovery_is_not_a_penalty_for_p7():
+    back = {"kind": "article", "num": 2, "branch": 0, "children": [],
+            "text": "다음 각 호의 경우에는 감면받은 취득세를 추징한다."}
+    assert slots.recovery(back["text"])
+    assert not slots.recovery("제1항의 죄로 얻은 재산은 몰수하며, 몰수할 수 없는 때에는 그 가액을 추징한다.")
+    assert not slots.recovery("범죄수익은 추징한다.")
+    old = slots.article_slots("L1", back, True)
+    new = slots.article_slots("L1", back, True, True)
+    assert [s["hint"] for s in old] == ["sanction"] and [s["hint"] for s in new] == ["obligation"]
