@@ -100,3 +100,11 @@ def test_the_mark_reaches_the_exported_record():
     rec = sym.record({"key": "L1.A1", "ok": True, "answer": {"review_candidate": "unread"}}, "r", [])
     assert rec["review_candidate"] == "unread"
     assert "review_candidate" not in sym.record({"key": "L1.A1", "ok": True}, "r", [])
+
+
+def test_the_batch_job_does_not_take_the_local_model_slot(monkeypatch):
+    from lawlean.daemon.manager import llm_endpoint
+    from lawlean.platform import stages
+    monkeypatch.delenv("LAWLEAN_BACKENDS", raising=False)
+    monkeypatch.delenv("LAWLEAN_BACKEND", raising=False)
+    assert llm_endpoint(stages.get("tool_llm_ir_batch_run"), {}) == ("anthropic", False)

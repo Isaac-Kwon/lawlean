@@ -107,6 +107,8 @@ def llm_endpoint(stage: stages.Stage, params: dict) -> tuple[str, bool]:
         return "catalog", False                  # one writer of out/index at a time
     if stage.resource_class != "llm":
         return "", False
+    if stage.id == "tool_llm_ir_batch_run":      # waits for Anthropic: it must not hold the local model server's slot
+        return "anthropic", False
     # the ladder names its small-model server nemotron_backend/nemotron_host: a remote API there is not the local ollama
     backend = params.get("backend") or params.get("nemotron_backend") or (
         "pool" if os.environ.get("LAWLEAN_BACKENDS") else (os.environ.get("LAWLEAN_BACKEND") or "ollama").lower())
