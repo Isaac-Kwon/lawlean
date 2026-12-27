@@ -58546,7 +58546,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "run a review tranche; its answers are marked unread review candidates (only on the owner's word)",
-     "help_ko": "검토용 묶음을 실행합니다. 답에는 아직 읽지 않은 검토 후보라는 표시가 붙습니다(소유자의 지시가 있을 때만).",
+     "help_ko": "검토용 묶음을 실행합니다. 답은 아직 읽지 않은 검토 후보로 표시합니다(소유자의 지시가 있을 때만).",
      "multiple": false,
      "name": "owner_approved_review",
      "positional": false,
