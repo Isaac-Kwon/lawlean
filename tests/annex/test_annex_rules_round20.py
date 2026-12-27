@@ -78,3 +78,55 @@ def test_lead_read_by_its_items_keeps_no_record_of_its_own():
                         {"path": ["1.", "1)"], "text": "x", "status": "full", "rules": []}], "rules": [other]}
     rules_forms.drop_read_leads("A", got, Counter(), [])
     assert got["rules"] == [] and got["segments"][0]["status"] == "full"
+
+
+def mended(kind, text, params, conditions=()):
+    record = rules._rec(kind, "must", conditions=[{"mark": "", "text": x, "of": "inline"} for x in conditions], **params)
+    record.update(source=text, path=["1."], origin="model")
+    got = {"segments": [{"path": ["1."], "text": text, "status": "full", "rules": [kind]}], "rules": [record]}
+    rules_forms.mend_forms("A", got, Counter(), [])
+    return got
+
+
+def test_share_for_each_ground_is_not_one_share():
+    got = mended("reduction", "각 사유마다 제2호에서 정한 금액의 4분의 1씩 감경한다.", {"fraction": "1/4", "mode": "exact"})
+    assert got["rules"][0]["params"]["mode"] == "per_ground"
+
+
+def test_heaviest_and_a_share_of_each_of_the_rest():
+    got = mended("aggravation", "중한 처분기준에 나머지 행정처분기준의 2분의 1씩을 더하여 처분한다.", {"fraction": "1/2", "mode": "exact"})
+    assert got["rules"][0]["params"]["fraction_of"] == "each other standard"
+
+
+def test_every_ending_of_the_list_is_replaced():
+    text = "영업허가취소 또는 등록취소, 영업장 폐쇄 처분인 경우에는 6개월의 영업정지로 가볍게 할 수 있다."
+    got = mended("replacement", text, {"from": "폐쇄", "to": "영업정지", "value": "6개월"})
+    assert [r["params"]["from"] for r in got["rules"]] == ["폐쇄", "영업허가취소", "등록취소"]
+
+
+def test_refusal_to_lift_is_no_exclusion():
+    got = mended("exclusion", "정지처분 기간에 대하여는 집행을 면제하지 아니한다.", {"what": "excluded"})
+    assert got["rules"] == [] and got["segments"][0]["status"] == "partial"
+
+
+def test_choice_of_measure_is_no_heaviest_rule():
+    got = mended("heaviest", "초과부과금은 두 항목별로 산정한 금액 중 높은 금액으로 한다.", {"by": "largest amount"})
+    assert got["rules"] == []
+
+
+def test_included_cases_are_no_condition():
+    got = mended("repeat_window", "최근 5년간 처분을 받은 경우(신고를 위반한 경우를 포함하며)에 적용한다.", {"years": "5"},
+                 ["신고를 위반한 경우를 포함하며"])
+    assert got["rules"][0]["conditions"] == []
+
+
+def test_substitute_in_brackets_does_not_confine_the_base():
+    got = mended("base_amount", "금액은 연간매출액(제한을 받은 경우에는 지역 매출액으로 한다)을 기준으로 한다.",
+                 {"basis": "연간매출액"}, ["제한을 받은 경우에는"])
+    assert got["rules"][0]["conditions"] == [] and got["segments"][0]["status"] == "partial"
+
+
+def test_both_tables_referred_to():
+    text = "그 징계기준은 「가 규칙」 별표 1 또는 「나 규칙」 별표 1을 준용한다."
+    got = mended("reference", text, {"ref": "「나 규칙」 별표 1"})
+    assert [r["params"]["ref"] for r in got["rules"]] == ["「나 규칙」 별표 1", "「가 규칙」 별표 1"]

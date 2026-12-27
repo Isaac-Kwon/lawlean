@@ -356,7 +356,7 @@ _ABOUT_ITEMS = re.compile(
     r"|" + _MOKS + r"(?=에 (?:대한|대하여는) )))"
     r"(?:에 (?:대한|대하여는|따른|해당하는)|의) (?:[가-힣]+ ){0,3}?(?:과태료|과징금|금액|총액|기간)(?:의)? ?"
     r"(?:[가-힣]+ ){0,2}?[가-힣]*(?:은|는) ")
-_REACH_KINDS = {"reduction", "aggravation", "replacement", "cap", "floor"}
+_REACH_KINDS = {"reduction", "aggravation", "replacement", "cap", "floor", "exclusion"}
 
 
 def _holds_items(r: dict, mok: list[str], records: list[dict]) -> bool:
@@ -370,6 +370,11 @@ def _holds_items(r: dict, mok: list[str], records: list[dict]) -> bool:
     return all(x in " ".join(held) for x in mok)
 
 
+# "위 표의 가목은 … 적용하지 않는다", "위 표의 마목 및 바목의 경우 …": the rows an exclusion is about
+_EXCLUDED_ITEMS = re.compile(r"(?:위 표의? (?P<a>" + _MOKS + r")(?:은|는|의 경우(?:에는)?) "
+                             r"|제2호(?P<b>" + _MOKS + r")의 개별 ?기준에 따른 )")
+
+
 def hold_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """A record of a sentence about named items ("제2호라목에 대한 과태료의 금액은 …") holds them: as a condition of
     kind "items", which the looked-up row decides, where the sentence opens with them; else it is refused."""
@@ -377,7 +382,17 @@ def hold_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
         if r["kind"] not in _REACH_KINDS or r.get("unparsed"):
             continue
         m = _ABOUT_ITEMS.search(r["source"])
-        if not m:
+        if r["kind"] == "exclusion" and (e := _EXCLUDED_ITEMS.search(r["source"])):
+            items = e["a"] or e["b"]
+            if not _holds_items(r, [x + "목" for x in re.findall(r"([가-하])목", items)], got["rules"]):
+                r["items"] = {"only": items}
+                r["conditions"] = [{"mark": "", "text": items, "of": "items"},
+                                   *(c for c in r.get("conditions") or []
+                                     if not (items in c["text"] and len(c["text"]) <= len(items) + 12))]
+                stats["items.held"] += 1
+                log.append({"annex": annex, "outcome": "held", "check": "items", "detail": items, "text": r["source"]})
+            continue
+        if not m or r["kind"] == "exclusion":
             continue
         items = " ".join(m["items"].replace("위 표의 ", "").replace("위 표 ", "").split())
         if _holds_items(r, [x + "목" for x in re.findall(r"([가-하])목", items)], got["rules"]):
@@ -460,6 +475,128 @@ def take_lead_modality(annex: str, got: dict, stats: Counter, log: list[dict]) -
             r["modality"] = "may"
             stats["modality.of_the_lead"] += 1
             log.append({"annex": annex, "outcome": "held", "check": "modality", "detail": lead, "text": r["source"]})
+
+
+# ---- forms of sentence a reading gets wrong ----------------------------------------------------------------------
+_EACH_GROUND = re.compile(r"(?:사유|경우|건|항목|요소)[^.]{0,6}마다[^.]{0,80}?씩")
+_ACT_NAMED = re.compile(r"법 ?제\d+")
+_HALF_OF_EACH = re.compile(r"(?:중한|무거운|높은)[^.]{0,30}(?:나머지|다른|각각)[^.]{0,30}분의 ?\d+[^.]{0,10}(?:더하|가산|합산)")
+_ENDINGS = r"[가-힣 ]{0,10}?(?:취소|말소|폐쇄)"
+_ENDING_LIST = re.compile(r"(?P<list>" + _ENDINGS + r"(?:(?: 또는 |[ㆍ,] ?)" + _ENDINGS + r")+)(?: ?처분)?인 경우")
+_NOT_LIFTED = re.compile(r"(?:면제|제외|배제)(?:하|되)지 ?(?:아니|않)")
+_ONE_MEASURE = re.compile(r"산정한 금액 중 (?:높은|많은|큰) 금액")
+_INCLUDES = re.compile(r"포함(?:하며|한다|하되|하고)$")
+_RATE_ON_PRODUCT = re.compile(r"곱한 금액에[^.]{0,30}(?:율|비율)")
+_SOURCE = r"「[^」]+」(?: ?별표 ?[\d의]+)?"
+_SOURCES = re.compile(_SOURCE + r"(?:(?:[ㆍ,] ?| 또는 | 및 )(?:" + _SOURCE + r"|별표 ?[\d의]+))+")
+
+
+def _sq(text: str) -> str:
+    return re.sub(r"\s", "", text)
+
+
+def _partly(got: dict, r: dict, kind: str) -> None:
+    for s in got["segments"]:
+        if s["text"] == r["source"] and s["path"] == r.get("path"):
+            s.update(status="partial", unparsed=s["text"], missing=[*(s.get("missing") or []), [kind, s["text"]]])
+
+
+def _substitute(source: str, text: str) -> bool:
+    """Is the condition that of a substitute in brackets, "(…경우에는 …으로 한다)"? The amount the sentence states
+    outside the brackets is not confined to it."""
+    return any(text.strip(" ,") in m[0] and "경우에는" in m[0] and m[0].endswith("으로 한다)")
+               for m in re.finditer(r"\([^()]*\)", source))
+
+
+def mend_forms(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Repairs a record where the form of its sentence shows what was read wrong, and refuses it where the record
+    cannot say what the sentence does."""
+    gone, more = [], []
+
+    def note(check: str, outcome: str, r: dict) -> None:
+        stats[f"form.{check}"] += 1
+        log.append({"annex": annex, "outcome": outcome, "check": "form", "detail": check, "text": r["source"]})
+
+    def refuse(check: str, why: str, r: dict) -> None:
+        r["unparsed"] = "not held: " + why
+        _partly(got, r, r["kind"])
+        note(check, "refused", r)
+
+    for r in got["rules"]:
+        kind, p, source = r["kind"], r["params"], r["source"]
+        conditions = r.get("conditions") or []
+        kept = []
+        for c in conditions:
+            text = c.get("text", "").strip(" ,.")
+            if c.get("of") != "items" and _INCLUDES.search(text):
+                note("inclusion_is_no_condition", "held", r)
+            elif c.get("of") != "items" and kind == "base_amount" and _substitute(source, text):
+                note("substitute_in_brackets", "held", r)
+                _partly(got, r, "other")
+            else:
+                kept.append(c)
+        if len(kept) < len(conditions):
+            r["conditions"] = kept
+        if r.get("unparsed"):
+            continue
+        if kind in ("reduction", "aggravation") and p.get("fraction") and p.get("mode") != "per_ground" \
+                and _EACH_GROUND.search(source):
+            p["mode"] = "per_ground"
+            note("share_per_ground", "held", r)
+        elif kind == "cap" and p.get("value") == "sum of the separate standards" \
+                and _ACT_NAMED.search(str(p.get("object", ""))):
+            refuse("ceiling_of_the_act", "the ceiling named is that of the Act, not the sum", r)
+        elif kind == "aggravation" and p.get("fraction_of") != "each other standard" and _HALF_OF_EACH.search(source):
+            p.update(object="heaviest standard", fraction_of="each other standard", mode="add")
+            r["scope"] = r.get("scope") or "several violations"
+            note("share_of_each_other", "held", r)
+        elif kind == "exclusion" and p.get("what") == "excluded" and _NOT_LIFTED.search(source):
+            gone.append(r)
+            _partly(got, r, "other")
+            note("not_lifted_is_no_exclusion", "refused", r)
+        elif kind == "rounding" and p.get("mode") == "up" and re.search(r"버린|버리", source):
+            p["mode"] = "down"
+            if re.search(r"1 ?로 본다", source):
+                refuse("cut_read_as_raised", "less than 1 counts as 1", r)
+            else:
+                note("cut_read_as_raised", "held", r)
+        elif kind == "heaviest" and _ONE_MEASURE.search(source) and "위반" not in source:
+            gone.append(r)
+            _partly(got, r, "other")
+            note("measure_is_no_heaviest", "refused", r)
+        elif kind == "proportional_formula" and _RATE_ON_PRODUCT.search(source):
+            refuse("formula_without_rate", "the rate applied to the product", r)
+
+    for s in got["segments"]:
+        here = [r for r in got["rules"] if r["source"] == s["text"] and r.get("path") == s["path"]]
+        swaps = [r for r in here if r["kind"] == "replacement" and r["params"].get("from")]
+        if swaps and (m := _ENDING_LIST.search(s["text"])):
+            named = [x.strip() for x in re.split(r" 또는 |[ㆍ,]", m["list"])]
+            froms = [_sq(r["params"]["from"]) for r in swaps]
+            missing = [x for x in named if not any(_sq(x) in f or _sq(x).endswith(f) for f in froms)]
+            base = next((r for r in swaps if not r.get("unparsed") and any(_sq(x).endswith(_sq(r["params"]["from"])) for x in named)), None)
+            for x in missing if base else []:
+                more.append((base, {**base, "params": {**base["params"], "from": x}}))
+                note("ending_left_out", "held", base)
+        refs = [r for r in here if r["kind"] == "reference" and r["params"].get("ref")]
+        if refs and (m := _SOURCES.search(s["text"])):
+            name, parts = "", []
+            for x in re.findall(_SOURCE + r"|별표 ?[\d의]+", m[0]):
+                name = x.split("」")[0] + "」" if x.startswith("「") else name
+                parts.append(x if x.startswith("「") else f"{name} {x}")
+            held = [_sq(r["params"]["ref"]) for r in refs]
+            if any(_sq(x) in held for x in parts):
+                for x in parts:
+                    if not any(_sq(x) in h or h in _sq(x) for h in held):
+                        more.append((refs[0], {**refs[0], "params": {**refs[0]["params"], "ref": x}}))
+                        note("reference_left_out", "held", refs[0])
+    if gone:
+        _without(got, gone)
+    for base, new in more:                                          # at the end: `applies_to` keeps its places
+        got["rules"].append(new)
+        for s in got["segments"]:
+            if s["text"] == new["source"] and s["path"] == new.get("path"):
+                s["rules"] = [*s["rules"], new["kind"]]
 
 
 # ---- a lead sentence that only announces its items ----------------------------------------------------------------
