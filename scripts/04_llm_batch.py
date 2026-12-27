@@ -9,6 +9,9 @@ Tasks (--task)
   lean      IR → Lean declaration draft (needs ir)       → llm/lean/{law}.jsonl
   holding   precedent holdings → Interpretation          → llm/holding/{J}.jsonl (--corpus precedent)
   conflict  review conflict candidates (06 collect)      → llm/conflict/_conflicts.jsonl
+Where the answer is a pick from a fixed list the model gives up to three choices with probabilities (docs/contracts/ranked.md);
+the field keeps the first, `<field>_ranked` holds all. The probabilities are an ordering, not calibrated figures.
+`--task refcheck --review-list [--sort p|margin]` lists the refcheck decisions without calling a model.
 Full run: --all --corpus law (dependency order), --shard i/n to split across servers. Successful keys are
 skipped on rerun; progress in llm/{task}/_progress.json.
 Connection: --host or OLLAMA_HOST, --backend or LAWLEAN_BACKEND (ollama | openai).
@@ -56,7 +59,7 @@ from lawlean.platform import config, log  # noqa: E402
 from lawlean.platform import interrupt  # noqa: E402
 from lawlean.llm import runlog  # noqa: E402
 from lawlean.corpus.ids import normalize_title  # noqa: E402
-from lawlean.llm import irfmt  # noqa: E402
+from lawlean.llm import choices, irfmt, ranked  # noqa: E402
 from lawlean.corpus import slots as slots_mod  # noqa: E402
 from lawlean.llm.categories import CATEGORIES, convert_v1  # noqa: E402
 from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
@@ -126,8 +129,17 @@ def job_schema(task: str, key: str, schema: dict) -> dict:
     return sch
 
 
-def finish_result(task: str, key: str, result: dict, store) -> dict:
-    """ir answers come back compact; expand to the full IR format (lawlean/llm/irfmt.py)."""
+def finish_result(task: str, key: str, result: dict, store, schema: dict | None = None, prompt: str = "") -> dict:
+    """ir answers come back compact; expand to the full IR format (lawlean/llm/irfmt.py). Ranked choices are checked
+    against `schema` and the first one put in the field (lawlean/llm/choices.py); choices.Invalid when they break the form."""
+    if schema:
+        law = key.split(".")[0]
+        raw = json.loads(json.dumps(result))
+        refused: list[dict] = []
+        bad = choices.apply(task, result, schema, prompt,
+                            lambda uid: uid.split(".")[0] == law and store.unit_text(uid) is not None, refused)
+        if bad:
+            raise choices.Invalid(bad, raw, refused)
     if task == "ir" and isinstance(result, dict):
         return irfmt.expand(key, result, SLOTS.get(key, []), store.unit_text)
     if task == "classify" and isinstance(result, dict) and result.get("category") not in CATEGORIES:
@@ -253,13 +265,25 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int, help="응답 최대 토큰 (thinking 폭주 방지)")
     ap.add_argument("--workers", type=int, help="동시 요청 수 (기본: --backends JSON 의 workers, 없으면 2)")
     ap.add_argument("--think", choices=["on", "off"],
-                    help="thinking 켜기/끄기. 기본: classify=off(속도), refcheck/ir/lean=on(정확도)")
+                    help="thinking 켜기/끄기. 기본: classify=off(속도), refcheck/ir/lean=on(정확도), haiku 는 설정을 보내지 않음")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true", help="호출 없이 프롬프트를 llm/_dry/ 에 저장")
     ap.add_argument("--ping", action="store_true", help="서버 연결과 모델 목록만 확인")
+    ap.add_argument("--review-list", action="store_true",
+                    help="refcheck: write llm/refcheck/review_list.csv from the stored answers, without calling a model / "
+                         "저장된 답에서 검토 후보 목록만 씀")
+    ap.add_argument("--sort", choices=list(ranked.SORTS),
+                    help="with --review-list: p = highest probability of the first choice first, margin = smallest p1 - p2 first")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
+    if args.review_list:
+        if args.task != "refcheck":
+            ap.error("--review-list 는 --task refcheck 와 함께 (only with --task refcheck)")
+        path, n, extra = choices.write_refcheck_list(args.out / "llm" / "refcheck", args.sort)
+        print(f"검토 후보 {n}건 → {path} (p_invalid {extra['p_invalid']}, refused targets {extra['rejected_targets']} → "
+              f"{choices.REJECTED_NAME})", file=sys.stderr)
+        return
 
     client = make_client(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
     args.workers = args.workers or getattr(client, "workers", 0) or config.settings_workers() or 2
@@ -291,7 +315,9 @@ def main() -> None:
     system = (PROMPTS / "system_base.md").read_text(encoding="utf-8")
     schema = json.loads((PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
     art_filter = set(args.articles.split(",")) if args.articles else None
-    think = (args.task != "classify") if args.think is None else args.think == "on"
+    # haiku keeps its own default: no thinking setting is sent unless --think asks for one
+    think = None if args.think is None and "haiku" in str(getattr(client, "model", "") or "") else \
+        (args.task != "classify") if args.think is None else args.think == "on"
 
     outdir = args.out / "llm" / ("_dry" if args.dry_run else args.task)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -302,7 +328,7 @@ def main() -> None:
     intr = interrupt.install()
     from lawlean.platform import tui
     dash = tui.Null() if args.dry_run else tui.start(f"04 {args.task}", len(laws), client, intr, sub=str(outdir), unit="문서")
-    jc = {"ok": 0, "fail": 0}
+    jc = {"ok": 0, "fail": 0, "rejected": 0}
     for di, law in enumerate(log.track(laws, desc=f"{args.task} 문서", unit="문서") if many and not dash.active else laws):
         dash.update(di, ok=jc["ok"], fail=jc["fail"], note=law)
         path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
@@ -349,7 +375,19 @@ def main() -> None:
                 key = futs[f]
                 try:
                     result, meta = f.result()
-                    rec = {"key": key, "ok": True, "result": finish_result(args.task, key, result, store), "meta": meta}
+                    raw = json.loads(json.dumps(result))
+                    if meta.get("finish") in choices.CUT:      # cut off: not an answer, asked again on the next run
+                        rec = {"key": key, "ok": False, "error": "cut: the answer reached max_tokens", "raw": raw, "meta": meta}
+                    else:
+                        rec = {"key": key, "ok": True, "meta": meta,
+                               "result": finish_result(args.task, key, result, store, schema, prompts[key])}
+                        if args.task in choices.TASKS:
+                            rec["raw"] = raw
+                except choices.Invalid as e:
+                    rec = {"key": key, "ok": False, "error": str(e), "raw": e.raw, "meta": meta}
+                    if e.rejected:
+                        rec["rejected_targets"] = e.rejected
+                        jc["rejected"] += len(e.rejected)
                 except OllamaError as e:
                     rec = {"key": key, "ok": False, "error": str(e)}
                 with lock:
@@ -372,6 +410,8 @@ def main() -> None:
     dash.stop()
     if log.LEVEL >= 0:
         print(f"끝: {total}건" + (" (Ctrl-C 로 중단 — 같은 명령으로 이어서)" if intr.stop.is_set() else ""), file=sys.stderr)
+    if jc["rejected"]:
+        print(f"refused targets (not in the input or the document): {jc['rejected']} / 거절한 대상 ID", file=sys.stderr)
     runlog.finish_current()
     interrupt.exit_if_abandoned(intr)
 

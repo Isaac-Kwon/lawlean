@@ -6,18 +6,18 @@ A record is one labelling of one predicate occurrence, keyed by (uid, start, end
 from __future__ import annotations
 
 import json
-import math
 from functools import lru_cache
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from lawlean.llm import ranked
+
 HERE = Path(__file__).resolve().parent
 SCHEMA_ID = "lawlean.annot/v1"
 FACETS = ("function", "reading", "bearer", "counterparty", "frame", "quantity", "sense")
 TIERS = ("silver", "consensus", "contested", "owner")
-MAX_CANDIDATES = 3             # first, second and third choice of a labeller
-_SUM_SLACK = 1e-9              # binary rounding of figures that add to 1
+MAX_CANDIDATES = ranked.MAX_CHOICES      # first, second and third choice of a labeller
 
 
 @lru_cache(maxsize=None)
@@ -63,30 +63,16 @@ def check_candidates(codebook: str, candidates) -> list[str]:
     cb = codebooks().get(codebook)
     if cb is None:
         return [f"unknown codebook {codebook!r}"]
-    if not isinstance(candidates, list) or not 1 <= len(candidates) <= MAX_CANDIDATES:
-        return [f"candidates must be a list of 1 to {MAX_CANDIDATES} entries"]
-    if any(not isinstance(c, dict) or set(c) != {"label", "p"} for c in candidates):
-        return ["every candidate must be an object with exactly label and p"]
-    out, labels, figures = [], [], []
-    for c in candidates:
-        label, p = c["label"], c["p"]
-        if not isinstance(label, str) or label not in cb["values"]:
-            out.append(f"candidate label {label!r} is not in codebook {codebook}")
-        elif label in labels:
-            out.append(f"candidate label {label!r} is given twice")
-        labels.append(label)
-        if isinstance(p, bool) or not isinstance(p, (int, float)) or not math.isfinite(p) or not 0 <= p <= 1:
-            out.append(f"p={p!r} is not a number in [0, 1]")
-        else:
-            figures.append(p)
-    if len(figures) == len(candidates):
-        if any(b > a for a, b in zip(figures, figures[1:])):
-            out.append("probabilities must be in descending order")
-        if figures[0] <= 0:
-            out.append("the first choice needs a probability above 0")
-        if math.fsum(figures) > 1 + _SUM_SLACK:
-            out.append("probabilities add to more than 1")
-    return out
+    return ranked.check_ranked(candidates, cb["values"], f"codebook {codebook}")
+
+
+def read_candidates(codebook: str, candidates) -> tuple[list | None, bool, list[str]]:
+    """(list to keep, p_invalid, problems) of a labeller's ranked answer: as check_candidates, but figures that alone are
+    wrong do not reject it; the labels keep their order and every p is None (lawlean/llm/ranked.py)."""
+    cb = codebooks().get(codebook)
+    if cb is None:
+        return None, False, [f"unknown codebook {codebook!r}"]
+    return ranked.accept(candidates, cb["values"], f"codebook {codebook}")
 
 
 def validate(rec: dict) -> list[str]:
@@ -110,7 +96,12 @@ def validate(rec: dict) -> list[str]:
             out.append("tier consensus needs labellers of two different models")
     out += check_labels(rec["codebook"], rec["labels"])
     if "candidates" in rec:
-        bad = check_candidates(rec["codebook"], rec["candidates"])
+        if rec.get("p_invalid"):
+            got, _, bad = read_candidates(rec["codebook"], rec["candidates"])
+            if got and any(c.get("p") is not None for c in rec["candidates"]):
+                bad = ["a p_invalid record has no probabilities"]
+        else:
+            bad = check_candidates(rec["codebook"], rec["candidates"])
         out += bad
         cb = codebooks().get(rec["codebook"])
         if cb and not bad and rec["candidates"][0]["label"] != rec["labels"].get(cb["label_field"]):
