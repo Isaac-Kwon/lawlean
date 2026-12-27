@@ -1175,3 +1175,8 @@ def test_lines_under_one_key_take_the_name_that_parts_them():
              for p, line in enumerate([("22호", "100"), ("30호", "300")]) for c, x in enumerate(line, 1)]
     names_beside([{"cells": cells}])
     assert [c["row_key"] for c in cells if c["c"] == 2] == [["강선총", "22호"], ["강선총", "30호"]]
+    # another major's subjects beside them: the lists are parallel, and no name of one is a key of the other
+    cells = [{"r": 1, "c": c, "part": p, "role": "value", "literal": x, "value": None, "row_key": ["과목"]}
+             for p, line in enumerate([("1. 민법", "1. 상법"), ("2. 형법", "2. 세법")]) for c, x in enumerate(line, 1)]
+    names_beside([{"cells": cells}])
+    assert all(c["row_key"] == ["과목"] for c in cells)
