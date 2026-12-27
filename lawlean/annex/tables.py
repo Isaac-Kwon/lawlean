@@ -2121,7 +2121,7 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
                 said = {}
             # under "총매출액(억원)" the names "20 미만" cut a scale: the unit is the scale's, not the figure's
             if said and any(not _units_said(n, parens=True) and (values.parse(n) or values.sentence_range(n))
-                            for n in names):
+                            and not RE_NAMED_FIGURE.fullmatch(n) for n in names):
                 said = {}
             # over figures the innermost name may only cut a scale: the names then say nothing about the figure
             scale = bool(names) and bool(RE_SCALE_NAME.search(names[-1]) or RE_FIGURE_NAME.match(names[-1]))

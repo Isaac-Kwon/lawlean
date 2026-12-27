@@ -327,6 +327,7 @@ def bands_beside(parts: list[dict]) -> None:
                         c["row_key"] = [*c["row_key"], said]
 
 
+RE_CODE = re.compile(r"[\d,.\-~∼ ]*")
 RE_NUMBERED_NAME = re.compile(r"\d{1,3}\s?[호번형종급]")
 
 
@@ -343,7 +344,12 @@ def names_beside(parts: list[dict]) -> None:
             if len(at) < 2:
                 continue
             differ = [j for j in sorted(set.intersection(*map(set, at))) if len({_norm(x[j]["literal"]) for x in at}) > 1]
-            if len(differ) < 2:
+            # the name stands first beside the key, and only figures and codes stand right of it: side by side lists
+            # ("subjects of one major | of another | share") name nothing of each other
+            first = min(j for x in at for j in x)
+            if len(differ) < 2 or differ[0] != first or not all(
+                    y.get("value") or RE_CODE.fullmatch(_clean(y["literal"])) for x in at for j, y in x.items()
+                    if j > first):
                 continue
             named = [_clean(x[differ[0]]["literal"]) for x in at]
             if len(set(named)) != len(at) or not all(
