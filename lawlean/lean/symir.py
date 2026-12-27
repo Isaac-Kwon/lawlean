@@ -309,7 +309,9 @@ PENALTY_KINDS = PENALTY_MONEY + PENALTY_CUSTODY + ("사형", "무기징역", "�
 PENALTY_UNITS = ("원", "배", "년", "개월", "일")
 SET_BY = ("decree", "ref", "unstated")
 COMBINE = ("or", "may_both", "both")
-_PENALTY_KEYS = ("kind", "max", "min", "unit", "ratio", "of", "set_by", "ref", "when")
+PENALTY_PER = ("일", "월", "년", "회", "건", "명", "대", "개", "톤", "제곱미터", "킬로그램")
+_PENALTY_KEYS = ("kind", "max", "min", "unit", "ratio", "of", "set_by", "ref", "when",
+                 "per", "times", "plus", "review")          # sym/p7: what keeps an amount from being a total cap
 
 
 def check_penalties(entry: dict) -> list[str]:
@@ -344,25 +346,42 @@ def check_penalties(entry: dict) -> list[str]:
         r = p.get("ratio")
         if "ratio" in p and not (isinstance(r, list) and len(r) == 2 and all(num(x) for x in r) and r[1]):
             errs.append(f"{at}: ratio 는 [분자, 분모]")
+        if "per" in p and p["per"] not in PENALTY_PER:
+            errs.append(f"{at}: per 는 {'·'.join(PENALTY_PER)}")
+        for k in ("times", "plus", "review"):
+            if k in p and not (isinstance(p[k], str) and p[k].strip()):
+                errs.append(f"{at}: {k} 는 비어 있지 않은 글")
         if "set_by" in p and p["set_by"] not in SET_BY:
             errs.append(f"{at}: set_by 는 decree·ref·unstated")
         if p.get("set_by") == "ref" and not p.get("ref"):
             errs.append(f"{at}: set_by ref 에는 ref 에 그 ID")
         if p["kind"] in PENALTY_MONEY[:5] + PENALTY_CUSTODY and not any(k in p for k in ("max", "min", "ratio", "set_by")):
             errs.append(f"{at}: 금액·기간이 없으면 set_by 를 쓴다")
-    if len(items) > 1 and entry.get("combine") not in COMBINE:
+    # items of one kind told apart by `when` are cases of one penalty, not two penalties to combine
+    cases = [(p.get("kind"), str(p.get("when") or "")) for p in items if isinstance(p, dict)]
+    several = len({k for k, _ in cases}) > 1 or len(set(cases)) < len(cases)
+    if len(items) > 1 and several and entry.get("combine") not in COMBINE:
         errs.append(f"{where}: 제재가 둘 이상이면 combine (or·may_both·both)")
     return errs
 
 
+def _left_out_of_cap(p: dict) -> bool:
+    return any(p.get(k) for k in ("per", "times", "plus", "review"))
+
+
 def cap_of_penalties(entry: dict, vocab: dict) -> list[dict]:
     """The `cap` list the emitter reads, from `penalties`: stated money maxima, and ratios or multiples of a declared
-    measure. What it cannot express is left out (no bound)."""
+    measure. What it cannot express is left out (no bound). An amount per day or per occasion, or one with a part added,
+    is not a total cap and is left out too (`penalty_notes` says so in the Lean file), as is every amount of a kind with
+    an item marked for review. An amount without `when` beside cases with `when` holds where none of them does."""
+    items = [p for p in entry.get("penalties") or [] if isinstance(p, dict) and p.get("kind") in PENALTY_MONEY]
+    held = {p["kind"] for p in items if p.get("review")}
     out = []
-    for p in entry.get("penalties") or []:
-        if not isinstance(p, dict) or p.get("kind") not in PENALTY_MONEY:
+    for p in items:
+        if p["kind"] in held or _left_out_of_cap(p):
             continue
-        when = {"when": p.get("when") or "⊤"}
+        others = [q["when"] for q in items if q["kind"] == p["kind"] and q.get("when") not in (None, "", "⊤")]
+        when = {"when": p.get("when") or " ∧ ".join(f"¬({w})" for w in others) or "⊤"}
         top = p.get("max")
         if p.get("unit") == "원" and isinstance(top, (int, float)):
             out.append(dict(when, won=int(top)))
@@ -370,6 +389,25 @@ def cap_of_penalties(entry: dict, vocab: dict) -> list[dict]:
         if ratio and (vocab.get(p.get("of")) or {}).get("kind") == "measure":
             out.append(dict(when, ratio=ratio, of=p["of"]))
     return out
+
+
+def penalty_notes(entry: dict) -> list[str]:
+    """The lines a SanctionB's comment carries for what its `capOk` leaves out."""
+    items = [p for p in entry.get("penalties") or [] if isinstance(p, dict)]
+    held = {p.get("kind") for p in items if p.get("review")}
+    out = []
+    for p in items:
+        if not (_left_out_of_cap(p) or (p.get("kind") in held and p.get("kind") in PENALTY_MONEY)):
+            continue
+        amount = " ".join(f"{p[k]}{p.get('unit', '')}" for k in ("min", "max") if k in p)
+        if "ratio" in p:
+            amount = f"{p.get('of', '')} × {p['ratio'][0]}/{p['ratio'][1]}".strip()
+        why = [f"1{p['per']}당" if p.get("per") else "", f"횟수 {p['times']}" if p.get("times") else "",
+               f"더해지는 것: {p['plus']}" if p.get("plus") else "", f"검토 필요: {p['review']}" if p.get("review") else ""]
+        out.append(f"상한에서 뺌 (총액 상한이 아님): {p.get('kind')} {amount} — {', '.join(w for w in why if w) or '같은 종류에 검토 항목'}")
+    if entry.get("review"):
+        out.append(f"검토 필요: {entry['review']}")
+    return [line.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for line in out]
 
 
 # Other readings of a slot (prompts/task_sym_alts.md): `p` on the entry, `alts` beside it. The first reading is the
@@ -962,7 +1000,8 @@ class Emitter:
                     rhs = f"m * {den} ≤ {num} * «{self.lv(of)}» w x"
                 caps.append(f"({lhs} → {rhs})")
             out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
-                       + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "") + " -/")
+                       + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "")
+                       + "".join(f"\n    {line}" for line in penalty_notes(s)) + " -/")
             out.append(f"def {name} : SanctionB :=")
             out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")

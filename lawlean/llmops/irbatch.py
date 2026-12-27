@@ -354,13 +354,17 @@ class Run:
                 rows.append(dict(row, status=status, errors=[str(e)[:300]],
                                  note=f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"))
                 continue
+            # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
+            repeat = "[이전 답의 오류" in req["user"]
+            read = penalty_read.problems(ans, req)
+            if repeat and read:
+                penalty_read.mark_review(ans, req)               # before the caps are made from the answer
             v = PT.validate(trial, ans, req)
             effects = PT.effect_problems(ans, req["text"])
             errors = ([] if v["ok"] else v["errors"]) + effects + PT.sanction_problems(ans, req)
             if req.get("marked") is not None:                    # packets of sym/p5
                 errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
-            read = penalty_read.problems(ans, req)               # sym/p6: asked once, never a reason to lose an answer
-            if read and "[이전 답의 오류" not in req["user"]:
+            if read and not repeat:
                 errors += read
             elif read:
                 row["penalty_open"] = read
