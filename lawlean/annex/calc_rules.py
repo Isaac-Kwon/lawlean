@@ -59,7 +59,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
+from . import calc_bands, calc_base, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -1037,6 +1037,12 @@ class Rules:
                 self.said(" ".join(c["text"].split()).rstrip(" .,"))
             if got is False:
                 self._ruled_out(r)
+                flag = {"reduction": "reduce", "aggravation": "aggravate"}.get(r["kind"])
+                if c.get("of") == "items" and flag and self.facts.get(flag):
+                    note = (f"the {r['kind']} holds for {c['text']} only, and the row asked is not one of them: "
+                            f"\"{source}\"")
+                    if note not in self.doubts:
+                        self.doubts.append(note)
                 return None
             if got is None:
                 open_.append((key_of(c["text"]), c["text"], source))
@@ -1501,6 +1507,8 @@ def _floor(x: tuple, unit: str, before: tuple, rules: Rules) -> tuple:
     """The floors of the annex on a reduced value; one that may bind and cannot be read refuses."""
     rules.check_read("floor")
     for r in rules.of("floor"):
+        if (calc_base.limit_of(r) or ("",))[0] == "base":
+            continue
         open_ = rules.state(r)
         if open_ is None:
             continue
@@ -1922,7 +1930,8 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     every = (rules.record or {}).get("rules", [])
     for i, r in enumerate(every):
         if r["kind"] == "cap" and (_of_other_rows(r.get("source", ""), rules)
-                                   or rules.set_aside_cap(r.get("source", ""))):
+                                   or rules.set_aside_cap(r.get("source", ""))
+                                   or (calc_base.limit_of(r) or ("",))[0] == "base"):
             continue
         p, limit = r["params"], r.get("limit")
         if r["kind"] not in ("cap", "aggravation") or r["kind"] == "aggravation" and not (limit and raised):
@@ -2020,6 +2029,10 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             continue
         if open_:
             raise rules.undecided({**r, "kind": "cap"}, open_)
+        if r["kind"] == "cap" and not r.get("items") and (named := calc_base.own_items(r.get("source", ""))) \
+                and rules.among(" 및 ".join(named)) is not True:
+            raise Refuse(f"the ceiling names items of the annex ({', '.join(named)}) and the record holds none: whether "
+                         f"it limits this row is not decided: \"{r.get('source', '')[:200]}\"")
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
     return x
@@ -3303,6 +3316,68 @@ RELATION = {"alternatives": "one of", "combined": "all", "several": "not stated"
 RE_OTHERWISE = re.compile(r"\s*(?:그 ?밖|그 ?외|기타|이 ?외)")
 
 
+def _held_to_base(record: dict, q: dict, got: dict, rules: Rules) -> tuple[dict, dict]:
+    """(lookup, its result) with the amount a rate is taken of held to the ceiling or floor the annex puts on that
+    amount; refused where the sentence does not show whether it limits that amount or what comes out."""
+    if "of" not in q or q.get("unit") != "원":
+        return q, got
+    given = q["of"] if isinstance(q["of"], list) else [q["of"]]
+    base = sum((number(x) for x in given), Fraction(0))
+    for r in [*rules.of("cap"), *rules.of("floor")]:
+        limit = calc_base.limit_of(r)
+        if not limit:
+            continue
+        on, subject, top, floor = limit
+        _heard(r, rules)
+        if (base >= top) if floor else (base <= top):
+            continue
+        cell = {sq(str(v.get("of") or "")) for v in got["matched"]}
+        if on != "base" or len(cell) != 1 or sq(subject) not in next(iter(cell)):
+            raise Refuse(f"a limit of {show(top)}원 applies and whether it is on the amount the rate is taken of (here "
+                         f"\"{', '.join(sorted(cell)) or '?'}\") or on the result is not shown: \"{r.get('source', '')}\"")
+        q = {**q, "of": show(top)}
+        got = _looked(record, q, rules)
+        rules.use(r)
+        rules.doubts.append(f"the rate is taken of {show(top)}원 and not of {show(base)}원: \"{r.get('source', '')}\"")
+        base = top
+    return q, got
+
+
+def _amounts_taken(e, top: Fraction) -> list:
+    """The amounts of the query a formula takes as they are: not those it holds to `top` itself (`["min", x, top]`)."""
+    if isinstance(e, dict):
+        return [x for g in (e["given"] if isinstance(e.get("given"), list) else [e.get("given")])
+                if g is not None for x in [number(g)]] if e.get("unit", "원") in ("원", "") else []
+    if isinstance(e, (int, float)) and not isinstance(e, bool):
+        return [number(e)]
+    if not isinstance(e, list) or not e:
+        return []
+    if e[0] == "min" and any(isinstance(x, dict) and "quote" in x and number(x["value"]) == top for x in e[1:]):
+        return []
+    return [x for y in e[1:] for x in _amounts_taken(y, top)]
+
+
+def _heard(r: dict, rules: Rules) -> None:
+    """The condition a limit's own sentence states ("…이 12억원을 초과하는 경우에는"), where the query states it, is read."""
+    for c in r.get("conditions") or []:
+        rules.said(" ".join(c.get("text", "").split()).rstrip(" .,"))
+
+
+def _unheld_base(compute, rules: Rules) -> None:
+    """A formula of the query that carries an amount beyond a limit on the base: which of its numbers is the base is
+    not known."""
+    for r in [*rules.of("cap"), *rules.of("floor")]:
+        limit = calc_base.limit_of(r)
+        if not limit or limit[3]:
+            continue
+        _heard(r, rules)
+        for x in _amounts_taken(compute, limit[2]):
+            if x > limit[2]:
+                raise Refuse(f"the computation takes {show(x)} and the annex limits {limit[1]} to {show(limit[2])}원: "
+                             f"give the amount as the lookup's \"of\", or hold it to that limit in the computation "
+                             f"([\"min\", amount, the quoted limit]): \"{r.get('source', '')}\"")
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
@@ -3488,6 +3563,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             q, got = period
             lookups[index] = q
             out["disposition"] = got["matched"][0]["action"]
+        q, got = _held_to_base(record, q, got, rules)
+        lookups[index] = q
         looked.append((name, got))
         rules.row_exceptions(got.get("notes") or [])
         rules.cell_conditions(got.get("conditions") or [], q)
@@ -3583,6 +3660,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     compute = query.get("compute", "a")
     if "compute" in query:
         compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
+        _unheld_base(query["compute"], rules)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
     if formula:
