@@ -59,7 +59,7 @@ ARMS = {"A1": ("task_sym.md", False, "TEST"), "A2": ("task_sym_v2.md", False, "T
         "C1": ("task_sym_v4.md", True, "CHECK"), "C2": ("task_sym_v4.md", True, "CHECK")}
 REPAIRED = ("B2", "B3", "B4", "B5")   # arms whose packets come from sample/articles_repaired.jsonl
 ALTS = ("B4", "B5", "C2")             # arms with the part prompts/task_sym_alts.md
-CHECK_QUOTA = {"sanction": 20, "override": 8, "priority": 2, "cut": 10, "marked": 15, "ordinary": 10}
+CHECK_QUOTA = {"sanction": 20, "override": 8, "priority": 2, "cut": 10, "barred": 10, "marked": 5, "ordinary": 10}
 TEST_QUOTA = {"no_power": 25, "no_right": 25, "power": 25, "prohibition": 25, "random": 20}
 CONFIRM_QUOTA = {"no_power": 13, "no_right": 12, "power": 13, "prohibition": 12, "random": 10}
 DEV_QUOTA = {"no_power": 6, "no_right": 6, "power": 6, "prohibition": 6, "random": 6}
@@ -351,23 +351,19 @@ Do not tell the runner anything about the purpose of the files.
 """
 
 
-def units_of(art: dict) -> dict[str, str]:
-    """uid -> the text of the unit with everything under it."""
-    out = {}
-
-    def walk(n):
-        parts = [n.get("text") or "", *[walk(c) for c in n.get("children") or []]]
-        text = "\n".join(parts)
-        if n.get("uid"):
-            out[n["uid"]] = text
-        return text
-    walk(art)
-    return out
+def units_of(law: str, art: dict) -> dict[str, str]:
+    """uid -> the text of the unit with everything under it (parsed article nodes carry no uid of their own)."""
+    nodes = list(irscore._nodes(law, art))
+    return {uid: "\n".join(t for u, t in nodes if u == uid or u.startswith(uid + ".")) for uid, _ in nodes}
 
 
 ARTICLE_REF = re.compile(r"제(\d+)조(?:의(\d+))?")
-NAMED_OVERRIDE = re.compile(r"(?:제\d+조(?:의\d+)?|제\d+항|제\d+호|전항|전조)[^.]{0,60}?에도 불구하고")
+# the provision stands right before "에도 불구하고" ("제2항에 따른 권고에도 불구하고" names a fact, not a provision)
+NAMED_OVERRIDE = re.compile(r"(?:제\d+조(?:의\d+)?|제\d+항|제\d+호(?:의\d+)?|[가-하]목|전항|전조)"
+                            r"(?:\s?(?:본문|단서|전단|후단|각 호(?: 외의 부분)?(?: 본문| 단서)?|의 규정|의 개정규정))?에도 불구하고")
 PRIORITY = re.compile(r"우선한다|우선하여 적용")
+WORDS = {"sanction": re.compile("처한다|과태료|과징금|몰수|추징|부과한다"), "override": re.compile("불구하고"),
+         "priority": re.compile("우선")}
 
 
 def other_article(key: str, text: str) -> bool:
@@ -385,6 +381,8 @@ def check_strata(key: str, built: dict, units: dict) -> set[str]:
         out.add("cut")
     if built["marked"]:
         out.add("marked")
+    if any(s in built["marked"] for s in built["cannot"]):
+        out.add("barred")
     if not sanction:
         if named:
             out.add("override")
@@ -404,7 +402,7 @@ def cmd_checksample(a, view) -> None:
     plan = {r["article"]: r["law"] for r in read_tsv(a.plan)}
     pool = sorted((k for k, law in plan.items() if law not in used | EXCLUDED_LAWS and k not in shown),
                   key=lambda k: PT.seeded(a.seed, "check", k))
-    step, taken, laws, got = 4000, [], set(), Counter()
+    step, taken, laws, got = 1000, [], set(), Counter()
     built, extra = {}, {}
     for start in range(0, len(pool), step):
         part = pool[start:start + step]
@@ -414,10 +412,18 @@ def cmd_checksample(a, view) -> None:
                 break
             if plan[k] in laws:
                 continue
+            want = {s for s, n in CHECK_QUOTA.items() if got[s] < n}
+            if want <= set(WORDS):                   # only rare classes left: look at the words before building
+                law = plan[k]
+                if law not in b.cache:
+                    b.cache[law] = dict(b.store.articles(law)) if law in b.store.laws else {}
+                if k not in b.cache[law] or not any(WORDS[s].search(json.dumps(b.cache[law][k], ensure_ascii=False))
+                                                    for s in want):
+                    continue
             e = b.one(k)
             if e is None or len(e["slots"]) > a.max_slots or len(e["packet"]) > a.max_chars:
                 continue
-            units = units_of(b.cache[plan[k]][k])
+            units = units_of(plan[k], b.cache[plan[k]][k])
             stratum = next((s for s, n in CHECK_QUOTA.items() if got[s] < n and s in check_strata(k, e, units)), None)
             if stratum is None:
                 continue
