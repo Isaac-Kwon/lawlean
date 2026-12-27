@@ -87,8 +87,16 @@ PROVISO_VERSIONS = slots_mod.PROVISO_VERSIONS      # whose slots include penalty
 # ── which prompt version with which code ──────────────────────────────────────────────────────────────
 def version_problems(cfg: dict, root: Path, checked: dict) -> list[str]:
     """Why this configuration may not run with the code at `root`: the configuration names `prompt_version` and
-    `code_commit`, the pair has to be in `configs/ir_batch_checked.json`, and the settings, the reader and the files that
+    `code_commit`, the pair has to be in `configs/ir_batch_checked.json` with the run id of the check it passed, and the settings, the reader and the files that
     decide what is asked and accepted have to be those of that commit."""
+    want = checked.get(cfg.get("prompt_version"))
+    if isinstance(want, dict) and not str(want.get("passed_check") or "").strip():
+        return [f"prompt_version {cfg.get('prompt_version')} names no passed check (passed_check in configs/ir_batch_checked.json)"]
+    return _pin_problems(cfg, root, checked)
+
+
+def _pin_problems(cfg: dict, root: Path, checked: dict) -> list[str]:
+    """Whether the code, the reader and the settings are those of the entry of this version."""
     name, commit = cfg.get("prompt_version"), cfg.get("code_commit")
     if not name or not commit:
         return ["the configuration names no prompt_version and code_commit"]
@@ -121,7 +129,7 @@ def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
     want = entries.get(name)
     if not isinstance(want, dict) or want.get("enabled") is not True:
         return [f"review tranche {name} is not enabled (configs/ir_batch_review.json)"]
-    out = version_problems(cfg, root, {cfg.get("prompt_version"): want})
+    out = _pin_problems(cfg, root, {cfg.get("prompt_version"): want})      # no passed check: that is why it is here
     keys = list(keys)
     if len(keys) > want.get("max_articles", 0) or articles_sha256(keys) != want.get("articles_sha256"):
         out.append(f"the {len(keys)} articles are not the fixed list of {name}")
