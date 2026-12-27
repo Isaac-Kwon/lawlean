@@ -770,6 +770,14 @@ def _cap_of_raise(m):
                 limit={"kind": "statutory_maximum", "ref": m["ref"]})
 
 
+# a computed amount over the ceiling of the Act's fine or charge is that ceiling
+@clause(r"(?:[^.]*?에 따라 산정된 )?(?P<what>벌금상당액|과태료|과징금)(?:[이가]) (?P<ref>[^.]*?법[^.]*?"
+        r"(?:벌금액|과태료|과징금)(?: ?금액)?의 (?:상한|최고액|최고한도))(?:[을를]) 초과하는 경우에는 [^.]*?"
+        r"(?:상한|최고액|최고한도)(?:[을를]) (?P=what)(?:[으]?로) (?:본다|한다)")
+def _cap_computed(m):
+    return _rec("cap", object=m["what"], ref=m["ref"], limit={"kind": "statutory_maximum", "ref": m["ref"]})
+
+
 _N = r"(?:(?:\d[\d,]*(?:억|천|백|만)* ?){1,3}원|\d+(?:개월|년|일))"
 
 

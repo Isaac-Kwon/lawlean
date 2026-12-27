@@ -650,6 +650,63 @@ def mend_forms(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                 s["rules"] = [*s["rules"], new["kind"]]
 
 
+# ---- a ceiling that lost the sum it is, or the raise it limits ---------------------------------------------------
+_SUM_BESIDE = r"합산한 (?:기간|금액)(?:이나|이거나| 또는|과) ?"
+_WITH_THIS = re.compile(r"(?:다만, ?)?이 경우")
+_CASE_AND_BASIS = re.compile(r"(?P<a>다음의 어느 하나에 해당하는 경우로서),? (?P<b>[^,]*?처분 ?기준이 [^,]*?인 경우(?:에는|에)?)")
+
+
+def link_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"이 경우 … 합산한 … 넘을 수 없다" limits the raise the sentence before it states, not every value. A ceiling
+    of "각 처분기준을 합산한 기간이나 1년" is both. A lead over items and the case of the standard are two conditions."""
+    records = got["rules"]
+
+    def note(check: str, r: dict) -> None:
+        stats[f"form.{check}"] += 1
+        log.append({"annex": annex, "outcome": "held", "check": "form", "detail": check, "text": r["source"]})
+
+    more = []
+    for r in records:
+        for c in list(r.get("conditions") or []):
+            if m := _CASE_AND_BASIS.fullmatch(c.get("text", "").strip(" ,.")):
+                at = r["conditions"].index(c)
+                r["conditions"][at:at + 1] = [{**c, "text": m["a"]}, {**c, "text": m["b"]}]
+                note("case_and_basis", r)
+        limit = r.get("limit") or {}
+        if r["kind"] != "cap" or limit.get("kind") != "fixed":
+            continue
+        source = r["source"]
+        if (not r.get("conditions") and r.get("applies_to") is None and _WITH_THIS.match(source)
+                and ("합산" in source or "가중" in source) and (at := _raise_before(got, r)) is not None):
+            r["applies_to"] = at
+            note("ceiling_of_the_raise_before", r)
+        if not r.get("unparsed") and re.search(_SUM_BESIDE + re.escape(str(limit.get("value"))), source) and not any(
+                x["kind"] == "cap" and x["source"] == source and (x.get("limit") or {}).get("kind") == "sum_of_parts"
+                for x in records):
+            more.append({**r, "params": {**r["params"], "value": "sum of the separate standards"},
+                         "limit": {"kind": "sum_of_parts"}})
+            note("sum_beside_number", r)
+    records += more
+
+
+def _raise_before(got: dict, cap: dict) -> int | None:
+    """The record of the raise in the sentence of this ceiling or the one before it, under the same item."""
+    here = next((k for k, s in enumerate(got["segments"])
+                 if s["text"] == cap["source"] and s["path"] == cap.get("path")), None)
+    if here is None:
+        return None
+    for s in got["segments"][here::-1][:2]:
+        if s["path"] != cap.get("path"):
+            break
+        same = [(n, x) for n, x in enumerate(got["rules"]) if x["source"] == s["text"] and x.get("path") == s["path"]]
+        if any(x["kind"] == "per_repetition" for _, x in same):
+            break
+        for kind in ("aggravation", "sum_of_several"):
+            if found := [n for n, x in same if x["kind"] == kind]:
+                return found[-1]
+    return None
+
+
 # ---- a lead sentence that only announces its items ----------------------------------------------------------------
 _ITEM_LEAD = re.compile(r"둘 이상[^.]{0,120}?(?:경우|때)(?:에는|에)? ?다음(?: 각 목)?의 (?:기준|구분)에 따라 (?:행정)?처분(?:을)? ?한다\.?$")
 

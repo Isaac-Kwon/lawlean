@@ -158,3 +158,48 @@ def test_window_from_the_end_of_the_earlier_measure_is_typed_and_not_computed():
         "적발된 경우에 적용한다."}]})
     [r] = got["rules"]
     assert r["params"]["counted_from"] == "end_of_previous_measure" and r["unparsed"].startswith("not read by the calc")
+
+
+def linked(first, second, value="6개월"):
+    raise_ = rules._rec("aggravation", "may", fraction="1/2")
+    cap = rules._rec("cap", "must", value=value)
+    cap.update(limit={"kind": "fixed", "value": value})
+    for r, text in ((raise_, first), (cap, second)):
+        r.update(source=text, path=["1.", "가."], origin="pattern")
+    got = {"segments": [{"path": ["1.", "가."], "text": t, "status": "full", "rules": []} for t in (first, second)],
+           "rules": [raise_, cap]}
+    rules_forms.link_ceilings("A", got, Counter(), [])
+    return got["rules"]
+
+
+RAISE = "둘 이상의 처분기준이 모두 사업정지인 경우에는 무거운 처분기준의 2분의 1 범위에서 가중할 수 있다."
+
+
+def test_ceiling_with_this_case_limits_the_raise_before_it():
+    assert linked(RAISE, "이 경우 각 처분기준을 합산한 기간은 6개월을 넘을 수 없다.")[1]["applies_to"] == 0
+
+
+def test_ceiling_of_its_own_stays_unlinked():
+    assert linked(RAISE, "사업정지 기간은 6개월을 넘을 수 없다.")[1].get("applies_to") is None
+
+
+def test_sum_or_number_is_two_ceilings():
+    got = linked(RAISE, "이 경우 각 처분기준을 합산한 기간이나 1년을 초과할 수 없다.", "1년")
+    assert [r["limit"]["kind"] for r in got[1:]] == ["fixed", "sum_of_parts"]
+    assert [r["applies_to"] for r in got[1:]] == [0, 0]
+
+
+def test_lead_over_items_and_case_of_the_standard_are_two_conditions():
+    text = "다음의 어느 하나에 해당하는 경우로서 처분기준이 사업정지인 경우에는"
+    record = rules._rec("reduction", "may", fraction="1/2")
+    record.update(source=text, path=["1."], origin="pattern", conditions=[{"mark": "", "text": text}])
+    rules_forms.link_ceilings("A", {"segments": [], "rules": [record]}, Counter(), [])
+    assert [c["text"] for c in record["conditions"]] == ["다음의 어느 하나에 해당하는 경우로서", "처분기준이 사업정지인 경우에는"]
+
+
+def test_computed_amount_over_the_ceiling_of_the_act_is_that_ceiling():
+    text = ("가목부터 사목까지의 규정에 따라 산정된 벌금상당액이 법에 따라 산정된 벌금액의 상한을 초과하는 경우에는 "
+            "법에 따라 산정된 벌금액의 상한을 벌금상당액으로 본다.")
+    got = rules.parse_annex({"general_rules": [{"mark": "1.", "text": text}], "notes": []})
+    [r] = [r for r in got["rules"] if r["kind"] == "cap"]
+    assert r["limit"] == {"kind": "statutory_maximum", "ref": "법에 따라 산정된 벌금액의 상한"} and not r["unparsed"]
