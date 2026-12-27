@@ -117,11 +117,37 @@ def require_version(cfg: dict, root: Path) -> None:
         raise Stop("not run: " + "; ".join(problems))
 
 
+def pass_until(ans: dict, req: dict) -> int:
+    """Give the items of a list the end date their lead states ("…까지 감면한다. 다음 각 호…"): where the lead's norm has
+    one `until` quoted from its sentence, an exclude or change effect of a slot among the lead's items that has none takes
+    it. Returns the number of entries set."""
+    norms = {x.get("slot"): x for x in ans.get("norms") or [] if isinstance(x, dict)}
+
+    def effects(s: dict) -> list[dict]:
+        got = (norms.get(s["slot"]) or {}).get("effect")
+        return [e for e in got if isinstance(e, dict)] if isinstance(got, list) else []
+
+    n = 0
+    for lead in req.get("slots") or []:
+        ends = {str(e["until"]) for e in effects(lead) if e.get("until") and str(e["until"]) in lead.get("tail", "")}
+        if len(ends) != 1:
+            continue
+        for s in req["slots"]:
+            if s["unit"].startswith(lead["unit"] + ".I"):
+                for e in effects(s):
+                    if e.get("kind") in ("exclude", "change") and not e.get("until"):
+                        e["until"] = next(iter(ends))
+                        n += 1
+    return n
+
+
 def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tuple[list[str], list[str], dict]:
     """(errors to ask about, penalty differences left open, result of the check) of one parsed answer. The answer is
     marked for review where it says less than the text, and a sym/p7 answer records its prompt version, which says how
     its slots were cut (`slots.segmentation`)."""
     # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
+    penalty_read.apply_joint(ans, req)                   # before anything is asked: 병과 stated apart from the entry
+    pass_until(ans, req)
     read = penalty_read.problems(ans, req)
     penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
     v = PT.validate(trial, ans, req)

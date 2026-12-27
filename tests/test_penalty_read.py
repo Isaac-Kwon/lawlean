@@ -269,3 +269,29 @@ def test_a_term_is_not_given_for_the_whole_when_a_fine_stands_beside_it():
     assert bare["unread"] and not bare["penalties"]
     both = PR.read("5년 이상의 유기징역에 처하되, 예제_수수액에 상당하는 금액 이하의 벌금을 병과할 수 있다.")
     assert [p["kind"] for p in both["penalties"]] == ["징역", "벌금"] and both["penalties"][1]["formula"]
+
+
+def test_byeonggwa_of_a_later_sentence_or_another_paragraph_reaches_the_items():
+    from lawlean.llmops import penalty_read
+    lead = "다음 각 호의 어느 하나에 해당하는 자는 5년 이하의 징역 또는 5천만원 이하의 벌금에 처한다."
+    assert penalty_read.joint({"L1.A1": lead + " 이 경우 징역과 벌금을 병과(倂科)할 수 있다."}) == [("L1.A1", "may_both")]
+    assert penalty_read.joint({"L1.A1": "", "L1.A1.P1": lead, "L1.A1.P2": "제1항의 징역과 벌금은 병과(倂科)할 수 있다."}) \
+        == [("L1.A1.P1", "may_both")]
+    assert penalty_read.joint({"L1.A1.P3": "제1항에 따라 징역에 처하는 경우에는 제1항에 따른 벌금을 병과할 수 있다."}) == []
+    items = [{"kind": "징역", "max": 5, "unit": "년"}, {"kind": "벌금", "max": 50000000, "unit": "원"}]
+    art = {"law": "L1", "key": "L1.A1", "slots": [{"slot": "N1", "unit": "L1.A1.I1"}],
+           "penalties": {"N1": {"penalties": items, "combine": "may_both"}}}
+    ans = {"sanctions": [{"id": "A1.I1", "src": "L1.A1.I1", "combine": "or", "penalties": items}]}
+    assert penalty_read.apply_joint(ans, art) == 1 and ans["sanctions"][0]["combine"] == "may_both"
+    assert penalty_read.problems(ans, art) == []
+
+
+def test_byeonggwa_named_for_some_items_reaches_those_only():
+    from lawlean.llmops import penalty_read
+    lead = "다음 각 호의 어느 하나에 해당하는 자는 3년 이하의 징역이나 3천만원 이하의 벌금에 처한다."
+    got = penalty_read.joint({"L1.A1": lead + " 다만, 제1호 및 제6호의 경우 징역형과 벌금형은 병과할 수 있다."})
+    assert got == [("L1.A1.I1", "may_both"), ("L1.A1.I6", "may_both")]
+    assert penalty_read.joint({"L1.A1.P3": "제1항제2호와 제2항의 징역과 벌금은 병과할 수 있다."}) \
+        == [("L1.A1.P1.I2", "may_both"), ("L1.A1.P2", "may_both")]
+    own = "제1항을 위반한 자는 5년 이하의 징역 또는 5천만원 이하의 벌금에 처하거나 이를 병과할 수 있다."
+    assert penalty_read.joint({"L1.A1.P3": own}) == [("L1.A1.P3", "may_both")]

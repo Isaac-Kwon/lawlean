@@ -19,7 +19,7 @@ from lawlean.annot import irscore
 from lawlean.corpus import slots as slots_mod
 from lawlean.extract import money
 
-VERSION = "penalty/5"
+VERSION = "penalty/6"
 _M = money.AMOUNT.pattern.removesuffix(r"\s*원").replace(rf"(?<![\d,.])", "") + r"\s*원"
 _M = r"(?<![\d.])" + _M          # never from the middle of a number
 _TERM = re.compile(r"(?:(\d+)\s*(년|개월|일)\s*이상\s*(?:의\s*)?)?(?:(\d+)\s*(년|개월|일)\s*(이하)\s*)?의?\s*(?:유기\s*)?"
@@ -60,6 +60,11 @@ _LIMIT = re.compile(r"(?:하한액|상한액)(?:은|는|을|를)?[^.]*(?:한다|
                     r"|이내로\s*하되")
 # "…의 벌금을 병과할 수 있다": the slot hint takes it for a power
 _MAY_ADD = re.compile(r"(벌금|과태료|과징금)(?:형)?(?:을|를)?\s*(?:각각\s*)?병과(?:\([^)]*\))?\s*(?:한다|할\s*수\s*있다)\.?\s*$")
+# "징역과 벌금은 병과할 수 있다": a sentence of its own that lets both kinds of an "A 또는 B" sentence be imposed. A fine
+# added to a term ("…의 벌금을 병과할 수 있다") names one kind and is an entry of its own.
+_CUSTODY_WORD = r"(?:징역|금고|구류|자격정지)(?:형)?"
+_JOINT = re.compile(rf"(?:{_CUSTODY_WORD}\s*(?:과|와|및|또는|,|ㆍ)\s*벌금|벌금(?:형)?\s*(?:과|와|및|또는|,|ㆍ)\s*{_CUSTODY_WORD}"
+                    rf"|(?:이를|그를)\s*(?:각각\s*)?(?=병과))[^.]*?병과\s*(?:\([^)]*\))?\s*(?P<how>할\s*수|한다|하여야)")
 # a bracket that puts another base in the place of the one before it: "그 이익(… 산정할 수 없는 경우에는 공여액)"
 _OTHER_BASE = re.compile(r"(?:경우|때)(?:\s*등)?(?:에는|에|는)\s*(?![^.]*(?:원|배|분의|제외|포함|말한다|한다))[^\s.]")
 _REFERRED = re.compile(r"해당\s*(?:조문|조)의\s*(벌금|과태료)")
@@ -407,10 +412,59 @@ def _lead(uid: str, texts: dict[str, str]) -> str:
     return ""
 
 
+def _paragraph(uid: str) -> str:
+    m = re.match(r"(.*?\.P\d+(?:_\d+)?)(?:\.|$)", uid)
+    return m.group(1) if m else re.split(r"\.[IS]\d", uid)[0]
+
+
+def _named(sentence: str, article: str, paragraph: str) -> list[str]:
+    """The paragraphs and items of this article a sentence names: "제1항", "제1항부터 제3항까지", "제1항제2호", "제1호 및
+    제6호" (items of the paragraph the sentence stands in)."""
+    for unit in "항호":
+        sentence = re.sub(rf"제(\d+){unit}부터\s*제(\d+){unit}까지",
+                          lambda m: ", ".join(f"제{n}{unit}" for n in range(int(m[1]), int(m[2]) + 1)), sentence)
+    out: list[str] = []
+    base, bare = paragraph, None
+    for m in re.finditer(r"제(\d+)항|제(\d+)호(?:의(\d+))?", sentence):
+        if m[1]:
+            out += [bare] if bare else []
+            base = bare = f"{article}.P{m[1]}"
+        else:
+            out.append(f"{base}.I{m[2]}" + (f"_{m[3]}" if m[3] else ""))
+            bare = None
+    return out + ([bare] if bare else [])
+
+
+def joint(texts: dict[str, str]) -> list[tuple[str, str]]:
+    """[(scope, "may_both"|"both")] of the sentences that let a term and a fine be imposed together. The scope is a unit id
+    whose own units are reached: the paragraphs the sentence names ("제1항의 …"), else the paragraph it stands in, else
+    (a paragraph that says nothing but this) the article."""
+    out = []
+    for uid, text in texts.items():
+        sentences = slots_mod.sentences(text)
+        for s in sentences:
+            plain = _brackets(s)[0]
+            m = _JOINT.search(plain)
+            if not m:
+                continue
+            how = "may_both" if re.match(r"할\s*수", m.group("how")) else "both"
+            article = re.match(r"[^.]*\.[^.]+", uid).group(0)
+            if "제외" in plain:                                        # an exception to 병과 itself: not read
+                continue
+            if re.search(r"처(?:한다|하거나|하며|하고)|과한다", plain):     # the penalty sentence itself: its own unit
+                out.append((uid, how))
+                continue
+            here = article if uid == article or len(sentences) == 1 and not s.startswith("이 경우") else _paragraph(uid)
+            scopes = _named(re.sub(r"제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호(?:의\d+)?)?", "", plain), article, _paragraph(uid))
+            out += [(x, how) for x in scopes or [here]]
+    return out
+
+
 def slot_readings(law: str, art: dict, spans: list[dict]) -> dict[str, dict]:
     """{slot: reading} of the sanction slots; `spans` as slot_notes takes them (slot_spans plus "hint"). A reading taken
     from the lead of a list has "lead": True."""
     texts = dict(irscore._nodes(law, art))
+    together = joint(texts)
     out = {}
     for sp in spans:
         text = sp.get("text") or ""
@@ -424,6 +478,11 @@ def slot_readings(law: str, art: dict, spans: list[dict]) -> dict[str, dict]:
         r = read(lead or clause)
         if not lead and not r.get("levy") and not r.get("penalties") and not r.get("unread"):   # a cut clause: all of it
             r = read(next((s for s in slots_mod.sentences(text) if clause in s), clause))
+        kinds = {p.get("kind") for p in r.get("penalties") or []}
+        if r.get("combine") in (None, "or") and "벌금" in kinds and kinds & set(_CUSTODY_KINDS):
+            for scope, how in together:
+                if sp["uid"] == scope or sp["uid"].startswith(scope + "."):
+                    r = dict(r, combine=how)
         if r.get("levy") or r.get("penalties") or r.get("unread"):
             out[sp["slot"]] = dict(r, lead=True) if lead else dict(r, except_of=base) if base else r
     return out
@@ -547,6 +606,22 @@ def _apart(r: dict, art: dict, mine: list[dict]) -> list[tuple[dict, str]]:
         if main and any(_has(p, _items(e)) and not holds(e) for e in mine):
             out += [(e, p["kind"]) for e in mine if (_has(p, _items(e)) or holds(e))]
     return out
+
+
+def apply_joint(ans: dict | None, art: dict) -> int:
+    """Set by code what a 병과 sentence says, on every entry it reaches: the lead of a list, a later sentence or another
+    paragraph states it, and the entry of one item need not repeat it. Only "or" or nothing is replaced. Returns the
+    number of entries set."""
+    n = 0
+    for _, r, mine in _mine(ans, art):
+        if r.get("combine") not in ("may_both", "both") or r.get("except_of"):
+            continue
+        for e in mine:
+            kinds = {p.get("kind") for p in _items(e)}
+            if "벌금" in kinds and kinds & set(_CUSTODY_KINDS) and e.get("combine") in (None, "or"):
+                e["combine"] = r["combine"]
+                n += 1
+    return n
 
 
 def problems(ans: dict | None, art: dict) -> list[str]:

@@ -79,3 +79,14 @@ def test_answer_schema_holds_an_answer_and_forces_bound_and_penalties():
         elif isinstance(n, list):
             list(map(closed, n))
     closed(schema)
+
+
+def test_items_take_the_end_date_their_lead_states():
+    from lawlean.llmops import irbatch
+    req = {"slots": [{"slot": "N1", "unit": "L1.A1.P1", "tail": "다음 각 호에 따라 2027년 12월 31일까지 감면한다."},
+                     {"slot": "N2", "unit": "L1.A1.P1.I1", "tail": "취득세를 면제한다."},
+                     {"slot": "N3", "unit": "L1.A1.P2", "tail": "추징한다."}]}
+    ans = {"norms": [{"slot": "N1", "effect": [{"kind": "exclude", "until": "2027년 12월 31일까지"}]},
+                     {"slot": "N2", "effect": [{"kind": "exclude"}]}, {"slot": "N3", "effect": [{"kind": "exclude"}]}]}
+    assert irbatch.pass_until(ans, req) == 1
+    assert ans["norms"][1]["effect"][0]["until"] == "2027년 12월 31일까지" and "until" not in ans["norms"][2]["effect"][0]
