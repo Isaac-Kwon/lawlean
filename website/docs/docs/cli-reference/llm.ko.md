@@ -598,6 +598,7 @@ lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
 |---|---|---|---|---|---|
 | `--run-dir` | `path` |  | 예 | 자유 입력 (path) | 배치 실행 디렉터리 |
 | `--out` | `path` |  | 예 | 자유 입력 (path) | 판독표, 판정, 집계를 두는 디렉터리 |
+| `--recheck-dir` | `path` |  |  | 자유 입력 (path) | 같은 목록의 재점검 실행: 두 판을 읽는 읽기표 세 장을 만든다 |
 | `--list` | `path` |  | 예 | 자유 입력 (path) | article 열이 있는 TSV: 읽을 조문 |
 | `--seed` | `string` | `ir-p8-tranche1` |  | 자유 입력 (text) | 순서, 나누기, 공통 조문을 정하는 시드 |
 | `--shared` | `integer` | `20` |  | 자유 입력 (number) | 두 판독표에 모두 넣는 조문 수 |

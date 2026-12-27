@@ -570,6 +570,8 @@ KO: dict[str, str] = {
         "article 열이 있는 TSV: 읽을 조문",
     "make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many":
         "제재 읽기표만 만든다(sym/p9, 기준 D): 목록에 있는 조문의 제재 행을 이 수까지 담는다",
+    "the recheck run of the same list: three sheets over both versions":
+        "같은 목록의 재점검 실행: 두 판을 읽는 읽기표 세 장을 만든다",
     "seed of the order, the split and the shared articles":
         "순서, 나누기, 공통 조문을 정하는 시드",
     "articles put on both sheets":

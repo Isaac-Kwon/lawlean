@@ -37,7 +37,7 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
-from lawlean.llmops import answer_schema, penalty_read, ranges as ranges_mod
+from lawlean.llmops import answer_schema, penalty_read, ranges as ranges_mod, second_ask
 from lawlean.corpus import slots as slots_mod
 
 OPEN_STATES = ("submitting", "submitted")
@@ -158,6 +158,9 @@ def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
     bodies = cfg.get("body_sha256") or {}
     if set(bodies) != set(keys) or bodies_sha256(bodies) != want.get("bodies_sha256"):
         out.append(f"the frozen request hashes are not those of {name}")
+    other = [k for k in ("recheck_of", "joint_runs", "recheck_prompt") if cfg.get(k) != want.get(k)]
+    if other:
+        out.append(f"{', '.join(other)}: not as {name} names it")
     return out
 
 
@@ -250,7 +253,10 @@ def init(rd: Path, cfg: dict, prompts_dir: Path, articles: list[tuple[str, str, 
     if (rd / "config.json").exists():
         raise Stop(f"{rd} is initialised already")
     system, tail = system_and_tail(prompts_dir, cfg)
-    names = cfg["prompts"] + ([cfg["alts_prompt"]] if cfg.get("alts") else [])
+    names = cfg["prompts"] + ([cfg["alts_prompt"]] if cfg.get("alts") else []) \
+        + ([cfg["recheck_prompt"]] if cfg.get("recheck_prompt") else [])
+    if cfg.get("joint_runs") and rd.name not in cfg["joint_runs"]:     # the joint cap counts these directories
+        raise Stop(f"{rd.name}: the run directory has to be one of {cfg['joint_runs']}")
     frozen = dict(cfg, prompt_sha256={n: hashlib.sha256((prompts_dir / n).read_bytes()).hexdigest() for n in names},
                   system_sha256=sha_text(system), tail_sha256=sha_text(tail), inputs=inputs)
     write_atomic(rd / "system.txt", system)
@@ -377,8 +383,9 @@ class Run:
                 "messages": [{"role": "user", "content": req["user"]}]}
 
     def request(self, key: str, built: dict, note: str) -> dict:
-        user = self.tail.replace("{lexicon}", built["lexicon"]).replace("{packet}", built["packet"]) + note
-        return {"key": key, "law": built["law"], "user": user, "slots": built["slots"], "lex": built["lex"],
+        user = built["user"] + note if "user" in built else \
+            self.tail.replace("{lexicon}", built["lexicon"]).replace("{packet}", built["packet"]) + note
+        return {**({"first": built["first"]} if "first" in built else {}),"key": key, "law": built["law"], "user": user, "slots": built["slots"], "lex": built["lex"],
                 "text": built["text"], "est_in": est_tokens(self.system) + est_tokens(user),
                 **{k: built[k] for k in BUILT_KEYS if k in built}}
 
@@ -438,7 +445,8 @@ class Run:
             notes[k] = ""
         reqs = [dict(self.request(k, built[k], notes[k]), custom_id=f"p{n:04d}_{i:06d}", **({"fresh": True} if k in fresh else {}))
                 for i, k in enumerate(keys)]
-        if self.cfg.get("review_tranche"):               # a first request is sent only as it was frozen
+        # a first request is sent only as it was frozen; a recheck request holds an answer, so the builder compares
+        if self.cfg.get("review_tranche") and not self.cfg.get("recheck_of"):   # the first request under it instead
             other = [r["key"] for r in reqs if not notes[r["key"]]
                      and body_sha256(self.params(r)) != self.cfg["body_sha256"].get(r["key"])]
             if other:
@@ -519,6 +527,9 @@ class Run:
                                  note=f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"))
                 continue
             repeat = "[이전 답의 오류" in req["user"] or bool(req.get("fresh"))
+            if self.cfg.get("recheck_of"):
+                rows.append(self._recheck_row(trial, ans, req, row, repeat))
+                continue
             try:
                 errors, read, v = judge(trial, ans, req, self.cfg.get("prompt_version"), repeat)
             except (TypeError, ValueError, AttributeError, KeyError) as e:    # a shape no check foresaw; the raw result is kept
@@ -547,12 +558,41 @@ class Run:
                     counts=dict(Counter(r["status"] for r in rows)))
         self.save()
 
+    def _recheck_row(self, trial, raw: dict, req: dict, row: dict, repeat: bool) -> dict:
+        def validate(merged: dict) -> list[str]:
+            return judge(trial, merged, req, self.cfg.get("prompt_version"), True)[0]
+        try:
+            errors, kept = second_ask.judge(validate, raw, req, repeat)
+        except (TypeError, ValueError, AttributeError, KeyError) as e:
+            errors, kept = [f"check failed on the answer: {type(e).__name__}: {str(e)[:200]}"], {"raw": raw}
+        note = ""
+        if errors:
+            note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12]) +
+                    "\n[이전 답]\n" + json.dumps(raw, ensure_ascii=False)[:6000])
+        if self.cfg.get("review_tranche"):
+            row["review_candidate"] = "unread"
+            if "answer" in kept:
+                kept["answer"]["review_candidate"] = "unread"
+        return dict(row, status="rejected" if errors else "accepted", errors=errors, note=note,
+                    slots=[s["slot"] for s in req["slots"]], **kept)
+
+    def other_spent(self) -> float:
+        """What the other run directories under the same joint cap have spent or have open."""
+        total = 0.0
+        for name in self.cfg.get("joint_runs") or []:
+            p = self.rd.parent / name / "state.json"
+            if name != self.rd.name and p.is_file():
+                for part in json.loads(p.read_text(encoding="utf-8"))["parts"]:
+                    total += part.get("spent_usd", 0.0) if part["status"] == "collected" else part.get("est_usd", 0.0)
+        return total
+
     # -- the loop
     def check_cap(self, max_usd: float, extra: float = 0.0, what: str = "") -> None:
-        total = self.spent() + self.pending() + extra
+        others = self.other_spent()
+        total = self.spent() + self.pending() + extra + others
         if max_usd is not None and total > max_usd:
             raise Stop(f"cost cap: spent ${self.spent():.2f} + open ${self.pending():.2f} + {what or 'next part'} "
-                       f"${extra:.2f} = ${total:.2f} is over --max-usd {max_usd:.2f}; stopped", EXIT_CAP)
+                       f"${extra:.2f}" + (f" + the other run ${others:.2f}" if others else "") + f" = ${total:.2f} is over --max-usd {max_usd:.2f}; stopped", EXIT_CAP)
 
     def drive(self, tranche: int, build, trial, max_usd: float | None, client=None, approved: bool = False,
               poll: float = 60.0, wait=time.sleep, say=print, collected=None) -> str:
@@ -657,13 +697,23 @@ class Run:
                 c["fresh_resends"] += 1
                 c["fresh_accepted"] += r["status"] == "accepted"
             if r["status"] == "accepted":
-                for name, field in (("proviso_unanswered", "unanswered"), ("proviso_skipped", "proviso_skipped")):
+                for name, field in (("proviso_unanswered", "unanswered"), ("proviso_skipped", "proviso_skipped"),
+                                    ("findings", "findings"), ("findings_dropped", "dropped"),
+                                    ("changes_ignored", "ignored_changes"), ("slots_changed", "changed")):
                     if r.get(field):
                         c[name] += len(r[field])
         for k, s in self.progress().items():
             if s["final"] and s["rows"]:
                 c = out[f"tranche{self.articles[k][1]}"]
-                c[f"articles_{s['rows'][-1]['status']}"] += 1
+                last = s["rows"][-1]
+                c[f"articles_{last['status']}"] += 1
+                if self.cfg.get("recheck_of"):
+                    if last["status"] != "accepted":
+                        c["recheck_failed_first_answer_stands"] += 1
+                    else:
+                        c["recheck_changed_articles" if last.get("changed") else "recheck_unchanged_articles"] += 1
+                        for f in last.get("findings") or []:
+                            c[f"finding_{f['type']}"] += 1
         return {k: dict(v) for k, v in sorted(out.items())}
 
     def write_report(self, max_usd: float | None = None) -> None:

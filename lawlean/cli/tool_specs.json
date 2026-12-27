@@ -11108,6 +11108,23 @@
       "choices": null,
       "count": false,
       "default": null,
+      "dest": "recheck_dir",
+      "flags": [
+       "--recheck-dir"
+      ],
+      "help": "the recheck run of the same list: three sheets over both versions",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "recheck_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
       "dest": "list",
       "flags": [
        "--list"

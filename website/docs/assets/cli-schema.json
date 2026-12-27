@@ -59081,6 +59081,27 @@
      "choices": null,
      "default": null,
      "flags": [
+      "--recheck-dir"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "the recheck run of the same list: three sheets over both versions",
+     "help_ko": "같은 목록의 재점검 실행: 두 판을 읽는 읽기표 세 장을 만든다",
+     "multiple": false,
+     "name": "recheck_dir",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
       "--list"
      ],
      "free_text": true,

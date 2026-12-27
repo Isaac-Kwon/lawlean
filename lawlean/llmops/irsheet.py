@@ -35,9 +35,10 @@ from lawlean.llmops import prompt_trial as PT
 
 SEED = "ir-p8-tranche1"
 SHARED = 20
+HARM_AT_MOST = 0.01                  # sym/p9 recheck: right rows made wrong, as a share of the rows read
 REPAIR_NOTE = "[이전 답의 오류"
 COLUMNS = ("key", "slot", "candidate", "read", "verdict", "effect", "end", "sanction", "condition", "holder", "note")
-FULL_COLUMNS = (*COLUMNS[:4], "kind", "who", *COLUMNS[4:-1], "severity", "note")
+FULL_COLUMNS = (*COLUMNS[:4], "kind", "who", *COLUMNS[4:-1], "severity", "origin", "note")
 VALUES = {"verdict": ("complete", "small_gap", "kind_wrong", "meaning_reversed"),
           "effect": ("right", "wrong", "missing", "rightly_none"), "end": ("there", "missing", "none_stated"),
           "sanction": ("right", "wrong", "left_out", "no_entry", "none_due"), "condition": ("kept", "lost", "reversed", "none_stated"),
@@ -49,13 +50,16 @@ GOOD = {"verdict": {"complete"}, "effect": {"right", "rightly_none"}, "end": {"t
 NEED = {"meaning": ["verdict"], "effect": ["effect", "end"], "sanction": ["sanction"],
         "body": ["kind", "who", "verdict", "condition"]}
 SEVERITY = ("severe", "minor")
+ORIGINS = ("model", "no_field", "code", "sheet")        # where a fault comes from
 FULL_RULES = """
 This sheet has a row for every slot. Columns of `body`: `kind` (`right` | `wrong`; for a skipped slot, the skip class),
 `who` (who is bound or empowered: `right` | `wrong` | `missing` | `none_stated`), `verdict` (the formula, or the entry
 that carries a skipped slot: `complete` | `small_gap` | `kind_wrong` | `meaning_reversed`), `condition` (conditions,
 exceptions, provisos and parenthetical limits of the sentence and what it leans on: `kept` | `lost` | `reversed` |
 `none_stated`). A row with any value that is not good also gets `severity`: `severe` (someone acting on X would decide a
-case differently) | `minor`. The `note` under an entry of X is the model's own remark: it is not part of the formula, so
+case differently) | `minor`, and `origin`: `model` (the answer could have said it and left it out or said it wrong) |
+`no_field` (the form of the answer has no place for it) | `code` (the slot was cut wrongly, or what the code set or read
+is wrong) | `sheet` (the sheet does not show what is needed to judge it). The `note` under an entry of X is the model's own remark: it is not part of the formula, so
 what only the note says is missing. An item of "…하기 위하여 … 둔다" is `constitutive` (decided in advance).
 """
 KEEP = ("slot", "skip", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides", "tgt", "tgt_class",
@@ -259,6 +263,151 @@ def add_sanction_rows(read: dict, extra: dict) -> dict:
                 condition_lost_or_reversed=read["condition_lost_or_reversed"] + sum(v in ("lost", "reversed") for v in cond))
 
 
+# ── both versions of a rechecked list (sym/p9) ───────────────────────────────────────────────────────
+READERS = ("A", "B", "C")
+VERSIONS = ("F", "R")                                   # the first answer, the answer after the recheck
+
+
+def paired_sheets(first: IB.Run, again: IB.Run, keys: list[str], seed: str = SEED, shared: int = SHARED) -> tuple[dict, dict]:
+    """Three blind sheets over both versions of each listed article. A reader gets one version of an article. One reader
+    reads every slot of one version; where the versions differ, a second reader reads the changed slots of the other;
+    `shared` articles get a further reader on the first one's version. A slot that is the same in both is read once and
+    counts for both. Which version a reader has is in the sealed map only."""
+    reqs, p1, p2 = first_requests(first.rd), first.progress(), again.progress()
+    open_ = [k for k in keys if not p1.get(k, {}).get("final") or not p2.get(k, {}).get("final")]
+    if open_ or len(set(keys)) != len(keys):
+        raise IB.Stop(f"not a finished list: {len(open_)} articles are not final in both runs, "
+                      f"{len(keys) - len(set(keys))} are listed twice")
+    arts, no_rows, no_answer, not_used = {}, [], [], []
+    lost = {v: [] for v in VERSIONS}
+    for k in keys:
+        a = p1[k]["rows"]
+        if not a or a[-1]["status"] != "accepted":
+            (no_answer if a else no_rows).append(k)
+            continue
+        b = p2[k]["rows"][-1] if p2[k]["rows"] else {}
+        ans = {"F": a[-1]["answer"], "R": b["answer"] if b.get("status") == "accepted" else a[-1]["answer"]}
+        if b.get("status") != "accepted":
+            not_used.append(k)
+        have = {n.get("slot") for n in ans["R"].get("norms") or []}
+        gone = {"F": a[-1].get("unanswered") or []}
+        gone["R"] = [n for n in gone["F"] if n not in have]
+        what = {v: {n: w for n, w in rows_of(reqs[k], ans[v], True).items() if n not in gone[v]} for v in VERSIONS}
+        changed = set(b.get("changed") or []) if b.get("status") == "accepted" else set()
+        for v in VERSIONS:
+            lost[v] += [[k, n] for n in gone[v]]
+        arts[k] = (ans, what, [n for n in what["R"] if n in changed or n not in what["F"]])
+    order = lambda tag: (lambda k: PT.seeded(seed, tag, k))
+    both = set(sorted(arts, key=order("both"))[:shared])
+    differing = sorted((k for k in arts if arts[k][2]), key=order("version"))
+    lead = {k: VERSIONS[i % 2] for i, k in enumerate(differing)}
+    load, cells, per = Counter({r: 0 for r in READERS}), [], {r: {} for r in READERS}
+
+    def give(k: str, version: str, slots: list[str], role: str, taken: set[str]) -> None:
+        who = min((r for r in READERS if r not in taken), key=lambda r: (load[r], r))
+        taken.add(who)
+        per[who][k] = (version, slots)
+        load[who] += len(slots)
+        cells.extend([who, k, version, n, role] for n in slots)
+
+    for k in sorted(arts, key=order("read")):
+        ans, what, diff = arts[k]
+        v1 = lead.get(k, VERSIONS[0])                   # the same in both: either name, it counts for both
+        v2 = VERSIONS[1 - VERSIONS.index(v1)]
+        taken: set[str] = set()
+        give(k, v1, list(what[v1]), "lead", taken)
+        other = [n for n in what[v2] if n in diff or n not in what[v1]]
+        if other:
+            give(k, v2, other, "other", taken)
+        if k in both:
+            give(k, v1, list(what[v1]), "shared", taken)
+    out = {}
+    for r in READERS:
+        sheet, rows = [RULES + FULL_RULES], ["\t".join(FULL_COLUMNS)]
+        for k in sorted(per[r], key=lambda k: PT.seeded(seed, "order", r, k)):
+            version, slots = per[r][k]
+            ans, what, _ = arts[k]
+            sheet.append(f"\n---\n\n## {k}\n\n```\n{reqs[k]['text']}\n```\n\n{shown_slots(reqs[k]['user'])}\n\n### X\n"
+                         f"{block(reqs[k], ans[version])}")
+            rows += ["\t".join((k, n, "X", what[version][n], *[""] * (len(FULL_COLUMNS) - 4))) for n in slots]
+        out[r] = {"sheet": "\n".join(sheet) + "\n", "verdicts": "\n".join(rows) + "\n"}
+    sealed = {"paired": True, "full": True, "seed": seed, "read": keys, "shared": sorted(both), "no_rows": no_rows,
+              "no_accepted_answer": no_answer, "recheck_not_used": not_used, "unanswered": lost,
+              "differing": {k: arts[k][2] for k in differing}, "cells": cells, "rows": dict(load),
+              "expected": {r: sorted(f"{k}\t{n}\t{arts[k][1][v][n]}" for k, (v, s) in per[r].items() for n in s)
+                           for r in READERS}}
+    return out, sealed
+
+
+def paired_counts(sealed: dict, filled: dict) -> dict:
+    """The counts of each version and what the recheck did, paired by slot and by article."""
+    prim: dict[str, dict] = {v: {} for v in VERSIONS}
+    dup: dict[str, dict] = {v: {} for v in VERSIONS}
+    for who, k, version, n, role in sealed["cells"]:
+        row = filled[who][(k, n)]
+        for v in VERSIONS:
+            same = n not in sealed["differing"].get(k, [])
+            if v == version or same:
+                (dup if role == "shared" else prim)[v][(k, n)] = row
+    got = {}
+    for v in VERSIONS:
+        one = {"full": True, "seed": sealed["seed"], "read": sealed["read"], "shared": {},
+               "no_rows": sealed["no_rows"], "no_accepted_answer": sealed["no_accepted_answer"],
+               "unanswered": sealed["unanswered"][v]}
+        got[v] = reading_counts(one, prim[v], {k: max((prim[v][k], r), key=_worse) for k, r in dup[v].items()})
+        got[v]["shared"] = {"articles": len(sealed["shared"]), "rows": len(dup[v]),
+                            "agreement": round(sum(faulty(prim[v][k]) == faulty(r) for k, r in dup[v].items()) / len(dup[v]), 4)
+                            if dup[v] else None,
+                            "kappa": kappa([faulty(prim[v][k]) for k in dup[v]], [faulty(r) for r in dup[v].values()])}
+        got[v].pop("by_sheet", None)
+    final = {v: dict(prim[v]) for v in VERSIONS}
+    for v in VERSIONS:
+        for k, r in dup[v].items():
+            final[v][k] = max((final[v][k], r), key=_worse)
+        final[v].update({(k, n): {"unanswered": True, "severity": "severe"} for k, n in sealed["unanswered"][v]})
+    severe = lambda r: r is not None and faulty(r) and r.get("severity") == "severe"
+    keys = sorted(set(final["F"]) | set(final["R"]))
+    pair = [(final["F"].get(k), final["R"].get(k)) for k in keys]
+    bad = lambda r: r is not None and faulty(r)
+    moved = {"rows": len(keys),
+             "fixed": sum(bad(f) and r is not None and not faulty(r) for f, r in pair),
+             "harmed": sum(f is not None and not faulty(f) and bad(r) for f, r in pair),
+             "severe_fixed": sum(severe(f) and r is not None and not severe(r) for f, r in pair),
+             "severe_harmed": sum(f is not None and not severe(f) and severe(r) for f, r in pair)}
+    for name, test in (("faulty", bad), ("severe", severe)):
+        per: dict[str, list[int]] = {}
+        for k, (f, r) in zip(keys, pair):
+            c = per.setdefault(k[0], [0, 0, 0, 0])
+            c[0] += test(f)
+            c[1] += f is not None
+            c[2] += test(r)
+            c[3] += r is not None
+        moved[f"{name}_change"], moved[f"{name}_change_ci95"] = paired_interval([per[k] for k in sorted(per)], sealed["seed"])
+    moved["harmed_share"] = round(moved["harmed"] / len(keys), 4) if keys else None
+    low, high = moved["faulty_change_ci95"]
+    moved["gain"] = "shown" if high < 0 else "worse" if low > 0 else "not shown"
+    moved["adopt_recheck"] = moved["gain"] == "shown" and moved["severe_change"] <= 0 and \
+        (moved["harmed_share"] or 0) <= HARM_AT_MOST
+    return {"F": got["F"], "R": got["R"], "paired": moved, "recheck_not_used": len(sealed["recheck_not_used"]),
+            "articles_that_differ": len(sealed["differing"])}
+
+
+def _worse(r: dict) -> tuple[bool, bool]:
+    return faulty(r), r.get("severity") == "severe"
+
+
+def paired_interval(per_article: list[list[int]], seed: str, draws: int = 10000) -> tuple[float, list[float]]:
+    """(share after minus share before, its 95% bootstrap interval), resampling articles; rows are
+    [faulty before, rows before, faulty after, rows after]."""
+    def diff(pick):
+        a, n, b, m = (sum(x[i] for x in pick) for i in range(4))
+        return (b / m if m else 0.0) - (a / n if n else 0.0)
+    rng, size = random.Random(seed), len(per_article)
+    got = sorted(diff([per_article[rng.randrange(size)] for _ in range(size)]) for _ in range(draws if size else 0))
+    ci = [round(got[int(q * (len(got) - 1))], 4) for q in (0.025, 0.975)] if got else [-1.0, 1.0]
+    return round(diff(per_article), 4), ci
+
+
 # ── the count ────────────────────────────────────────────────────────────────────────────────────────
 def verdicts(path: Path, expected: list[str]) -> dict[tuple[str, str], dict]:
     """(key, slot) -> row of a filled file; refused when a row is missing or added, or a value is missing or unknown."""
@@ -273,6 +422,8 @@ def verdicts(path: Path, expected: list[str]) -> dict[tuple[str, str], dict]:
         bad += [f"{at}: {c} = {r[c]!r}" for c, ok in VALUES.items() if r.get(c) and r[c] not in ok]
         if "severity" in r and (faulty(r) and r["severity"] not in SEVERITY or r["severity"] not in ("", *SEVERITY) or r["severity"] and not faulty(r)):
             bad.append(f"{at}: severity = {r['severity']!r}")
+        if "origin" in r and (faulty(r) and r["origin"] not in ORIGINS or r["origin"] and not faulty(r)):
+            bad.append(f"{at}: origin = {r['origin']!r}")
     if bad:
         raise IB.Stop(f"{path.name}: {len(bad)} problems, e.g. {bad[:5]}")
     return {(r["key"], r["slot"]): r for r in rows}
@@ -322,7 +473,7 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
         worse = lambda r: (faulty(r), r.get("severity") == "severe")
         rows.update({k: max((a[k], b[k]), key=worse) for k in share_keys})
     for k, n in sealed.get("unanswered") or []:          # a proviso's own slot left unanswered: faulty and severe
-        rows[(k, n)] = {"unanswered": True, "severity": "severe"}
+        rows[(k, n)] = {"unanswered": True, "severity": "severe", "origin": "model"}
     per: dict[str, list[int]] = {}
     for (k, _), r in rows.items():
         f = per.setdefault(k, [0, 0])
@@ -346,6 +497,7 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
         "values": values, "sanction_rows": sanction_rows,
         "severe_rows": sum(faulty(r) and r.get("severity") == "severe" for r in rows.values()),
         "unanswered_rows": len(sealed.get("unanswered") or []),
+        "faulty_rows_by_origin": dict(Counter(r.get("origin") for r in rows.values() if faulty(r) and r.get("origin"))),
         "sanction_wrong": values["sanction"].get("wrong", 0),
         "sanction_left_out_or_no_entry": values["sanction"].get("left_out", 0) + values["sanction"].get("no_entry", 0),
         "reversed_rows": sum(r.get("verdict") == "meaning_reversed" or r.get("condition") == "reversed" for r in rows.values()),

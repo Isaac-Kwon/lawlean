@@ -42,19 +42,24 @@ def manifest(out: Path, stage: str, a, outputs: list[Path]) -> None:
 
 
 def cmd_sheet(a) -> None:
-    if list((a.out / "read").glob("verdicts_*.tsv")):
+    names = ["sanction"] if a.sanction_rows else list(SH.READERS) if a.recheck_dir else ["A", "B"]
+    if any((a.out / "read" / f"verdicts_{s}.tsv").exists() for s in names):
         raise IB.Stop(f"{a.out / 'read'} has verdicts already; they are not written over")
     run = IB.Run(a.run_dir, PROMPTS)
     progress.phase("sheet", total=1, unit="run")
     if a.sanction_rows:                               # sym/p9, term D
         got, sealed = SH.sanction_sheet(run, SH.read_list(a.list), a.sanction_rows, a.seed)
-        done = [write(a.out / "read" / "sheet_C.md", got["sheet"]), write(a.out / "read" / "verdicts_C.tsv", got["verdicts"]),
+        done = [write(a.out / "read" / "sheet_sanction.md", got["sheet"]), write(a.out / "read" / "verdicts_sanction.tsv", got["verdicts"]),
                 write(a.out / "sealed" / "sanction_map.json", json.dumps(sealed, ensure_ascii=False, indent=1) + "\n")]
         manifest(a.out, "ir-batch-sheet", a, done)
         progress.update(done=1)
-        print(f"sanction sheet C: {len(sealed['articles'])} articles, {sealed['rows']} rows")
+        print(f"sanction sheet: {len(sealed['articles'])} articles, {sealed['rows']} rows")
         return
-    sheets, sealed = SH.build_sheets(run, SH.read_list(a.list), a.seed, a.shared)
+    if a.recheck_dir:                                 # both versions, three readers
+        sheets, sealed = SH.paired_sheets(run, IB.Run(a.recheck_dir, PROMPTS), SH.read_list(a.list), a.seed, a.shared)
+        sealed["recheck_dir"] = a.recheck_dir.name
+    else:
+        sheets, sealed = SH.build_sheets(run, SH.read_list(a.list), a.seed, a.shared)
     done = []
     for s, got in sheets.items():
         done += [write(a.out / "read" / f"sheet_{s}.md", got["sheet"]),
@@ -62,6 +67,10 @@ def cmd_sheet(a) -> None:
     done.append(write(a.out / "sealed" / "sheet_map.json", json.dumps(sealed, ensure_ascii=False, indent=1) + "\n"))
     manifest(a.out, "ir-batch-sheet", a, done)
     progress.update(done=1)
+    if a.recheck_dir:
+        print(f"sheets A, B and C: {sealed['rows']} rows, {len(sealed['differing'])} articles differ between the "
+              f"versions, {len(sealed['shared'])} shared")
+        return
     print(f"sheets A and B: {sealed['articles']['A']} and {sealed['articles']['B']} articles, {sealed['rows']['A']} and "
           f"{sealed['rows']['B']} rows, {len(sealed['shared'])} articles on both; on no sheet: "
           f"{len(sealed['no_rows'])} without a row, {len(sealed['no_accepted_answer'])} without an accepted answer")
@@ -70,16 +79,25 @@ def cmd_sheet(a) -> None:
 def cmd_score(a) -> None:
     run = IB.Run(a.run_dir, PROMPTS)
     sealed = json.loads((a.out / "sealed" / "sheet_map.json").read_text(encoding="utf-8"))
-    files = {s: a.out / "read" / f"verdicts_{s}.tsv" for s in ("A", "B")}
+    names = SH.READERS if sealed.get("paired") else ("A", "B")
+    files = {s: a.out / "read" / f"verdicts_{s}.tsv" for s in names}
     progress.phase("score", total=1, unit="run")
     filled = {s: SH.verdicts(p, sealed["expected"][s]) for s, p in files.items()}
-    read, counts = SH.reading_counts(sealed, filled["A"], filled["B"]), SH.run_counts(run)
+    counts = SH.run_counts(run)
+    both = SH.paired_counts(sealed, filled) if sealed.get("paired") else None
+    read = both["F"] if both else SH.reading_counts(sealed, filled["A"], filled["B"])
     extra = a.out / "sealed" / "sanction_map.json"
     if extra.is_file():
-        files["C"] = a.out / "read" / "verdicts_C.tsv"
-        read = SH.add_sanction_rows(read, SH.verdicts(files["C"], json.loads(extra.read_text(encoding="utf-8"))["expected"]))
+        files["sanction"] = a.out / "read" / "verdicts_sanction.tsv"
+        read = SH.add_sanction_rows(read, SH.verdicts(files["sanction"], json.loads(extra.read_text(encoding="utf-8"))["expected"]))
     got = {"note": "review candidates, not errors", "verdict_sha256": {s: runs.sha256(p) for s, p in files.items()},
            "run": counts, "reading": read, "decision": SH.decide(counts, read, a.plan_articles, bool(sealed.get("full")))}
+    if both:                                          # F is `reading` above; the recheck's own figures beside it
+        again = SH.run_counts(IB.Run(a.run_dir.parent / sealed["recheck_dir"], PROMPTS))
+        cost = dict(counts, spent_usd=counts["spent_usd"] + again["spent_usd"])
+        got.update(recheck_run=again, recheck_reading=both["R"], paired=both["paired"],
+                   recheck_decision=SH.decide(cost, both["R"], a.plan_articles, True),
+                   recheck_not_used=both["recheck_not_used"], articles_that_differ=both["articles_that_differ"])
     path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
     manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
     progress.update(done=1)
@@ -93,6 +111,7 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("sheet", parents=[common])
+    p.add_argument("--recheck-dir", type=Path, help="the recheck run of the same list: three sheets over both versions")
     p.add_argument("--list", type=Path, required=True, help="TSV with a column article: the articles to read")
     p.add_argument("--seed", default=SH.SEED, help="seed of the order, the split and the shared articles")
     p.add_argument("--shared", type=int, default=SH.SHARED, help="articles put on both sheets")

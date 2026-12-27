@@ -598,6 +598,7 @@ lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
 |---|---|---|---|---|---|
 | `--run-dir` | `path` |  | yes | free path | the run directory of the batch |
 | `--out` | `path` |  | yes | free path | directory of the sheets, the verdicts and the count |
+| `--recheck-dir` | `path` |  |  | free path | the recheck run of the same list: three sheets over both versions |
 | `--list` | `path` |  | yes | free path | TSV with a column article: the articles to read |
 | `--seed` | `string` | `ir-p8-tranche1` |  | free text | seed of the order, the split and the shared articles |
 | `--shared` | `integer` | `20` |  | free number | articles put on both sheets |

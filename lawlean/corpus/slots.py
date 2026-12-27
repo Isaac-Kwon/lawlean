@@ -148,6 +148,8 @@ def own_hint(s: str) -> str | None:
     h = hint(s)
     if h in _OWN_PROVISO:
         return h
+    if re.search(r"제외한다\.?\s*$", s):              # "...할 수 없고 ... 것은 제외한다" describes what is left out
+        return None
     bare = re.sub(r"\([^()]*(?:\([^()]*\))?[^()]*\)|\[[^\]]*\]", "", s)
     return next((k for rx, k in _OWN_MID if re.search(rx, bare)), None)
 
