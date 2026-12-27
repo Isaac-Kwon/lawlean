@@ -2676,6 +2676,12 @@ class _Titles:
         # "4." after "3." and a heading with no number: the list begun above that heading goes on, so it is over
         if title:
             self._open = [t for t in self._open if t[0] is not None or (item[0], item[1] - 1) not in t[2]]
+            # "2." where no "1." stood: the heading with no number above it was the first of this list, and is over
+            if item[1] == 2 and not any(x[0] == item[0] for x in self._listed):
+                last = next((n for n in reversed(range(len(self._open))) if self._open[n][4]), None)
+                if last is not None and self._open[last][0] is None and len(self._open[last][1]) <= 20 \
+                        and self._open[last][1][-2:] == words.rstrip()[-2:]:    # "근해어업", "2. 연안어업"
+                    del self._open[last]
         self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)

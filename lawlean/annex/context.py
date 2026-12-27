@@ -980,6 +980,7 @@ def picture_titles(parts: list[dict]) -> None:
             for c in part["cells"]:
                 if c["role"] == "value":
                     add_missing(c, "section_title")
+                    add_missing(c, "parent_label")                  # what the rows are of is not known: refuse
 
 
 def names_of_one_group(parts: list[dict]) -> None:
