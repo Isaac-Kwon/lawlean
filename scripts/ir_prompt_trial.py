@@ -343,7 +343,7 @@ Each packet is one request to the model under test. One runner per packet.
 
 1. Read only the one input file given to you (`<arm>/packet_NN.md`). Its instructions are the whole task.
 2. Write only the one answers file named inside it (`<arm>/answers/packet_NN.jsonl`): UTF-8, one JSON object per
-   line, one line per article (five lines).
+   line, one line per article of the packet ({lines}).
 3. No other tool use: no search, no other file, no shell, no looking at other packets or answers.
 4. Reply with one line saying the file is written.
 
@@ -469,7 +469,8 @@ def check_one(trial, ans: dict | None, art: dict) -> dict:
                               if r.removeprefix(law + ".") not in mine]
     out["top_trigger"] = [str(s.get("id")) for s in ans.get("sanctions") or []
                           if isinstance(s, dict) and str(s.get("trigger")).strip() == "⊤"]
-    ids = CT.packet_ids(art["packet"])
+    # a whole law the packet cites is shown as "→ L001773 ::": an id with no article part
+    ids = CT.packet_ids(art["packet"]) | set(re.findall(r"→ (L\d+)\b", art["packet"]))
     norms = [n for n in ans.get("norms") or [] if isinstance(n, dict)]
     units = {s["slot"]: s["unit"] for s in art["slots"]}
     for unit, text in art["unit_text"].items():
@@ -511,6 +512,8 @@ def cmd_checkrepair(a, view) -> None:
             refs = "\n" + CT.open_refs_block(arts[k]["open_refs"]) if arm in ALTS and arts[k]["open_refs"] else ""
             todo.append(dict(arts[k], packet=arts[k]["packet"] + refs + note))
         d = base / f"{arm}_repair"
+        base.mkdir(parents=True, exist_ok=True)
+        atomicio.write_text(base / "HOW.md", HOW.format(lines="a repair packet holds one article: one line"))
         (d / "answers").mkdir(parents=True, exist_ok=True)
         rows = []
         for i, art in enumerate(todo, 1):            # one article per request, as in the batch step
@@ -576,13 +579,17 @@ CHECK_RULES = """# Reading rules (targeted check)
 
 Two candidate conversions, X and Y, of each article, in random order. Judge each against the article text only; do not
 open any other file of the run but this one and `verdicts.tsv`. One row per article, slot and candidate, only for the
-slots listed in `verdicts.tsv`: sentences with "수 없다 / 못한다" and slots cut from the middle of a sentence.
+slots listed in `verdicts.tsv`. The column `read` says what to judge for the slot: `meaning` (a sentence with
+"수 없다 / 못한다", or a slot cut from the middle of a sentence), `effect` (a slot the request marked ⟨효과⟩), or both.
 
-- `verdict`: `complete` | `small_gap` | `kind_wrong` | `meaning_reversed` (the formula says the opposite or swaps the
-  parties: a negation lost or added; the subject taken from the wrong part of the sentence).
-- `effect_missing`: `yes` when the sentence states an effect (bar, no authority or eligibility, limit, period, not
-  lapsing ...) and the candidate has no entry for it (`"effect":"none"` counts as none).
-- `note`: a few words for every verdict other than `complete`.
+- `verdict` (rows with `meaning`): `complete` | `small_gap` | `kind_wrong` | `meaning_reversed` (the formula says the
+  opposite or swaps the parties: a negation lost or added; the subject taken from the wrong part of the sentence).
+- `effect` (rows with `effect`): `right` (the effect entry says what the sentence does) | `wrong` (an entry that says
+  something else, or an entry where the sentence states no effect) | `missing` (the sentence states an effect and there
+  is no entry: `"effect":"none"` counts as no entry) | `rightly_none` (`"effect":"none"` and the sentence states none).
+  An effect: a bar, no authority or eligibility, a limit, a period, a reduction, lapsing or not lapsing, deeming,
+  applying or transferring.
+- `note`: a few words for every verdict other than `complete`, `right` and `rightly_none`.
 
 Kind conventions: a numeric ceiling stated "수 없다" is prohibition; barring a claim or appeal, no legal effect, no
 authority or no eligibility is constitutive (the act is then a predicate naming the bar); an act one can still do and is
@@ -624,7 +631,8 @@ def cmd_checksheet(a, view) -> None:
     sheet, rows, mapping = [CHECK_RULES], [], []
     for k in sorted(arts, key=lambda k: PT.seeded(seed, "read", k)):
         art = arts[k]
-        look = [s for s in art["slots"] if s["slot"] in art["cannot"] or s["slot"] in art["leads"]]
+        meaning = set(art["cannot"]) | set(art["leads"])
+        look = [s for s in art["slots"] if s["slot"] in meaning or s["slot"] in art["marked"]]
         if not look:
             continue
         order = sorted(("C1", "C2"), key=lambda x: PT.seeded(seed, "read-order", k, x))
@@ -632,11 +640,13 @@ def cmd_checksheet(a, view) -> None:
         for label, arm in zip("XY", order):
             sheet.append(f"\n### {label}\n{block(art, answers[arm].get(k))}")
             mapping.append({"key": k, "candidate": label, "arm": arm})
-        rows += [{"key": k, "slot": s["slot"], "candidate": c} for s in look for c in "XY"]
+        rows += [{"key": k, "slot": s["slot"], "candidate": c,
+                  "read": "+".join(["meaning"] * (s["slot"] in meaning) + ["effect"] * (s["slot"] in art["marked"]))}
+                 for s in look for c in "XY"]
     for d in ("read", "sealed"):
         (a.run / d).mkdir(exist_ok=True)
     atomicio.write_text(a.run / "read" / "sheet.md", "\n".join(sheet) + "\n")
-    tsv(a.run / "read" / "verdicts.tsv", ["key", "slot", "candidate", "verdict", "effect_missing", "note"], rows)
+    tsv(a.run / "read" / "verdicts.tsv", ["key", "slot", "candidate", "read", "verdict", "effect", "note"], rows)
     tsv(a.run / "sealed" / "read_map.tsv", ["key", "candidate", "arm"], mapping)
     view.say(f"{len(mapping) // 2} articles, {len(rows)} rows")
 
@@ -668,7 +678,7 @@ def cmd_packets(a, view) -> None:
     base = a.packet_dir or a.run / "arms"
     base.mkdir(parents=True, exist_ok=True)
     index_p.parent.mkdir(parents=True, exist_ok=True)
-    atomicio.write_text(base / "HOW.md", HOW)
+    atomicio.write_text(base / "HOW.md", HOW.format(lines="five lines"))
     for arm in a.arms.split(","):
         name, effect, _ = ARMS[arm]
         use = articles_of(a.run, "articles_repaired.jsonl") if arm in REPAIRED else arts
