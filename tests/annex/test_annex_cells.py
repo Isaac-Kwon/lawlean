@@ -900,3 +900,12 @@ def test_another_step_of_a_scale_is_no_row_bracket():
 
     assert _other_step(cell("1.5% 이상 2% 미만", "1점"), cell("1.0% 이상 1.5% 미만", "2점"))
     assert not _other_step(cell("10m 이상", "배의 길이"), cell("5m 미만", "배의 폭"))
+
+
+def test_values_pair_with_the_leaves_of_a_list_whose_inner_marks_repeat():
+    from lawlean.annex.tables import _label_parts
+
+    lines = ["2) 발병 후", "가) 위축이 없는 경우", "나) 위축이 있는 경우", "1) 근력 75% 이상", "2) 근력 75% 미만", "(Grade)"]
+    got = _label_parts(lines, 3)
+    assert [x.split()[-1] for x in got] == ["경우", "이상", "(Grade)"] and got[2].startswith("2) 발병 후 나)")
+    assert not _label_parts(lines, 4)

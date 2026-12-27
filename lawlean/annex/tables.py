@@ -532,6 +532,28 @@ def _leaf_items(lines: list[str], n: int) -> list[str] | None:
     return out if len(out) == n else None
 
 
+def _nested_leaves(lines: list[str], n: int) -> list[str] | None:
+    """As `_leaf_items`, where the depth of a mark is told by where its count starts, not by its style: "1)" under
+    "나)" under "2)". Every line must be numbered and go on from a list in force or start one."""
+    stack: list[tuple] = []                         # (style, number, line)
+    deeper, paths = [], []
+    for line in lines:
+        m, item = RE_MARK.match(line), _item_of(line)
+        if not m or not item:
+            return None
+        style, number = _mark_of(m), item[1]
+        at = next((k for k in range(len(stack) - 1, -1, -1) if stack[k][0] == style), None)
+        if number > 1 and at is not None and number - stack[at][1] in (0, 1):
+            del stack[at:]
+        elif number != 1 and stack:
+            return None
+        deeper.append(len(stack))
+        stack.append((style, number, line))
+        paths.append(" ".join(x[2] for x in stack))
+    out = [p for i, p in enumerate(paths) if i + 1 == len(paths) or deeper[i + 1] <= deeper[i]]
+    return out if len(out) == n else None
+
+
 RE_LONG_NUMBER = re.compile(r"(\d{3,4})\.\s")                          # "118. 결절성 홍반"
 
 
@@ -591,7 +613,16 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         if len(kept) != n:
             return _leaf_items(lines, n)
         whole = _under_titles(lines, at)
-        return [x for i, x in zip(at, whole) if i in kept] if whole else False
+        if whole:
+            return [x for i, x in zip(at, whole) if i in kept]
+        # numbers that repeat under other marks ("2)" … "가)" "1)" "2)"): the leaves of the list, if as many as values
+        joined: list[str] = []
+        for x in lines:                                 # "(Grade Ⅲ+)" closes the line before it
+            if joined and x.startswith("(") and _level(x) is None:
+                joined[-1] += " " + x
+            else:
+                joined.append(x)
+        return _nested_leaves(joined, n) or False
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     levels = [_level(x) for x in lines]
