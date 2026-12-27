@@ -1086,8 +1086,8 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
 - A cell that lists several lines left unpaired with the lines beside it (`unpaired_lines`) is answered with none of them.
 - A `reduction_at_most` limit is applied where reductions are asked: a reduction within it stands, a larger one of the
   same item is cut back, and one of another item is refused.
-- A cell of words under unproven row keys is given with the doubt, but not where the header repeats a column name
-  (tables set side by side in strips).
+- A cell of words under unproven row keys is given with the doubt only where it is one short entry (at most 60 letters,
+  no list), and not where the header repeats a column name (tables set side by side in strips).
 - An amount cell that states a formula and its cap in words is asked with `compute`, the amounts quoted, for example
   `["min", ["mul", {"given": 70000000000, "unit": "원"}, {"quote": "공사 금액의 100분의 1에 해당하는 금액", "value": 0.01}],
   {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.

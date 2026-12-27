@@ -210,3 +210,9 @@ def test_a_name_given_to_a_merged_cell_that_covers_no_position_is_found():
             "columns_covered": [[]], "row_key": ["계수"], "value": {"type": "number", "value": "0.87", "unit": None}}
     record = {"id": "A", "title": "계수", "tables": [{"cells": [cell]}]}
     assert ask({"unit": "num", "row": ["계수"], "column": ["50만 미만"]}, record)["value"] == "87/100"
+
+
+def test_a_list_under_unproven_keys_is_not_given():
+    record = words_table(["keys_unproven"], ["번호", "제출서식"])
+    record["tables"][0]["cells"][0]["literal"] = "1) 축산학 개론 2) 축산법"
+    assert ask({"unit": "action", "row": ["12"], "column": ["제출서식"]}, record)["status"] == "refused"

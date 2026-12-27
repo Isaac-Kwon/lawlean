@@ -1122,6 +1122,11 @@ def _runs_on(tb: dict, c: dict) -> bool:
     return bool(below) and not any(str(k).strip() for x in below[min(below)] for k in x.get("row_key") or [])
 
 
+def _one_entry(text: str) -> bool:
+    """Is the cell one short entry (a mark, a name, one sentence), not a list of several?"""
+    return len(text) <= 60 and not re.search(r"(?:^|\s)(?:\d+\)|[가-하]\)|\(\d+\)|[①-⑳])", text)
+
+
 def _in_strips(tb: dict) -> bool:
     """Does a column name come back further on in the header? Then strips may stand side by side, and a row key of the
     first strip says nothing about the cells of the others."""
@@ -1159,7 +1164,7 @@ def _text_cell(record: dict, query: dict) -> dict | None:
     grade = re.fullmatch("[A-Z]", text) and any("등급" in str(x) for x in c.get("columns") or [])
     if not (RE_LETTERS.search(text) or grade) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
             or set(tb.get("doubt") or []) - {"keys_unproven"} or c.get("section_unsure") \
-            or tb.get("doubt") and (not tb.get("header") or _in_strips(tb)):
+            or tb.get("doubt") and (not tb.get("header") or _in_strips(tb) or not _one_entry(text)):
         return None
     if why := _unproven_row(record, tb, c):
         raise Refuse(why)
