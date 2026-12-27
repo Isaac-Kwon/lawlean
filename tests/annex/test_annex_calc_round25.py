@@ -22,7 +22,8 @@ def ask(rules, facts=None, rows=(("가. 신고를 하지 않은 경우", 100), (
 
 
 HALF = rule("reduction", "2분의 1의 범위에서 그 금액을 줄일 수 있다.", fraction="1/2", mode="up_to")
-WAIVE = rule("reduction", "그 금액을 줄이거나 면제할 수 있다.", fraction="1/2", mode="up_to", waiver="allowed")
+WAIVE = rule("reduction", "그 금액을 줄이거나 면제할 수 있다.", fraction="1/2", mode="up_to", waiver="allowed",
+             waiver_shares="sentence", own_grounds=False)
 
 
 def test_a_power_to_exempt_reaches_down_to_nothing():

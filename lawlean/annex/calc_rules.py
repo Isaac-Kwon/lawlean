@@ -1202,7 +1202,7 @@ class Rules:
         def about(r):
             if r["params"].get("with_item"):
                 return False                            # bars only a combination: `apart`
-            if r["params"].get("waiver") == "allowed" and r.get("modality") == "may":
+            if r["params"].get("waiver") and r.get("modality") == "may":
                 return False                            # a power to exempt bars nothing: `_exemptions`
             return r["params"].get("what") == "no reduction" and "감경" in words or \
                 bool(re.search(words, r.get("quote") or r.get("source", "")))
@@ -2472,6 +2472,15 @@ def _band(labels: list) -> str:
     return re.sub(r"[\d,.]+|[천만억조]|이상|이하|미만|초과|\s", "", text)
 
 
+def _not_past_the_longer(rules: Rules) -> None:
+    """"The longer of the two measures, and of the other what goes beyond it" (`longer_and_excess`) is not read: the
+    heaviest standard alone would answer past it."""
+    for r in rules.of("sum_of_several"):
+        if r["params"].get("mode") == "longer_and_excess" and rules.state({**r, "unparsed": ""}) is not None:
+            raise Refuse("the annex orders the longer of two measures and the excess of the other, which is not read: "
+                         f"\"{r.get('source', '')[:220]}\"")
+
+
 def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
     """The looked-up values of several violations (two or more)."""
     total = (sum((x[0] for x in parts), Fraction(0)), sum((x[1] for x in parts), Fraction(0)))
@@ -3317,26 +3326,44 @@ def _currency(constants: list) -> str | None:
 
 
 def _exemptions(x, unit: str, rules: Rules, reduced: bool):
-    """The exemptions of the reduction rules (`params.waiver`). Where one sentence permits reducing and exempting and
-    the annex states no reduction elsewhere, the grounds are the same and the range reaches down to nothing. An
-    exemption in a sentence of its own, with grounds of its own, is a case of its own: nothing is charged where one of
-    its grounds holds and no bar on it applies, and the answer is otherwise the one without it."""
-    every = (rules.record or {}).get("rules", [])
+    """The exemptions of the reduction rules (`params.waiver`). One whose sentence also reduces, on the grounds of every
+    reduction of the annex (`waiver_shares` "sentence", `own_grounds` false), takes the range down to nothing. Any other
+    is a case of its own: nothing is charged where one of its grounds holds and no bar on it applies, and the answer is
+    otherwise the one without it. A waiver of a value not known here exempts nothing."""
     sentences: dict = {}
-    for r in every:
-        if r["params"].get("waiver") == "allowed" and r["kind"] in ("reduction", "exclusion"):
+    for r in (rules.record or {}).get("rules", []):
+        if r["params"].get("waiver") and r["kind"] in ("reduction", "exclusion"):
             sentences.setdefault(sq(r.get("source", "")), []).append(r)
-    reductions = {sq(r.get("source", "")) for r in every if r["kind"] == "reduction" and _states_fraction(r)}
     exempt = False
-    for source, records in sentences.items():
-        if any(r["kind"] == "reduction" for r in records) and reductions <= {source}:
-            if reduced:                      # else: the reduction is barred, and the exemption of the sentence with it
+    for records in sentences.values():
+        if unknown := {r["params"]["waiver"] for r in records} - {"allowed", "allowed_except"}:
+            if rules.state({**records[0], "unparsed": ""}) is not None:
+                rules.doubts.append(f"an exemption of a form not read here ({', '.join(sorted(map(str, unknown)))}) "
+                                    f"is not taken: \"{records[0].get('source', '')}\"")
+                rules.doubts = list(dict.fromkeys(rules.doubts))
+            continue
+        shared = all(r["params"].get("waiver_shares") == "sentence" and r["params"].get("own_grounds") is False
+                     for r in records) and any(r["kind"] == "reduction" for r in records)
+        if shared:
+            if reduced and not _barred(records, rules):     # else: barred, and the exemption of the sentence with it
                 x = _within_exemption(x, unit, records, rules)
         else:
             exempt = _exempt_apart(records, rules) or exempt
     if not exempt:
         return x
     return "면제" if isinstance(x, str) else (Fraction(0), Fraction(0))
+
+
+def _barred(records: list, rules: Rules) -> bool:
+    """A case in which the sentence may reduce and may not exempt (`waiver_unless`): none of them may hold."""
+    for r in records:
+        for words in r["params"].get("waiver_unless") or []:
+            held = rules.judge(words, r, exception=True)
+            if held is None:
+                raise Branch(key_of(" ".join(words.split()).rstrip(" .,")), words, r.get("source", ""))
+            if held:
+                return True
+    return False
 
 
 def _within_exemption(x, unit: str, records: list, rules: Rules):
@@ -3360,11 +3387,11 @@ def _within_exemption(x, unit: str, records: list, rules: Rules):
 
 
 def _exempt_apart(records: list, rules: Rules) -> bool:
-    """Whether the case is the one of an exemption that stands in a sentence of its own. Its grounds are no grounds of
-    a reduction: each is taken from `facts.holds` / `not_holds`, else the answer is conditional on them; and so for a
-    bar that stands under the same item as the sentence."""
+    """Whether the case is the one of an exemption with grounds of its own. A ground of a reduction does not open it:
+    each of its grounds is taken from `facts.holds` / `not_holds`, else the answer is conditional on them; and so for
+    the exceptions its record states."""
     r = next((x for x in records if x["kind"] == "exclusion"), records[0])
-    source, every = r.get("source", ""), (rules.record or {}).get("rules", [])
+    source = r.get("source", "")
     conditions = [c for c in rules.clauses(r, "conditions") if c.get("text") and c.get("of") != "deleted"]
     open_ = rules.state({**r, "conditions": [c for c in conditions if c.get("of") == "items"], "unless": [],
                          "unparsed": "", "applies_to": None})
@@ -3392,17 +3419,7 @@ def _exempt_apart(records: list, rules: Rules) -> bool:
             raise Branch(key, item_words, source)
         if not held:
             return False
-    under = list(r.get("path") or [])
-    bars = [x for x in every if x["kind"] == "exclusion" and x["params"].get("what") == "no reduction"
-            and list(x.get("path") or []) == under and x.get("where") == r.get("where")
-            and x.get("source", "").startswith("다만")]
-    for bar in bars:
-        held = rules.state({**bar, "applies_to": None})          # its own item's words, not another reduction's
-        if held is None:
-            continue
-        if held:
-            raise Branch(*held[0])
-        rules.use(bar)
+    if _barred(records, rules):
         return False
     for c in rules.clauses(r, "unless"):
         if c.get("text") and c.get("of") != "deleted":
@@ -3412,7 +3429,7 @@ def _exempt_apart(records: list, rules: Rules) -> bool:
             if held:
                 return False
     rules.use(r)
-    if rules.facts.get("arrears") and not bars:
+    if rules.facts.get("arrears") and not any("체납" in c.get("text", "") for c in rules.clauses(r, "unless")):
         rules.doubts.append("arrears are stated and no bar on them is read for this exemption sentence: whether they "
                             f"bar it is not known: \"{source}\"")
     if r.get("unparsed"):
@@ -3434,7 +3451,7 @@ def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
         probe.rows, probe.words, probe.actions = rules.rows, word, rules.actions
         probe.places, probe.item_rows = rules.places, rules.item_rows
         found = []
-        may_exempt = [x for x in probe.of("exclusion") if x["params"].get("waiver") == "allowed"] \
+        may_exempt = [x for x in probe.of("exclusion") if x["params"].get("waiver") in ("allowed", "allowed_except")] \
             if flag == "reduce" else []
         for r in (*(x for k in kinds for x in probe.of(k)), *may_exempt):
             if r["kind"] == "aggravation" and r["params"].get("object") == "heaviest standard":
@@ -4134,6 +4151,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         every, rules.rows = rules.rows, _rows_of(record, lookups[0]) if lookups else []
         _window(offence, rules)
         rules.rows = every
+    if combining == "heaviest" and len(lookups) > 1:
+        _not_past_the_longer(rules)
     if combining:
         if len(lookups) < 2:
             raise Refuse("combining needs a second lookup \"b\"")

@@ -32,12 +32,13 @@ def answers(rules, key, amount, facts):
 
 REDUCE = "다음의 어느 하나에 해당하는 경우 과태료 금액의 4분의 3 범위에서 감경할 수 있다."
 EXEMPT = "다음의 어느 하나에 해당하는 경우 과태료를 면제할 수 있다."
-# the bar under the exemption is tied to the reduction's record, as the rules read it
+ALONE = {"what": "excluded", "waiver": "allowed", "waiver_shares": "alone", "own_grounds": True}
+SENTENCE = {"waiver": "allowed", "waiver_shares": "sentence"}
 APART = [rec("reduction", REDUCE, "가", [("listed", "경미한 경우")], unless=[ARREARS], fraction="3/4", mode="up_to"),
          rec("exclusion", BAR, "가", [("inline", ARREARS)], "must", applies_to=0, what="no reduction"),
          rec("exclusion", BAR, "다", [("inline", ARREARS)], "must", applies_to=0, what="no reduction"),
          rec("exclusion", EXEMPT, "다", [("inline", LISTED), ("listed", "전산장애로 공시기한을 넘긴 경우")],
-             what="excluded", waiver="allowed")]
+             unless=[ARREARS], **ALONE)]
 
 
 @pytest.mark.parametrize("facts, expected", [
@@ -62,9 +63,9 @@ OWN = [rec("reduction", GENERAL, "다", [("listed", "사소한 부주의인 경�
            mode="up_to"),
        rec("exclusion", BAR, "다", [("inline", ARREARS)], "must", applies_to=0, what="no reduction"),
        {**rec("reduction", EMERGENCY, "라", [("listed", "응급수술이 이루어지는 경우")], fraction="1/2", mode="up_to",
-              waiver="allowed"), "items": ITEMS},
+              own_grounds=True, **SENTENCE), "items": ITEMS},
        {**rec("exclusion", EMERGENCY, "라", [("listed", "응급수술이 이루어지는 경우")], what="excluded",
-              waiver="allowed"), "items": ITEMS}]
+              own_grounds=True, **SENTENCE), "items": ITEMS}]
 
 
 @pytest.mark.parametrize("facts, expected", [
@@ -84,7 +85,7 @@ def test_an_exemption_of_named_items_leaves_the_other_rows():
 
 BOTH = "과태료를 줄일 필요가 있다고 인정되는 경우에는 2분의 1 범위에서 그 금액을 줄이거나 면제할 수 있다."
 ONE = [rec("exclusion", BAR, "가", [("inline", ARREARS)], "must", what="no reduction"),
-       rec("reduction", BOTH, "가", fraction="1/2", mode="up_to", waiver="allowed")]
+       rec("reduction", BOTH, "가", fraction="1/2", mode="up_to", own_grounds=False, **SENTENCE)]
 
 
 @pytest.mark.parametrize("facts, expected", [
@@ -93,3 +94,36 @@ ONE = [rec("exclusion", BAR, "가", [("inline", ARREARS)], "must", what="no redu
     ({}, {"100000000", "0..100000000"})])
 def test_one_sentence_that_reduces_and_exempts(facts, expected):
     assert answers(ONE, "가. 신고하지 않은 경우", 100000000, facts)[0] == expected
+
+
+def with_params(**params):
+    return [ONE[0], {**ONE[1], "params": {**ONE[1]["params"], **params}}]
+
+
+def test_a_case_that_may_be_reduced_and_may_not_be_exempted():
+    rules = with_params(waiver="allowed_except", waiver_unless=["최근 1년간 면제받은 경우"])
+    assert answers(rules, "가. 신고하지 않은 경우", 100000000, {"arrears": False})[0] == \
+        {"0..100000000", "50000000..100000000"}
+    held = {"arrears": False, "holds": ["최근 1년간 면제받은 경우"]}
+    assert answers(rules, "가. 신고하지 않은 경우", 100000000, held)[0] == "50000000..100000000"
+
+
+def test_a_waiver_of_an_unknown_value_exempts_nothing():
+    value, got = answers(with_params(waiver="allowed_for_some_grounds"), "가. 신고하지 않은 경우", 100000000,
+                         {"arrears": False})
+    assert value == "50000000..100000000" and any("not taken" in d for d in got["doubts"])
+
+
+def test_the_heaviest_is_not_answered_past_the_longer_of_two_measures():
+    longer = rec("sum_of_several", "긴 처분만 한다.", "라", modality="must", mode="longer_and_excess")
+    heaviest = rec("heaviest", "무거운 처분을 적용한다.", "라", modality="must", by="largest amount")
+    cell = {"c": 1, "rs": 1, "cs": 1, "role": "value", "columns": ["과태료"]}
+    cells = [{**cell, "r": n, "literal": f"{v}원", "row_key": [k],
+              "value": {"type": "money", "value": str(v), "unit": "원"}} for n, (k, v) in
+             enumerate((("가. 하나", 100), ("나. 둘", 300)), 1)]
+    for rules, status in (([heaviest], "value"), ([heaviest, longer], "refused")):
+        got = calc_run.safe_answer({"id": "t", "annex": "A", "unit": "원", "row": ["가."], "column": ["과태료"],
+                                    "b": {"row": ["나."]}, "facts": {"combine": "heaviest"}},
+                                   {"id": "A", "title": "과태료", "tables": [{"cells": cells}]},
+                                   {"rules": rules, "segments": []}, True, {}, None)
+        assert got["status"] == status, got["reason"]
