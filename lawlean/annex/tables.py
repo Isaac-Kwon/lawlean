@@ -188,6 +188,27 @@ def _sub_header(tbl: dict, idx: list[int], n: int) -> bool:
     return spanned and bool(below) and not any(v and v["type"] in kinds for v in below)
 
 
+RE_NAMED_FIGURE = re.compile(r"[가-힣]{2,}\s?\d[\d,.]*\s?\S{0,3}\s?(?:이상|이하|미만|초과)")
+
+
+def _splits_heading(tbl: dict, idx: list[int], n: int) -> bool:
+    """Conditions under one heading ("방사밀도" over "인화점 38℃ 미만 | 인화점 38℃ 이상"): the row holds nothing but
+    two or more named bounds under one cell of the header, everything beside them is that header merged down, and the
+    rows below give figures in those columns."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    i, prev = idx[n], idx[n - 1]
+    own = [j for j in range(len(rows[i])) if anchor[i][j] and rows[i][j]]
+    if len(own) < 2 or not all(RE_NAMED_FIGURE.fullmatch(" ".join(rows[i][j].split())) for j in own):
+        return False
+    if len({rows[prev][j] for j in own}) != 1 or not rows[prev][own[0]] or own[-1] - own[0] != len(own) - 1:
+        return False
+    beside = [j for j in range(len(rows[i])) if j not in own]
+    if not beside or not all(rows[i][j] == rows[prev][j] and not anchor[i][j] for j in beside):
+        return False
+    below = [values.parse(rows[k][j]) for k in idx[n + 1:] for j in own if rows[k][j] not in ("", "-")]
+    return bool(below) and any(below)
+
+
 def _upper_ends(tbl: dict, idx: list[int], n: int) -> bool:
     """A header of brackets written on two lines: "20% 이상 | 40% 이상" over "40% 미만 | 60% 미만" in the same columns,
     with the label of the header merged down both, or nothing under it. Every cell of the second row is an upper end above the lower end of
@@ -359,7 +380,7 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
             continue
         if _priced_row(rows[i], rows[prev]):
             break
-        if _upper_ends(tbl, idx, n):
+        if _upper_ends(tbl, idx, n) or _splits_heading(tbl, idx, n):
             n += 1
             continue
         if (any(_typed(c) and c not in counts for c in rows[i]) or not (down or words or counts)) \
@@ -2012,6 +2033,8 @@ RE_TIME_SAID = re.compile("기간|일|월|년|정지|처분|연수|수명|제한
 
 # a quantity without a unit, whatever the table declares
 RE_NO_UNIT = re.compile(r"수소이온|(?<![A-Za-z])pH(?![A-Za-z])")
+# a bare point of an axis as a column name ("24㎞/h", "10U", "0")
+RE_AXIS_POINT = re.compile(r"[+-]?\d[\d,.]*\s?[A-Za-z㎜㎝㎞/°]{0,5}")
 
 
 def _unit_word(word: str) -> str | None:
@@ -2032,7 +2055,10 @@ def _units_said(text: str, parens: bool = False) -> dict[str, str]:
             if depth < 0:
                 break
             end += 1
-        out[_unit_word(text[m.end():end].strip()) or "?"] = text[m.start():end].strip()
+        start = m.start()
+        if text[:start].rstrip().endswith("금액"):        # "금액단위: 원" speaks of the amounts only
+            start = len(text[:start].rstrip()) - 2
+        out[_unit_word(text[m.end():end].strip()) or "?"] = text[start:end].strip()
     if parens and not out:
         for m in RE_UNIT_PAREN.finditer(text):
             unit = _unit_word(m[1])
@@ -2090,6 +2116,9 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
             for name in names:
                 said.update(_units_said(name, parens=True))
             source = "column"
+            # "제동초속도(㎞/h)" over "24㎞/h": the upper heading's unit is the axis's, not the values' below
+            if said and RE_AXIS_POINT.fullmatch(names[-1]) and not _units_said(names[-1], parens=True):
+                said = {}
             # under "총매출액(억원)" the names "20 미만" cut a scale: the unit is the scale's, not the figure's
             if said and any(not _units_said(n, parens=True) and (values.parse(n) or values.sentence_range(n))
                             for n in names):
@@ -2115,6 +2144,10 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
             keys = [k for k in keys if not RE_SCALE_NAME.search(k)]
             doubt = any(set(_units_said(k, parens=True)) - {unit} for k in keys) \
                 or source != "column" and any(RE_NO_UNIT.search(x) for x in (*names, *keys)) \
+                or source != "column" and words.startswith("금액") \
+                and not any(UNIT_WORDS["money"].search(x) for x in (*names, *keys)) \
+                or source != "column" and not c.get("columns") \
+                and not any(re.search("[가-힣A-Za-z]", str(x)) for x in c.get("row_key") or []) \
                 or kind == "money" and bool(re.search("[십백천만억조]", c["literal"]))
             if not doubt and source != "column":
                 told = [n for n in names if not (values.parse(n) or values.sentence_range(n))]
@@ -2401,8 +2434,11 @@ def type_annex(blocks: list[dict]) -> dict:
     context.names_above_scores(parts, blocks)
     context.ordinals_beside(parts)
     context.bands_beside(parts)
+    context.names_beside(parts)
     context.ticks_beside(parts)
     context.spanned_keys(parts)
+    context.footnote_marks(parts, blocks)
+    context.headcounts(parts)
     _outer_units(parts, blocks)
     _past_a_band(parts, blocks)
     context.currencies(parts)

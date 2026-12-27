@@ -327,6 +327,35 @@ def bands_beside(parts: list[dict]) -> None:
                         c["row_key"] = [*c["row_key"], said]
 
 
+RE_NUMBERED_NAME = re.compile(r"\d{1,3}\s?[호번형종급]")
+
+
+def names_beside(parts: list[dict]) -> None:
+    """Lines of one cell that set several things under one key ("강선총 | 22호 30호 38호 | 100 300 300"): where the
+    first column in which they differ names them apart, that name is a key of what stands right of it."""
+    for part in parts:
+        groups: dict[tuple, dict] = {}
+        for c in part["cells"]:
+            if c["role"] == "value" and c.get("part") is not None and c.get("row_key"):
+                groups.setdefault((c["r"], tuple(map(str, c["row_key"]))), {}).setdefault(c["part"], {})[c["c"]] = c
+        for lines in groups.values():
+            at = list(lines.values())
+            if len(at) < 2:
+                continue
+            differ = [j for j in sorted(set.intersection(*map(set, at))) if len({_norm(x[j]["literal"]) for x in at}) > 1]
+            if len(differ) < 2:
+                continue
+            named = [_clean(x[differ[0]]["literal"]) for x in at]
+            if len(set(named)) != len(at) or not all(
+                    RE_NUMBERED_NAME.fullmatch(t) or not x[differ[0]].get("value") and len(t) <= 12
+                    and re.search("[가-힣A-Za-z]", t) for t, x in zip(named, at)):
+                continue
+            for said, line in zip(named, at):
+                for j, c in line.items():
+                    if j > differ[0] and said not in c["row_key"]:
+                        c["row_key"] = [*c["row_key"], said]
+
+
 RE_TICK = re.compile(r"^[○●◎△×✕]$")
 
 
@@ -423,6 +452,69 @@ def formula_layouts(parts: list[dict], blocks: list[dict]) -> None:
                 c.pop(field, None)
             add_missing(c, "parent_label")
         part["header_rows"] = [r for r in part.get("header_rows") or [] if r not in lines]
+
+
+# a footnote's number set tight against the figure: "1,9001" is 1,900 with mark 1, as no group has four digits
+RE_GLUED = re.compile(r"(\d{1,3}(?:,\d{3})+)(\d)((?:,\d)*)")
+RE_NOTE_NUMBER = re.compile(r"(?:^|\s)(\d{1,2})\.(?=\s)")
+
+
+def footnote_marks(parts: list[dict], blocks: list[dict]) -> None:
+    """Footnote marks the file sets as superscripts reach the text glued to the figures. A mark is cut only where the
+    notes list its number and the figure left is one the text can have written: a grouped number with a digit too many,
+    or, in an annex with such numbers that groups its thousands, four bare digits whose first three it prints elsewhere.
+    What else may carry a mark there is left untyped."""
+    texts = [str(b.get("text") or "") for b in blocks] \
+        + [str(x) for b in blocks for row in b.get("rows") or [] for x in dict.fromkeys(row)]
+    if not any("주)" in t for t in texts):
+        return
+    listed = {int(m[1]) for t in texts for m in RE_NOTE_NUMBER.finditer(t)}
+    notes, n = set(), 1
+    while n in listed:
+        notes.add(str(n))
+        n += 1
+    cells = [c for part in parts for c in part["cells"] if c["role"] == "value"]
+    glued = {id(c): (m[1], [m[2], *m[3].split(",")[1:]]) for c in cells
+             if (m := RE_GLUED.fullmatch(c["literal"].strip())) and {m[2], *m[3].split(",")[1:]} <= notes}
+    if not glued:
+        return
+    plain = {c["literal"].strip() for c in cells}
+    for c in cells:
+        lit = c["literal"].strip()
+        if found := glued.get(id(c)):
+            base, marks = found
+        # "504" beside a plain "50" may be 50 with mark 4; "625" beside no "62" may not
+        elif re.fullmatch(r"\d{3,4}", lit) and lit[-1] in notes and (len(lit) == 4 or lit[:-1] in plain):
+            if len(lit) == 3 or lit[:-1] not in plain:
+                c["value"] = None
+                add_missing(c, "footnote")
+                continue
+            base, marks = lit[:-1], [lit[-1]]
+        else:
+            continue
+        c["value"], c["footnotes"] = values.parse(base), marks
+
+
+RE_HEADCOUNT = re.compile(r"(\d[\d,]*)\s?[명인]\s?[(（](.+)[)）]")
+# one part of a head count: a rank or a post and its number ("4급 또는 5급 1명", "연구관 33명")
+RE_POST_COUNT = re.compile(r"((?:\d{1,2}(?:등?급)|[가-힣 ])+?)\s?(\d[\d,]*)\s?[명인]")
+RE_NOT_A_POST = re.compile(r"이상|이하|초과|미만|경우|추가|마다|당\s|이내|포함|중\s|한정|각")
+
+
+def headcounts(parts: list[dict]) -> None:
+    """"8명 (4급 1명, 5급 3명, …)" is eight where the posts listed add up to eight; anything else in the brackets
+    (a condition, a rule to add more) leaves the cell as words."""
+    for part in parts:
+        for c in part["cells"]:
+            if c["role"] != "value" or c.get("value"):
+                continue
+            m = RE_HEADCOUNT.fullmatch(" ".join(c["literal"].split()))
+            if not m or RE_NOT_A_POST.search(m[2]):
+                continue
+            items = [RE_POST_COUNT.fullmatch(x.strip()) for x in re.split(r"(?<!\d),|,(?!\d)", m[2])]
+            total = int(m[1].replace(",", ""))
+            if all(items) and sum(int(x[2].replace(",", "")) for x in items) == total:
+                c["value"] = dict(values.parse(f"{total}명"), breakdown=m[2])
 
 
 def spanned_keys(parts: list[dict]) -> None:

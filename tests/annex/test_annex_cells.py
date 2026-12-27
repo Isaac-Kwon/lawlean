@@ -1120,3 +1120,56 @@ def test_a_unit_of_a_legend_line_or_beside_a_quantity_without_one_is_not_taken()
     assert [u for _, u, _, _ in _units_of([["항목", "기준"], ["알루미늄", "5"]], "(단위: ㎎/L)")] == ["㎎/L"]
     acid = _units_of([["항목", "기준"], ["수소이온농도(pH)", "8.5"]], "(단위: ㎎/L)")
     assert [u for _, u, _, _ in acid] == [None]
+
+
+def test_a_unit_that_speaks_of_something_else_is_not_taken():
+    from lawlean.annex.tables import _outer_units
+
+    cell = {"r": 1, "c": 1, "role": "value", "literal": "4.2", "row_key": ["황산화물"],
+            "value": {"type": "number", "value": "4.2", "unit": None}}
+    _outer_units([{"block": 0, "section": "(금액단위: 원)", "cells": [cell]}], [{"t": "table"}])
+    assert cell["value"]["unit"] is None and cell["context_missing"] == ["unit"]
+    axis = _units_of([["구분", "입사각(도)", "입사각(도)"], ["구분", "0", "10U"], ["0.2", "420 이상", "280 이상"]])
+    assert all(u != "도" for _, u, _, _ in axis)
+    drawing = _units_of([["5", "10", "24.5"]], "(단위: 밀리미터)")
+    assert all(u is None for _, u, _, _ in drawing)
+
+
+def test_a_footnote_mark_glued_to_a_figure_is_cut_only_where_the_text_shows_it():
+    from lawlean.annex.context import footnote_marks
+
+    cells = [{"r": i, "c": 1, "role": "value", "literal": x, "value": None}
+             for i, x in enumerate(["450", "4502", "1,9001", "1,9001,3", "3756"])]
+    note = [{"t": "p", "text": "주) 1. 줄일 수 있다. 2. 적용한다. 6. 그러하지 아니하다."}]
+    footnote_marks([{"cells": cells}], note)
+    assert [(c["value"] or {}).get("value") for c in cells[1:3]] == ["450", "1900"]
+    assert cells[1]["footnotes"] == ["2"] and "footnotes" not in cells[3]
+    assert cells[4]["value"] is None
+
+
+def test_a_head_count_with_its_posts_is_the_count_only_where_they_add_up():
+    from lawlean.annex.context import headcounts
+
+    cells = [{"role": "value", "literal": x, "value": None} for x in
+             ["8명 (4급 1명, 5급 3명, 6급 4명)", "5명 (4급 1명, 5급 3명)", "1명 (30명 초과 시 1명 추가)"]]
+    headcounts([{"cells": cells}])
+    assert [(c["value"] or {}).get("value") for c in cells] == ["8", None, None]
+
+
+def test_conditions_under_one_heading_are_its_second_line():
+    from lawlean.annex.tables import _splits_heading
+
+    tbl = {"rows": [["면적", "방사밀도", "방사밀도"], ["면적", "인화점 38℃ 미만", "인화점 38℃ 이상"], ["279 미만", "16.3", "12.2"]],
+           "anchor": [[True, True, False], [False, True, True], [True, True, True]]}
+    assert _splits_heading(tbl, [0, 1, 2], 1)
+    tbl["anchor"][1][0] = True
+    assert not _splits_heading(tbl, [0, 1, 2], 1)
+
+
+def test_lines_under_one_key_take_the_name_that_parts_them():
+    from lawlean.annex.context import names_beside
+
+    cells = [{"r": 1, "c": c, "part": p, "role": "value", "literal": x, "value": None, "row_key": ["강선총"]}
+             for p, line in enumerate([("22호", "100"), ("30호", "300")]) for c, x in enumerate(line, 1)]
+    names_beside([{"cells": cells}])
+    assert [c["row_key"] for c in cells if c["c"] == 2] == [["강선총", "22호"], ["강선총", "30호"]]
