@@ -936,6 +936,12 @@ only when none is left. A condition that only says what is taken into account ("
 states the reduction or the raise. A phrase that fits a ground of a reduction and one of a raise is taken for the side
 the query states.
 
+A ground the query names (`ground`, or a `holds` phrase of a listed ground) limits the list to it: where every named
+ground is barred for the row or denied, the measure does not apply, and the answer's doubts name the ground and the words
+that bar it. A list that holds none of the named grounds is left as before while one of them survives. A listed ground
+that leaves rows out of itself ("(제2호가목의 경우는 제외한다)") supports nothing for those rows, named or not; where the
+words do not show whether the row is among them, the ground is open. The same holds for the grounds of an exemption.
+
 **Joined cases.** Cases of a conditional answer with the same outcome are one case: `assume` holds one set of
 conditions and `or_assume` the others.
 
