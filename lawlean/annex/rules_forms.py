@@ -723,6 +723,34 @@ def _raise_before(got: dict, cap: dict) -> int | None:
     return None
 
 
+# ---- several violations: one added total, or a disposition each ----------------------------------------------------
+_NO_SUM = (("the longer of two measures and the excess of the other is no sum",
+            re.compile(r"길거나 같[^.]*?(?:병과|동시에)")),
+           ("the heaviest and a share of each other is no plain sum", re.compile(r"나머지[^.]{0,40}?분의")),
+           ("an average worked out from amounts is no rule of several violations", re.compile(r"나눈 금액")))
+_ADDED = re.compile(r"합산|합한|합하|더하|더한|누산|합계")
+_IMPOSED = re.compile(r"부과(?:한다|하며|하되|하여야)")                 # fines imposed each come to their total
+_EACH_APART = re.compile(r"각각|각기|별로|마다")
+
+
+def say_how(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """`how` of a sum over several violations: "added" where one total is stated or fines are imposed each, and
+    "separately" where a disposition is given for each, which is no added period. Unsaid where the words say neither."""
+    for r in got["rules"]:
+        if r["kind"] != "sum_of_several":
+            continue
+        source = r["source"]
+        if why := next((why for why, form in _NO_SUM if form.search(source)), None):
+            r["unparsed"] = "not held: " + why
+            _partly(got, r, r["kind"])
+            stats["form.no_sum"] += 1
+            log.append({"annex": annex, "outcome": "refused", "check": "form", "detail": "no_sum", "text": source})
+        elif _ADDED.search(source) or _IMPOSED.search(source):
+            r["params"]["how"] = "added"
+        elif _EACH_APART.search(source):
+            r["params"]["how"] = "separately"
+
+
 # ---- a lead sentence that only announces its items ----------------------------------------------------------------
 _ITEM_LEAD = re.compile(r"둘 이상[^.]{0,120}?(?:경우|때)(?:에는|에)? ?다음(?: 각 목)?의 (?:기준|구분)에 따라 (?:행정)?처분(?:을)? ?한다\.?$")
 

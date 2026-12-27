@@ -218,3 +218,20 @@ def test_subject_of_the_sentence_is_no_factor():
     record.update(source="x", path=["1."], origin="model")
     rules_forms.link_ceilings("A", {"segments": [], "rules": [record]}, Counter(), [])
     assert record["params"]["factor_a"] == "사용정지의 기간"
+
+
+def test_disposition_for_each_is_no_added_period():
+    got = held(rules_forms.say_how, "sum_of_several", "위반행위가 둘 이상인 경우에는 각 위반행위에 따라 각각 처분한다.")
+    assert got["rules"][0]["params"]["how"] == "separately"
+
+
+def test_stated_total_and_fines_imposed_each_are_added():
+    for text in ("둘 이상의 처분기준이 모두 업무정지인 경우에는 그 정지기간을 합산한다.",
+                 "위반행위가 둘 이상인 경우에는 각각 과태료를 부과한다."):
+        assert held(rules_forms.say_how, "sum_of_several", text)["rules"][0]["params"]["how"] == "added"
+
+
+def test_longer_measure_and_the_excess_is_no_sum():
+    text = "업무정지기간이 품목업무정지 기간보다 길거나 같을 때에는 업무정지처분을 하고, 짧을 때에는 두 처분을 병과한다."
+    got = held(rules_forms.say_how, "sum_of_several", text)
+    assert got["rules"][0]["unparsed"].startswith("not held") and got["segments"][0]["status"] == "partial"
