@@ -1133,7 +1133,7 @@ def test_a_unit_that_speaks_of_something_else_is_not_taken():
              "value": {"type": "number", "value": "280", "unit": None}}
     _outer_units([{"block": 0, "cells": [point]}], [{"t": "table"}])
     assert point["value"]["unit"] is None
-    drawing = _units_of([["5", "M B", "0"]], "(단위: 밀리미터)")
+    drawing = _units_of([["5", "-", "0"]], "(단위: 밀리미터)")
     assert all(u is None for _, u, _, _ in drawing)
 
 
