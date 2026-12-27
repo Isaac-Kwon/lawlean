@@ -180,6 +180,9 @@ def cmd_init(a) -> None:
         raise IB.Stop(f"{len(lost)} articles of tranche 1 are not in the plan, e.g. {sorted(lost)[:3]}")
     if review:                                       # the fixed list only; there is no rest to send
         plan = [r for r in plan if r[0] in first]
+        with a.tranche1.open(encoding="utf-8", newline="") as fh:       # the frozen hash of each first request
+            cfg["body_sha256"] = {r["article"]: r.get("request_sha256") or ""
+                                  for r in csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE)}
         IB.require_version(cfg, ROOT, [r[0] for r in plan])
     rows = sorted(((r[0], r[1], 1 if r[0] in first else 2) for r in plan), key=lambda r: r[2])
     a.run_dir.mkdir(parents=True, exist_ok=True)
@@ -236,6 +239,7 @@ def cmd_measure(a) -> None:
     fixed = IB.est_tokens(run.system)
     sizes, slots, empty, over = [], [], [], []
     by: dict[int, Counter] = {}
+    other = []                                   # review tranche: requests that differ from the frozen ones
     progress.phase("measure", total=len(run.articles), unit="article")
     for i, (key, (_, tranche)) in enumerate(run.articles.items(), 1):
         b = build.one(key)
@@ -246,6 +250,8 @@ def cmd_measure(a) -> None:
             empty.append(key)
             continue
         req = run.request(key, b, "")
+        if run.cfg.get("review_tranche") and IB.body_sha256(run.params(req)) != run.cfg["body_sha256"].get(key):
+            other.append(key)
         sizes.append(req["est_in"])
         slots.append(len(req["slots"]))
         by.setdefault(tranche, Counter()).update({"articles": 1, "slots": len(req["slots"]), "est_in": req["est_in"]})
@@ -260,6 +266,11 @@ def cmd_measure(a) -> None:
     IB.write_atomic(a.run_dir / "measure.json", json.dumps(out, ensure_ascii=False, indent=1))
     manifest(run, {"command": "measure"}, "planned")
     print(json.dumps({**out, "over_price_tier": len(over)}, ensure_ascii=False, indent=1))
+    if run.cfg.get("review_tranche"):
+        if other or empty:
+            raise IB.Stop(f"{len(other)} requests differ from the frozen ones and {len(empty)} articles have no slots "
+                          f"here, e.g. {(other + empty)[:3]}; do not send")
+        print(f"all {len(sizes):,} requests are the frozen ones")
 
 
 def cmd_resolve(a) -> None:

@@ -122,6 +122,20 @@ def articles_sha256(keys) -> str:
     return sha_text("".join(k + "\n" for k in sorted(keys)))
 
 
+def body_sha256(params: dict) -> str:
+    """The hash of one request body as it is sent."""
+    return sha_text(json.dumps(params, ensure_ascii=False, sort_keys=True))
+
+
+def bodies_sha256(bodies: dict) -> str:
+    return sha_text("".join(f"{k}\t{bodies[k]}\n" for k in sorted(bodies)))
+
+
+# what a review tranche's entry fixes besides the files: none of these may be changed in the configuration of a run
+REVIEW_SETTINGS = ("model", "max_tokens", "cache_ttl", "canary_requests", "part_requests", "resubmits", "margin",
+                   "price_tier_tokens", "prices_usd_per_mtok", "answer_schema")
+
+
 def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
     """Why this review tranche may not run. A review tranche is a version that has not passed its check: it runs only when
     its entry in `configs/ir_batch_review.json` is enabled, with the code the entry names and exactly its article list."""
@@ -133,6 +147,15 @@ def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
     keys = list(keys)
     if len(keys) > want.get("max_articles", 0) or articles_sha256(keys) != want.get("articles_sha256"):
         out.append(f"the {len(keys)} articles are not the fixed list of {name}")
+    other = [k for k, v in (want.get("settings") or {}).items() if cfg.get(k) != v]
+    if other or set(want.get("settings") or {}) != set(REVIEW_SETTINGS):
+        out.append(f"the settings are not those of {name}: {', '.join(other) or 'the entry does not fix them all'}")
+    cap = cfg.get("max_usd")
+    if not isinstance(cap, (int, float)) or not 0 < cap <= want.get("max_usd", 0):
+        out.append(f"max_usd of the configuration must be over 0 and at most that of {name}")
+    bodies = cfg.get("body_sha256") or {}
+    if set(bodies) != set(keys) or bodies_sha256(bodies) != want.get("bodies_sha256"):
+        out.append(f"the frozen request hashes are not those of {name}")
     return out
 
 
@@ -383,6 +406,11 @@ class Run:
                 if prog[k]["repaired"]:
                     notes[k] = prog[k]["note"]
         reqs = [dict(self.request(k, built[k], notes[k]), custom_id=f"p{n:04d}_{i:06d}") for i, k in enumerate(keys)]
+        if self.cfg.get("review_tranche"):               # a first request is sent only as it was frozen
+            other = [r["key"] for r in reqs if not notes[r["key"]]
+                     and body_sha256(self.params(r)) != self.cfg["body_sha256"].get(r["key"])]
+            if other:
+                raise Stop(f"{len(other)} requests differ from the frozen ones, e.g. {other[:3]}; nothing sent")
         part = {"id": pid, "tranche": tranche, "phase": phase, "status": "built", "batch_id": "", "n": len(reqs),
                 "est_usd": round(self.estimate(reqs, self.cfg["max_tokens"]), 6),
                 "over_price_tier": sum(r["est_in"] > self.cfg["price_tier_tokens"] for r in reqs)}
@@ -487,6 +515,9 @@ class Run:
         client is used: the next part is written and priced."""
         if max_usd is not None and max_usd <= 0:
             raise Stop("--max-usd must be positive (or left out)")
+        cap = self.cfg.get("max_usd")                    # a cap of the configuration cannot be raised or left out
+        if cap:
+            max_usd = min(max_usd or cap, cap)
         if tranche != 1 and not self.tranche_done(1):
             raise Stop("tranche 1 is not complete")
         if tranche != 1 and max_usd is not None:
@@ -544,6 +575,8 @@ class Run:
                 c.update(p["usage"])
                 c.update({"requests": p["n"], "usd": p["spent_usd"]})
         prog = self.progress()
+        read = sum(c.get("cache_read", 0) for c in phases.values())
+        sent = read + sum(c.get("input", 0) + c.get("cache_write", 0) for c in phases.values())
         final = Counter()
         for s in prog.values():
             if s.get("rows"):
@@ -553,7 +586,7 @@ class Run:
                 "phases": {k: dict(v) for k, v in sorted(phases.items())}, "articles": dict(final),
                 "empty": len(self.state["empty"]), "extrapolation": self.extrapolate(),
                 "over_price_tier": sum(p.get("over_price_tier", 0) for p in self.state["parts"]),
-                "quality": self.quality(),
+                "quality": self.quality(), "cache_read_share_of_input": round(read / sent, 4) if sent else None,
                 "unread_review_candidates": sum(r.get("review_candidate") == "unread" for r in final_rows(self).values()),
                 "tranche_done": {t: self.tranche_done(t) for t in sorted({t for _, t in self.articles.values()})}}
 
@@ -597,6 +630,8 @@ class Run:
         if self.cfg.get("review_tranche"):
             md += ["", f"review tranche {self.cfg['review_tranche']}: the prompt version has not passed its check; "
                        f"{s['unread_review_candidates']:,} answers are review candidates nobody has read"]
+        if s["cache_read_share_of_input"] is not None:
+            md += ["", f"input tokens read from the cache: {s['cache_read_share_of_input']:.1%}"]
         for t, q in s["quality"].items():
             md += ["", f"{t}: " + ", ".join(f"{k} {v:,}" for k, v in q.items())]
         e = s["extrapolation"]

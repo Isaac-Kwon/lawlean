@@ -55,25 +55,56 @@ def test_an_answer_that_was_not_replayed_is_refused():
         assert slots.segmentation({"prompt_version": version, "replay": slots.REPLAY})["provisos"]
 
 
-def test_no_review_tranche_is_enabled():
-    entries = json.loads((ROOT / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))
-    assert not any(v.get("enabled") for v in entries.values() if isinstance(v, dict))
+def test_an_unknown_review_tranche_is_refused():
     with pytest.raises(IB.Stop, match="not enabled"):
-        IB.require_version({"review_tranche": "sym/p8-review", "prompt_version": "sym/p8"}, ROOT, ["L1.A1"])
+        IB.require_version({"review_tranche": "none", "prompt_version": "sym/p8"}, ROOT, ["L1.A1"])
 
 
-def test_an_enabled_tranche_takes_its_list_only():
+def tranche():
     keys = ["L1.A2", "L1.A1"]
-    want = {"enabled": True, "code_commit": "abc", "reader": PR.VERSION, "prompts": [], "alts": False,
+    settings = {k: 1 for k in IB.REVIEW_SETTINGS}
+    bodies = {k: IB.body_sha256({"m": k}) for k in keys}
+    want = {"settings": settings, "max_usd": 10, "bodies_sha256": IB.bodies_sha256(bodies),
+            "enabled": True, "code_commit": "abc", "reader": PR.VERSION, "prompts": [], "alts": False,
             "effect_marks": True, "penalty_read": True, "sha256": {}, "articles_sha256": IB.articles_sha256(keys),
             "max_articles": 2}
     cfg = dict({k: want[k] for k in ("code_commit", "prompts", "alts", "effect_marks", "penalty_read")},
-               prompt_version="sym/p8", review_tranche="r")
+               prompt_version="sym/p8", review_tranche="r", max_usd=10, body_sha256=bodies, **settings)
+    return keys, want, cfg
+
+
+def test_an_enabled_tranche_takes_its_list_only():
+    keys, want, cfg = tranche()
     assert IB.review_problems(cfg, ROOT, {"r": want}, keys) == []
     assert IB.review_problems(cfg, ROOT, {"r": want}, keys + ["L1.A3"])
+
+
+@pytest.mark.parametrize("change", [{"model": 2}, {"canary_requests": 2}, {"max_usd": 11}, {"max_usd": None},
+                                    {"body_sha256": {}}])
+def test_an_enabled_tranche_takes_its_settings_cap_and_bodies_only(change):
+    keys, want, cfg = tranche()
+    assert IB.review_problems(dict(cfg, **change), ROOT, {"r": want}, keys)
+
+
+def test_the_tracked_tranche_is_the_one_its_entry_names():
+    entry = json.loads((ROOT / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))["sym/p8-review"]
+    if not entry["enabled"]:
+        return
+    rows = [ln.split("\t") for ln in (ROOT / "configs" / "ir_p8_tranche1.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    assert len(rows) == entry["max_articles"] == 1000 and sum(r[1] == "1" for r in rows) == 200 and entry["max_usd"] == 10
+    assert IB.articles_sha256(r[0] for r in rows) == entry["articles_sha256"]
+    assert IB.bodies_sha256({r[0]: r[2] for r in rows}) == entry["bodies_sha256"]
 
 
 def test_the_mark_reaches_the_exported_record():
     rec = sym.record({"key": "L1.A1", "ok": True, "answer": {"review_candidate": "unread"}}, "r", [])
     assert rec["review_candidate"] == "unread"
     assert "review_candidate" not in sym.record({"key": "L1.A1", "ok": True}, "r", [])
+
+
+def test_the_batch_job_does_not_take_the_local_model_slot(monkeypatch):
+    from lawlean.daemon.manager import llm_endpoint
+    from lawlean.platform import stages
+    monkeypatch.delenv("LAWLEAN_BACKENDS", raising=False)
+    monkeypatch.delenv("LAWLEAN_BACKEND", raising=False)
+    assert llm_endpoint(stages.get("tool_llm_ir_batch_run"), {}) == ("anthropic", False)

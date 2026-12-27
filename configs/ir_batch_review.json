@@ -1,8 +1,8 @@
 {
- "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. None is enabled.",
+ "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. settings and max_usd fix what the run's configuration may say, bodies_sha256 the first requests. Enabled now: sym/p8-review, the first tranche only.",
  "sym/p8-review": {
-  "enabled": false,
-  "code_commit": null,
+  "enabled": true,
+  "code_commit": "2729871e4a4086de4c728bdcab86e643916c0876",
   "reader": "penalty/7",
   "prompts": [
    "system_base.md",
@@ -12,8 +12,49 @@
   "alts": false,
   "effect_marks": true,
   "penalty_read": true,
-  "sha256": {},
-  "articles_sha256": null,
-  "max_articles": 1000
+  "sha256": {
+   "lawlean/llmops/penalty_read.py": "de52fa651bbcf1ce2972489eeb4ea97395d8f0163e54a4fd28230f0404aa0ffc",
+   "lawlean/llmops/prompt_trial.py": "b9626b4c0de82f23042e59b9a3514bd7a7d7e725f698ba4f4ce9db98eb01baa2",
+   "lawlean/llmops/certainty.py": "a2e5ba18c878fb921ab05eb3f6e8ace9705132bd3bf115aa67485b13876b07a4",
+   "lawlean/llmops/irbatch.py": "e9442504b811704718caadd00ac89d7f7d38d658b2cef7b96410fa3e865c4e5a",
+   "lawlean/llm/claude.py": "b8446879cf5327dadfc3927b91c0b3cedc92ca2b4c5ff73be22ffdec70c823c3",
+   "lawlean/lean/symir.py": "0c3a0c0929497cfb26c8c23ee09f3ad6b496882c48b297214f700112ed77d5e8",
+   "lawlean/corpus/slots.py": "0443ac14447047c6e3fc244c5544dcc30924e0033c59f64eb7a829ed9083f9a6",
+   "lawlean/annot/irscore.py": "b81c1ac862daa6e70589dbfefe3f49ec878d61c90615d373d36c6744abbb15aa",
+   "scripts/ir_batch.py": "3b0186db8e6c86efc8eb33b62ce5201d1099e6a867de4cb8758228459fec9ed3",
+   "scripts/sym_trial.py": "9476b76214878a14ed951e4270667d0fdfd8dee3397dcc70357d51e3cba5e4c8",
+   "scripts/13_sym_run.py": "89bf4d220baecfaed2ef64b329c1e1cede52d00be903c0e0a4b103679771f238",
+   "prompts/system_base.md": "3d085d84316cf39b99ce5a7d567716528406c76a087b8f0738b59e0924039349",
+   "prompts/task_sym_v7.md": "23003fb751df3459603793b5dcf4286ca3c369fa1ed7c3ab989dbab4a7a605ae",
+   "prompts/task_sym_effect_v4.md": "ba6fe36f445dbe63dec2289aba1c1ce48e0b23fed4cdaed5b0902254858caa6c"
+  },
+  "articles_sha256": "e3ddcf3225744715ee74e9f7758bcd87afe413a80e042e7a497d59b785264225",
+  "bodies_sha256": "703e29ccf7ebe52865e375b33596fc9425268766ca92edcf1845ef710e08c95e",
+  "max_articles": 1000,
+  "max_usd": 10,
+  "settings": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 128000,
+   "cache_ttl": "1h",
+   "canary_requests": 200,
+   "part_requests": 1000,
+   "resubmits": 2,
+   "margin": 1.5,
+   "price_tier_tokens": 100000,
+   "prices_usd_per_mtok": {
+    "as_of": "2026-12-27",
+    "batch_factor": 0.5,
+    "cache_read": 0.1,
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2.0,
+    "claude-haiku-5-5": {
+     "input": 0.1,
+     "output": 0.5,
+     "long_input": 0.5,
+     "long_output": 2.5
+    }
+   },
+   "answer_schema": false
+  }
  }
 }
