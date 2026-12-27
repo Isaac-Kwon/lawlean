@@ -60,8 +60,8 @@ _TEXT = {"annex_fetch": ("Missing files of the pinned annexes, fetched from the 
                          "별표의 일반기준·비고에서 정해진 패턴으로 읽은 규칙과 읽지 못한 문장."),
          "annex_ceilings": ("The statutory maximum behind every article reference of the annex general rules, with its sentence, or why not.",
                             "별표의 일반기준이 조문으로만 가리키는 법정 상한과 근거 문장, 또는 확정하지 못한 이유."),
-         "annex_calc": ("Queries answered from the annex tables and general rules: a value, a range or a refusal with its reason.",
-                        "별표의 표와 일반기준으로 질의에 답한 결과: 값, 범위, 또는 이유를 적은 거절."),
+         "annex_calc": ("Queries answered from the annex tables and general rules: a value, a range, a passage of the annex in its own words or a refusal with its reason.",
+                        "별표의 표와 일반기준으로 질의에 답한 결과: 값, 범위, 별표의 글 그대로의 대목, 또는 이유를 적은 거절."),
          "annex_check": ("A seeded sample of typed annex cells to check against the files.",
                          "원본과 대조할 타입 붙인 별표 칸의 시드 표본.")}
 DOC.update(_TEXT)

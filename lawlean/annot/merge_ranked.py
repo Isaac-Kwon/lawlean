@@ -7,22 +7,14 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
+from lawlean.llm.ranked import margin, weighted
+
 CLOSE = (0.1, 0.2, 0.3)                        # margins under which a case is counted as close
 BINS = (0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)     # of p1; the last bin holds 1.0
 NO_SECOND = "(no second choice)"
 NOTE = ("Probabilities are the figures the labeller stated. Stated probabilities of a language model are not calibrated in "
         "themselves. Agreement with another labeller is not accuracy. Close cases are counted here and not resolved: how "
         "to treat them is not decided.")
-
-
-def weighted(candidates: list[dict]) -> list[dict]:
-    """The choices that carry weight (an entry with p = 0 counts as left out)."""
-    return [c for c in candidates if c["p"] > 0]
-
-
-def margin(candidates: list[dict]) -> float:
-    w = weighted(candidates)
-    return round(w[0]["p"] - (w[1]["p"] if len(w) > 1 else 0.0), 9)
 
 
 def quantile(ordered: list[float], q: float) -> float:
@@ -73,13 +65,15 @@ def _calibration(rows: list[dict]) -> list[dict]:
 def report(rows: list[dict]) -> dict:
     """`rows` are the sample answers with probabilities: {codebook, model, candidates, other (the other labeller's label)}.
     Keys are "<model> <codebook>", classes "<model> <codebook> <first choice>"."""
+    invalid = sum(r["candidates"][0]["p"] is None for r in rows)      # figures not in the form: counted, not scored
+    rows = [r for r in rows if r["candidates"][0]["p"] is not None]
     groups, classes, models = defaultdict(list), defaultdict(list), defaultdict(list)
     for r in rows:
         groups[f"{r['model']} {r['codebook']}"].append(r)
         classes[f"{r['model']} {r['codebook']} {r['candidates'][0]['label']}"].append(r)
         models[f"{r['model']} (all codebooks)"].append(r)
     return {
-        "note": NOTE, "items": len(rows),
+        "note": NOTE, "items": len(rows), "p_invalid": invalid,
         "margin": {k: spread([margin(r["candidates"]) for r in v]) for k, v in sorted(groups.items())},
         "margin_by_class": {k: spread([margin(r["candidates"]) for r in v]) for k, v in sorted(classes.items())},
         "close_pairs": {k: _pairs(v) for k, v in sorted(groups.items())},
@@ -99,6 +93,8 @@ def _margins(title: str, table: dict) -> list[str]:
 
 def markdown(r: dict) -> list[str]:
     out = ["## Ranked answers (random sample lines)", ""]
+    if r.get("p_invalid"):
+        out += [f"Answers whose probabilities were not in the form (p_invalid, counted only here): {r['p_invalid']}.", ""]
     if not r["items"]:
         return out + ["None: answers with a single label have no probabilities."]
     out += [NOTE, ""]

@@ -15,23 +15,42 @@
    "type": "string"
   },
   "category": {
-   "type": "string",
-   "enum": [
-    "purpose",
-    "definition",
-    "principle",
-    "scope",
-    "substantive",
-    "procedure",
-    "organization",
-    "supervision",
-    "sanction_criminal",
-    "sanction_admin",
-    "transitional",
-    "effective_date",
-    "deleted",
-    "other"
-   ]
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "required": [
+     "label",
+     "p"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "definition",
+       "principle",
+       "scope",
+       "substantive",
+       "procedure",
+       "organization",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "transitional",
+       "effective_date",
+       "deleted",
+       "other"
+      ]
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   }
   },
   "unit_kinds": {
    "type": "array",
@@ -46,22 +65,41 @@
       "type": "string"
      },
      "kind": {
-      "type": "string",
-      "enum": [
-       "obligation",
-       "prohibition",
-       "permission",
-       "right",
-       "power",
-       "definition",
-       "deeming",
-       "presumption",
-       "sanction",
-       "delegation",
-       "mutatis",
-       "constitutive",
-       "declaration"
-      ]
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "required": [
+        "label",
+        "p"
+       ],
+       "properties": {
+        "label": {
+         "type": "string",
+         "enum": [
+          "obligation",
+          "prohibition",
+          "permission",
+          "right",
+          "power",
+          "definition",
+          "deeming",
+          "presumption",
+          "sanction",
+          "delegation",
+          "mutatis",
+          "constitutive",
+          "declaration"
+         ]
+        },
+        "p": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
      }
     }
    }
@@ -73,13 +111,32 @@
    }
   },
   "lean_readiness": {
-   "type": "string",
-   "enum": [
-    "ready",
-    "needs_vocab",
-    "needs_human",
-    "skip"
-   ]
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "required": [
+     "label",
+     "p"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "enum": [
+       "ready",
+       "needs_vocab",
+       "needs_human",
+       "skip"
+      ]
+     },
+     "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   }
   },
   "open_texture": {
    "type": "array",

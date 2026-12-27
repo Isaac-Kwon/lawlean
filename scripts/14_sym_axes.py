@@ -5,6 +5,7 @@
 13_sym_run answers made before the prompt asked for tgt/obj keep their formulas; only the missing axes are
 asked here, one short request per article (slot, unit text, subject/act formulas, rule-detected object), with a
 constrained schema. Much cheaper than a rerun: the output is a few words per norm.
+The two classes are ranked choices (docs/contracts/ranked.md): the field keeps the first, `<field>_ranked` holds all.
 13_sym_run 의 기존 답에 빠진 tgt·obj 만 조문당 짧은 요청으로 채운다 (재실행 불필요).
 
   LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/14_sym_axes.py --out out  --workers 8
@@ -23,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean.platform import interrupt, log  # noqa: E402
-from lawlean.llm import runlog  # noqa: E402
+from lawlean.llm import ranked, runlog  # noqa: E402
 from lawlean.nlp.decompose import decompose  # noqa: E402
 from lawlean.llm.ollama import Ollama, OllamaError  # noqa: E402
 from lawlean.llm.pool import make_client  # noqa: E402
@@ -31,16 +32,24 @@ from lawlean.corpus.slots import sentences  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
 
 OBJ = ["personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act"]
+def _ranked(options: list[str]) -> dict:
+    return {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "object", "required": ["label", "p"],
+            "properties": {"label": {"type": "string", "enum": options}, "p": {"type": "number"}}}}
+
+
+CLASSES = {"tgt_class": OBJ + ["person"], "obj_class": OBJ}
 SCHEMA = {"type": "object", "required": ["norms"], "properties": {"norms": {"type": "array", "items": {
     "type": "object", "required": ["slot", "tgt", "tgt_class", "obj", "obj_class"],
-    "properties": {"slot": {"type": "string"}, "tgt": {"type": "string"}, "tgt_class": {"type": "string", "enum": OBJ + ["person"]},
-                   "obj": {"type": "string"}, "obj_class": {"type": "string", "enum": OBJ}}}}}}
+    "properties": {"slot": {"type": "string"}, "tgt": {"type": "string"}, "tgt_class": _ranked(CLASSES["tgt_class"]),
+                   "obj": {"type": "string"}, "obj_class": _ranked(CLASSES["obj_class"])}}}}}
 PROMPT = """## 작업: 규범마다 tgt·obj 채우기
 각 규범(슬롯)에 대해
 - `tgt` = 행위가 직접 닿는 것 (동사의 목적어, 원문 명사구 20자 이내), `tgt_class` = 아래 class 또는 person (행위가 사람에게 닿을 때)
 - `obj` = 이 규범이 규율하는 대상 (법의 정의어가 맞으면 그것: 개인정보, 분쟁조정, 과징금 …), `obj_class` = 아래 class
 class: personal_data 개인정보와 하위 유형 · record 문서·계획·방침·신청서·통지 내용·파일 · body 기관·위원회·직위 · proceeding 신청·사건·조정·소송·심의 · money 과징금·배상금·비용 · measure 감독·집행 처분 · right 권리·청구권 자체(동의 포함) · rule 법령·규정·적용 관계 · act 그 밖의 행위 자체
-위임 규범의 tgt 는 위임하는 내용. 슬롯 순서대로 하나씩, JSON 한 줄: {"norms":[{"slot":"N1","tgt":"…","tgt_class":"…","obj":"…","obj_class":"…"}]}
+위임 규범의 tgt 는 위임하는 내용.
+`tgt_class`·`obj_class` 는 1~3개의 [{"label": class, "p": 확률}] 목록: class 는 위 목록에서만, 중복 없이, p 는 0~1 큰 것부터, 합 1 이하. 둘째·셋째는 원문이 그렇게도 읽힐 때만 (지어내지 않는다).
+슬롯 순서대로 하나씩, JSON 한 줄: {"norms":[{"slot":"N1","tgt":"…","tgt_class":[{"label":"record","p":0.9}],"obj":"…","obj_class":[{"label":"personal_data","p":0.8}]}]}
 
 ### 규범
 """
@@ -94,14 +103,30 @@ def main() -> None:
             lines.append(f"[{n['slot']}] {unit}: {text[:300]}\n  주체식: {n.get('subject', '')}\n  행위식: {str(n.get('act', ''))[:300]}"
                          + (f"\n  규칙이 찾은 목적어 후보: {', '.join(tg)}" if tg else ""))
         try:
-            ans, _ = client.chat_json(sys_p, PROMPT + "\n".join(lines), SCHEMA, 0.0, 2, False, None)
+            think = None if "haiku" in str(getattr(client, "model", "") or "") else False      # haiku keeps its own default
+            ans, meta = client.chat_json(sys_p, PROMPT + "\n".join(lines), SCHEMA, 0.0, 2, think, None)
         except OllamaError as e:
             log.say(1, f"  {k}: 실패 {e}")
             return False
+        if meta.get("finish") in ("length", "max_tokens"):   # cut off: not written, the next run asks again
+            log.say(1, f"  {k}: 실패 cut at max_tokens")
+            return False
+        raw = json.loads(json.dumps(ans))
         want = {n["slot"] for n in ns}
         got = [x for x in ans.get("norms") or [] if isinstance(x, dict) and x.get("slot") in want]
+        for x in got:
+            x.pop("p_invalid", None)
+        bad = [b for x in got for f, options in CLASSES.items() for b in ranked.take_first(x, f, options)]
+        if bad:                                       # not an answer: the next run asks again; the raw answer is kept
+            log.say(1, f"  {k}: 실패 ranked: {'; '.join(bad[:3])}")
+            with lock, (od / "answers_axes_rejected.jsonl").open("a", encoding="utf-8") as rej:
+                rej.write(json.dumps({"key": k, "problems": bad, "raw": raw}, ensure_ascii=False) + "\n")
+            return False
+        row = {"key": k, "norms": got, "raw": raw}
+        if any(x.get("p_invalid") for x in got):
+            row["p_invalid"] = True
         with lock:
-            fh.write(json.dumps({"key": k, "norms": got}, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
         return True
 

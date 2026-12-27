@@ -67,6 +67,7 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
     est_in, len_stops, p_sec = 0, 0, 0.0
     t0 = time.time()
     done_t: list[float] = []
+    prompts_of = dict(jobs)
 
     def one(key: str, prompt: str):
         runlog.set_context(task=task_name, workers=workers, think=think)
@@ -80,7 +81,7 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
             try:
                 raw, meta = f.result()
                 meta["schema_err_raw"] = bool(em.schema_errors(raw, schema))
-                res = batch.finish_result(task_name, key, raw, store_ref)
+                res = batch.finish_result(task_name, key, raw, store_ref, schema, prompts_of[key])
                 results.setdefault(key, res)
                 metas.setdefault(key, meta)
                 lat.append(meta.get("elapsed") or 0)

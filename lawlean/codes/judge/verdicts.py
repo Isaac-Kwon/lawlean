@@ -7,9 +7,13 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from lawlean.llm import ranked
+
 ITEMS = ("conditions", "exception", "modality", "actors", "numbers", "references", "over_claim")
 ERROR_TYPES = ("polarity", "binding", "sense", "scope", "missing", "over-claim")
 SCHEMA_V2 = "lawlean.judge-verdict/v2"       # v1 rows have no `schema` key (and an `overall` score, ignored)
+SCHEMA_V3 = "lawlean.judge-verdict/v3"       # each score is a ranked list of 0/1/2 with p (lawlean/llm/ranked.py)
+SCORES = (0, 1, 2)
 FIELDS = ("reading", "assumptions", "questions", "xrefs", "lean", None)
 
 
@@ -33,13 +37,19 @@ def read_verdicts(paths: list[Path]) -> tuple[list[dict], list[str]]:
             if not isinstance(v, dict) or "packet_id" not in v:
                 problems.append(f"{where}: no packet_id")
                 continue
-            if v.get("schema") not in (None, SCHEMA_V2):
+            if v.get("schema") not in (None, SCHEMA_V2, SCHEMA_V3):
                 raise UnsupportedVerdicts(f"{where}: verdict format {v['schema']!r} is not supported (this reader reads "
-                                          f"{SCHEMA_V2!r} and the older format without a schema key)")
+                                          f"{SCHEMA_V3!r}, {SCHEMA_V2!r} and the older format without a schema key)")
             sc = v.get("scores")
             if not isinstance(sc, dict) or set(sc) - set(ITEMS):
                 problems.append(f"{where}: scores missing or has unknown items")
                 continue
+            if v.get("schema") == SCHEMA_V3:
+                wrong = _first_choices(v)
+                if wrong:
+                    problems.append(f"{where}: {'; '.join(wrong[:3])}")
+                    continue
+                sc = v["scores"]
             bad = [k for k, s in sc.items() if s not in (0, 1, 2, None)]
             if bad:
                 problems.append(f"{where}: scores outside 0/1/2/null: {bad}")
@@ -55,6 +65,36 @@ def read_verdicts(paths: list[Path]) -> tuple[list[dict], list[str]]:
             v.setdefault("judge", re.sub(r"[_-]\d+$", "", Path(path).stem))     # one judge, one file per packet file
             rows.append(v)
     return rows, problems
+
+
+def _first_choices(v: dict) -> list[str]:
+    """A v3 row: put the first choice of every score (and of an error type given as a list) in its place, and keep the
+    lists in `scores_ranked` and `type_ranked`. Figures that alone are wrong become null and the row is marked
+    `p_invalid` (the verdict file keeps what the judge wrote). Returns the problems of the form."""
+    out, kept, invalid = [], {}, False
+    v.pop("p_invalid", None)
+    for k, s in v["scores"].items():
+        if s is None:
+            continue
+        if not isinstance(s, list):
+            out.append(f"score {k}: a ranked list or null is expected")
+            continue
+        got, wrong_p, bad = ranked.accept(s, SCORES, "0/1/2")
+        out += [f"score {k}: {b}" for b in bad]
+        if got:
+            kept[k] = got
+            invalid = invalid or wrong_p
+    for e in v.get("errors") or []:
+        if isinstance(e, dict):
+            e.pop("p_invalid", None)
+            out += ranked.take_first(e, "type", ERROR_TYPES)
+            invalid = invalid or bool(e.get("p_invalid"))
+    if not out:
+        v["scores_ranked"] = kept
+        v["scores"] = {k: (kept[k][0]["label"] if k in kept else None) for k in v["scores"]}
+        if invalid:
+            v["p_invalid"] = True
+    return out
 
 
 def kappa(a: list, b: list) -> float | None:
@@ -118,7 +158,7 @@ def summarize(rows: list[dict], key: dict, skip_variants: tuple = ("mut",)) -> d
                     "review_candidate_agree": round(sum(x == y for x, y in zip(fa, fb)) / len(pids), 3) if pids else None,
                     "item_score_kappa": kappa([x for x, _ in same], [y for _, y in same]),
                     "disagreements": [p for p, x, y in zip(pids, fa, fb) if x != y]}
-    return {"v1_rows": sum(not r.get("schema") for r in rows), "judgements": len(use), "packets": len(by_packet), "judges": judges, "per_code": codes,
+    return {"p_invalid": sum(bool(r.get("p_invalid")) for r in use), "v1_rows": sum(not r.get("schema") for r in rows), "judgements": len(use), "packets": len(by_packet), "judges": judges, "per_code": codes,
             "error_types": by_type, "agreement": agreement}
 
 
@@ -126,6 +166,8 @@ def format_summary(s: dict) -> str:
     L = ["unaltered records",
          f"judgements {s['judgements']} on {s['packets']} packets, judges: {', '.join(s['judges']) or '-'}",
          "", "per code (review candidates are for a human reader, not verdicts on the law)"]
+    if s.get("p_invalid"):
+        L.insert(2, f"verdicts whose probabilities were not in the form (p_invalid): {s['p_invalid']}")
     for c, d in s["per_code"].items():
         L.append(f"  {c}: {d['judgements']} judged, {d['review_candidates']} review candidates "
                  f"({d['candidate_rate']:.0%}); item means " + ", ".join(f"{k}={v}" for k, v in d["item_mean"].items()))

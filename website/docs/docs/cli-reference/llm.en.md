@@ -65,6 +65,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--max-tokens` | `integer` |  |  | free number | Largest number of tokens in an answer (stops runaway thinking). |
 | `--dry-run` | `boolean` |  |  | switch | Write the prompts to llm/_dry/ without calling a model, then stop; no model, no key. |
 | `--ping` | `boolean` |  |  | switch | Check the server connection and the model list, then stop. |
+| `--review-list` | `boolean` |  |  | switch | `refcheck`: write the review list of the stored answers (llm/refcheck/review_list.csv), then stop; no model, no key. |
+| `--sort` | `string` |  |  | one of `p`, `margin` | Order of the review list: `p` = highest probability of the first choice first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |

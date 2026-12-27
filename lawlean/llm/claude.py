@@ -11,7 +11,8 @@ Prompt caching: the system block (stable across every request of a task) carries
 first request its tokens are read from cache (0.1×). JSON comes from the prompt (no forced tool, no
 output_config.format: our schemas are not all strict-compatible); ``` fences are stripped. stop_reason
 refusal / max_tokens are reported as errors. Haiku 5.5 rejects non-default temperature, so none is sent;
-thinking: off → {"type": "disabled"} (allowed at effort ≤ high), on → adaptive. LAWLEAN_EFFORT sets effort.
+thinking: off → {"type": "disabled"} (allowed at effort ≤ high), on → adaptive, None → no setting is sent (the model's
+default). LAWLEAN_EFFORT sets effort.
 Cost per request is computed from usage (prices below; batch = half) and goes to runlog.
 """
 from __future__ import annotations
@@ -156,8 +157,9 @@ class Claude:
             "model": self.model, "max_tokens": self.max_tokens,
             "system": [{"type": "text", "text": s, "cache_control": cc}
                        for s in ([system] if isinstance(system, str) else system) if s],
-            "messages": [{"role": "user", "content": content}],
-            "thinking": {"type": "adaptive"} if think else {"type": "disabled"}}
+            "messages": [{"role": "user", "content": content}]}
+        if think is not None:
+            p["thinking"] = {"type": "adaptive"} if think else {"type": "disabled"}
         if self.effort:
             p["output_config"] = {"effort": self.effort}
         return p

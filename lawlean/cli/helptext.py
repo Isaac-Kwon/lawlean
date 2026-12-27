@@ -329,6 +329,9 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("04_llm_batch", "max_tokens"): "Largest number of tokens in an answer (stops runaway thinking).",
     ("04_llm_batch", "dry_run"): "Write the prompts to llm/_dry/ without calling a model, then stop; no model, no key.",
     ("04_llm_batch", "ping"): "Check the server connection and the model list, then stop.",
+    ("04_llm_batch", "review_list"): "`refcheck`: write the review list of the stored answers (llm/refcheck/review_list.csv), then stop; no model, no key.",
+    ("04_llm_batch", "sort"): "Order of the review list: `p` = highest probability of the first choice first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.",
+    ("06_conflicts", "sort"): "`report`: order by the model's probability of the verdict: `p` = highest first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.",
     ("13_sym_run", "upload_workers"): "Parallel batch uploads (Anthropic always uses 1).",
     ("13_sym_run", "retry_failed"): "When continuing, ask again for articles that ended as failed (in plan order, with the new ones).",
     ("13_sym_run", "only_failed"): "Run only the articles that ended as failed, then stop.",
@@ -951,6 +954,12 @@ KO: dict[str, str] = {
         "쉼표로 구분한 목록. 기본: lnkLsOrdJo를 뺀 전체",
     "What the model is asked to do. The choices list the tasks of this command.":
         "모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다.",
+    "`refcheck`: write the review list of the stored answers (llm/refcheck/review_list.csv), then stop; no model, no key.":
+        "`refcheck`: 저장된 답의 검토 후보 목록(llm/refcheck/review_list.csv)을 쓰고 끝냅니다. 모델과 키가 필요 없습니다.",
+    "Order of the review list: `p` = highest probability of the first choice first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.":
+        "검토 후보 목록의 순서. `p`: 첫째 선택의 확률이 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다.",
+    "`report`: order by the model's probability of the verdict: `p` = highest first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.":
+        "`report`: 판정에 대해 모델이 적은 확률로 정렬합니다. `p`: 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다.",
     "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.":
         "모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`.",
     "Comma-separated analyses to run (all when empty).":

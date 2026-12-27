@@ -9,6 +9,7 @@
   report   After `04_llm_batch.py --task conflict`, merge the LLM review (formalization error vs real
            conflict, resolution, counterexample facts) and write a reader-friendly list.
            → OUT/conflicts/report.md, report.csv, conflicts.json (viewer 용)
+           Ranked verdicts add probability columns; `--sort p|margin` orders by them (ordering, not calibrated figures).
 
 Lean counterpart: lean/Lawlean/Legal.lean (Resolution, Resolves, Counterexample).
 
@@ -29,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.export import textref  # noqa: E402
+from lawlean.llm import choices, ranked  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -180,14 +182,12 @@ def collect(args) -> None:
 def report(args) -> None:
     od = args.out / "conflicts"
     cands = [json.loads(l) for l in (od / "candidates.jsonl").open(encoding="utf-8")]
-    llm = {}
-    lf = args.out / "llm" / "conflict" / "_conflicts.jsonl"
-    if lf.exists():
-        for line in lf.open(encoding="utf-8"):
-            r = json.loads(line)
-            if r.get("ok"):
-                llm[r["key"]] = r["result"]
+    records = choices.last_records(args.out / "llm" / "conflict")
+    llm = {k: r["result"] for k, r in records.items() if r.get("ok")}
+    refused = choices.rejected_rows(records)
     rows = []
+    # probability columns only when some answer has them: with old answers the files are as before
+    probs = any(r.get("verdict_ranked") or r.get("resolution_ranked") for r in llm.values())
     for c in cands:
         r = llm.get(c["id"], {})
         verdict = r.get("verdict") or "not_reviewed"
@@ -201,6 +201,14 @@ def report(args) -> None:
                      "llm_verdict": verdict, "resolution": final, "winner": r.get("winner") or c["rule_winner"] or "",
                      "counterexample": (r.get("counterexample") or {}).get("facts", ""), "reasoning": r.get("reasoning", ""),
                      "precedents": " ".join(c.get("precedents", [])), "confidence": r.get("confidence", "")})
+        if probs:
+            for f in ("verdict", "resolution"):
+                got = ranked.read(r, f)
+                p, m = ranked.p1(got), ranked.margin(got)
+                rows[-1].update({f"{f}_p_group": ranked.p_group(r, f), f"{f}_p": "" if p is None else p, f"{f}_margin": "" if m is None else m,
+                                 f"{f}_others": ranked.others(got)})
+    if args.sort:
+        rows.sort(key=lambda row: ranked.sort_key(llm.get(row["id"], {}), "verdict", args.sort))
     with (od / "report.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]) if rows else ["id"])
         w.writeheader(); w.writerows(rows)
@@ -213,6 +221,12 @@ def report(args) -> None:
            "- **rule_resolved_unreviewed / 규칙 해소(미검토)**: 규칙만으로 정한 상태 → `04 --task conflict` 로 검토",
            "- **needs_amendment / 정비 필요**: 개정으로 없어진 조문을 계속 참조 (규범 충돌이 아니라 입법 정비 대상)",
            "- **formalization_or_extraction_error / 형식화·추출 오류**: 원문을 보면 충돌 아님 → 해당 IR/Lean 재생성", ""]
+    invalid = sum(r.get("verdict_p_group") == "p_invalid" for r in rows)
+    if invalid:
+        md += [f"p_invalid / 확률이 형식에 안 맞는 판정: {invalid} (a group of their own when sorted by p)", ""]
+    if refused:
+        md += [f"Refused targets / 거절한 대상 ID: {len(refused)}", ""]
+        md += [f"- {x['article']} {x['field']}: {x['label']}" for x in refused[:50]] + [""]
     for b in ("needs_interpretation", "resolved", "rule_resolved_unreviewed", "needs_amendment"):
         sel = [r for r in rows if r["bucket"] == b][:50]
         if not sel:
@@ -221,19 +235,26 @@ def report(args) -> None:
         for r in sel:
             md.append(f"- **{r['id']}** [{r['kind']}] {r['a_law']} `{r['a']}` ↔ {r['b_law']} `{r['b']}` — {r['why']}")
             md.append(f"  - 해소: {r['resolution']} {('→ ' + r['winner']) if r['winner'] else ''}")
+            if r.get("verdict_p", "") != "":
+                md.append(f"  - 판정 확률: {r['llm_verdict']} {r['verdict_p']:g}" +
+                          (f" (다음: {r['verdict_others']})" if r["verdict_others"] else ""))
             if r["counterexample"]:
                 md.append(f"  - 반례 사실관계: {r['counterexample']}")
             if r["precedents"]:
                 md.append(f"  - 관련 판례: {r['precedents']}")
         md.append("")
     (od / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(json.dumps(cnt, ensure_ascii=False), file=sys.stderr)
+    print(json.dumps({**cnt, **({"p_invalid": invalid} if invalid else {}),
+                      **({"refused_targets": len(refused)} if refused else {})}, ensure_ascii=False), file=sys.stderr)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=["collect", "report"])
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--sort", choices=list(ranked.SORTS),
+                    help="report: order by the model's probability of the verdict (p: highest first; margin: smallest "
+                         "p1 - p2 first); answers without probabilities last")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)

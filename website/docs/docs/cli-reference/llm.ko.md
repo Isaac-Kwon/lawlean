@@ -65,6 +65,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--max-tokens` | `integer` |  |  | 자유 입력 (number) | 답변의 최대 토큰 수입니다(생각이 끝없이 이어지는 것을 막습니다). |
 | `--dry-run` | `boolean` |  |  | 켜고 끄는 스위치 | 모델을 부르지 않고 프롬프트를 llm/_dry/에 쓴 뒤 멈춥니다. 모델과 키가 필요 없습니다. |
 | `--ping` | `boolean` |  |  | 켜고 끄는 스위치 | 서버 연결과 모델 목록만 확인하고 멈춥니다. |
+| `--review-list` | `boolean` |  |  | 켜고 끄는 스위치 | `refcheck`: 저장된 답의 검토 후보 목록(llm/refcheck/review_list.csv)을 쓰고 끝냅니다. 모델과 키가 필요 없습니다. |
+| `--sort` | `string` |  |  | 다음 중 하나 `p`, `margin` | 검토 후보 목록의 순서. `p`: 첫째 선택의 확률이 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |

@@ -111,7 +111,8 @@ Labels (values of `label`): {labels}
 {other}Names such as `other`, `mixed` or `unclear`, where this codebook has them, are labels like the rest, with the meaning the
 definitions give them. Doubt between two labels is stated in the probabilities.
 
-A line that breaks these rules is rejected as a whole; nothing is corrected for you.
+A line whose labels break these rules is rejected as a whole; figures that break them are discarded. Nothing is corrected
+for you.
 """
 
 

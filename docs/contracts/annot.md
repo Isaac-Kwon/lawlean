@@ -5,6 +5,8 @@ Labels attached to predicate occurrences of the pinned statute text. Produced by
 `lawlean/annot/codebooks.json`, validator: `lawlean.annot.record.validate`. Labels are readings for review, not errors and
 not ground truth.
 
+The ranked form (first, second and third choice with p) is the one of every model task; see [ranked.md](ranked.md).
+
 ## 1. The text the offsets index
 
 - Corpus: legalize-kr at the pin of `corpus.lock.json`.
@@ -68,7 +70,10 @@ Agreement and sampling statistics must use the records with `copied_from = null`
   labeller gives them no weight; an entry with `p` = 0 counts as left out;
 - the first entry is the record's label. Facets and tiers come from it.
 
-A malformed answer is rejected and reported; nothing is sorted, rescaled or filled in.
+An answer with a wrong or repeated label, or an empty or over-long list, is rejected and reported. Where only the figures
+break the form (missing, out of range, rising, sum above 1), the labels keep their order, every `p` is null and the
+record has `p_invalid: true` (`ranked.md`). Such records are counted and left out of the probability statistics. Nothing
+is sorted, rescaled or filled in.
 
 ## 5. Facets
 

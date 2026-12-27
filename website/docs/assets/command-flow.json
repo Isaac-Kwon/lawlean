@@ -27,8 +27,8 @@
    ]
   },
   "annex_calc": {
-   "desc": "Queries answered from the annex tables and general rules: a value, a range or a refusal with its reason.",
-   "desc_ko": "별표의 표와 일반기준으로 질의에 답한 결과: 값, 범위, 또는 이유를 적은 거절.",
+   "desc": "Queries answered from the annex tables and general rules: a value, a range, a passage of the annex in its own words or a refusal with its reason.",
+   "desc_ko": "별표의 표와 일반기준으로 질의에 답한 결과: 값, 범위, 별표의 글 그대로의 대목, 또는 이유를 적은 거절.",
    "paths": [
     "calc_answers.jsonl",
     "rows.jsonl",

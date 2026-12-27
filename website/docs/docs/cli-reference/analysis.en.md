@@ -1499,6 +1499,7 @@ lawlean-cli analysis conflicts --job
 | `--cmd` | `string` | `collect` |  | one of `collect`, `report` | `collect`: gather conflict candidates; `report`: write the report after the model review. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--sort` | `string` |  |  | one of `p`, `margin` | `report`: order by the model's probability of the verdict: `p` = highest first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

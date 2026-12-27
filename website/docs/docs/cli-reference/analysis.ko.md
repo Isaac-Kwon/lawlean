@@ -1499,6 +1499,7 @@ lawlean-cli analysis conflicts --job
 | `--cmd` | `string` | `collect` |  | 다음 중 하나 `collect`, `report` | `collect`: 충돌 후보 모으기, `report`: 모델 검토 뒤 보고서 쓰기. |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--sort` | `string` |  |  | 다음 중 하나 `p`, `margin` | `report`: 판정에 대해 모델이 적은 확률로 정렬합니다. `p`: 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
