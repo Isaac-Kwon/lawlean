@@ -179,6 +179,12 @@ TOOLS: list[Tool] = [
     T("llm", "batch-fetch-all", "scripts/batch_recover.py", "Download the results of every recorded batch", sub="fetch-all",
       resource_class="io"),
     T("llm", "batch-plan", "scripts/batch_recover.py", "Plan how batch results map back to articles", sub="plan"),
+    T("llm", "ir-batch-init", "scripts/ir_batch.py", "Set up a sym rerun by Message Batches: freeze model, prompts, prices and the two tranches", sub="init"),
+    T("llm", "ir-batch-measure", "scripts/ir_batch.py", "Build and size every request of a sym batch rerun without sending anything", sub="measure"),
+    T("llm", "ir-batch-run", "scripts/ir_batch.py", "Send and collect a tranche of the sym batch rerun under a hard cost cap; sends nothing without the approval flag", sub="run", resource_class="llm"),
+    T("llm", "ir-batch-resolve", "scripts/ir_batch.py", "Say whether an interrupted batch submission reached the server", sub="resolve"),
+    T("llm", "ir-batch-report", "scripts/ir_batch.py", "Measured tokens, cost and extrapolated total of a sym batch rerun", sub="report"),
+    T("llm", "ir-batch-compare", "scripts/ir_batch.py", "Stored answers against the rerun: kinds changed per class, skips, effects and a seeded sample", sub="compare"),
     # --- quality
     T("quality", "verify-refs", "scripts/verify_refs.py", "Check the graph's article references (review candidates)", out_flag="to"),
     T("quality", "grounding", "module:lawlean.quality.grounding", "Check that every predicate of a sym answer is grounded in the source text",

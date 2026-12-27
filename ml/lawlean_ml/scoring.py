@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import runs
-from .bridge import Store, article_slots, ir_schema, make_uid, repo, validate
+from .bridge import Store, article_slots, ir_schema, make_uid, repo, validate, require_unsplit
 from .triage import CHECKS, triage
 
 from lawlean.lean.symir import SymError, to_lean  # noqa: E402  (bridge puts lawlean on sys.path)
@@ -97,6 +97,7 @@ def sym_gold(preds: dict, keys: list[str]) -> dict:
     f1 = defaultdict(list)
     for r in rows:
         gn = (gold[r["key"]].get("ir") or {}).get("norms") or []
+        require_unsplit(r["answer"], r["key"])
         an = {n.get("slot"): n for n in r["answer"].get("norms") or [] if isinstance(n, dict) and not n.get("skip")}
         for axis, field in (("target", "tgt"), ("object", "obj")):
             names = {slot: {axis: n.get(field) or []} for slot, n in an.items()}

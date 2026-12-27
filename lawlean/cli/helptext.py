@@ -543,6 +543,32 @@ KO: dict[str, str] = {
         "출력 형식: md, json, dot(그래프), lean.",
     "Follow links forward (what the item refers to) instead of backward (what refers to it).":
         "링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다.",
+    "the run directory, the same for both tranches":
+        "실행 디렉터리 (두 차례분 공통)",
+    "graph run (laws.jsonl, parsed/, edges.jsonl)":
+        "그래프 실행 (laws.jsonl, parsed/, edges.jsonl)",
+    "plan.tsv of the stored sym run":
+        "저장된 sym 실행의 plan.tsv",
+    "TSV with a column article":
+        "article 열이 있는 TSV (1차분)",
+    "add the other-readings part to the prompt":
+        "프롬프트에 다른 해석 부분을 더함",
+    "optional cap in dollars over the whole run directory (no default)":
+        "실행 디렉터리 전체의 비용 상한(달러). 선택, 기본값 없음",
+    "send batches (only on the owner's word)":
+        "배치를 보냄 (소유자가 말한 때에만)",
+    "seconds between status checks":
+        "상태 확인 간격(초)",
+    "accepted answers of the stored run (JSONL, .gz)":
+        "저장된 실행의 채택된 답 (JSONL, .gz)",
+    "1: the listed articles; 2: the rest":
+        "1: 지정한 조문, 2: 나머지",
+    "the interrupted part, e.g. part-0003":
+        "중단된 묶음 (예: part-0003)",
+    "the batch exists: its ID":
+        "배치가 있음: 그 ID",
+    "no batch was made: send the part again":
+        "배치가 만들어지지 않음: 묶음을 다시 보냄",
     "directory under out/runs with batches/; default: the newest batch-recover run that has results":
         "batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행",
     "Start at this step; earlier steps are skipped.":
@@ -1316,6 +1342,12 @@ SUMMARY_KO: dict[str, str] = {
     "llm.batch": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
     "llm.batch-fetch": "배치 결과 원본 내려받기",
     "llm.batch-fetch-all": "기록된 모든 배치의 결과 내려받기",
+    "llm.ir-batch-init": "sym 일괄 재실행 준비: 모델, 프롬프트, 가격, 두 차례분을 고정",
+    "llm.ir-batch-measure": "아무것도 보내지 않고 sym 재실행의 모든 요청을 만들어 크기를 잼",
+    "llm.ir-batch-run": "sym 재실행의 한 차례분을 보내고 받음. 승인 플래그 없이는 보내지 않음",
+    "llm.ir-batch-resolve": "중단된 배치 제출이 서버에 닿았는지 지정",
+    "llm.ir-batch-report": "sym 재실행의 실제 토큰·비용·품질과 전체 추정",
+    "llm.ir-batch-compare": "기존 답과 재실행 답 비교: 종류별 변화, 건너뜀, 효과, 시드 표본",
     "llm.batch-list": "로컬 기록에 있는 Anthropic 배치 목록",
     "llm.batch-map": "내려받은 배치 결과를 조문에 대응시키고 재검증",
     "llm.batch-plan": "배치 결과를 조문에 되돌려 대응시키는 계획 세우기",

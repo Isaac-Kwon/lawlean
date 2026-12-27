@@ -70,10 +70,25 @@ def sym_trial():
     return _sym_trial
 
 
+class SplitSlots(ValueError):
+    """An answer made with split slots (corpus.slots.article_slots(split=True)); ml still segments without them."""
+
+
+def require_unsplit(answer, where: str = "") -> None:
+    """Fail loudly instead of joining an answer to the wrong clause: a lettered slot id (N3b) exists only in the
+    split segmentation, and in such an answer N3 covers less than ml's N3."""
+    rows = answer.get("norms") if isinstance(answer, dict) else None
+    for n in rows if isinstance(rows, list) else []:
+        slot = n.get("slot") if isinstance(n, dict) else None
+        if isinstance(slot, str) and slot[-1:].isalpha():
+            raise SplitSlots(f"{where or 'answer'}: slot {slot} is of the split segmentation, which ml does not read yet")
+
+
 def validate(answer: dict, uid: str, slots: list[dict], law_id: str) -> tuple[dict, list[str]]:
     """lawlean's validator on one answer by itself (no law lexicon: unknown symbols are auto-declared by the
     emitter). tgt / obj axes are not required, as in lawlean's own recheck. Returns (doc, errors); the answer is
     not modified."""
+    require_unsplit(answer, uid)
     empty = {"norms": [], "sanctions": [], "deemings": []}
     try:
         return sym_trial().check(copy.deepcopy(answer), uid, slots, [], uid.split(".")[0], empty, require_axes=False)
@@ -82,4 +97,4 @@ def validate(answer: dict, uid: str, slots: list[dict], law_id: str) -> tuple[di
 
 
 __all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo",
-           "legal", "validate", "sym_trial", "file_sha256"]
+           "legal", "validate", "SplitSlots", "require_unsplit", "sym_trial", "file_sha256"]

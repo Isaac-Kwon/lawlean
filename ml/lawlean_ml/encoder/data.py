@@ -16,7 +16,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from ..bridge import article_slots, repo
+from ..bridge import article_slots, repo, require_unsplit
 from ..dataset import GOLD_LAWS, split_of
 from ..load import Articles, sha256
 from ..triage import units
@@ -78,6 +78,7 @@ def build(run: Path, arts: Articles, excluded_laws: set[str]) -> tuple[list[dict
         for r in jsonl(path):
             c["answers"] += 1
             if r.get("ok") and isinstance(r.get("answer"), dict):
+                require_unsplit(r["answer"], r["key"])
                 best[r["key"]] = r["answer"]
     c["accepted_articles"] = len(best)
     rows = []

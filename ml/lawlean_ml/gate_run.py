@@ -22,7 +22,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from . import runs
-from .bridge import Store, ir_schema, make_uid, repo, validate, article_slots
+from .bridge import Store, ir_schema, make_uid, repo, validate, article_slots, require_unsplit
 from .triage import CHECKS, features, rule_category, triage
 
 from lawlean.lean import defects  # noqa: E402  (bridge puts lawlean on sys.path)
@@ -32,6 +32,9 @@ PIN_DATE = "2026-12-09"
 _RANK = {"pass": 0, "deferred": 1, "fail": 2}
 _NAME = re.compile(r"([0-9A-Za-z_가-힣ㆍ·]+)\(")
 _STORE: list = [None]
+
+
+_LETTERED = re.compile(r'"slot": ?"N\d+[a-z]"')
 
 
 def read_answers(run: Path, name: str, parent_of, laws: set | None):
@@ -44,6 +47,8 @@ def read_answers(run: Path, name: str, parent_of, laws: set | None):
             law = m.group(1) if m else json.loads(ln)["law"]
             if laws and law not in laws:
                 continue
+            if _LETTERED.search(ln):
+                require_unsplit(json.loads(ln).get("answer"), str(run / "sym_run" / name))
             g = parent_of.get(law) or law
             # accepted rows carry "part"; recovered rows carry "recovered"
             if '"part": {' in ln:

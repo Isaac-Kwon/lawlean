@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 
-from .bridge import article_slots, ir_schema
+from .bridge import article_slots, ir_schema, require_unsplit
 from .triage import triage, units
 
 SCHEMA = "lawlean-ml.example/v1"
@@ -30,6 +30,7 @@ def split_of(law: str) -> str:
 
 def example(uid: str, law_id: str, article: dict, answer: dict, provenance: dict, schema: dict | None = None) -> dict:
     law = uid.split(".")[0]
+    require_unsplit(answer, uid)
     return {
         "schema": SCHEMA, "article": uid, "law": law, "split": split_of(law), "ir_schema": schema or ir_schema(),
         "input": {"units": units(law_id, article),

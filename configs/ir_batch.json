@@ -1,0 +1,30 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 128000,
+  "alts": false,
+  "prompts": [
+    "system_base.md",
+    "task_sym_v3.md",
+    "task_sym_effect.md"
+  ],
+  "alts_prompt": "task_sym_alts.md",
+  "cache_ttl": "1h",
+  "canary_requests": 200,
+  "part_requests": 5000,
+  "margin": 1.5,
+  "resubmits": 2,
+  "price_tier_tokens": 100000,
+  "prices_usd_per_mtok": {
+    "as_of": "2026-12-27",
+    "batch_factor": 0.5,
+    "cache_read": 0.1,
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2.0,
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "long_input": 0.5,
+      "long_output": 2.5
+    }
+  }
+}

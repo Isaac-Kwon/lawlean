@@ -10596,6 +10596,380 @@
    }
   }
  },
+ "scripts/ir_batch.py": {
+  "description": "The sym rerun of the law articles (kinds and effects in one prompt) by Anthropic Message Batches.",
+  "options": [],
+  "subcommands": {
+   "compare": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "stored",
+      "flags": [
+       "--stored"
+      ],
+      "help": "accepted answers of the stored run (JSONL, .gz)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "stored",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "init": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (laws.jsonl, parsed/, edges.jsonl)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "plan",
+      "flags": [
+       "--plan"
+      ],
+      "help": "plan.tsv of the stored sym run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "plan",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "tranche1",
+      "flags": [
+       "--tranche1"
+      ],
+      "help": "TSV with a column article",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "tranche1",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "config",
+      "flags": [
+       "--config"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "config",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "alts",
+      "flags": [
+       "--alts"
+      ],
+      "help": "add the other-readings part to the prompt",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "alts",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "measure": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "report": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "resolve": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "part",
+      "flags": [
+       "--part"
+      ],
+      "help": "the interrupted part, e.g. part-0003",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "part",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "batch_id",
+      "flags": [
+       "--batch-id"
+      ],
+      "help": "the batch exists: its ID",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "batch_id",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "not_sent",
+      "flags": [
+       "--not-sent"
+      ],
+      "help": "no batch was made: send the part again",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "not_sent",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "run": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": [
+       1,
+       2
+      ],
+      "count": false,
+      "default": 1,
+      "dest": "tranche",
+      "flags": [
+       "--tranche"
+      ],
+      "help": "1: the listed articles; 2: the rest",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "tranche",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "max_usd",
+      "flags": [
+       "--max-usd"
+      ],
+      "help": "optional cap in dollars over the whole run directory (no default)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "max_usd",
+      "positional": false,
+      "required": false,
+      "type": "float"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_submit",
+      "flags": [
+       "--owner-approved-submit"
+      ],
+      "help": "send batches (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_submit",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 60.0,
+      "dest": "poll",
+      "flags": [
+       "--poll"
+      ],
+      "help": "seconds between status checks",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "poll",
+      "positional": false,
+      "required": false,
+      "type": "float"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/ir_prompt_trial.py": {
   "description": "Trial of sym prompt versions on a labelled sample. No model is called: the packets are given to a runner.",
   "options": [
