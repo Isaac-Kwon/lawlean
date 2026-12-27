@@ -463,6 +463,24 @@ def _lead_grants(segments: list[dict], path: list, act: str) -> str:
     return ""
 
 
+# a reduction the sentence itself orders: "영업정지기간을 감경한다", "15일을 감경하고", "… 업무정지 처분으로 줄인다". One of a
+# pair ("감경 또는 가중한다", "늘리거나 줄인다") is the case the lead's power covers, and is left to the lead
+_ORDERED_LESS = re.compile(r"(?<!또는 )(?<!가중ㆍ)(?<!늘리거나 )(?:(?:감경|감면|경감)(?:\([^()]*\))?(?:한다|하고|하되|하며)(?![가-힣])"
+                           r"|(?:범위에서|처분으로) 줄(?:이고|인다))")
+
+
+def ordered_reductions(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A reduction the annex orders is not a power: `may` would let it be withheld from the person concerned."""
+    for r in got["rules"]:
+        lighter = r["kind"] == "reduction" or r["kind"] == "replacement" and r["params"].get("direction") != "heavier"
+        if not lighter or r["modality"] != "may" or "수 있" in r["source"] or not _ORDERED_LESS.search(r["source"]) \
+                or re.search(r"(?:감경|감면|경감)하는 경우", r["source"]):       # the power is in deciding to reduce
+            continue
+        r["modality"] = "must"
+        stats["modality.ordered_reduction"] += 1
+        log.append({"annex": annex, "outcome": "held", "check": "modality", "detail": "ordered", "text": r["source"]})
+
+
 def take_lead_modality(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """"…의 경우에는 … 가중하거나 감경할 것" under "…가중하거나 감경할 수 있다": the item says how much, the lead says that it
     is a power, so the record is `may`. An item that orders the act itself ("하여야 한다") stays `must`."""
@@ -471,7 +489,8 @@ def take_lead_modality(annex: str, got: dict, stats: Counter, log: list[dict]) -
         if kind not in ("reduction", "aggravation", "replacement") or r["modality"] != "must" or len(path) < 2:
             continue
         act = _RAISES if kind == "aggravation" or r["params"].get("direction") == "heavier" else _LOWERS
-        if re.search(act + r"[^.]{0,30}?(?:하여야|해야)|(?:하여야|해야) ?한다", r["source"]):
+        if re.search(act + r"[^.]{0,30}?(?:하여야|해야)|(?:하여야|해야) ?한다", r["source"]) \
+                or act == _LOWERS and _ORDERED_LESS.search(r["source"]):
             continue
         if lead := _lead_grants(got["segments"], path, act):
             r["modality"] = "may"
@@ -1107,7 +1126,7 @@ _HOLDS_FOR = re.compile(
     r"효력 ?정지|지급 ?제한|도시철도채권)"
     r"|의 (?=위반 ?행위의? (?:횟수|차수))|의 (?=기준은 적용하지)|의 (?=영업 ?정지 기간은)"
     r"| 각 목에 (?=해당하는 위반 ?행위)|의 (?=과태료 부과 ?기준에 해당하는)"
-    r"|의 규정에 따른 (?=처분 ?기준의 \d+분의))")
+    r"|의 규정에 따른 (?=처분 ?기준의 \d+분의)|에 ?따라 부과할 (?=과태료|과징금))")
 _PIECE = re.compile(r"(?:(?P<ho>" + _HO + r"|같은 ?호) ?)?(?:(?P<mok>[가-힣])목)?(?P<subs>(?:\d+\))*)")
 
 
@@ -1180,6 +1199,84 @@ def _named_items(source: str) -> set[tuple[str, str]]:
     for m in re.finditer(r"(?<![가-힣])(?P<items>" + _ITEM_LIST + r")(?= 외의 위반 ?행위)", source):
         found = {(w, k) for w, k in found if w != m["items"]} | {(m["items"], "except")}
     return found
+
+
+# ---- two readings of one sentence -----------------------------------------------------------------------------------
+def one_reading(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Where a model's replacement and a pattern's read one sentence with the same measure, period and mode but the
+    model's `to` is only the end of the pattern's ("업무정지 처분" for "검정업무정지"), the sentence decides: the whole
+    word it has is taken."""
+    bare = lambda t: re.sub(r" ?처분$", "", str(t)).replace(" ", "")
+    patterns = [r for r in got["rules"] if r["kind"] == "replacement" and r["origin"] == "pattern"]
+    for r in got["rules"]:
+        if r["kind"] != "replacement" or r["origin"] != "model":
+            continue
+        p, source = r["params"], r["source"].replace(" ", "")
+        for other in patterns:
+            q = other["params"]
+            if other["source"] != r["source"] or any(p.get(k) != q.get(k) for k in ("from", "value", "mode")):
+                continue
+            short, whole = bare(p.get("to")), bare(q.get("to"))
+            if short != whole and whole.endswith(short) and str(p.get("value")).replace(" ", "") + "의" + whole in source:
+                p["to"] = q["to"]
+                stats["readings.decided_by_the_sentence"] += 1
+                log.append({"annex": annex, "outcome": "held", "check": "readings", "detail": q["to"],
+                            "text": r["source"]})
+
+
+# ---- the longer of two measures and the excess of the other ---------------------------------------------------------
+_MEASURE = (r"(?:(?:영업|사업)의 (?:전부|일부)|영업|업무|품목류 ?(?:제조)?|품목(?: 또는 품목류)? ?(?:제조|업무)?) ?정지")
+_LONGER = re.compile(r"(?P<first>" + _MEASURE + r")(?:처분)? ?기간이 (?P<second>" + _MEASURE
+                     + r")(?:처분)? ?기간보다 길거나 같")
+_EACH_BY = re.compile(r"처분 ?기간(?:을|를)? ?(?:각각 )?(?P<by>[가-힣]목|\d+\))에 따라 산정")
+_AS_FOR = re.compile(r"(?P<first>" + _MEASURE + r")와 1 이상의 (?P<second>" + _MEASURE + r")에 해당하는 때에는 이를 준용")
+UNREAD_LONGER = "not read by the calculator: the longer of two measures and the excess of the other"
+
+
+def two_measures(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"A기간이 B기간보다 길거나 같으면 A처분만 하고, 짧으면 A처분과 (그 초과기간에 대한) B처분을 병과한다", in one sentence
+    or in two beside each other: one record per pair of measures. The record is unread until the calculator reads
+    the form, so that it refuses instead of adding or taking the heavier."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        text = " ".join(s["text"].split())
+        found = _LONGER.search(text)
+        if not found:
+            continue
+        rest, other = text[found.end():], None
+        if "짧" not in rest and "그렇지 않은" not in rest:       # the second half stands in the sentence after
+            other, after = s, segments[at + 1] if at + 1 < len(segments) else None
+            rest = " ".join(after["text"].split()) if after else ""
+            if found["first"].replace(" ", "") + "기간이" not in rest.replace(" ", "") or "짧" not in rest:
+                continue
+            s = after
+        if re.search(r"그렇지 않은 경우에는[^.]{0,60}병과", rest):
+            shorter = "both_whole"
+        elif re.search(r"짧[^.]{0,80}초과 ?(?:하는 )?기간에 대(?:한|해서)", rest):
+            shorter = "first_and_excess_of_second"
+        elif re.search(r"짧[은을] ?(?:경우|때)에는 " + re.escape(found["first"]) + r"처분과 " +
+                       re.escape(found["second"]) + r"처분을 병과", rest):
+            shorter = "both_whole"                              # no excess is spoken of: both in full
+        else:
+            continue
+        pairs = [(found["first"], found["second"])]
+        if more := _AS_FOR.search(rest):
+            pairs.append((more["first"], more["second"]))
+        by = _EACH_BY.search(text)
+        for first, second in pairs:
+            rec = rules._rec("sum_of_several", "must", scope="several violations", mode="longer_and_excess",
+                             first=first, second=second, at_least_as_long="first_only", shorter=shorter,
+                             **({"each_by": by["by"]} if by else {}))
+            rec.update(source=s["text"], path=s["path"], where=s.get("where"), origin="pattern",
+                       unparsed=UNREAD_LONGER, **({"with_sentence": other["text"]} if other else {}))
+            got["rules"].append(rec)
+            stats["forms.longer_and_excess"] += 1
+            log.append({"annex": annex, "outcome": "partial", "check": "form", "detail": "longer_and_excess",
+                        "text": s["text"]})
+        for x in (s, other):
+            if x is not None:
+                x.update(status="partial", unparsed=x["text"])
+        s["rules"] = [*s.get("rules", []), *["sum_of_several"] * len(pairs)]
 
 
 def type_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:

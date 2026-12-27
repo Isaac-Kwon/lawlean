@@ -585,7 +585,12 @@ def _half_up_unit(m):
     half = int(m["h"].removesuffix("원").replace(",", ""))
     unit = int(m["v"].removesuffix("원").removesuffix("천").removesuffix("만").replace(",", "") or 1) \
         * (1000 if "천" in m["v"] else 10000)
-    return _rec("rounding", below=m["v"], mode="half_up", half=m["h"]) if unit == 2 * half else None
+    if unit != 2 * half:
+        return None
+    r = _rec("rounding", below=m["v"], mode="half_up", half=m["h"])
+    if "단수" not in m.string:
+        r["note"] = "the sentence does not say 단수 (the remainder of a unit) of what is below the half"
+    return r
 
 
 # a ceiling of a statute, with the other provisions it is borrowed by named in brackets
