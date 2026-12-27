@@ -172,6 +172,7 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `value.type` | From | Value |
 |---|---|---|
 | `money` | `500만원`, `1억 2천만원`, a bare number under a declared unit | won, with `scale` of the unit |
+| `foreign_money` | a figure under a declared 달러, or under a column that names a currency ("(엔)", "(파운드)") | the figure with `unit` and, where the column, the row or the declared unit names which it is, `currency` (else open, `context_missing: currency`); never `money`, so that no reader takes it for won |
 | `rate` | `5%`, `100분의 14`, `1천분의 3`, `2분의 1` | `%`, `‰` or `ratio` |
 | `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
 | `number` | a bare number with no declared unit | unit `null` |
@@ -204,10 +205,14 @@ and rates written without their point, "500" beside "024"), and in the item colu
 column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
 column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
 column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no second unit, and the cell is not a sentence. Those cells
-have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
+have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A bare number that is still without a unit takes the one that stands outside the cell: its column name
+(`unit_from.source` `column`), else the title of the table (`title`), else the lines above it (`caption`). Only where one
+unit governs it: a declaration that names two units or adds an exception, a row or a column that measures something else,
+a column of units of its own, or a ratio, coefficient or step column leaves the cell without a unit, marked
+`context_missing: unit`. Amounts in 천원, 만원 and so on are scaled to 원 once, with `scale` kept. A cell is typed only when its
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
-`aggregation`, `rounding`); it is not computed.
+`aggregation`, `rounding`); it is not computed. A declaration in a line that explains a symbol of a formula ("L: 길이 (단위: m)") is the symbol's unit and is not taken for the table. A row or column of a quantity without a unit (pH) takes none from a title or a line above the table.
 
 A suspension may stop something other than business (`정지`, `중단`, `중지`, `금지`, `배제`, `제한`, `감봉`, `정직`:
 "사용중지 1개월", "재정지원 제한 1년"). The same sanction written two or three times in one cell is two or three items run
@@ -307,6 +312,10 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 **Titles inside a table.** A "※" remark across the table is not a title and ends none. A long cell whose first line is an outer item ("나. 2016년 1월 1일부터 …까지" over "1) …") ends a deeper title in force and titles the rows below it. So is a long "… 경우" item over one more table with the same column names. A spanning name that reads as a sanction ("영업정지 및 등록취소") over "1차 | 2차 | 3차" is a column name.
 
 **Figures that name columns.** "1점 | 2점 | 3점 …" and a rising scale under one name ("가슴높이 지름" over "8 | 10 | … | 30 이상") are header rows. Values under a section title that is a picture carry `context_missing: section_title`.
+
+**Where a header stops** (`tables.py`). A second band of names inside a table (names with units in brackets, or the same names with other figures) ends the reach of the first, for names and for units. The first line of a piece carried over after another table is not read as its header, and a row under a label merged down from rows of values is data.
+
+**Keys that tell rows apart** (`context.bands_beside`, `context.ticks_beside`). Where rows of one key differ by a band to the left of a cell, the band joins the key of the cells to its right; in a table of ticks, every cell left of the ticks that covers the row joins it.
 
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
@@ -1099,6 +1108,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `b`, `c`, ... `h` | further lookups, each an object with only the keys that differ from the first (of those above: `row`, `column`, `section`, `num`, `of`, `share`, `year`, `unit`). Either one object under each name, without a gap, or one list of objects under `b` |
 | `compute` | arithmetic over the looked-up values; default `"a"` (the first lookup). See below |
 | `facts` | which general rules the case calls for. See below |
+| `as_of` | the date the case is asked about, `YYYY-MM-DD`. See "Periods of validity" below |
 
 | `unit` | The cell holds | The answer is in |
 |---|---|---|
@@ -1110,8 +1120,34 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `개월`, `일`, `년`, `주`, `시간`, `분` | a duration | the same unit |
 | a quantity unit (`㎡`, `톤`, `명`, `점`, `배`, `건`, ...) | a quantity | the same unit |
 | `num` | a bare number | `num` |
+| a foreign currency (`달러`, `엔`, `유로`, `파운드`, `위안`, `크로나`, `크로네`, `프랑`, or a code such as `USD`, `SGD`) | an amount in that currency. `달러` is `USD` only | the currency code |
 
 Any other `unit` refuses.
+
+**Periods of validity.** A statement of when an annex holds is read from the bracket over it ("[적용일자: … 까지]",
+"[시행일: …]", a 부칙 expiry "… 까지 유효함", "[시행미지정]"), from its title, and from the heading of the table and the
+row and column labels of the answering cell ("… 까지 적용", "… 부터 적용"). The answer carries `valid_from` /
+`valid_until`; without `as_of` the first doubt says until or from when it holds; with `as_of` outside the period the
+query is refused and the period named. The date is the query's: the clock of the machine is not read. A statement over
+a part that is not identified ("[시행일: …] 제2호카목", the expiry of one item) is warned of, and refused where `as_of` is
+outside it, since which rows that part is is not read. A period stated in a sentence of the notes is warned of only.
+**The date of the text.** The corpus holds one version of an instrument. Its 시행일자 (the front matter of the pinned
+file, taken from `laws.jsonl` of the enumerate run for the same MST) is carried as `in_force_from`, with
+`in_force_source`. An `as_of` before it, or before an amendment mark of the annex ("<개정 …>", "<신설 …>",
+"삭제 <…>"), is refused: the text of that date is not in the corpus. Where the date is not in the records, a query with
+`as_of` is refused. Without `as_of`, a text in force only after the date of the corpus (2026-12-09) is warned of first.
+
+Not read: periods written without "적용", "시행" or "유효" in a label ("2012. 1. 1.부터 2012. 12. 31.까지", "2026년",
+"2030년 이후"), relative periods ("공포 후 1년", "영 시행일부터", "해당 연도"), and periods that a note states in other words
+("… 까지 인증을 받고 … 기준을 적용한다").
+
+**A foreign currency.** An amount in a foreign currency is looked up only: no general rule, no ceiling, no `facts`,
+`compute` or second lookup, and no conversion. A currency the table does not establish, or another one than asked,
+refuses with the reason.
+
+**What the table could not read.** Where the title over a value is a picture and another table of the annex has the
+same row labels or columns, the query is refused. Where the unit of a figure was taken over from the title of the
+table, the lines above it or a row label, a doubt names the place and the words.
 
 **No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in
 the query, in a further lookup, in `facts`, in `facts.offence` or one of its `priors`, or in a `compute` node. A known

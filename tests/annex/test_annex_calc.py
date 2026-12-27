@@ -61,7 +61,8 @@ def test_a_value_and_a_range():
 
 
 @pytest.mark.parametrize("kw, reason", [
-    ({"column": []}, "values fit"), ({"row": ["다."]}, "no row fits"), ({"unit": "달러"}, "unknown unit"),
+    ({"column": []}, "values fit"), ({"row": ["다."]}, "no row fits"), ({"unit": "냥"}, "unknown unit"),
+    ({"unit": "달러"}, "not all single amounts"),
     ({"unit": "개월"}, "not 개월"), ({"compute": ["mul", "a", "b"]}, "not a number")])
 def test_refusals(kw, reason):
     got = ask([table(FINES)], **kw)

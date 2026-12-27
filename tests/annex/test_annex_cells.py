@@ -768,6 +768,19 @@ def test_each_half_of_a_table_set_side_by_side_has_its_own_key():
     assert part["cells"][11]["context_missing"] == ["halves"]
 
 
+def test_a_column_of_remarks_beside_two_halves_does_not_hide_them():
+    from lawlean.annex.context import side_halves
+
+    names = ["길이 (미터)", "수치", "길이 (미터)", "수치", "비고"]
+    cells = [{"r": r, "c": c, "role": "key" if c == 0 else "value", "literal": x, "value": None,
+              "row_key": [literals[0]], "columns": [names[c]]}
+             for r, literals in enumerate((["24이하", "0.44", "330", "7.71", "주"], ["30", "0.49", "", "7.89", ""]))
+             for c, x in enumerate(literals)]
+    side_halves([{"cells": cells}])
+    assert cells[2]["role"] == "key" and cells[3]["row_key"] == ["330"] and cells[4]["row_key"] == ["24이하"]
+    assert cells[8]["row_key"] == [] and cells[8]["context_missing"] == ["halves"]
+
+
 def test_a_row_of_bare_bounds_under_its_columns_is_all_values():
     from lawlean.annex.tables import type_annex
 
@@ -837,7 +850,7 @@ def test_names_of_points_and_of_a_scale_are_headers_and_a_picture_title_is_marke
     assert not _scale_below(rows, [[True] * 4, [True] * 4], 0, 1)
     part = {"section": "⟦picture⟧", "cells": [{"role": "value"}]}
     picture_titles([part])
-    assert part["cells"][0]["context_missing"] == ["section_title"]
+    assert part["cells"][0]["context_missing"] == ["parent_label", "section_title"]
 
 
 def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
@@ -853,3 +866,257 @@ def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
     names_of_one_group([part])
     assert part["cells"][1]["columns"] == ["점수", "1", "퇴적암"]
     assert part["cells"][3]["columns"] == ["점수", "1"]
+
+
+def _units_of(rows, caption=None):
+    from lawlean.annex.tables import type_annex
+
+    blocks = ([{"t": "p", "text": caption}] if caption else []) + [
+        {"t": "table", "rows": rows, "anchor": [[True] * len(r) for r in rows]}]
+    cells = [c for t in type_annex(blocks)["tables"] for c in t["cells"] if c["role"] == "value"]
+    return [((c["value"] or {}).get("value"), (c["value"] or {}).get("unit"), (c["value"] or {}).get("unit_from", {}).get("source"),
+             "unit" in c.get("context_missing", [])) for c in cells]
+
+
+def test_a_unit_outside_the_cell_goes_onto_it():
+    assert _units_of([["구분", "내용연수 (단위: 월)"], ["가형", "60"]]) == [("60", "개월", "column", False)]
+    assert _units_of([["구분", "크기 (㎜)"], ["가형", "12"]])[0][1:3] == ("㎜", "column")
+    assert _units_of([["위반행위", "1차 위반", "2차 위반"], ["가", "5", "10"]], "과태료 금액 (단위: 만원)")[1][:2] == ("100000", "원")
+
+
+def test_a_unit_that_does_not_govern_the_cell_is_only_marked():
+    two = _units_of([["구분", "기준 (단위: mg/kg. 다이옥신은 pg-TEQ/g)"], ["가", "4"]])
+    assert two == [("4", None, None, True)]
+    ratio = _units_of([["등급", "지급률", "호프만계수"], ["1", "5", "0.9958"]], "(단위: 만원)")
+    assert all(unit != "원" for _, unit, _, _ in ratio)
+
+
+def test_a_heading_without_a_number_ends_where_the_list_before_it_goes_on():
+    from lawlean.annex.tables import _Titles
+
+    t = _Titles()
+    for item, words in (((0, 3), "3. 통신급"), (None, "어선"), ((0, 4), "4. 소형선박")):
+        t.open(item, words)
+    assert t.chain() == ["4. 소형선박"]
+    t = _Titles()
+    for item, words in ((None, "별표의 제목"), ((0, 1), "1. 가"), ((0, 2), "2. 나")):
+        t.open(item, words)
+    assert t.chain() == ["별표의 제목", "2. 나"]
+
+
+def test_another_step_of_a_scale_is_no_row_bracket():
+    from lawlean.annex.context import _other_step
+    from lawlean.annex.values import parse
+
+    def cell(literal, column):
+        return {"value": parse(literal), "columns": [column], "range_as": "condition"}
+
+    assert _other_step(cell("1.5% 이상 2% 미만", "1점"), cell("1.0% 이상 1.5% 미만", "2점"))
+    assert not _other_step(cell("10m 이상", "배의 길이"), cell("5m 미만", "배의 폭"))
+
+
+def test_values_pair_with_the_leaves_of_a_list_whose_inner_marks_repeat():
+    from lawlean.annex.tables import _label_parts
+
+    lines = ["2) 발병 후", "가) 위축이 없는 경우", "나) 위축이 있는 경우", "1) 근력 75% 이상", "2) 근력 75% 미만", "(Grade)"]
+    got = _label_parts(lines, 3)
+    assert [x.split()[-1] for x in got] == ["경우", "이상", "(Grade)"] and got[2].startswith("2) 발병 후 나)")
+    assert not _label_parts(lines, 4)
+
+
+def test_a_row_of_figures_that_names_the_columns_below_is_a_header():
+    from lawlean.annex.context import names_of_strips
+
+    def cell(r, c, literal, columns):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "columns": columns}
+
+    part = {"cells": [cell(0, 1, "2이하", []), cell(0, 2, "3", []), cell(1, 1, "2.64", ["2이하"]),
+                      cell(1, 2, "2.52", ["3"])]}
+    names_of_strips([part])
+    assert [c["role"] for c in part["cells"]] == ["header", "header", "value", "value"]
+
+
+def test_a_row_that_introduces_cases_and_a_count_beside_a_sanction_are_keys():
+    from lawlean.annex.context import lead_in_parents, ordinals_beside
+
+    def cell(r, c, literal, key, kind):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "row_key": key, "value": {"type": kind}}
+
+    rows = [["다음의 어느 하나에 해당하는 경우", ""], ["1) 가", "300"], ["2) 나", "500"]]
+    part = {"block": 0, "cells": [cell(1, 1, "300", ["1) 가"], "money"), cell(2, 1, "500", ["2) 나"], "money")]}
+    lead_in_parents([part], [{"rows": rows}])
+    assert [c["row_key"][0] for c in part["cells"]] == ["다음의 어느 하나에 해당하는 경우"] * 2
+    part = {"cells": [cell(3, 1, "2회", ["거부"], "quantity"), cell(3, 2, "지정취소", ["거부"], "action")]}
+    ordinals_beside([part])
+    assert part["cells"][1]["row_key"] == ["거부", "2회"]
+
+
+def test_the_label_of_a_nested_strip_is_a_key_and_a_drawing_note_is_no_name():
+    from lawlean.annex.context import drawing_notes, nested_strip_labels
+
+    rows = [["105", "설계속도", "20"], ["105", "거리", "20"]]
+    cell = {"r": 1, "c": 2, "role": "value", "value": {"type": "number"}, "columns": ["설계속도", "20"],
+            "row_key": ["105"]}
+    nested_strip_labels([{"block": 0, "cells": [cell]}], [{"rows": rows}])
+    assert cell["row_key"] == ["105", "거리"]
+    drawn = {"section": "바탕: 흰색 글씨: 검은색", "cells": [{"role": "value", "columns": ["바탕: 흰색 글씨: 검은색"]}]}
+    drawing_notes([drawn])
+    assert drawn["section"] is None and drawn["cells"][0]["columns"] == []
+    assert drawn["cells"][0]["context_missing"] == ["section_title"]
+
+
+def test_a_first_row_carried_over_a_page_is_no_header():
+    from lawlean.annex.tables import _carried_over
+
+    on = [[True] * 4, [True] * 4]
+    assert _carried_over([["", "", "저치하는경우2,000,000개", ""], ["18", "가", "나", "다"]], on)
+    assert _carried_over([["", "센터파이어", "25미터", "서서쏴"], ["", "공기권총", "10미터", "서서쏴"]], on)
+    assert not _carried_over([["", "인력", "시설", "장비"], ["1. 통신망", "가", "나", "다"]], on)
+    assert not _carried_over([["", "", "그림문자", ""], ["▲", "", "번호", ""]], on)
+
+
+def test_a_second_band_of_names_ends_the_names_and_units_above_it():
+    from lawlean.annex.tables import type_annex
+
+    rows = [["학년", "달리기 (초)", "오래달리기 (초)"], ["초3", "10", "20"], ["초4", "11", "21"],
+            ["학년", "말아올리기 (회)", "악력 (kg)"], ["초3", "5", "7"], ["초4", "6", "8"]]
+    rows[3][0] = ""
+    cells = [c for t in type_annex([{"t": "table", "rows": rows, "anchor": [[True] * 3 for _ in rows]}])["tables"]
+             for c in t["cells"] if c["r"] >= 4 and c["role"] == "value"]
+    assert cells and all((c["value"] or {}).get("unit") in ("회", "kg") for c in cells)
+
+
+def test_an_order_then_a_cancellation_is_two_actions_and_names_again_are_a_new_band():
+    from lawlean.annex import values
+    from lawlean.annex.tables import _same_names_again, _scores
+
+    assert values.parse("시정명령 승인취소") is None and values.parse("승인취소")["type"] == "action"
+    assert _same_names_again(["6급", "66개월 이내의 환산", "66개월을 초과하는 환산"],
+                             ["5급", "72개월 이내의 환산", "72개월을 초과하는 환산"])
+    assert _scores(["구 분", "3점", "2점", "1점", "0점"])
+    assert not _same_names_again(["14의3", "9,000원(매품목당)", "7,200원(매품목당)"], ["14의2", "13,000원(매품목당)", "11,700원(매품목당)"])
+    assert not _same_names_again(["제2종 특수외국어", "월 900달러 이하", "월 600달러 이하"], ["제1종 특수외국어(불어)", "월 300달러 이하", "월 250달러 이하"])
+    assert _same_names_again(["7급 이하", "48개월 이내의 환산", "48개월을 초과하는 환산"], ["6급", "66개월 이내의 환산", "66개월을 초과하는 환산"])
+
+
+def test_rows_of_one_key_take_the_band_that_tells_them_apart():
+    from lawlean.annex.context import bands_beside
+
+    def cell(r, c, literal):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "row_key": ["제조업"]}
+
+    part = {"cells": [cell(1, 1, "상시근로자 50명 이상 500명 미만"), cell(1, 2, "1명 이상"),
+                      cell(2, 1, "상시근로자 500명 이상"), cell(2, 2, "2명 이상")]}
+    bands_beside([part])
+    assert [c["row_key"][-1] for c in part["cells"] if c["c"] == 2] == [
+        "상시근로자 50명 이상 500명 미만", "상시근로자 500명 이상"]
+    assert part["cells"][0]["row_key"] == ["제조업"]
+
+
+def test_ticks_of_one_key_take_the_cells_left_of_them():
+    from lawlean.annex.context import ticks_beside
+
+    def cell(r, c, literal, rs=1, role="value"):
+        return {"r": r, "c": c, "rs": rs, "role": role, "literal": literal, "row_key": ["유리용기"]}
+
+    part = {"cells": [cell(1, 1, "10ℓ", rs=2), cell(1, 2, "125㎏"), cell(1, 3, "○"),
+                      cell(2, 2, "225㎏"), cell(2, 3, "○")]}
+    ticks_beside([part])
+    assert [c["row_key"] for c in part["cells"] if c["literal"] == "○"] == [
+        ["유리용기", "10ℓ", "125㎏"], ["유리용기", "10ℓ", "225㎏"]]
+
+
+def test_a_dollar_amount_keeps_its_currency_and_is_not_won():
+    from lawlean.annex import values
+
+    got = values.apply_unit({"type": "number", "value": "500"}, "달러", "과태료")
+    assert got == {"type": "foreign_money", "value": "500", "unit": "달러"}
+
+
+def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
+    from lawlean.annex.context import names_of_strips
+
+    def cell(r, c, literal, columns=()):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "columns": list(columns)}
+
+    part = {"block": 0, "cells": [cell(2, 1, "4"), cell(2, 2, "5"), cell(3, 1, "7", ["4"]), cell(3, 2, "11", ["5"])]}
+    # the row of counts above stands in another part of the same table
+    names_of_strips([part], [{"rows": [[], ["책임자", "-", "1"], ["상담원", "4", "5"], ["요원", "7", "11"]]}])
+    assert [c["role"] for c in part["cells"]] == ["value"] * 4
+    assert part["cells"][-1]["columns"] == [] and "parent_label" in part["cells"][-1]["context_missing"]
+
+
+def test_bands_are_keys_only_where_no_two_of_them_overlap():
+    from lawlean.annex.context import _tells_rows_apart, bands_beside
+
+    assert _tells_rows_apart(["50명 이상 500명 미만", "500명 이상 2천명 미만", "2천명 이상"])
+    assert _tells_rows_apart(["3개월 이상 6개월 미만", "6개월 이상 1년 미만", "1년 이상 2년 미만", "7년 이상"])
+    assert not _tells_rows_apart(["1명 이상", "2명 이상"]) and _tells_rows_apart(["20만㎡ 이하", "100만㎡ 이하", "100만㎡ 초과"])
+    part = {"cells": [{"r": r, "c": c, "role": "value", "literal": x, "row_key": ["토플"], "columns": ["기준점수", str(c)]}
+                      for r, c, x in ((1, 1, "PBT 600점 이하"), (1, 2, "PBT 490점 이상"),
+                                      (2, 1, "IBT 71점 이상"), (2, 2, "IBT 58점 이상"))]}
+    bands_beside([part])
+    assert all(c["row_key"] == ["토플"] for c in part["cells"])
+
+
+def test_the_currency_is_the_one_named_and_is_left_open_where_none_is():
+    from lawlean.annex.context import currencies
+
+    def cell(columns, unit_from=""):
+        return {"r": 1, "c": 1, "role": "value", "literal": "500", "columns": columns,
+                "value": {"type": "foreign_money", "value": "500", "unit": "달러", "unit_from": {"text": unit_from}}}
+
+    said = "(단위: 미합중국달러)"
+    cells = [cell(["대만 (달러)"], said), cell(["영국 (파운드)"], said), cell(["싱가포르 (싱가포르 달러)"]),
+             cell(["1급"], said), cell(["호놀룰루 (달러)"], said)]
+    currencies([{"cells": cells}])
+    assert [c["value"].get("currency") for c in cells] == ["TWD", "GBP", "SGD", "USD", None]
+    assert cells[-1]["context_missing"] == ["currency"]
+    number = {"r": 1, "c": 1, "role": "value", "literal": "900", "columns": ["일본 (엔)"],
+              "value": {"type": "number", "value": "900"}}
+    currencies([{"cells": [number]}])
+    assert number["value"] == {"type": "foreign_money", "value": "900", "unit": "엔", "currency": "JPY"}
+
+
+def test_a_formula_set_as_a_table_is_not_answered():
+    from lawlean.annex.context import formula_layouts
+
+    part = {"block": 0, "header_rows": [0], "cells": [{"r": 0, "c": 1, "role": "header", "literal": "실적 금액"}]}
+    rows = [["2) 신고의무미이행률 =", "실적 금액"], ["2) 신고의무미이행률 =", "신고 금액"]]
+    formula_layouts([part], [{"rows": rows, "anchor": [[True, True], [False, True]]}])
+    assert part["cells"][0]["role"] == "value" and part["cells"][0]["context_missing"] == ["parent_label"]
+    # "매출액=" printed row after row under "계산식" is a real table: its rows keep their keys
+    part = {"block": 0, "header_rows": [], "cells": [{"r": 0, "c": 0, "role": "key", "literal": "가목",
+                                                     "row_key": ["가목"]}]}
+    rows = [["가목", "매출액=", "판매가격"], ["다목", "매출액=", "판매가격"]]
+    formula_layouts([part], [{"rows": rows, "anchor": [[True] * 3] * 2}])
+    assert part["cells"][0]["row_key"] == ["가목"] and "context_missing" not in part["cells"][0]
+
+
+def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_again_stays_names():
+    from lawlean.annex.context import names_of_strips, spanned_keys
+
+    def cell(r, c, literal, role="value", columns=(), **kw):
+        return {"r": r, "c": c, "role": role, "literal": literal, "columns": list(columns), **kw}
+
+    part = {"cells": [cell(1, 0, "1/3옥타브", "key", ["주파수"], rs=2), cell(1, 1, "160", columns=["주파수"]),
+                      cell(1, 2, "45", columns=["전진"]), cell(2, 1, "200", columns=["주파수"]),
+                      cell(2, 2, "44", columns=["전진"]), cell(3, 1, "250", columns=["주파수"]),
+                      cell(3, 2, "43", columns=["전진"])]}
+    part["cells"][0]["rs"] = 3
+    spanned_keys([part])
+    assert [c.get("row_key") for c in part["cells"] if c["literal"] in ("45", "44")] == [["160"], ["200"]]
+    part = {"block": 0, "cells": [cell(1, 0, "등  급", "header"), cell(1, 1, "10"), cell(1, 2, "9"),
+                      cell(3, 0, "등  급", "header"), cell(3, 1, "5"), cell(3, 2, "4"),
+                      cell(4, 1, "115", columns=["5"]), cell(4, 2, "105", columns=["4"])]}
+    names_of_strips([part], [{"rows": [[], ["등  급", "10", "9"], [], ["등  급", "5", "4"], ["비율", "115", "105"]]}])
+    assert [c["role"] for c in part["cells"] if c["r"] == 3] == ["header"] * 3
+
+
+def test_a_unit_of_a_legend_line_or_beside_a_quantity_without_one_is_not_taken():
+    rows = [["가스", "수치"], ["가", "13.6"]]
+    legend = _units_of(rows, "L: 로우터의 길이(단위: m) N: 실린더 수 C: 다음 표의 수치")
+    assert [u for _, u, _, _ in legend] == [None]
+    assert [u for _, u, _, _ in _units_of([["항목", "기준"], ["알루미늄", "5"]], "(단위: ㎎/L)")] == ["㎎/L"]
+    acid = _units_of([["항목", "기준"], ["수소이온농도(pH)", "8.5"]], "(단위: ㎎/L)")
+    assert [u for _, u, _, _ in acid] == [None]

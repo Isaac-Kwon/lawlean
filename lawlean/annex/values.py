@@ -58,6 +58,8 @@ RE_SUSPEND = re.compile(rf"^(?P<action>(?:[가-힣]{{1,8}}\s?){{0,3}}?(?:{LASTIN
 # "제조 또는 판매업무 정지" names two businesses and stays one suspension: nothing before "또는" is a measure
 RE_NOT_ONE = re.compile("(?:취소|말소|폐쇄|폐지|경고|주의|명령|정지|중단|중지|금지|배제)(?:또는|및)|^(?:경고|주의|시정명령|개선명령)(?=.)"
                         "|(?:취소|폐쇄).*(?:정지|중단|중지|금지|배제|제한)")
+# "시정명령 승인취소": a correction order, then a cancellation; two lines of one cell, one per count of violations
+RE_ORDER_THEN_CANCEL = re.compile(r"^(?:시정|개선|보완)\s?명령\s(?:등록|허가|지정|인가|승인|자격|인증)\s?(?:취소|말소)$")
 # "지정취소 지정취소": the measures of two items run together in one cell, not one measure
 RE_SAID_TWICE = re.compile(r"((?:취소|말소|폐쇄)(?:\s?명령)?)$")
 
@@ -89,6 +91,9 @@ def _number(s: str) -> Fraction | None:
         return Fraction(s.replace(",", ""))
     got = amounts.value(s) if s and re.search(r"[십백천만억조]", s) else None
     return got[0] if got else None
+
+
+FOREIGN = {"달러"}
 
 
 def unit_kind(unit: str) -> str:
@@ -153,6 +158,8 @@ def parse(text: str) -> dict | None:
     if a:
         return a
     if _twice(s):
+        return None
+    if RE_ORDER_THEN_CANCEL.match(s):
         return None
     if RE_ACTION.match(s) or RE_WITHDRAW.match(s) or RE_WITHDRAW_BOTH.match(s) or RE_WITHDRAW_CLOSE.match(s):
         return {"type": "action", "value": s.replace(" ", "")}
@@ -274,9 +281,20 @@ RE_PAREN = re.compile(r"[(（]\s*((?:%s))\s*[)）]" % "|".join(sorted({re.escape
     *MONEY_SCALE, *RATE_WORDS, "일", "개월", "년", "명", "점", "개", "대", "㎡", "시간")}, key=len, reverse=True)))
 
 
+RE_LEGEND = re.compile(r"(?<![A-Za-z가-힣\d])[A-Za-z][A-Za-z\d]?\s*[:：]")
+
+
+def in_legend(text: str, at: int) -> bool:
+    """"L: 로우터의 길이 (단위: m)": the line explains a symbol of a formula, and the unit is the symbol's, not the
+    table's."""
+    return bool(RE_LEGEND.search(text[:at].rsplit("\n", 1)[-1]))
+
+
 def declared_unit(text: str) -> tuple[str, str] | None:
     """(unit, the words that declare it) of "(단위: 만원)" or "금액(원)"; None when none or several are named."""
     m = RE_DECLARED.search(text or "")
+    if m and in_legend(text, m.start()):
+        return None
     if m:
         words = [w for w in re.split(r"[,ㆍ·/\s]+", m[1].strip()) if w]
         known = {*MONEY_SCALE, *RATE_WORDS, *DURATION, *QUANTITY}
@@ -297,6 +315,9 @@ def apply_unit(value: dict, unit: str, header: str) -> dict | None:
             return None
         return {"type": "money", "value": fmt(Fraction(value["value"]) * MONEY_SCALE[unit]), "unit": "원",
                 "scale": MONEY_SCALE[unit]}
+    if unit in FOREIGN:
+        # money, but not won: a type of its own, so that no reader of "money" answers it as won
+        return {"type": "foreign_money", "value": value["value"], "unit": unit}      # which dollar: `context.currencies`
     unit = RATE_WORDS.get(unit, unit)
     return {"type": unit_kind(unit), "value": value["value"], "unit": unit}
 
@@ -306,6 +327,8 @@ def apply_to_range(value: dict, unit: str) -> dict:
     scale = MONEY_SCALE.get(unit)
     out = dict(value, unit="원" if scale else RATE_WORDS.get(unit, unit))
     out["of_kind"] = unit_kind(out["unit"])
+    if unit in FOREIGN:
+        out["of_kind"] = "foreign_money"
     if scale:
         out["scale"] = scale
         for side in ("lower", "upper"):
