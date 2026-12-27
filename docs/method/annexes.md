@@ -583,22 +583,34 @@ calculator decides from the looked-up row. A mention that only points at an item
 stated fraction as the floor of the reduction is wrong there. A `rounding` with `"mode": "half_up"` and `half` rounds
 remainders of the unit `below`.
 
-### Proposed, not emitted: the longer of two measures and the excess of the other
+### The longer of two measures and the excess of the other
 
 Sentences of the form "if the suspension of A is at least as long as that of B, order A only; if shorter, order A and
-B for the period by which B is longer" are not expressible by the kinds above. Proposed record:
+B for the period by which B is longer" are recorded as one `sum_of_several` per pair of measures:
 
 ```json
 {"kind": "sum_of_several", "scope": "several violations",
  "params": {"mode": "longer_and_excess", "first": "업무정지", "second": "품목 업무정지",
-            "at_least_as_long": "first_only", "shorter": "first_and_excess_of_second", "each_by": "가목"}}
+            "at_least_as_long": "first_only", "shorter": "first_and_excess_of_second", "each_by": "가목"},
+ "unparsed": "not read by the calculator: the longer of two measures and the excess of the other"}
 ```
 
-`first` is the measure ordered alone on a tie; `shorter` is `first_and_excess_of_second`, or `both_whole` where the
-sentence does not limit the second to the excess (L011794.T8); `each_by` names the rule that first computes the period
-of each measure, where the sentence names one. A chain of three measures (품목류 and 품목 after 영업정지) is one record
-per pair. The sentences of the class are in L009654.T9, L007612.T3 and T12, L007314.T11, L009740.T8, L013856.T3,
-L013751.T1, L013768.T1, L007119.T3, L008741.T7, L011794.T8, L013475.T7, L007634.T23, L013110.T7 and L008483.T11.
+`first` is the measure ordered alone on a tie. `shorter` is `first_and_excess_of_second`, or `both_whole` where the
+sentence does not limit the second to the excess (L007119.T3, L008741.T7, L011794.T8). `each_by` names the rule that
+first computes the period of each measure, where the sentence names one. A chain of three measures (품목류 and 품목
+after 영업정지) is one record per pair. Where the two halves stand in two sentences, the record's `source` is the
+second and `with_sentence` holds the first. The records carry `unparsed` until the calculator reads the form, so a sum
+is refused. A query for the heaviest standard does not consult `sum_of_several` records: a reader of the form has to
+hold such a query to these records as well. Fifteen annexes have the form.
+
+### Two readings, ordered reductions, a note
+
+Where a model reading gives a `replacement` whose `to` is only the end of the word in the sentence, and the pattern
+reading of the same sentence has the whole word, the whole word is taken. Other pairs of readings of one sentence that
+agree in every parameter both state are left as two records. A reduction the sentence itself orders ("감경한다",
+"감경하고", "줄인다") is `must`, also where the model read `may`; one of a pair ("가중 또는 감경한다") under a lead that
+gives the power stays `may`. A `rounding` of mode `half_up` from a sentence that does not name the remainder (단수)
+says so in `note`.
 
 ## Limits
 

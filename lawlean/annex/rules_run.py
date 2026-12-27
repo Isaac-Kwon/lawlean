@@ -63,7 +63,8 @@ def annex_rules(a, cache: Cache, board: Board, dest: Path) -> None:
                          rules_forms.drop_extra_ceilings, rules_forms.drop_read_leads,
                          rules_forms.take_lead_modality, rules_forms.mend_forms,
                          rules_forms.hold_arrears, rules_forms.link_ceilings,
-                         rules_forms.say_how, rules_forms.hold_apart, rules_forms.type_items):
+                         rules_forms.say_how, rules_forms.hold_apart, rules_forms.one_reading,
+                         rules_forms.ordered_reductions, rules_forms.two_measures, rules_forms.type_items):
                 step(r["id"], got, stats, log)
             rules_forms.attach(r["id"], got, r, blocks.get(r["id"]), stats, log)
             status = rules.status_of(got["segments"])
