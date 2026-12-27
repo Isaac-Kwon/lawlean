@@ -288,7 +288,9 @@ hold what a row gives), so that they do not move the line between the keys and t
   each upper end after the first also gets the begin (`word: implied`).
 - "6개월 미만의 기간을 단위로 하여 총 1년 이내": a range up to the total, with `in_steps`.
 
-**Lists and bands inside one cell** (`tables.unstack`). A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
+**Lists and bands inside one cell** (`tables.unstack`). In a numbered list inside one cell an outer mark (나.) ends the title before
+it and heads the items that follow; where outer numbers skip, or items count from one again with no title between, the
+row is left whole. A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
 split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
 with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
 it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
