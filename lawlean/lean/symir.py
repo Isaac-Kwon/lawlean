@@ -238,6 +238,61 @@ def q(s):
     return json.dumps(s, ensure_ascii=False)
 
 
+# The optional effect slot of a norm or skip entry (prompts/task_sym_effect.md): what the sentence itself does
+# (a period, an amount, an end, a transfer, invalidity, a deemed fact), in words of the text. It is read and checked
+# here and nowhere else: the Lean emitter does not use it, so an answer without it is emitted exactly as before.
+EFFECT_KINDS = ("create", "end", "transfer", "change", "void", "voidable", "valid", "bar", "deemed", "presumed",
+                "period", "amount", "exclude")
+EFFECT_UNITS = ("일", "주", "개월", "년", "시간", "원", "%", "비율", "배", "세", "명", "회", "개")
+EFFECT_BOUNDS = ("이내", "이전", "이후", "이상", "이하", "초과", "미만", "같음")
+_EFFECT_KEYS = ("kind", "what", "span", "value", "anchor", "holder", "unless")
+_EFFECT_NUM = re.compile(r"\d+(\.\d+)?(/\d+)?")
+
+
+def check_effects(entry: dict, text: str | None = None) -> list[str]:
+    """Problems of the `effect` list of one norm entry; [] when the entry has none. `text` (the statute text of the
+    article, optional) requires `span` and `unless` to be quoted from it; whitespace is not compared."""
+    if "effect" not in entry:
+        return []
+    where, effects = entry.get("slot") or entry.get("id") or "?", entry["effect"]
+    if not isinstance(effects, list):
+        return [f"{where}: effect is not a list"]
+    squash = (lambda s: re.sub(r"\s", "", s))
+    body = squash(text) if text is not None else None
+    errs = []
+    for i, e in enumerate(effects, 1):
+        at = f"{where} effect {i}"
+        if not isinstance(e, dict):
+            errs.append(f"{at}: not an object")
+            continue
+        extra = sorted(set(e) - set(_EFFECT_KEYS))
+        if extra:
+            errs.append(f"{at}: unknown keys {', '.join(extra)}")
+        if e.get("kind") not in EFFECT_KINDS:
+            errs.append(f"{at}: kind {e.get('kind')!r} is not in the list")
+        for k in ("what", "span"):
+            if not isinstance(e.get(k), str) or not e[k].strip():
+                errs.append(f"{at}: {k} is missing")
+        for k in ("anchor", "holder", "unless"):
+            if k in e and not isinstance(e[k], str):
+                errs.append(f"{at}: {k} is not a string")
+        for k in ("span", "unless"):
+            if body is not None and isinstance(e.get(k), str) and squash(e[k].strip(" .…")) not in body:
+                errs.append(f"{at}: {k} is not quoted from the text")
+        if "value" in e:
+            v = e["value"]
+            if not isinstance(v, dict) or set(v) - {"num", "unit", "bound"}:
+                errs.append(f"{at}: value is not {{num, unit, bound}}")
+                continue
+            if not _EFFECT_NUM.fullmatch(str(v.get("num", "")).replace(",", "")):
+                errs.append(f"{at}: value.num {v.get('num')!r} is not a number")
+            if v.get("unit") not in EFFECT_UNITS:
+                errs.append(f"{at}: value.unit {v.get('unit')!r} is not in the list")
+            if v.get("bound") not in EFFECT_BOUNDS:
+                errs.append(f"{at}: value.bound {v.get('bound')!r} is not in the list")
+    return errs
+
+
 class Emitter:
     def __init__(self, doc, allow_dangling=False, autofix=False, quantities=True, uids=None, laws=None,
                  ceilings=None, texts=None):
@@ -868,11 +923,15 @@ class Emitter:
         used = {s for s in self.uses if not s.startswith("@")}
         shared = {s for s in used if len(owners_norm(s) | {o for o in self.uses[s] if str(o).startswith("def:")}) >= 2}
         kinds = Counter(self.vocab[s]["kind"] if s in self.vocab else "core" for s in used)
-        return {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
+        out = {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
                 "norms": len(self.doc.get("norms", [])), "sanctions": len(self.doc.get("sanctions", [])),
                 "deemings": len(self.doc.get("deemings", [])),
                 "unused_vocab": sorted(set(self.vocab) - used),
                 "quantities": dict(self.qcount)}
+        slotted = [n for n in self.doc.get("norms", []) if "effect" in n]
+        if slotted:                                    # only then: stats of answers without the slot are unchanged
+            out["effects"] = {"norms": len(slotted), "errors": [e for n in slotted for e in check_effects(n)]}
+        return out
 
 
 def to_lean(doc, allow_dangling=False, autofix=False, **quantity_args):

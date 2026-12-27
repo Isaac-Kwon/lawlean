@@ -177,3 +177,17 @@ atom := … | '@span[' 기간 비교 '](' a ',' e ')'      5천만원 이하, 18
   number and unit is still accepted from v1 answers and converted as in §5.2; v2 prompts ask for values instead.
 - To do with the next model run (not now): prompt text (`prompts/task_sym.md`), examples, and a check that every
   value occurs in its source article (as `scripts/quantities.py` does for v1).
+
+## 6. Optional effect slot (`prompts/task_sym_effect.md`)
+
+A norm entry, or a skip entry, may carry `"effect": [{"kind", "what", "span", "value"?, "anchor"?, "holder"?,
+"unless"?}]`: what the sentence itself does, in words of the statute. `value` is `{"num", "unit", "bound"}`.
+
+- Kinds: create, end, transfer, change, void, voidable, valid, bar, deemed, presumed, period, amount, exclude.
+- Absent or `[]` when the sentence states none. Answers without the slot are read and emitted as before.
+- Checked by `symir.check_effects(entry, text)` (closed lists, number form, `span` and `unless` quoted from the text).
+  Problems are reported (`stats["effects"]`, and by `scripts/ir_prompt_trial.py score`); they do not reject an answer.
+- The Lean emitter does not read the slot. It is not yet connected to `lean/Lawlean/Effect.lean`.
+- Not covered by the slot: powers (the kind already says it), definitions and classification, priority, the content of
+  incorporated rules (준용), computation expressions (formulas, brackets, rounding, sums, table lookup), links to other
+  articles, doctrinal attributes, counterparties.

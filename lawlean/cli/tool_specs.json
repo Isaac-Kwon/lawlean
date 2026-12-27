@@ -10596,6 +10596,220 @@
    }
   }
  },
+ "scripts/ir_prompt_trial.py": {
+  "description": "Trial of sym prompt versions on a labelled sample. No model is called: the packets are given to a runner.",
+  "options": [
+   {
+    "choices": [
+     "targets",
+     "sample",
+     "packets",
+     "score"
+    ],
+    "count": false,
+    "default": null,
+    "dest": "command",
+    "flags": [],
+    "help": "step of the trial, run in this order",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "command",
+    "positional": true,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "run directory of the trial",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "targets: annot_merge run directory",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "sample: graph run directory (laws.jsonl, parsed/, edges)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": "irt-1",
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "sample: seed (default irt-1)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 0.2,
+    "dest": "dev_share",
+    "flags": [
+     "--dev-share"
+    ],
+    "help": "sample: share of laws kept for DEV",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "dev_share",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 7000,
+    "dest": "max_chars",
+    "flags": [
+     "--max-chars"
+    ],
+    "help": "sample: longest article packet taken",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "max_chars",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 10,
+    "dest": "max_slots",
+    "flags": [
+     "--max-slots"
+    ],
+    "help": "sample: most norm slots of an article taken",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "max_slots",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "packet_dir",
+    "flags": [
+     "--packet-dir"
+    ],
+    "help": "packets: where the request and answer files go (default DIR/arms); the runner sees this path, so it should say nothing about the trial",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "packet_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "arms",
+    "flags": [
+     "--arms"
+    ],
+    "help": "packets/score: comma list of A1,A2,A3,D2,D3 (default all)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "arms",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "targets: corpus parsing processes",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/lawmap.py": {
   "description": "MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.",
   "options": [],

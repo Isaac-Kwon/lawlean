@@ -1,0 +1,246 @@
+# SPDX-License-Identifier: Apache-2.0
+"""A trial of sym prompt versions on a sample of articles: labelled targets, seeded sample, request packets, scoring.
+
+No model is called here. `scripts/ir_prompt_trial.py` builds self-contained packets that a runner gives to a model, and
+scores the answer files afterwards. A labelled clause is scored by the kind (or skip) of the norm in its slot against
+the `ir_kinds` of the reading table. The labels are silver or two-model consensus, so a mismatch is a review candidate.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import random
+import re
+from collections import Counter, defaultdict
+
+from lawlean.corpus import slots as slots_mod
+from lawlean.lean.symir import CORE_ROLES, SymError, check_effects, to_lean
+
+MAIN_READINGS = ("no_power", "no_right", "power")
+GUARD_READINGS = ("duty", "prohibition")
+STRATA = ("no_power", "no_right", "power", "prohibition", "random")
+
+# what a sentence states, for "should the effect slot be filled": decided on the clause text, before any answer
+EFFECT_CUES = {
+    "time": re.compile(r"\d+\s*(일|주일|주|개월|년|시간)\s*(이내|이상|이하|이후|전|후|간|내|까지|동안|이\s?(지|경과)|을\s?(넘|초과|경과))|(기간|임기)(은|는)\s*[^.]{0,20}\d"),
+    "amount": re.compile(r"\d[\d,]*\s*(억|천만|백만|만|천)?\s*원|100분의\s*\d|1천분의\s*\d|\d+분의\s*\d|\d+\s*배"),
+    "extinction": re.compile(r"소멸(한다|된다|하며|되며)|효력을\s*(잃|상실)|실효(된|한)다"),
+    "transfer": re.compile(r"(이전|승계|귀속)(된다|한다|하며|되며)"),
+    "invalidity": re.compile(r"무효(로|이)|효력이\s*(없|생기지|발생하지)"),
+    "validity": re.compile(r"효력(이|은)?\s*(있|생|발생|미친|미치)|효력을\s*(가진|갖)|유효(하|한)"),
+    "term": re.compile(r"\d+\s*(일|주|개월|년)(간)?(으로|로)\s*(한다|하되|하며)"),
+    "deemed": re.compile(r"(으로|것으로|로)\s*(본다|보며|추정한다)"),
+}
+
+
+def effect_cues(clause: str) -> list[str]:
+    return [k for k, rx in EFFECT_CUES.items() if rx.search(clause)]
+
+
+# ── labels ──────────────────────────────────────────────────────────────────────────────────────────
+def select_records(records: list[dict], disputed: set[str]) -> tuple[list[dict], int]:
+    """One labelling per span and codebook: the consensus record where there is one, else the first labelling (with
+    the second labelling beside it). A span with a record that waits for adjudication and has no consensus is left out;
+    → (records, number of spans left out)."""
+    spans: dict[tuple, list] = defaultdict(list)
+    for r in records:
+        spans[(r["uid"], r["start"], r["end"], r["text_sha256"])].append(r)
+    out, left = [], 0
+    for rs in spans.values():
+        agreed = [r for r in rs if r["tier"] == "consensus"]
+        if agreed:
+            out += agreed
+        elif any(r["id"] in disputed for r in rs):
+            left += 1
+        else:
+            out += [r for r in rs if r["lineage"]["source"] != "relabel"]
+    return out, left
+
+
+# ── sampling ────────────────────────────────────────────────────────────────────────────────────────
+def seeded(seed: str, *parts) -> str:
+    return hashlib.sha256("\x1f".join([seed, *map(str, parts)]).encode("utf-8")).hexdigest()
+
+
+def law_side(seed: str, law: str, dev_share: float) -> str:
+    return "DEV" if int(seeded(seed, "side", law)[:8], 16) / 0xFFFFFFFF < dev_share else "TEST"
+
+
+def stratum_order(seed: str, stratum: str, targets: dict[str, list[dict]]) -> list[str]:
+    """Articles that can serve a stratum, those with a consensus clause of it first, seeded order inside."""
+    if stratum == "random":
+        return sorted(targets, key=lambda k: seeded(seed, stratum, k))
+    found = []
+    for key, rows in targets.items():
+        mine = [r for r in rows if r["reading"] == stratum]
+        if mine:
+            found.append((0 if any(r["tier"] == "consensus" for r in mine) else 1, seeded(seed, stratum, key), key))
+    return [k for _, _, k in sorted(found)]
+
+
+def draw(orders: dict[str, list[str]], quota: dict[str, int], fits, law_cap: int, taken: set[str]) -> list[tuple[str, str]]:
+    """[(article key, stratum)] taking `quota` articles per stratum in order; `fits(key)` is asked once per try."""
+    per_law: Counter = Counter()
+    out = []
+    for stratum, n in quota.items():
+        got = 0
+        for key in orders[stratum]:
+            if got >= n:
+                break
+            law = key.split(".")[0]
+            if key in taken or per_law[law] >= law_cap or not fits(key):
+                continue
+            taken.add(key)
+            per_law[law] += 1
+            out.append((key, stratum))
+            got += 1
+    return out
+
+
+def pick_effect(seed: str, keys: list[str], cues: dict[str, list[str]], n: int) -> list[str]:
+    """`n` of the keys whose text states an effect, round-robin over the kinds of cue so that rare kinds are in."""
+    queues = {c: sorted((k for k in keys if c in cues.get(k, [])), key=lambda k: seeded(seed, "effect", c, k))
+              for c in EFFECT_CUES}
+    out: list[str] = []
+    while len(out) < n and any(queues.values()):
+        for c, q in sorted(queues.items(), key=lambda kv: len(kv[1])):
+            while q and q[0] in out:
+                q.pop(0)
+            if q and len(out) < n:
+                out.append(q.pop(0))
+    return out
+
+
+# ── packets ─────────────────────────────────────────────────────────────────────────────────────────
+def user_packet(store, law: str, key: str, art: dict, hints) -> tuple[list[dict], str]:
+    """(slots, packet) as scripts/13_sym_run.py builds them."""
+    sl = slots_mod.article_slots(store.base(law), art)
+    hint, _ = hints(art)
+    return sl, (store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) +
+                "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint)
+
+
+def split_template(tmpl: str, fragment: str = "") -> tuple[str, str]:
+    """(instructions, per-article tail with {lexicon} and {packet}), a fragment going before the lexicon section."""
+    cut = tmpl.index("### 어휘 목록")
+    head = tmpl[:cut].rstrip() + "\n"
+    if fragment:
+        head += "\n" + fragment.rstrip() + "\n"
+    return head, tmpl[cut:]
+
+
+def packet_text(system: str, head: str, tail: str, articles: list[dict], answer_path: str) -> str:
+    n = len(articles)
+    out = [system.rstrip(), "", head.rstrip(), "",
+           f"## 답 쓰는 법",
+           f"아래에 서로 독립인 작업 {n}개가 있다 (작업 하나 = 조문 하나). 작업마다 위 '출력' 형식의 JSON 객체를 **한 줄** 로 만들고, "
+           f"맨 앞에 \"article\" 키(그 작업의 조문 ID)를 더한다: "
+           f"{{\"article\":\"L000000.A1\",\"vocab\":[…],\"norms\":[…],\"sanctions\":[…],\"deemings\":[…]}}",
+           f"줄 {n}개를 순서대로 아래 파일에 UTF-8 로 쓴다. 설명·코드 펜스·빈 줄은 쓰지 않는다. 어휘는 작업마다 따로다: "
+           f"그 작업의 어휘 목록에 있는 것과 그 작업에서 새로 선언한 것만 쓴다.",
+           f"답 파일: {answer_path}", ""]
+    for i, a in enumerate(articles, 1):
+        out += [f"## 작업 {i}/{n} — 조문 {a['key']}",
+                tail.replace("{lexicon}", a["lexicon"]).replace("{packet}", a["packet"]).rstrip(), ""]
+    return "\n".join(out)
+
+
+# ── answers ─────────────────────────────────────────────────────────────────────────────────────────
+def read_answers(text: str) -> tuple[dict[str, dict], list[str]]:
+    """{article: answer} of an answer file and the lines that are not a JSON object with "article"."""
+    out, bad = {}, []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("```"):
+            continue
+        try:
+            obj = json.loads(s)
+            key = obj.pop("article")
+        except (ValueError, KeyError, AttributeError, TypeError):
+            bad.append(s[:200])
+            continue
+        if isinstance(key, str):
+            out[key] = obj
+    return out, bad
+
+
+def validate(trial, ans: dict, art: dict) -> dict:
+    """The pipeline's judgement of a first try (names already in the lexicon are reused), and whether it also
+    passes with the automatic repairs off. art: key, law, slots, lex."""
+    ans = copy.deepcopy(ans)
+    lex = art["lex"]
+    known = {v["name"] for v in lex}
+    try:
+        ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
+        vocab = [{k: v for k, v in b.items() if not k.startswith("_")} for b in lex]
+        doc, errs = trial.check(ans, art["key"], art["slots"], vocab, art["law"],
+                                {"norms": [], "sanctions": [], "deemings": []})
+    except Exception as e:  # noqa: BLE001 — a malformed answer is a failed try, as in the run
+        return {"ok": False, "strict": False, "errors": [f"{type(e).__name__}: {str(e)[:120]}"]}
+    strict = False
+    if not errs and not any(n.get("_autoskip") for n in ans.get("norms") or [] if isinstance(n, dict)):
+        try:
+            clean = {k: v for k, v in doc.items() if not k.startswith("_")}
+            _, st = to_lean(copy.deepcopy(clean), allow_dangling=True, autofix=False)
+            strict = True
+        except (SymError, KeyError, TypeError, ValueError) as e:
+            errs_strict = f"strict: {e}"
+            return {"ok": True, "strict": False, "errors": [errs_strict]}
+    return {"ok": not errs, "strict": strict, "errors": errs}
+
+
+def outcome(ans: dict | None, slot: str) -> str:
+    """The kind, or skip:<x>, the answer gives the slot; "missing" without one."""
+    for n in (ans or {}).get("norms") or []:
+        if isinstance(n, dict) and n.get("slot") == slot:
+            if n.get("skip"):
+                return f"skip:{n['skip']}"
+            return str(n.get("kind") or "missing")
+    return "missing"
+
+
+def correct(got: str, reading: str, allowed: str) -> bool:
+    return got in allowed.split("|") or (reading == "factual" and got.startswith("skip:"))
+
+
+# ── statistics ──────────────────────────────────────────────────────────────────────────────────────
+def wilson(k: int, n: int, z: float = 1.959964) -> tuple[float, float]:
+    if not n:
+        return 0.0, 1.0
+    p = k / n
+    mid = p + z * z / (2 * n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    d = 1 + z * z / n
+    return max(0.0, (mid - half) / d), min(1.0, (mid + half) / d)
+
+
+def mcnemar(pairs: list[tuple[bool, bool]]) -> dict:
+    """pairs: (correct in the first arm, correct in the second). Exact two-sided p on the discordant pairs."""
+    b = sum(1 for x, y in pairs if x and not y)
+    c = sum(1 for x, y in pairs if y and not x)
+    n = b + c
+    p = min(1.0, 2 * sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n) if n else 1.0
+    return {"n": len(pairs), "only_first": b, "only_second": c, "p_exact": round(p, 6),
+            "first": sum(x for x, _ in pairs), "second": sum(y for _, y in pairs)}
+
+
+def rng(seed: str, *parts) -> random.Random:
+    return random.Random(int(seeded(seed, *parts)[:16], 16))
+
+
+def core_lexicon_names() -> set[str]:
+    return set(CORE_ROLES)
+
+
+def effects_of(ans: dict | None, slot: str) -> list:
+    for n in (ans or {}).get("norms") or []:
+        if isinstance(n, dict) and n.get("slot") == slot:
+            e = n.get("effect")
+            return e if isinstance(e, list) else ([e] if e else [])
+    return []
+
+
+def effect_problems(ans: dict | None, text: str) -> list[str]:
+    return [p for n in (ans or {}).get("norms") or [] if isinstance(n, dict) for p in check_effects(n, text)]

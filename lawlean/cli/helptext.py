@@ -1781,3 +1781,19 @@ KO.update({
     "With label hints: reading table (default vocab/readings.tsv).": "라벨 힌트에 쓰는 읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
     "With label hints: also use draft rows of the reading table.": "라벨 힌트에서 읽기 표의 초안 행도 사용합니다.",
 })
+KO.update({
+    "step of the trial, run in this order": "시험의 단계입니다. 이 순서대로 실행합니다.",
+    "run directory of the trial": "시험의 실행 디렉터리를 지정합니다.",
+    "targets: annot_merge run directory": "targets 단계에서 쓰는 `annot_merge` 실행 디렉터리입니다.",
+    "sample: graph run directory (laws.jsonl, parsed/, edges)": "sample 단계에서 쓰는 그래프 실행 디렉터리입니다.",
+    "sample: seed (default irt-1)": "sample 단계의 시드입니다(기본값 irt-1).",
+    "sample: share of laws kept for DEV": "sample 단계에서 DEV용으로 남겨 두는 법령의 비율입니다.",
+    "sample: longest article packet taken": "sample 단계에서 뽑는 조문 입력의 최대 길이입니다.",
+    "sample: most norm slots of an article taken": "sample 단계에서 뽑는 조문의 최대 규범 슬롯 수입니다.",
+    "packets: where the request and answer files go (default DIR/arms); the runner sees this path, so it should say nothing about the trial": "packets 단계에서 요청 파일과 답 파일을 두는 위치입니다. 실행자에게 이 경로가 보이므로 시험임이 드러나지 않는 이름을 씁니다.",
+    "packets/score: comma list of A1,A2,A3,D2,D3 (default all)": "packets와 score 단계의 실험군을 쉼표로 지정합니다(기본값은 전부).",
+    "targets: corpus parsing processes": "targets 단계의 말뭉치 구문 분석 프로세스 수입니다.",
+})
+SUMMARY_KO.update({
+    "analysis.ir-prompt-trial": "라벨이 붙은 표본으로 sym 프롬프트 판을 시험합니다. 대상 절, 시드를 고정한 조문 목록, 요청 묶음을 만들고 답 파일을 채점합니다(모델 호출 없음).",
+})
