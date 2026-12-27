@@ -1015,3 +1015,16 @@ def test_a_dollar_amount_keeps_its_currency_and_is_not_won():
 
     got = values.apply_unit({"type": "number", "value": "500"}, "달러", "과태료")
     assert got == {"type": "foreign_money", "value": "500", "currency": "USD", "unit": "달러"}
+
+
+def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
+    from lawlean.annex.context import names_of_strips
+
+    def cell(r, c, literal, columns=()):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "columns": list(columns)}
+
+    part = {"cells": [cell(1, 1, "-"), cell(1, 2, "1"), cell(2, 1, "4"), cell(2, 2, "5"),
+                      cell(3, 1, "7", ["4"]), cell(3, 2, "11", ["5"])]}
+    names_of_strips([part])
+    assert [c["role"] for c in part["cells"]] == ["value"] * 6
+    assert part["cells"][-1]["columns"] == [] and "parent_label" in part["cells"][-1]["context_missing"]

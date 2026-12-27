@@ -342,6 +342,9 @@ def drawing_notes(parts: list[dict]) -> None:
                 add_missing(c, "section_title")
 
 
+RE_COUNT = re.compile(r"\d{1,3}|-")
+
+
 def names_of_strips(parts: list[dict]) -> None:
     """A row of figures that the typing gave no column, every one of which names the column of the cells below it
     ("W(톤) | 2이하 | 3 | 4" over "Cs | 2.64 | 2.52 | 2.46"), is a header row, not a row of values."""
@@ -357,6 +360,20 @@ def names_of_strips(parts: list[dict]) -> None:
             if len(own) < 2 or any(c.get("columns") for c in own) or not all(
                     any(k > r and name == "".join(c["literal"].split()) for k, name in below.get(c["c"], ()))
                     for c in own):
+                continue
+            # "상담원 | 4 | 5 | 6" under "관리업무 책임자 | - | - | 1" is one more row of counts, not their names: what
+            # took its figures as column names below is taken back
+            figures = {c["c"]: _norm(c["literal"]) for c in own}
+            above = [rows[k, p] for k, p in sorted(rows, key=str) if p is None and r - 4 <= k < r]
+            if all(f.isdigit() for f in figures.values()) and any(
+                    set(figures) <= (held := {c["c"] for c in other if RE_COUNT.fullmatch(c["literal"].strip())})
+                    for other in above):
+                for c in part["cells"]:
+                    if c["role"] == "value" and c["r"] > r and c.get("columns") \
+                            and figures.get(c["c"]) == _norm(str(c["columns"][-1])):
+                        c["columns"] = []
+                        add_missing(c, "column")
+                        add_missing(c, "parent_label")
                 continue
             for c in own:
                 c["role"] = "header"
