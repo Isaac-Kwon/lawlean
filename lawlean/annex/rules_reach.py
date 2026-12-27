@@ -681,6 +681,15 @@ def alternatives(annex: str, got: dict, record: dict, stats: Counter, log: list[
 _WEIGHED = re.compile(r"(?:(?!경우|때|인정|로서|아니|않).)*(?:을|를) ?(?:모두 |종합적으로 )?(?:고려|참작)(?:하여|해서),?")
 
 
+def _in_a_weighed_list(c: str, source: str) -> bool:
+    """"A, B, C 등을 고려하여" split into A, B and C: each piece is one of the things weighed."""
+    at = source.find(c)
+    tail = source[at + len(c):] if at >= 0 else ""
+    m = re.search(r"(?:고려|참작)(?:하여|해서)", tail)
+    return bool(m) and tail.startswith((",", "(", "을 ", "를 ")) and not re.search(r"(?:고|며|서|여)$", c) \
+        and not re.search(r"경우|때|인정|수 ", c + tail[:m.start()])
+
+
 def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """"위반행위의 동기와 그 결과 등을 고려하여" says what the authority weighs: denying it rules nothing out. It is
     kept in `params.weighed` and is no condition. A phrase that also states a case stays a condition."""
@@ -688,7 +697,8 @@ def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
         if r["kind"] == "exclusion":
             continue
         gone = [c for c in r.get("conditions") or [] if c.get("of") in ("inline", "carried")
-                and _WEIGHED.fullmatch(" ".join(c.get("text", "").split()))]
+                and (_WEIGHED.fullmatch(" ".join(c.get("text", "").split()))
+                     or _in_a_weighed_list(c.get("text", ""), " ".join(r["source"].split())))]
         if not gone:
             continue
         r["conditions"] = [c for c in r["conditions"] if c not in gone]

@@ -68,6 +68,13 @@ def test_what_is_weighed_is_no_condition_and_a_case_still_is():
     assert [c["text"] for c in r["conditions"]] == [case, mixed] and r["params"]["weighed"] == [weighed]
 
 
+def test_the_pieces_of_a_weighed_list_are_weighed():
+    pieces = ["사업규모", "사업지역의 특수성", "경위 및 정도 등"]
+    r = rec("reduction", f"{pieces[0]}, {pieces[1]}, {pieces[2]}을 고려하여 감경할 수 있다.", pieces)
+    rules_reach.weighing("a", {"rules": [r], "segments": []}, Counter(), [])
+    assert not r["conditions"] and r["params"]["weighed"] == pieces
+
+
 def bars(proviso: str, read: bool = True) -> dict:
     lead = seg("처분을 다음의 구분에 따라 낮출 수 있다.", "1.", "다.")
     item = seg("업무정지의 경우에는 2분의 1 범위에서 낮출 수 있다.", "1.", "다.", "1)")
