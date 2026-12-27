@@ -2,6 +2,7 @@
   "model": "claude-haiku-5-5",
   "max_tokens": 128000,
   "alts": false,
+  "effect_marks": false,
   "prompts": [
     "system_base.md",
     "task_sym_v3.md",

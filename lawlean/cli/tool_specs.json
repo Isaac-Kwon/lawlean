@@ -10980,7 +10980,11 @@
      "confirm",
      "repair",
      "packets",
-     "score"
+     "score",
+     "checksample",
+     "check",
+     "checkrepair",
+     "checksheet"
     ],
     "count": false,
     "default": null,
@@ -11059,6 +11063,40 @@
     "metavar": null,
     "multiple": false,
     "name": "prior",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "confirm",
+    "flags": [
+     "--confirm"
+    ],
+    "help": "checksample: the run whose CONFIRM laws are left out as well",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "confirm",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "plan",
+    "flags": [
+     "--plan"
+    ],
+    "help": "checksample: plan.tsv of the batch run (the articles to draw from)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "plan",
     "positional": false,
     "required": false,
     "type": "path"
@@ -11161,6 +11199,23 @@
     "metavar": null,
     "multiple": false,
     "name": "arms",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": "",
+    "dest": "leave_out",
+    "flags": [
+     "--leave-out"
+    ],
+    "help": "score: comma list of packet numbers dropped in every arm (side result)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "leave_out",
     "positional": false,
     "required": false,
     "type": "str"

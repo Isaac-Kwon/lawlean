@@ -197,7 +197,8 @@ class Run:
     def request(self, key: str, built: dict, note: str) -> dict:
         user = self.tail.replace("{lexicon}", built["lexicon"]).replace("{packet}", built["packet"]) + note
         return {"key": key, "law": built["law"], "user": user, "slots": built["slots"], "lex": built["lex"],
-                "text": built["text"], "est_in": est_tokens(self.system) + est_tokens(user)}
+                "text": built["text"], "est_in": est_tokens(self.system) + est_tokens(user),
+                **{k: built[k] for k in ("marked", "cannot") if k in built}}
 
     # -- planning the next part
     def queue(self, tranche: int) -> tuple[str, list[str]]:
@@ -321,7 +322,9 @@ class Run:
                 continue
             v = PT.validate(trial, ans, req)
             effects = PT.effect_problems(ans, req["text"])
-            errors = ([] if v["ok"] else v["errors"]) + effects
+            errors = ([] if v["ok"] else v["errors"]) + effects + PT.sanction_problems(ans, req)
+            if req.get("marked") is not None:                    # packets of sym/p5
+                errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
             note = ""
             if errors:
                 note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12]) +

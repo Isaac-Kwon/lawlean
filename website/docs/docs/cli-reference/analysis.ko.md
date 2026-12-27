@@ -62,6 +62,7 @@
 | [`interp-stale`](#analysis-interp-stale) | 해석 이후 조문이 바뀌었거나 법령이 개정된 해석례 후보 (E5) |
 | [`interp-vs-findings`](#analysis-interp-vs-findings) | 검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2) |
 | [`interp-vs-questions`](#analysis-interp-vs-questions) | 검토 시트의 열린 질문마다 관련 있는 해석례 후보를 찾음 (E3) |
+| [`ir-prompt-trial`](#analysis-ir-prompt-trial) | 라벨이 붙은 표본으로 sym 프롬프트 판을 시험합니다. 대상 절, 시드를 고정한 조문 목록, 요청 묶음을 만들고 답 파일을 채점합니다(모델 호출 없음). |
 | [`law-dates`](#analysis-law-dates) | 고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | 법령 특유의 구조와 점검 |
 | [`modal-study`](#analysis-modal-study) | 하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3) |
@@ -1944,6 +1945,45 @@ lawlean-cli analysis interp-vs-questions --job
 | `--fields` | `string` |  |  | 자유 입력 (text) | 인용을 읽을 해석례 항목(쉼표로 구분). 기본값은 안건명,질의요지,관련법령입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis ir-prompt-trial` { #analysis-ir-prompt-trial }
+
+라벨이 붙은 표본으로 sym 프롬프트 판을 시험합니다. 대상 절, 시드를 고정한 조문 목록, 요청 묶음을 만들고 답 파일을 채점합니다(모델 호출 없음).
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.ir-prompt-trial">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis ir-prompt-trial <COMMAND> --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `check`, `checkrepair`, `checksheet` | 시험의 단계입니다. 이 순서대로 실행합니다. |
+| `--run` | `path` |  | 예 | `runs`에서 | 시험의 실행 디렉터리를 지정합니다. |
+| `--store` | `path` |  |  | 자유 입력 (path) | targets 단계에서 쓰는 `annot_merge` 실행 디렉터리입니다. |
+| `--graph` | `path` |  |  | `runs`에서 | `sample`, `confirm`, `repair` 단계에서 쓰는 그래프 실행 디렉터리입니다. |
+| `--prior` | `path` |  |  | 자유 입력 (path) | confirm 단계에서 그 DEV·TEST 법령을 제외할 시험 실행입니다. |
+| `--confirm` | `path` |  |  | 자유 입력 (path) | checksample 단계에서 그 CONFIRM 법령도 함께 제외할 실행입니다. |
+| `--plan` | `path` |  |  | 자유 입력 (path) | checksample 단계에서 조문을 뽑을 배치 실행의 `plan.tsv` 파일입니다. |
+| `--seed` | `string` | `irt-1` |  | 자유 입력 (text) | sample 단계의 시드입니다(기본값 irt-1). |
+| `--dev-share` | `number` | `0.2` |  | 자유 입력 (number) | sample 단계에서 DEV용으로 남겨 두는 법령의 비율입니다. |
+| `--max-chars` | `integer` | `7000` |  | 자유 입력 (number) | sample 단계에서 뽑는 조문 입력의 최대 길이입니다. |
+| `--max-slots` | `integer` | `10` |  | 자유 입력 (number) | sample 단계에서 뽑는 조문의 최대 규범 슬롯 수입니다. |
+| `--packet-dir` | `path` |  |  | 자유 입력 (path) | packets 단계에서 요청 파일과 답 파일을 두는 위치입니다. 실행자에게 이 경로가 보이므로 시험임이 드러나지 않는 이름을 씁니다. |
+| `--arms` | `string` |  |  | 자유 입력 (text) | packets와 score 단계의 실험군을 쉼표로 지정합니다(기본값은 전부). |
+| `--leave-out` | `string` |  |  | 자유 입력 (text) | score 단계에서 모든 실험군에서 빼는 패킷 번호를 쉼표로 지정합니다(보조 결과). |
+| `--workers` | `integer` | `8` |  | 자유 입력 (number) | targets 단계의 말뭉치 구문 분석 프로세스 수입니다. |
+| `--no-tui --plain` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄을 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

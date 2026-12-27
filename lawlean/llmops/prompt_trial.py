@@ -318,11 +318,133 @@ def alt_report(readings: dict[str, dict], clauses: list[dict]) -> dict:
             "right_share_by_p": by_p}
 
 
+def sanction_problems(ans: dict | None, art: dict) -> list[str]:
+    """Slots given as skip:sanction that no entry of `sanctions` covers. An entry covers a slot when its `src` or `id`
+    names the slot's unit, a unit inside it or one around it (from the article down)."""
+    units = {s["slot"]: s["unit"] for s in art["slots"]}
+    refs = []
+    for e in (ans or {}).get("sanctions") or []:
+        for v in (e.get("src"), e.get("id")) if isinstance(e, dict) else ():
+            if isinstance(v, str):
+                v = v if v.startswith(art["law"] + ".") else f"{art['law']}.{v}"
+                if ".A" in v:
+                    refs.append(v)
+    out = []
+    for n in (ans or {}).get("norms") or []:
+        if isinstance(n, dict) and "sanction" in (n.get("skip"), n.get("kind")) and n.get("slot") in units:
+            u = units[n["slot"]]
+            if not any(r == u or r.startswith(u + ".") or u.startswith(r + ".") for r in refs):
+                out.append(f"{n['slot']}: skip:sanction 인데 sanctions 에 그 문장({u})의 항목이 없음 (위반 대상을 몰라도 항목을 쓴다)")
+    return out
+
+
+# ── sym/p5: what the packet marks and what the answer is asked again for ─────────────────────────────
+# Slots whose wording calls for an effect entry (or `"effect":"none"` with a reason). Read on the clause in its final
+# form ("없으며" as "없다"); sanction, delegation, definition and mutatis slots are never marked.
+EFFECT_MARKS = {
+    "cannot": re.compile(r"(수\s?없다|못한다)\s*\.?$"),
+    "period": re.compile(r"\d+\s*(일|주일|주|개월|년|시간)\s*(이내|이상|이하|이후|전|후|간|내|까지|동안|이\s?(지|경과)|을\s?(넘|초과|경과))"
+                         r"|(기간|임기)(은|는)\s*[^.]{0,30}\d"),
+    "amount": re.compile(r"\d[\d,]*\s*(억|천만|백만|만|천)?\s*(원|명|퍼센트)|100분의\s*\d|1천분의\s*\d|\d+분의\s*\d|\d+\s*배"
+                         r"|한도로\s*(한|하)|초과(하지|할 수)|넘(지|을 수)"),
+    "reduction": re.compile(r"(공제|감면|면제)(받|할|한|된|될|하)"),
+    "lapse": re.compile(r"소멸|실효(?!성)|효력(을|은|이)\s*[^.]{0,6}?(잃|상실|있|없|생|발생|정지)|무효|당연(히)?\s*(퇴직|해임|상실|종료)"),
+    "deemed": re.compile(r"(본다|추정한다)\s*\.?$"),
+    "apply": re.compile(r"적용(하지|되지)\s*(아니|않)"),
+    "transfer": re.compile(r"(귀속|승계)(한다|된다|하며|되며)"),
+}
+UNMARKED_HINTS = ("sanction", "delegation", "definition", "mutatis")
+
+
+def effect_marks(clause: str, hint: str) -> list[str]:
+    if hint in UNMARKED_HINTS:
+        return []
+    final = slots_mod._to_final(clause)
+    return [k for k, rx in EFFECT_MARKS.items() if rx.search(final)]
+
+
+def cannot_clause(clause: str) -> bool:
+    return bool(EFFECT_MARKS["cannot"].search(slots_mod._to_final(clause)))
+
+
+def lead_of(text: str, start: int) -> str:
+    """What the sentence says before a clause that was cut out of it ("" for a clause that starts its sentence)."""
+    at = 0
+    for sentence in slots_mod.sentences(text):
+        b = text.find(sentence, at)
+        if b < 0 or b > start:
+            break
+        at = b + len(sentence)
+        if b <= start < at:
+            return text[b:start].strip(" ,")
+    return ""
+
+
+def slot_notes(spans: list[dict]) -> dict:
+    """{"marked": {slot: cues}, "cannot": [slot], "leads": {slot: lead}} from irscore.slot_spans(..., split=True) and the
+    slot hints merged in as "hint"."""
+    marked, cannot, leads = {}, [], {}
+    for s in spans:
+        text = s.get("text") or ""
+        clause = text[s["start"]:s["end"]].strip(" ,")
+        cues = effect_marks(clause, s["hint"])
+        if cues:
+            marked[s["slot"]] = cues
+        if cannot_clause(clause):
+            cannot.append(s["slot"])
+        lead = lead_of(text, s["start"]) if s["start"] else ""
+        if lead:
+            leads[s["slot"]] = lead
+    return {"marked": marked, "cannot": cannot, "leads": leads}
+
+
+def annotate(packet: str, notes: dict) -> str:
+    """The slot lines of a packet with the effect mark and, under a cut slot, the part of its sentence before it."""
+    out = []
+    for line in packet.split("\n"):
+        m = re.match(r"  (N\d+[a-z]?) \S+ \(", line)
+        slot = m.group(1) if m else None
+        out.append(line + (" ⟨효과⟩" if slot in notes["marked"] else ""))
+        if slot in notes["leads"]:
+            out.append(f"      (이어받음 — 같은 문장의 앞부분: {notes['leads'][slot]})")
+    return "\n".join(out)
+
+
+# A constitutive reading of "수 없다" must say the bar: a negation in act, or a predicate whose name says it
+BAR_NAME = re.compile(r"불가|불능|무효|없|않|아니|못|금지|배제|제외|제한|상실|부적격|결격|불허|불인정|부존재|불성립|불복불가")
+_PREDICATE = re.compile(r"([^\s()∀∃¬∧∨→↔.,=≠{}\[\]@⊤⊥]+)\(")
+
+
+def negation_problems(ans: dict | None, cannot: list[str]) -> list[str]:
+    out = []
+    for n in (ans or {}).get("norms") or []:
+        if not isinstance(n, dict) or n.get("slot") not in cannot or n.get("skip") or n.get("kind") != "constitutive":
+            continue
+        act = str(n.get("act") or "")
+        if "¬" in act or "⊥" in act or any(BAR_NAME.search(p) for p in _PREDICATE.findall(act)):
+            continue
+        out.append(f"{n['slot']}: \"수 없다\" 를 constitutive 로 읽었는데 act 가 막힘을 말하지 않는다 (행위만 쓰면 뜻이 뒤집힌다). "
+                   "막힘을 이름으로 한 술어(…불가·…없음·…금지)를 쓰거나 ¬ 를 붙인다")
+    return out
+
+
+def mark_problems(ans: dict | None, marked: dict) -> list[str]:
+    """Marked slots that have neither an effect entry nor `"effect":"none"` with a reason."""
+    got = {n.get("slot"): n for n in (ans or {}).get("norms") or [] if isinstance(n, dict)}
+    out = []
+    for slot in marked:
+        n = got.get(slot, {})
+        e = n.get("effect")
+        if not (isinstance(e, list) and e) and not (e == "none" and str(n.get("effect_none") or "").strip()):
+            out.append(f'{slot}: ⟨효과⟩ 표시 슬롯에 effect 가 없다 — 항목을 쓰거나 "effect":"none","effect_none":"이유"')
+    return out
+
+
 def effects_of(ans: dict | None, slot: str) -> list:
     for n in (ans or {}).get("norms") or []:
         if isinstance(n, dict) and n.get("slot") == slot:
             e = n.get("effect")
-            return e if isinstance(e, list) else ([e] if e else [])
+            return e if isinstance(e, list) else ([e] if e and e != "none" else [])
     return []
 
 

@@ -242,7 +242,8 @@ def q(s):
 # (a period, an amount, an end, a transfer, invalidity, a deemed fact), in words of the text. It is read and checked
 # here and nowhere else: the Lean emitter does not use it, so an answer without it is emitted exactly as before.
 EFFECT_KINDS = ("create", "end", "transfer", "change", "void", "voidable", "valid", "bar", "deemed", "presumed",
-                "period", "amount", "exclude")
+                "period", "amount", "exclude", "persist", "incapable")
+# `"effect":"none"` with `effect_none` (why) says that a marked sentence states no effect (sym/p5)
 EFFECT_UNITS = ("일", "주", "개월", "년", "시간", "원", "%", "비율", "배", "세", "명", "회", "개")
 EFFECT_BOUNDS = ("이내", "이전", "이후", "이상", "이하", "초과", "미만", "같음")
 _EFFECT_KEYS = ("kind", "what", "span", "value", "anchor", "holder", "unless", "p")
@@ -255,6 +256,9 @@ def check_effects(entry: dict, text: str | None = None) -> list[str]:
     if "effect" not in entry:
         return []
     where, effects = entry.get("slot") or entry.get("id") or "?", entry["effect"]
+    if effects == "none":
+        why = entry.get("effect_none")
+        return [] if isinstance(why, str) and why.strip() else [f'{where}: effect "none" without the reason in effect_none']
     if not isinstance(effects, list):
         return [f"{where}: effect is not a list"]
     squash = (lambda s: re.sub(r"\s", "", s))

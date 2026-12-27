@@ -30,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean.annot import irscore              # noqa: E402
 from lawlean.llmops import certainty as CT      # noqa: E402
 from lawlean.llmops import irbatch as IB        # noqa: E402
 from lawlean.llmops import prompt_trial as PT   # noqa: E402
@@ -51,13 +52,13 @@ def load(name: str, file: str):
 class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
-    def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool) -> None:
+    def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
         self.store.filter = {law for law, _ in articles.values()}
         self.base = self.sym.load_base_vocab()
-        self.articles, self.alts = articles, alts
+        self.articles, self.alts, self.marks = articles, alts, marks
         self.cache: dict[str, dict] = {}
 
     def one(self, key: str) -> dict | None:
@@ -70,6 +71,13 @@ class Builder:
         slots, packet = PT.user_packet(self.store, law, key, art, self.sym.hints, True)
         if not slots:
             return None
+        notes = {}
+        if self.marks:                               # sym/p5: effect marks and the lead of cut slots
+            hints = {s["slot"]: s["hint"] for s in slots}
+            spans = [dict(s, hint=hints[s["slot"]]) for s in irscore.slot_spans(law, art, True)]
+            notes = PT.slot_notes(spans)
+            packet = PT.annotate(packet, notes)
+            notes = {"marked": notes["marked"], "cannot": notes["cannot"], "leads": notes["leads"]}
         if self.alts:
             refs = CT.open_refs(self.store.edges_from(key))
             packet += "\n" + CT.open_refs_block(refs) if refs else ""
@@ -83,7 +91,8 @@ class Builder:
             yield n.get("text") or ""
             for c in n.get("children") or []:
                 yield from walk(c)
-        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(walk(art))}
+        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(walk(art)),
+                **notes}
 
     def __call__(self, keys: list[str]) -> dict:
         return {k: self.one(k) for k in keys}
@@ -166,7 +175,7 @@ def cmd_init(a) -> None:
 
 
 def builder_of(run: IB.Run) -> Builder:
-    return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"])
+    return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False))
 
 
 def cmd_run(a) -> None:

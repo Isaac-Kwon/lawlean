@@ -6,6 +6,10 @@
   python scripts/ir_prompt_trial.py sample  --run DIR --graph RUN [--seed S]  # DEV / TEST / EFFECT article lists
   python scripts/ir_prompt_trial.py packets --run DIR [--arms A1,A2,A3,D2,D3] # self-contained request files
   python scripts/ir_prompt_trial.py score   --run DIR [--arms ...]            # read the answer files and compare
+  python scripts/ir_prompt_trial.py checksample --run DIR --graph RUN --prior R --confirm R --plan TSV  # targeted check
+  python scripts/ir_prompt_trial.py checkrepair --run DIR --packet-dir D       # its one repair request per article
+  python scripts/ir_prompt_trial.py checksheet  --run DIR                      # its blind reading sheet
+  python scripts/ir_prompt_trial.py check   --run DIR                          # its pass conditions
 
 DIR holds inputs/accepted.jsonl.gz (the accepted rows of the stored run). MERGE_RUN is an annot_merge run
 (records.jsonl, disagreements.jsonl); RUN of --graph a graph run (laws.jsonl, parsed/, edges, terms). `targets` and
@@ -49,9 +53,13 @@ ARMS = {"A1": ("task_sym.md", False, "TEST"), "A2": ("task_sym_v2.md", False, "T
         "B1": ("task_sym_v2.md", False, "CONFIRM"), "B2": ("task_sym_v3.md", True, "CONFIRM"),
         "B3": ("task_sym_v3.md", False, "CONFIRM"),
         # B4, B5 = B2 with the alts part (other readings, open points, certainty, references), run twice
-        "B4": ("task_sym_v3.md", True, "CONFIRM"), "B5": ("task_sym_v3.md", True, "CONFIRM")}
+        "B4": ("task_sym_v3.md", True, "CONFIRM"), "B5": ("task_sym_v3.md", True, "CONFIRM"),
+        # the targeted check of sym/p5 (sanctions across articles, overriding clauses): C1 = p5 with the effect part,
+        # C2 = C1 with the alts part
+        "C1": ("task_sym_v4.md", True, "CHECK"), "C2": ("task_sym_v4.md", True, "CHECK")}
 REPAIRED = ("B2", "B3", "B4", "B5")   # arms whose packets come from sample/articles_repaired.jsonl
-ALTS = ("B4", "B5")                   # arms with the part prompts/task_sym_alts.md
+ALTS = ("B4", "B5", "C2")             # arms with the part prompts/task_sym_alts.md
+CHECK_QUOTA = {"sanction": 20, "override": 8, "priority": 2, "cut": 10, "marked": 15, "ordinary": 10}
 TEST_QUOTA = {"no_power": 25, "no_right": 25, "power": 25, "prohibition": 25, "random": 20}
 CONFIRM_QUOTA = {"no_power": 13, "no_right": 12, "power": 13, "prohibition": 12, "random": 10}
 DEV_QUOTA = {"no_power": 6, "no_right": 6, "power": 6, "prohibition": 6, "random": 6}
@@ -316,8 +324,9 @@ def articles_of(run: Path, name: str = "articles.jsonl") -> dict[str, dict]:
 
 def arm_packets(run: Path, seed: str, arm: str, size: int = 5) -> list[list[str]]:
     """The same division in every arm: effect articles first, so that A3 and D3 are the first packets of their side."""
-    if ARMS[arm][2] == "CONFIRM":
-        keys = sorted((r["key"] for r in read_tsv(run / "sample" / "CONFIRM.tsv")), key=lambda k: PT.seeded(seed, "packet", k))
+    if ARMS[arm][2] in ("CONFIRM", "CHECK"):
+        keys = sorted((r["key"] for r in read_tsv(run / "sample" / f"{ARMS[arm][2]}.tsv")),
+                      key=lambda k: PT.seeded(seed, "packet", k))
         return [keys[i:i + size] for i in range(0, len(keys), size)]
     side = "TEST" if ARMS[arm][2] in ("TEST", "EFFECT") else "DEV"
     eff = [r["key"] for r in read_tsv(run / "sample" / ("EFFECT.tsv" if side == "TEST" else "DEV_EFFECT.tsv"))]
@@ -340,6 +349,290 @@ Each packet is one request to the model under test. One runner per packet.
 
 Do not tell the runner anything about the purpose of the files.
 """
+
+
+def units_of(art: dict) -> dict[str, str]:
+    """uid -> the text of the unit with everything under it."""
+    out = {}
+
+    def walk(n):
+        parts = [n.get("text") or "", *[walk(c) for c in n.get("children") or []]]
+        text = "\n".join(parts)
+        if n.get("uid"):
+            out[n["uid"]] = text
+        return text
+    walk(art)
+    return out
+
+
+ARTICLE_REF = re.compile(r"제(\d+)조(?:의(\d+))?")
+NAMED_OVERRIDE = re.compile(r"(?:제\d+조(?:의\d+)?|제\d+항|제\d+호|전항|전조)[^.]{0,60}?에도 불구하고")
+PRIORITY = re.compile(r"우선한다|우선하여 적용")
+
+
+def other_article(key: str, text: str) -> bool:
+    own = key.split(".A", 1)[1]
+    return any((m.group(1) + (f"_{m.group(2)}" if m.group(2) else "")) != own for m in ARTICLE_REF.finditer(text))
+
+
+def check_strata(key: str, built: dict, units: dict) -> set[str]:
+    sanction = [s for s in built["slots"] if s["hint"] == "sanction" or re.search("몰수|추징", s["tail"])]
+    named = any(NAMED_OVERRIDE.search(units.get(s["unit"], "")) for s in built["slots"] if s["hint"] != "sanction")
+    out = set()
+    if any(other_article(key, units.get(s["unit"], "")) for s in sanction):
+        out.add("sanction")
+    if built["leads"]:
+        out.add("cut")
+    if built["marked"]:
+        out.add("marked")
+    if not sanction:
+        if named:
+            out.add("override")
+        elif PRIORITY.search(built["text"]):
+            out.add("priority")
+        elif "불구하고" not in built["text"] and "우선" not in built["text"]:
+            out.add("ordinary")
+    return out
+
+
+def cmd_checksample(a, view) -> None:
+    """The articles of the targeted check: drawn from the batch plan, no law of the DEV, TEST or CONFIRM lists."""
+    used = {r["key"].split(".")[0] for run in (a.prior, a.confirm) for side in ("DEV", "TEST", "CONFIRM")
+            if (run / "sample" / f"{side}.tsv").is_file() for r in read_tsv(run / "sample" / f"{side}.tsv")}
+    ir_batch = load("ir_batch", "ir_batch.py")
+    shown = example_articles(Store(Path(a.graph)).laws)
+    plan = {r["article"]: r["law"] for r in read_tsv(a.plan)}
+    pool = sorted((k for k, law in plan.items() if law not in used | EXCLUDED_LAWS and k not in shown),
+                  key=lambda k: PT.seeded(a.seed, "check", k))
+    step, taken, laws, got = 4000, [], set(), Counter()
+    built, extra = {}, {}
+    for start in range(0, len(pool), step):
+        part = pool[start:start + step]
+        b = ir_batch.Builder(Path(a.graph), {k: (plan[k], 1) for k in part}, False, True)
+        for k in part:
+            if all(got[s] >= n for s, n in CHECK_QUOTA.items()):
+                break
+            if plan[k] in laws:
+                continue
+            e = b.one(k)
+            if e is None or len(e["slots"]) > a.max_slots or len(e["packet"]) > a.max_chars:
+                continue
+            units = units_of(b.cache[plan[k]][k])
+            stratum = next((s for s, n in CHECK_QUOTA.items() if got[s] < n and s in check_strata(k, e, units)), None)
+            if stratum is None:
+                continue
+            got[stratum] += 1
+            laws.add(plan[k])
+            taken.append((k, stratum))
+            built[k] = dict(e, key=k, open_refs=CT.open_refs(b.store.edges_from(k)),
+                            unit_text={s["unit"]: units.get(s["unit"], "") for s in e["slots"]})
+        view.say(f"looked at {min(start + step, len(pool)):,} of {len(pool):,}: {dict(got)}")
+        if all(got[s] >= n for s, n in CHECK_QUOTA.items()):
+            break
+    out = a.run / "sample"
+    out.mkdir(parents=True, exist_ok=True)
+    tsv(out / "CHECK.tsv", ["key", "stratum", "slots"],
+        [{"key": k, "stratum": s, "slots": len(built[k]["slots"])} for k, s in taken])
+    atomicio.write_text(out / "articles.jsonl", "".join(json.dumps(built[k], ensure_ascii=False) + "\n" for k in sorted(built)))
+    write_json(out / "sample.json", {"seed": a.seed, "max_packet_chars": a.max_chars, "max_slots": a.max_slots,
+                                     "strata": dict(got), "laws_left_out": len(used),
+                                     "sha256": {n: runio_sha(out / n) for n in ("CHECK.tsv", "articles.jsonl")}})
+    print(json.dumps(dict(got), ensure_ascii=False))
+
+
+REF_ID = re.compile(r"@(?:breach|unlicensed)\[([^\]]+)\]")
+
+
+def check_one(trial, ans: dict | None, art: dict) -> dict:
+    """The figures of one answer for the pass conditions of the targeted check."""
+    out = {"answered": ans is not None, "rejected": True, "errors": ["no answer line"], "sanction_missing": [],
+           "invented_breach": [], "top_trigger": [], "override_due": 0, "override_missing": [], "override_unknown_id": [],
+           "marked": len(art["marked"]), "mark_missing": list(art["marked"]), "effect_none": [], "negation": []}
+    if ans is None:
+        return out
+    v = PT.validate(trial, ans, art)
+    errors = ([] if v["ok"] else v["errors"]) + PT.effect_problems(ans, art["text"])
+    out.update(rejected=bool(errors), errors=errors, sanction_missing=PT.sanction_problems(ans, art),
+               negation=PT.negation_problems(ans, art["cannot"]),
+               mark_missing=[x.split(":", 1)[0] for x in PT.mark_problems(ans, art["marked"])],
+               effect_none=[n.get("slot") for n in ans.get("norms") or [] if isinstance(n, dict)
+                            and n.get("effect") == "none" and n.get("slot") in art["marked"]])
+    law, short = art["law"], art["key"].split(".", 1)[1]
+    mine = {f"{short}.{s['slot']}" for s in art["slots"]}
+    out["invented_breach"] = [r for r in REF_ID.findall(json.dumps(ans, ensure_ascii=False))
+                              if r.removeprefix(law + ".") not in mine]
+    out["top_trigger"] = [str(s.get("id")) for s in ans.get("sanctions") or []
+                          if isinstance(s, dict) and str(s.get("trigger")).strip() == "⊤"]
+    ids = CT.packet_ids(art["packet"])
+    norms = [n for n in ans.get("norms") or [] if isinstance(n, dict)]
+    units = {s["slot"]: s["unit"] for s in art["slots"]}
+    for unit, text in art["unit_text"].items():
+        mine_ = [n for n in norms if units.get(n.get("slot")) == unit and not n.get("skip")]
+        if mine_ and NAMED_OVERRIDE.search(text):
+            out["override_due"] += 1
+            if not any(n.get("overrides") for n in mine_):
+                out["override_missing"].append(unit)
+    out["override_unknown_id"] = [str(x) for n in norms for x in (n.get("overrides") or []) if x not in ids]
+    return out
+
+
+def repair_note(c: dict) -> list[str]:
+    return c["errors"] * c["rejected"] + c["sanction_missing"] + c["negation"] + [
+        f'{s}: ⟨효과⟩ 표시 슬롯에 effect 가 없다 — 항목을 쓰거나 "effect":"none","effect_none":"이유"' for s in c["mark_missing"]]
+
+
+def cmd_checkrepair(a, view) -> None:
+    """The one repair request of each answer the validator sends back, as the batch step writes it: the same article
+    with the problems and the previous answer. Packets go to arms/repairs.json."""
+    trial = load("sym_trial", "sym_trial.py")
+    system = (PROMPTS / "system_base.md").read_text(encoding="utf-8")
+    index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
+    arts, out = articles_of(a.run), {}
+    base = a.packet_dir or a.run / "arms"
+    for arm in [x for x in ("C1", "C2") if x in index]:
+        got = arm_answers(a.run, arm, index)[0]
+        head, tail = PT.split_template((PROMPTS / ARMS[arm][0]).read_text(encoding="utf-8"), "\n\n".join(
+            (PROMPTS / x).read_text(encoding="utf-8").rstrip()
+            for x in ["task_sym_effect_v2.md"] + (["task_sym_alts.md"] if arm in ALTS else [])))
+        todo = []
+        for k in sorted(arts):
+            errors = repair_note(check_one(trial, got.get(k), arts[k]))
+            if not errors:
+                continue
+            note = "\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12])
+            if k in got:
+                note += "\n[이전 답]\n" + json.dumps(got[k], ensure_ascii=False)[:6000]
+            refs = "\n" + CT.open_refs_block(arts[k]["open_refs"]) if arm in ALTS and arts[k]["open_refs"] else ""
+            todo.append(dict(arts[k], packet=arts[k]["packet"] + refs + note))
+        d = base / f"{arm}_repair"
+        (d / "answers").mkdir(parents=True, exist_ok=True)
+        rows = []
+        for i, art in enumerate(todo, 1):            # one article per request, as in the batch step
+            p, ans = d / f"packet_{i:02d}.md", d / "answers" / f"packet_{i:02d}.jsonl"
+            atomicio.write_text(p, PT.packet_text(system, head, tail, [art], ans.resolve().as_posix()))
+            rows.append({"packet": p.resolve().as_posix(), "answers": ans.resolve().as_posix(), "articles": [art["key"]],
+                         "sha256": runio_sha(p)})
+        out[arm] = {"packets": rows}
+        view.say(f"{arm}: {len(rows)} repair packets")
+    write_json(a.run / "arms" / "repairs.json", out)
+
+
+def check_answers(run: Path, arm: str, index: dict) -> tuple[dict, dict, list, list]:
+    """(first answers, answers after the repair, bad lines, missing files): a repair line replaces the first one."""
+    first, bad, missing = arm_answers(run, arm, index)
+    final = dict(first)
+    p = run / "arms" / "repairs.json"
+    if p.is_file():
+        rep = json.loads(p.read_text(encoding="utf-8"))
+        if arm in rep and rep[arm]["packets"]:
+            got, b, m = arm_answers(run, arm, rep)
+            final.update(got)
+            bad, missing = bad + b, missing + m
+    return first, final, bad, missing
+
+
+def cmd_check(a, view) -> None:
+    """The pass conditions of the targeted check (README of the run)."""
+    trial = load("sym_trial", "sym_trial.py")
+    index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
+    arts = articles_of(a.run)
+    report, rows = {}, []
+    for arm in [x for x in ("C1", "C2") if x in index]:
+        first, final, bad, missing = check_answers(a.run, arm, index)
+        before = {k: check_one(trial, first.get(k), arts[k]) for k in sorted(arts)}
+        each = {k: check_one(trial, final.get(k), arts[k]) for k in sorted(arts)}
+        rows += [{"arm": arm, "key": k, "when": w, **v} for w, d in (("first", before), ("final", each)) for k, v in d.items()]
+        total = lambda d, f: sum(len(v[f]) for v in d.values())
+        marked = sum(v["marked"] for v in each.values())
+        r = {"articles": len(each), "rejected_first": sum(v["rejected"] for v in before.values()),
+             "rejected_final": sum(v["rejected"] for v in each.values()),
+             "sanction_slots_without_entry": total(each, "sanction_missing"), "invented_breach": total(each, "invented_breach"),
+             "top_trigger": total(each, "top_trigger"), "override_units": sum(v["override_due"] for v in each.values()),
+             "override_missing": total(each, "override_missing"), "override_unknown_id": total(each, "override_unknown_id"),
+             "marked_slots": marked, "marked_answered_first": marked - total(before, "mark_missing"),
+             "marked_answered_final": marked - total(each, "mark_missing"), "marked_given_none": total(each, "effect_none"),
+             "negation_first": total(before, "negation"), "negation_final": total(each, "negation"),
+             "repair_packets_done": (a.run / "arms" / "repairs.json").is_file(), "bad_lines": bad, "missing_files": missing}
+        r["pass"] = {"rejected": r["rejected_first"] <= 1,
+                     "sanction_entries": r["sanction_slots_without_entry"] == 0,
+                     "no_invented_breach": r["invented_breach"] == 0 and r["top_trigger"] == 0,
+                     "overrides_in_field": r["override_missing"] <= 1 and r["override_unknown_id"] == 0,
+                     "effects_on_marked": r["marked_answered_final"] >= 0.95 * marked}
+        report[arm] = r
+    out = a.run / "score"
+    out.mkdir(exist_ok=True)
+    write_json(out / "check.json", report)
+    atomicio.write_text(out / "check.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    print(json.dumps(report, ensure_ascii=False, indent=1))
+
+
+CHECK_RULES = """# Reading rules (targeted check)
+
+Two candidate conversions, X and Y, of each article, in random order. Judge each against the article text only; do not
+open any other file of the run but this one and `verdicts.tsv`. One row per article, slot and candidate, only for the
+slots listed in `verdicts.tsv`: sentences with "수 없다 / 못한다" and slots cut from the middle of a sentence.
+
+- `verdict`: `complete` | `small_gap` | `kind_wrong` | `meaning_reversed` (the formula says the opposite or swaps the
+  parties: a negation lost or added; the subject taken from the wrong part of the sentence).
+- `effect_missing`: `yes` when the sentence states an effect (bar, no authority or eligibility, limit, period, not
+  lapsing ...) and the candidate has no entry for it (`"effect":"none"` counts as none).
+- `note`: a few words for every verdict other than `complete`.
+
+Kind conventions: a numeric ceiling stated "수 없다" is prohibition; barring a claim or appeal, no legal effect, no
+authority or no eligibility is constitutive (the act is then a predicate naming the bar); an act one can still do and is
+then in breach is prohibition.
+"""
+
+
+def cmd_checksheet(a, view) -> None:
+    """The blind reading sheet of the check, on the final answers; the X/Y map goes to DIR/sealed."""
+    index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
+    arts = articles_of(a.run)
+    seed = json.loads((a.run / "sample" / "sample.json").read_text(encoding="utf-8"))["seed"]
+    answers = {arm: check_answers(a.run, arm, index)[1] for arm in ("C1", "C2")}
+    if (a.run / "read" / "verdicts.tsv").exists():
+        raise SystemExit("verdicts.tsv exists, not overwritten")
+    keep = ("slot", "skip", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides", "tgt", "tgt_class",
+            "obj", "obj_class", "effect", "effect_none")        # p, alts, fit, weak, choices, refs and notes are left out
+
+    def block(art, ans):
+        if not ans:
+            return "(no answer)\n"
+        lines = []
+        for n in ans.get("norms") or []:
+            m = {k: n[k] for k in keep if n.get(k) not in (None, "", [])}
+            if isinstance(m.get("effect"), list):
+                m["effect"] = [{k: v for k, v in e.items() if k != "p"} if isinstance(e, dict) else e for e in m["effect"]]
+            lines.append(json.dumps(m, ensure_ascii=False))
+        for name in ("sanctions", "deemings"):
+            lines += [name[:-1] + " " + json.dumps({k: v for k, v in x.items() if k not in ("p", "note")}, ensure_ascii=False)
+                      for x in ans.get(name) or [] if isinstance(x, dict)]
+        known = {v["name"] for v in art["lex"]}
+        new = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
+        if new:
+            lines.append("new predicates: " + "; ".join(
+                f"{v.get('name')}({v.get('arity')}, {v.get('kind')}): {v.get('gloss') or v.get('what') or v.get('phrase') or ''}"
+                for v in new))
+        return "```\n" + "\n".join(lines) + "\n```\n"
+
+    sheet, rows, mapping = [CHECK_RULES], [], []
+    for k in sorted(arts, key=lambda k: PT.seeded(seed, "read", k)):
+        art = arts[k]
+        look = [s for s in art["slots"] if s["slot"] in art["cannot"] or s["slot"] in art["leads"]]
+        if not look:
+            continue
+        order = sorted(("C1", "C2"), key=lambda x: PT.seeded(seed, "read-order", k, x))
+        sheet.append(f"\n---\n\n## {k}\n\n```\n{art['text']}\n```\n\n{art['packet'][art['packet'].index('[규범 슬롯]'):].split(chr(10) + '[규칙 분해')[0]}")
+        for label, arm in zip("XY", order):
+            sheet.append(f"\n### {label}\n{block(art, answers[arm].get(k))}")
+            mapping.append({"key": k, "candidate": label, "arm": arm})
+        rows += [{"key": k, "slot": s["slot"], "candidate": c} for s in look for c in "XY"]
+    for d in ("read", "sealed"):
+        (a.run / d).mkdir(exist_ok=True)
+    atomicio.write_text(a.run / "read" / "sheet.md", "\n".join(sheet) + "\n")
+    tsv(a.run / "read" / "verdicts.tsv", ["key", "slot", "candidate", "verdict", "effect_missing", "note"], rows)
+    tsv(a.run / "sealed" / "read_map.tsv", ["key", "candidate", "arm"], mapping)
+    view.say(f"{len(mapping) // 2} articles, {len(rows)} rows")
 
 
 def cmd_repair(a, view) -> None:
@@ -373,7 +666,8 @@ def cmd_packets(a, view) -> None:
     for arm in a.arms.split(","):
         name, effect, _ = ARMS[arm]
         use = articles_of(a.run, "articles_repaired.jsonl") if arm in REPAIRED else arts
-        parts = (["task_sym_effect.md"] if effect else []) + (["task_sym_alts.md"] if arm in ALTS else [])
+        part = "task_sym_effect_v2.md" if ARMS[arm][2] == "CHECK" else "task_sym_effect.md"
+        parts = ([part] if effect else []) + (["task_sym_alts.md"] if arm in ALTS else [])
         head, tail = PT.split_template((PROMPTS / name).read_text(encoding="utf-8"),
                                        "\n\n".join((PROMPTS / x).read_text(encoding="utf-8").rstrip() for x in parts))
         d = base / arm
@@ -668,12 +962,14 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["targets", "sample", "confirm", "repair", "packets", "score"],
+    ap.add_argument("command", choices=["targets", "sample", "confirm", "repair", "packets", "score", "checksample", "check", "checkrepair", "checksheet"],
                     help="step of the trial, run in this order")
     ap.add_argument("--run", type=Path, required=True, help="run directory of the trial")
     ap.add_argument("--store", type=Path, help="targets: annot_merge run directory")
     ap.add_argument("--graph", type=Path, help="sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)")
     ap.add_argument("--prior", type=Path, help="confirm: the trial run whose DEV and TEST laws are left out")
+    ap.add_argument("--confirm", type=Path, help="checksample: the run whose CONFIRM laws are left out as well")
+    ap.add_argument("--plan", type=Path, help="checksample: plan.tsv of the batch run (the articles to draw from)")
     ap.add_argument("--seed", default="irt-1", help="sample: seed (default irt-1)")
     ap.add_argument("--dev-share", type=float, default=0.2, help="sample: share of laws kept for DEV")
     ap.add_argument("--max-chars", type=int, default=7000, help="sample: longest article packet taken")
@@ -688,13 +984,17 @@ def main(argv: list[str] | None = None) -> int:
     a.arms = a.arms or ",".join(ARMS)
     if a.command == "targets" and not a.store:
         ap.error("targets needs --store")
-    if a.command in ("sample", "confirm", "repair") and not a.graph:
+    if a.command in ("sample", "confirm", "repair", "checksample") and not a.graph:
         ap.error(f"{a.command} needs --graph")
     if a.command == "confirm" and not a.prior:
         ap.error("confirm needs --prior")
+    if a.command == "checksample" and not (a.prior and a.confirm and a.plan):
+        ap.error("checksample needs --prior, --confirm and --plan")
     with irscore_view.View("prompt trial: " + a.command, a.plain) as view:
         {"targets": cmd_targets, "sample": cmd_sample, "confirm": cmd_confirm, "repair": cmd_repair,
-         "packets": cmd_packets, "score": cmd_score}[a.command](a, view)
+         "packets": cmd_packets, "score": cmd_score,
+         "checksample": cmd_checksample, "check": cmd_check, "checkrepair": cmd_checkrepair,
+         "checksheet": cmd_checksheet}[a.command](a, view)
     return 0
 
 
