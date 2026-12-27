@@ -66,3 +66,19 @@ def test_nothing_is_computed_from_a_passage():
 def test_a_mark_is_no_passage():
     assert ask(record(tables=[{"cells": [cell(1, "○", "사업계획서", "제조")]}]), row=["사업계획서"], column=["제조"])[
         "status"] == "refused"
+
+
+def test_of_several_long_lists_only_the_heading_and_the_count_are_given():
+    body = " ".join(f"{n}. 위반행위 " + " ".join(f"{m}. 항목" for m in "가나다라마바사아자차카") for n in (1, 2))
+    got = ask(record(other_text=[entry(body, 1)]), row=["위반행위"])
+    assert [(p["items"], p["items_below"]) for p in got["passages"]] == [([], 11), ([], 11)], got
+    [one] = ask(record(other_text=[entry(body.split(" 2. ")[0], 1)]), row=["위반행위"])["passages"]
+    assert len(one["items"]) == one["items_below"] == 11
+
+
+def test_asked_for_a_number_no_cell_of_several_figures_or_of_a_row_with_a_case_left_out():
+    rec = record(tables=[{"cells": [cell(1, "100 (50)", "거. 연락", "1차"), cell(2, "73", "손가락", "번호"),
+                                    cell(3, "1만원", "검사(증서 발급은 제외한다)", "1차")]}])
+    assert ask(rec, row=["거."], column=["1차"], unit="원")["status"] == "refused"
+    assert ask(rec, row=["검사"], column=["1차"], unit="원")["status"] == "refused"
+    assert ask(rec, row=["손가락"], column=["번호"], unit="num")["status"] == "passage"

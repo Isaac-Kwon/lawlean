@@ -80,6 +80,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                        _refused({"id": f"{query.get('id')}#{n}", "annex": query.get("annex")},
                                 f"\"also\" is a list of 1 to {MOST_PARTS} queries without id, annex or also of their own")
                        for n, p in enumerate(parts, 2)]
+        _not_added(got, [first, *(p or {} for p in parts)], record, rule_record)
         return got
     def run(q: dict) -> dict:
         return calc_rules.answer(q, record, rule_record, rules_given, ceilings, text)
@@ -95,6 +96,26 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
         return calc_passage.apply(run(query), query, record)
     except Exception as e:      # noqa: BLE001
         return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
+
+
+def _not_added(got: dict, queries: list, record: dict | None, rule_record: dict | None) -> None:
+    """Fines of different rows asked side by side: nothing is added, and whether they are due together is said."""
+    if "과태료" not in str((record or {}).get("title")):
+        return
+    fines = [(a, q) for a, q in zip([got, *got["also"]], queries)
+             if a["status"] in ("value", "range", "conditional") and q.get("unit", queries[0].get("unit")) == "원"
+             and "compute" not in q]
+    if len({str(q.get("row", queries[0].get("row"))) for _, q in fines}) < 2:
+        return
+    sentences = [r.get("source", "") for r in (rule_record or {}).get("rules", [])
+                 if r["kind"] in ("sum_of_several", "heaviest")
+                 and not r.get("scope", "").startswith("one violation")]
+    said = (f"the annex says of several violations: \"{sentences[0][:200]}\"" if sentences else
+            "the annex does not say whether they are added: the general Act (질서위반행위규제법 제13조) decides")
+    note = f"the amounts of the rows are each given and no sum is made; {said}"
+    for a, _ in fines:
+        a["doubts"] = list(dict.fromkeys([*a["doubts"], note]))
+        a["review_candidate"] = True
 
 
 def _refused(query: dict, reason: str) -> dict:
@@ -166,6 +187,8 @@ def _quoted(p: dict) -> str:
     where = " > ".join([*place.get("item", []), *place.get("row", []), *place.get("column", [])])
     out = (f"[{where}] " if where else "") + f"\"{p['text']}\""
     out += "".join(f" + \"{x}\"" for x in p["items"])
+    if p["items_below"] > len(p["items"]):
+        out += f" ({p['items_below']} items below)"
     return out + "".join(f" (note: \"{x}\")" for x in p["notes"])
 
 

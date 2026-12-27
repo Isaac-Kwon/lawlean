@@ -9,7 +9,7 @@ import re
 from . import calc
 
 MOST = 5                        # as many passages as are listed; more that fit are a refusal
-MOST_ITEMS = 60                 # items listed below one passage
+MOST_ITEMS = 10                 # where several passages fit: the most items written out below one of them
 NOTE_KEYS = ("general_rules", "notes")
 TEXT_KEYS = ("general_rules", "notes", "other_text")
 
@@ -20,6 +20,7 @@ _MARKS = ((0, r"비\s?고(?=\s|:|$)|\[주\s?\d{0,2}\]"), (1, r"\d{1,2}\.(?!\s?\d
           (7, r"[①-⑳]"))
 RE_MARK = re.compile(r"(?<![^\s])(?:" + "|".join(f"(?P<l{n}>{p})" for n, p in _MARKS) + ")")
 _LETTERS = "가나다라마바사아자차카타파하"
+RE_FIGURE = re.compile(r"\d[\d,.]*")
 RE_SAYS = re.compile(r"[가-힣A-Za-z0-9]")
 RE_NEXT_ITEM = re.compile(r"(?:\d{1,2}\.(?!\d)|[가나다라마바사아자차카타파하]\.(?:\s|$))")
 # a cell of these is one sanction, however long its name
@@ -186,6 +187,10 @@ def _of_tables(record: dict, query: dict) -> list:
                 continue                                # a mark (○, -) says nothing on its own
             row, col = _labels(c)
             keys = [("is", f"r{i}", x) for i, x in enumerate(row)] + [("is", "col", " / ".join(col))]
+            # asked for a number: a cell of several figures, or of a row that leaves a case out, would pass one for it
+            figures = len(RE_FIGURE.findall(_words_of(c)))
+            if query.get("unit") != "action" and (figures > 1 or figures and any("제외" in x for x in row)):
+                continue
             # under keys that are not proven the header must at least name the column
             if calc._fits(keys, query) and not (columns and tb.get("doubt") and not tb.get("header")):
                 found.append((ti, tb, c))
@@ -241,14 +246,15 @@ def _plain(query: dict) -> bool:
 
 
 def _passage(got: dict, query: dict, passages: list, doubts: list) -> dict:
-    cut = []
+    # one passage is given in full; of several, one that heads a long list shows its place, heading and item count
+    listed, cut = [], False
     for p in passages:
-        if len(p["items"]) > MOST_ITEMS:
-            cut.append(f"{len(p['items']) - MOST_ITEMS} further items below are not repeated")
-            p = {**p, "items": p["items"][:MOST_ITEMS]}
-    listed = [{"text": p["text"], "place": p["place"], "items": p["items"][:MOST_ITEMS], "notes": p["notes"]}
-              for p in passages]
-    doubts = [*doubts, *(d for p in passages for d in p.get("doubts") or []), *cut, DOUBT,
+        long = len(passages) > 1 and len(p["items"]) > MOST_ITEMS
+        cut = cut or long
+        listed.append({"text": p["text"], "place": p["place"], "items": [] if long else p["items"],
+                       "items_below": len(p["items"]), "notes": p["notes"]})
+    doubts = [*doubts, *(d for p in passages for d in p.get("doubts") or []), *(["the items below a passage are counted and not written out: ask for one place to have them"]
+                                                              if cut else []), DOUBT,
               *([NOT_APPLIED] if query.get("facts") else []),
               *([f"{len(listed)} passages fit the words of the query: which one is meant is not said"]
                 if len(listed) > 1 else [])]

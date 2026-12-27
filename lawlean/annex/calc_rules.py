@@ -2164,6 +2164,10 @@ def _raise_on_grounds(r: dict) -> bool:
             and not re.search(r"합산|더하여|둘 ?이상", r.get("source", "")))
 
 
+# the facts by which a case asks for a value other than the one of the table
+ADJUSTED_BY = ("reduce", "aggravate", "combine", "combine_extra", "repetitions", "grounds", "round")
+
+
 def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
     """Ceilings of the annex: fixed ones on money always, on periods when the value was raised or combined; a
     statutory ceiling only when raised, and it has to be given. A ceiling with an open condition, or one only partly
@@ -2240,6 +2244,16 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
             top = _calendar_top(x, unit, limit["value"], raised, rules)
             top = _amount(limit["value"], unit, rules) if top is None else top
         on_subject = raised or unit == "원"
+        # a limit no figure was read for, in the very sentence that reduces or raises, and the case asks for neither:
+        # it cannot change the value of the table
+        if not limit and not raised and not any(facts.get(k) for k in ADJUSTED_BY) \
+                and any(x["kind"] in ("reduction", "aggravation") and sq(x.get("source", "")) == sq(r.get("source", ""))
+                        for x in every):
+            note = ("a limit of the sentence that reduces or raises is not read; the case states no ground for either: "
+                    f"\"{r.get('source', '')[:200]}\"")
+            if note not in rules.doubts:
+                rules.doubts.append(note)
+            continue
         if not limit or fixed and not kind_known:             # no usable limit: never skipped
             if on_subject:
                 raise rules.partial({**r, "unparsed": r.get("unparsed") or "no usable limit"})
@@ -2984,6 +2998,12 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     """`_solve`, with the keys of the query that the answer does not depend on listed in `unused_facts`."""
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
+    asked = _as_the_raise(query, rule_record)
+    if asked is not query:
+        got = answer(asked, record, rule_record, rules_given, ceilings, text)
+        return got if got["status"] == "refused" else \
+            {**got, "doubts": [*got["doubts"], "the aggravation the query states is read as the raise of the sentence "
+                                               "about several violations: the annex has no other"]}
     said = isinstance(query.get("facts"), dict) and query["facts"].get("combine") and "b" in query \
         and calc_each.sentence(rule_record, _paragraphs(text), _money_only(query))
     got = None
@@ -2997,6 +3017,20 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     out = got or calc_query.unused(query, solve(query), solve)
     out["established"] = established(query, out)
     return out
+
+
+def _as_the_raise(query: dict, rule_record: dict | None) -> dict:
+    """"Aggravate" of several violations where every aggravation of the annex is an addition to the heaviest standard:
+    what is asked is that addition. Else the query as it is."""
+    facts = query.get("facts")
+    if not isinstance(facts, dict) or facts.get("aggravate") is not True or facts.get("combine") != "heaviest" \
+            or "compute" in query or "b" not in query:
+        return query
+    raises = [r for r in (rule_record or {}).get("rules", []) if r["kind"] == "aggravation"]
+    if not raises or not all(r["params"].get("object") == "heaviest standard"
+                             or (r.get("scope") or "").startswith("several") for r in raises):
+        return query
+    return {**query, "facts": {**{k: v for k, v in facts.items() if k != "aggravate"}, "combine_extra": True}}
 
 
 def established(query: dict, out: dict) -> str | None:
