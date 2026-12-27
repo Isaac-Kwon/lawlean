@@ -587,6 +587,46 @@ that share cannot bind, and is kept as text. "…에도 불구하고" is no cond
 
 A record says no more than its sentence. An amount the sentence mentions only as the bound of a case or of a calculation tier is no ceiling and the record is kept as text, as is a sentence about what is carried into a later year. A sentence on one act that falls under several standards is scoped `one violation, several criteria`, apart from several violations. A condition that was the whole sentence is cut to its case (and, for a deemed repeat, the failure to correct); the subject of a base-amount sentence is no condition; words that say which violations are counted exclude nothing. Where a proviso says that connected violations take only the heaviest standard and are neither added nor raised, every raise and sum of the annex carries that case as an exception.
 
+### The items a record holds for
+
+A rule limited to some items of the table carries `items`:
+
+```json
+"items": {"only": "제2호가목부터 다목까지 및 마목1)", "list": [{"under": "제2호", "from": "가", "to": "다"}, {"under": "제2호", "mark": "마", "sub": ["1)"]}]}
+```
+
+- `only` or `except` holds the words of the sentence; which of the two is present says whether the record holds for
+  the listed items or for all but them.
+- `list` is the same, typed. An entry is one mark (`mark`, with `sub` for named sub-items, or `sub_from`/`sub_to`) or a
+  range of marks (`from`, `to`, both ends included). A mark is a 목 letter or, where the rows are numbered, a 호
+  ("제5호의2").
+- `under` is the heading the marks stand under as the sentence states it ("제2호", "제3호", "위 표"), "" where it states
+  none.
+
+A record that was refused only because nothing held its items also gets a condition with `"of": "items"`, which the
+calculator decides from the looked-up row. A mention that only points at an item ("라목에 따라 감경하여") limits nothing.
+
+`params.waiver = "allowed"` on a reduction means the authority may also exempt altogether; a reader that takes the
+stated fraction as the floor of the reduction is wrong there. A `rounding` with `"mode": "half_up"` and `half` rounds
+remainders of the unit `below`.
+
+### Proposed, not emitted: the longer of two measures and the excess of the other
+
+Sentences of the form "if the suspension of A is at least as long as that of B, order A only; if shorter, order A and
+B for the period by which B is longer" are not expressible by the kinds above. Proposed record:
+
+```json
+{"kind": "sum_of_several", "scope": "several violations",
+ "params": {"mode": "longer_and_excess", "first": "업무정지", "second": "품목 업무정지",
+            "at_least_as_long": "first_only", "shorter": "first_and_excess_of_second", "each_by": "가목"}}
+```
+
+`first` is the measure ordered alone on a tie; `shorter` is `first_and_excess_of_second`, or `both_whole` where the
+sentence does not limit the second to the excess (L011794.T8); `each_by` names the rule that first computes the period
+of each measure, where the sentence names one. A chain of three measures (품목류 and 품목 after 영업정지) is one record
+per pair. The sentences of the class are in L009654.T9, L007612.T3 and T12, L007314.T11, L009740.T8, L013856.T3,
+L013751.T1, L013768.T1, L007119.T3, L008741.T7, L011794.T8, L013475.T7, L007634.T23, L013110.T7 and L008483.T11.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
