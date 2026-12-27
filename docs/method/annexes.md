@@ -544,6 +544,14 @@ carried, and a definition or a way of counting goes on without one. A ceiling st
 condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
 only its own case.
 
+**Forms that are repaired after reading.** A rule or ceiling that names items of the schedule limits those items
+alone, and an item takes the discretion ("할 수 있다") of the sentence that announces it. The range of an extra payment is
+no ceiling. A reading that the form of its sentence shows to be wrong is repaired or refused: a share for each ground
+taken as one share, a substitute in brackets taken as a condition, an included case taken as a condition. A bar on
+reducing for arrears is an exception the query's `arrears` decides. "이 경우 각 처분기준을 합산한 …" limits the raise
+stated before it, not every value; "합산한 기간이나 1년" is two ceilings; "늘릴 때에도" is no condition. A computed amount
+over the ceiling of the Act's fine is that ceiling.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)

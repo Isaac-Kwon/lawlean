@@ -770,6 +770,14 @@ def _cap_of_raise(m):
                 limit={"kind": "statutory_maximum", "ref": m["ref"]})
 
 
+# a computed amount over the ceiling of the Act's fine or charge is that ceiling
+@clause(r"(?:[^.]*?에 따라 산정된 )?(?P<what>벌금상당액|과태료|과징금)(?:[이가]) (?P<ref>[^.]*?법[^.]*?"
+        r"(?:벌금액|과태료|과징금)(?: ?금액)?의 (?:상한|최고액|최고한도))(?:[을를]) 초과하는 경우에는 [^.]*?"
+        r"(?:상한|최고액|최고한도)(?:[을를]) (?P=what)(?:[으]?로) (?:본다|한다)")
+def _cap_computed(m):
+    return _rec("cap", object=m["what"], ref=m["ref"], limit={"kind": "statutory_maximum", "ref": m["ref"]})
+
+
 _N = r"(?:(?:\d[\d,]*(?:억|천|백|만)* ?){1,3}원|\d+(?:개월|년|일))"
 
 
@@ -1008,6 +1016,17 @@ def _longest_there_is(m):
         r"(?:(?P=k)(?: ?처분)?(?:을)? ?한다|지정을 취소(?:한다|하여야 한다))")
 def _heaviest_ends(m):
     return _rec("heaviest", scope="several violations", conditions=_plain_cond(m["lead"]), by="heaviest standard")
+
+
+# a window counted from the end of the earlier measure, not from its date
+@clause(r"(?P<items>제2호[가-하]목(?:\d+\)부터 \d+\)까지)?)의 (?P<s>참여 ?제한) 횟수 누적에 따른 참여 ?제한 ?기간은 "
+        r"이전의 참여 ?제한 ?기간이 끝(?:나는|난) 날부터 (?P<n>\d+)년 이내에 같은 참여 ?제한 사유로 적발된 경우에 적용한다")
+def _window_after_end(m):
+    r = _rec("repeat_window", scope=m["s"], conditions=[{"mark": "", "text": m["items"], "of": "items"}],
+             years=m["n"], same="same violation", counted_from="end_of_previous_measure")
+    r["items"] = {"only": m["items"]}
+    r["unparsed"] = "not read by the calculator: a window counted from the end of the earlier measure"
+    return r
 
 
 # one act that is several violations; several violations otherwise
