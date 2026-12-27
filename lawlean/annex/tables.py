@@ -277,7 +277,7 @@ def _two_level_names(rows: list[list[str]], anchor: list[list[bool]], prev: int,
 
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
-    if len(idx) < 2:
+    if len(idx) < 2 or header and tbl.get("continued") and idx[0] == 0:
         return 0
     first = rows[idx[0]]
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
@@ -2139,6 +2139,7 @@ def type_annex(blocks: list[dict]) -> dict:
                     once[n, g[0], j] = [g[0], g[-1]]
                 blocks[n] = dict(blocks[n], rows=rows, anchor=anchor)
     titles = _nested_titles(blocks)
+    by_width: dict[int, list[list[str]]] = {}      # the last header of each width since the last paragraph
     earlier: list = []                             # (header, layout) of the runs of the table with headers of their own
 
     def text(block: int, row: int | None, s: str) -> None:
@@ -2173,6 +2174,7 @@ def type_annex(blocks: list[dict]) -> dict:
         if block["t"] == "p":
             if block["text"].strip():
                 carried = []
+                by_width.clear()
             text(b, None, block["text"])
             unit_age += 1
             if unit_age > 3:
@@ -2183,6 +2185,12 @@ def type_annex(blocks: list[dict]) -> dict:
         earlier.clear()
         run: list[int] = []
         header: list[list[str]] = carried if _continues(block, carried) else []
+        if not header and block["rows"]:
+            kept = by_width.get(len(first_row := block["rows"][0]), [])
+            # a table of another width stood between two pieces of this one: its first row, empty under the first
+            # two names, goes on the list above and is no header of its own
+            if kept and len(first_row) > 4 and not any(first_row[:2]) and any(kept[-1][:2]):
+                header, block = kept, dict(block, continued=True)
         section: str | None = None
         title = titles.get(b)
         if title:
@@ -2318,9 +2326,12 @@ def type_annex(blocks: list[dict]) -> dict:
                 section, from_note, noted, tabled = first, False, False, False
                 titles_open.open(item, first)
             # "나. … 과징금을 부과하는 경우", too long for a title, over one more table with the same column names
-            elif len(segments) == 1 and last.endswith("경우") and (named := _item_of(last)) \
+            elif len(segments) <= 2 and last.endswith("경우") and (named := _item_of(last)) \
                     and _names_again(block["rows"], i + 1):
                 section, from_note, noted, tabled = last, False, False, False
+                head = " ".join(segments[0].split())        # "2. 과징금 기준" over "가. … 경우" in one cell
+                if len(segments) == 2 and len(head) <= MAX_TITLE and (first_item := _item_of(head)):
+                    titles_open.open(first_item, head)
                 titles_open.open(named, last)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
@@ -2328,6 +2339,8 @@ def type_annex(blocks: list[dict]) -> dict:
         flush()
         unit = None
         carried = header
+        if header:
+            by_width[len(header[-1])] = header
     context.continued_rows(parts, blocks)
     context.parent_labels(parts, blocks)
     context.labels_below(parts, blocks)
