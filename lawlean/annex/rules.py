@@ -1003,6 +1003,13 @@ def _longest_there_is(m):
     return _rec("cap", object=m.groupdict().get("obj") or "period", value=m["v"], limit={"kind": "fixed", "value": m["v"]})
 
 
+# the item of a list for several violations that ends the licence where the heaviest violation's own standard does
+@clause(r"(?P<lead>가장 (?:무거운|중한) 위반 ?행위에 대한 처분 ?기준이 (?P<k>(?:등록|자격|지정) ?(?:말소|취소))인 경우)에는,? "
+        r"(?:(?P=k)(?: ?처분)?(?:을)? ?한다|지정을 취소(?:한다|하여야 한다))")
+def _heaviest_ends(m):
+    return _rec("heaviest", scope="several violations", conditions=_plain_cond(m["lead"]), by="heaviest standard")
+
+
 # one act that is several violations; several violations otherwise
 @clause(r"(?P<lead>(?:하나의 (?:위반 ?)?행위가|하나의 음주운전이) (?:[^.]|Ⅱ\. ){0,60}?(?:둘|두|2) ?(?:개 )?이상의 [^.]{0,30}?(?:해당하는 경우))에는 "
         r"(?:각각의 처리 ?기준 중 )?가장 무거운 (?:(?:행정 ?)?처분|처리) ?기준(?:만)?(?:을)? ?적용한다")
