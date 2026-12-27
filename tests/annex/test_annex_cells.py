@@ -653,3 +653,11 @@ def test_figures_under_an_unread_row_of_brackets_have_their_column_in_doubt():
 
     assert marks(["급수관"] * 4) == [["column"]] * 3
     assert marks(["", "가", "나", "다"]) == [None] * 3      # each column has a name of its own
+
+
+def test_an_item_too_long_to_be_a_title_ends_the_items_named_before_it():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((0, 3), "3. 배출허용기준 가. 2015년까지")
+    titles.passed((1, 2))
+    assert titles.chain() == ["3. 배출허용기준"]

@@ -1863,6 +1863,8 @@ def type_annex(blocks: list[dict]) -> dict:
                 noted = True
                 aside.clear()
             aside.extend(" ".join(x.split()) for x in (lines or segments))
+            if len(segments) == 1 and (passed := _item_of(last)):
+                titles_open.passed(passed)      # also an item too long to be a title ends the items named before it
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■") \
                     and not RE_DELETED.match(last):
                 section, from_note, noted, tabled = last, False, False, False
@@ -2086,6 +2088,10 @@ class _Titles:
     def _list(self, item: tuple[int, int]) -> None:
         self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
 
+    def passed(self, item: tuple[int, int]) -> None:
+        """An item of this number stands here: the items of its level named inside a title above are over."""
+        self._open = [(t[0], _before_inner(t[1], item), *t[2:]) for t in self._open]
+
     def open(self, item: tuple[int, int] | None, words: str, title: bool = True) -> None:
         if item is None:
             self._open = [(None, words, frozenset(), set(), title)]  # no number says what it stands under
@@ -2094,7 +2100,7 @@ class _Titles:
         # at its level ("1." under "2. 개별기준"), not after it.
         self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
                       or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
-        self._open = [(t[0], _before_inner(t[1], item), *t[2:]) for t in self._open]
+        self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
 
