@@ -615,7 +615,7 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
             # "가목 및 나목에 따른 처분" without a 호 is the general rules 가 and 나 beside the sentence
             if not e["under"] and mark and _general_rule(got["segments"], r.get("path") or [], mark[0]) \
                     and re.search(r"[가-힣]목", words) and not re.search(r"제\d+호(?:의)?(?: ?개별 ?기준)?(?:의)? ?$", before) \
-                    and not _ROW_WORDS.search(after):
+                    and not _ROW_WORDS.search(after) and not before.endswith(("위 표의", "위 표", "개별기준")):
                 e["names"] = "paragraph"
             elif e["under"] in ("제2호",) or e["under"].startswith("위 표") or before.endswith(("위 표의", "위 표", "개별기준")):
                 e["names"] = "row"
