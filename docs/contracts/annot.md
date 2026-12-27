@@ -5,6 +5,8 @@ Labels attached to predicate occurrences of the pinned statute text. Produced by
 `lawlean/annot/codebooks.json`, validator: `lawlean.annot.record.validate`. Labels are readings for review, not errors and
 not ground truth.
 
+The ranked form (first, second and third choice with p) is the one of every model task; see [ranked.md](ranked.md).
+
 ## 1. The text the offsets index
 
 - Corpus: legalize-kr at the pin of `corpus.lock.json`.

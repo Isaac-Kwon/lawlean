@@ -13,6 +13,7 @@
      "surface",
      "target",
      "broken",
+     "broken_p",
      "reason"
     ],
     "properties": {
@@ -23,13 +24,37 @@
       "type": "string"
      },
      "target": {
-      "type": [
-       "string",
-       "null"
-      ]
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "required": [
+        "label",
+        "p"
+       ],
+       "properties": {
+        "label": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "p": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
      },
      "broken": {
       "type": "boolean"
+     },
+     "broken_p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
      },
      "reason": {
       "type": "string"

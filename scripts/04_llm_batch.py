@@ -9,6 +9,9 @@ Tasks (--task)
   lean      IR → Lean declaration draft (needs ir)       → llm/lean/{law}.jsonl
   holding   precedent holdings → Interpretation          → llm/holding/{J}.jsonl (--corpus precedent)
   conflict  review conflict candidates (06 collect)      → llm/conflict/_conflicts.jsonl
+Where the answer is a pick from a fixed list the model gives up to three choices with probabilities (docs/contracts/ranked.md);
+the field keeps the first, `<field>_ranked` holds all. The probabilities are an ordering, not calibrated figures.
+`--task refcheck --review-list [--sort p|margin]` lists the refcheck decisions without calling a model.
 Full run: --all --corpus law (dependency order), --shard i/n to split across servers. Successful keys are
 skipped on rerun; progress in llm/{task}/_progress.json.
 Connection: --host or OLLAMA_HOST, --backend or LAWLEAN_BACKEND (ollama | openai).
@@ -56,7 +59,7 @@ from lawlean.platform import config, log  # noqa: E402
 from lawlean.platform import interrupt  # noqa: E402
 from lawlean.llm import runlog  # noqa: E402
 from lawlean.corpus.ids import normalize_title  # noqa: E402
-from lawlean.llm import irfmt  # noqa: E402
+from lawlean.llm import choices, irfmt, ranked  # noqa: E402
 from lawlean.corpus import slots as slots_mod  # noqa: E402
 from lawlean.llm.categories import CATEGORIES, convert_v1  # noqa: E402
 from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
@@ -126,8 +129,16 @@ def job_schema(task: str, key: str, schema: dict) -> dict:
     return sch
 
 
-def finish_result(task: str, key: str, result: dict, store) -> dict:
-    """ir answers come back compact; expand to the full IR format (lawlean/llm/irfmt.py)."""
+def finish_result(task: str, key: str, result: dict, store, schema: dict | None = None, prompt: str = "") -> dict:
+    """ir answers come back compact; expand to the full IR format (lawlean/llm/irfmt.py). Ranked choices are checked
+    against `schema` and the first one put in the field (lawlean/llm/choices.py); choices.Invalid when they break the form."""
+    if schema:
+        law = key.split(".")[0]
+        raw = json.loads(json.dumps(result))
+        bad = choices.apply(task, result, schema, prompt,
+                            lambda uid: uid.split(".")[0] == law and store.unit_text(uid) is not None)
+        if bad:
+            raise choices.Invalid(bad, raw)
     if task == "ir" and isinstance(result, dict):
         return irfmt.expand(key, result, SLOTS.get(key, []), store.unit_text)
     if task == "classify" and isinstance(result, dict) and result.get("category") not in CATEGORIES:
@@ -257,9 +268,20 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true", help="호출 없이 프롬프트를 llm/_dry/ 에 저장")
     ap.add_argument("--ping", action="store_true", help="서버 연결과 모델 목록만 확인")
+    ap.add_argument("--review-list", action="store_true",
+                    help="refcheck: write llm/refcheck/review_list.csv from the stored answers, without calling a model / "
+                         "저장된 답에서 검토 후보 목록만 씀")
+    ap.add_argument("--sort", choices=list(ranked.SORTS),
+                    help="with --review-list: p = highest probability of the first choice first, margin = smallest p1 - p2 first")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
+    if args.review_list:
+        if args.task != "refcheck":
+            ap.error("--review-list 는 --task refcheck 와 함께 (only with --task refcheck)")
+        path, n = choices.write_refcheck_list(args.out / "llm" / "refcheck", args.sort)
+        print(f"검토 후보 {n}건 → {path}", file=sys.stderr)
+        return
 
     client = make_client(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
     args.workers = args.workers or getattr(client, "workers", 0) or config.settings_workers() or 2
@@ -349,7 +371,10 @@ def main() -> None:
                 key = futs[f]
                 try:
                     result, meta = f.result()
-                    rec = {"key": key, "ok": True, "result": finish_result(args.task, key, result, store), "meta": meta}
+                    rec = {"key": key, "ok": True, "meta": meta,
+                           "result": finish_result(args.task, key, result, store, schema, prompts[key])}
+                except choices.Invalid as e:
+                    rec = {"key": key, "ok": False, "error": str(e), "raw": e.raw, "meta": meta}
                 except OllamaError as e:
                     rec = {"key": key, "ok": False, "error": str(e)}
                 with lock:

@@ -7,22 +7,14 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 
+from lawlean.llm.ranked import margin, weighted
+
 CLOSE = (0.1, 0.2, 0.3)                        # margins under which a case is counted as close
 BINS = (0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)     # of p1; the last bin holds 1.0
 NO_SECOND = "(no second choice)"
 NOTE = ("Probabilities are the figures the labeller stated. Stated probabilities of a language model are not calibrated in "
         "themselves. Agreement with another labeller is not accuracy. Close cases are counted here and not resolved: how "
         "to treat them is not decided.")
-
-
-def weighted(candidates: list[dict]) -> list[dict]:
-    """The choices that carry weight (an entry with p = 0 counts as left out)."""
-    return [c for c in candidates if c["p"] > 0]
-
-
-def margin(candidates: list[dict]) -> float:
-    w = weighted(candidates)
-    return round(w[0]["p"] - (w[1]["p"] if len(w) > 1 else 0.0), 9)
 
 
 def quantile(ordered: list[float], q: float) -> float:

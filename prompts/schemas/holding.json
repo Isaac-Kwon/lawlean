@@ -37,15 +37,34 @@
       "type": "string"
      },
      "rule_type": {
-      "type": "string",
-      "enum": [
-       "sufficient",
-       "necessary",
-       "not_sufficient",
-       "definition",
-       "procedural",
-       "other"
-      ]
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+       "type": "object",
+       "required": [
+        "label",
+        "p"
+       ],
+       "properties": {
+        "label": {
+         "type": "string",
+         "enum": [
+          "sufficient",
+          "necessary",
+          "not_sufficient",
+          "definition",
+          "procedural",
+          "other"
+         ]
+        },
+        "p": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       }
+      }
      },
      "facts": {
       "type": "array",
@@ -69,13 +88,32 @@
         "type": "string"
        },
        "bound": {
-        "type": "string",
-        "enum": [
-         "lt",
-         "le",
-         "ge",
-         "gt"
-        ]
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 3,
+        "items": {
+         "type": "object",
+         "required": [
+          "label",
+          "p"
+         ],
+         "properties": {
+          "label": {
+           "type": "string",
+           "enum": [
+            "lt",
+            "le",
+            "ge",
+            "gt"
+           ]
+          },
+          "p": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1
+          }
+         }
+        }
        },
        "value": {
         "type": "number"
