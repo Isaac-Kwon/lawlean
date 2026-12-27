@@ -355,10 +355,12 @@ def cmd_score(a, view) -> None:
                             "given": dict(Counter(r[arm] for r in sel).most_common())}
         for first, second in (("A0", "A1"), ("A1", "A2"), ("A0", "A2"), ("A2", "A3"), ("A1", "A3"), ("A0", "D2"), ("D2", "D3")):
             for g, rs in groups.items():
-                pairs = [(bool(r[f"{first}_ok"]), bool(r[f"{second}_ok"])) for r in rows
-                         if r["side"] == side and r["reading"] in rs and f"{first}_ok" in r and f"{second}_ok" in r]
-                if pairs:
-                    summary["paired"][f"{side} {first}-{second} {g}"] = PT.mcnemar(pairs)
+                for tier in ("all", "consensus"):
+                    pairs = [(bool(r[f"{first}_ok"]), bool(r[f"{second}_ok"])) for r in rows
+                             if r["side"] == side and r["reading"] in rs and f"{first}_ok" in r and f"{second}_ok" in r
+                             and (tier == "all" or r["tier"] == "consensus")]
+                    if pairs:
+                        summary["paired"][f"{side} {first}-{second} {g} {tier}"] = PT.mcnemar(pairs)
     for arm in valid:
         n = len(valid[arm])
         for mode in ("ok", "strict"):
