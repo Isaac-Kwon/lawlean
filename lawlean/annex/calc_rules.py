@@ -3328,6 +3328,7 @@ def _held_to_base(record: dict, q: dict, got: dict, rules: Rules) -> tuple[dict,
         if not limit:
             continue
         on, subject, top, floor = limit
+        _heard(r, rules)
         if (base >= top) if floor else (base <= top):
             continue
         cell = {sq(str(v.get("of") or "")) for v in got["matched"]}
@@ -3356,6 +3357,12 @@ def _amounts_taken(e, top: Fraction) -> list:
     return [x for y in e[1:] for x in _amounts_taken(y, top)]
 
 
+def _heard(r: dict, rules: Rules) -> None:
+    """The condition a limit's own sentence states ("…이 12억원을 초과하는 경우에는"), where the query states it, is read."""
+    for c in r.get("conditions") or []:
+        rules.said(" ".join(c.get("text", "").split()).rstrip(" .,"))
+
+
 def _unheld_base(compute, rules: Rules) -> None:
     """A formula of the query that carries an amount beyond a limit on the base: which of its numbers is the base is
     not known."""
@@ -3363,6 +3370,7 @@ def _unheld_base(compute, rules: Rules) -> None:
         limit = calc_base.limit_of(r)
         if not limit or limit[3]:
             continue
+        _heard(r, rules)
         for x in _amounts_taken(compute, limit[2]):
             if x > limit[2]:
                 raise Refuse(f"the computation takes {show(x)} and the annex limits {limit[1]} to {show(limit[2])}원: "
