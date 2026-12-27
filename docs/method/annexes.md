@@ -974,7 +974,7 @@ disposition was for (default 1), `years_ago` how long ago. A `count` that does n
 window of the annex refuses. When it is not known which offence this is, give `"count": "unknown"`, set
 `"years_ago": "unknown"` or `"counts": "unknown"` (same violation or not) on the prior, and name in `"of"` the lookup
 the earlier dispositions belong to (`"a"` by default). That lookup needs exactly one `"N차"` / `"N회"` word with any
-number; it is replaced by each possible count. A prior with `"counts": false` is not counted.
+number; it is replaced by each possible count. A prior with `"counts": false` is not counted. Where the annex counts its window from the end of the earlier measure ("이전의 … 기간이 끝나는 날부터 N년 이내"), each earlier disposition states `years_since_end` (the years from that end to this violation) in place of `years_ago`; a query without it is refused.
 
 A value of the query that is not known (an amount, a row word) is written
 `{"either": [x, y], "name": "turnover"}` in its place; the answer covers each.

@@ -127,3 +127,16 @@ def test_a_computation_that_adds_periods_disposed_of_one_by_one_refuses():
     got = ask(query, periods(), [rule(EACH, how="separately")])
     assert got["status"] == "refused" and "adds looked-up periods" in got["reason"]
     assert ask(query, periods(), [rule("합산한다.", how="added", mode="summed")])["value"] == "9"
+
+
+def test_a_window_counted_from_the_end_of_the_earlier_measure():
+    window = {"kind": "repeat_window", "source": "이전의 기간이 끝난 날부터 5년 이내에 적발된 경우에 적용한다.", "conditions": [],
+              "params": {"years": "5", "counted_from": "end_of_previous_measure"}, "path": ["1."],
+              "unparsed": calc_rules.UNREAD_FROM_END}
+
+    def count(**prior):
+        rules = calc_rules.Rules({"rules": [window], "segments": []}, False, {})
+        return calc_rules._window({"count": "unknown", "priors": [{"ordinal": 1, **prior}]}, rules)
+    assert count(years_since_end=6) == 1 and count(years_since_end=4) == 2
+    with pytest.raises(Refuse, match="years_since_end"):
+        count(years_ago=6)

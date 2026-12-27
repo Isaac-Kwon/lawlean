@@ -1079,6 +1079,9 @@ class Rules:
             open_ = self.state(r)
             if open_ is None:
                 continue
+            if kind == "repeat_window" and r["params"].get("counted_from") == FROM_END \
+                    and r.get("unparsed") == UNREAD_FROM_END:
+                r = {**r, "unparsed": ""}            # read by `_window`, from the years the query states
             if kind == "repeat_window" and RE_DATE_BASIS.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
                 r = {**r, "unparsed": ""}
             if r.get("unparsed") and self._read_by_items(list(r.get("path") or []), r.get("source", ""),
@@ -1643,10 +1646,20 @@ def _states_fraction(r: dict) -> bool:
 # which two dates a window is measured between: the query states the time between them ("years_ago")
 RE_DATE_BASIS = re.compile(r"이 경우 [^.]*?행정처분을? ?(?:받은|한) 날[^.]*?적발(?:된|한)? ?날을? ?(?:각각 )?기준으로 "
                            r"(?:한다|하여 (?:위반(?:행위)?(?:의)? ?)?횟수를 (?:계산|산정)한다)\.?")
+# a window counted from the end of the earlier measure ("이전의 참여제한 기간이 끝나는 날부터 5년 이내"): the query states the
+# time from that end ("years_since_end")
+FROM_END = "end_of_previous_measure"
+UNREAD_FROM_END = "not read by the calculator: a window counted from the end of the earlier measure"
 # only names what a ceiling overrides
 RE_ONLY_OVERRIDES = re.compile(r"[^.]{0,30}?에도 ?불구하고 ?")
 RE_CAPPED_AT = re.compile(r"([\d,.]+[십백천만억]*원)을 초과(?:하는|할) ?(?:경우|때)(?:에는)?[^.]*?(?<![\d,.])\1으로 한다")
 RE_PERIOD_CAP = re.compile(r"이 경우 [가-힣 ]{0,30}?기간은 (\d+)(개월|년)을 (?:초과할|넘을) 수 없다\.?")
+
+
+def _ago(prior: dict) -> Fraction:
+    if "years_ago" not in prior:
+        raise Refuse("an earlier disposition needs \"years_ago\"")
+    return number(prior["years_ago"])
 
 
 def _window(offence: dict, rules: Rules) -> int:
@@ -1660,10 +1673,22 @@ def _window(offence: dict, rules: Rules) -> int:
         found = [r for r in found if not r["params"].get("other_items")]     # the window of these items is stated
     years, exact = rules.one("repeat_window", found, _years)
 
+    ends = {r["params"].get("counted_from") == FROM_END for r in found}
+    if len(ends) > 1:
+        raise Refuse("one repeat window is counted from the end of the earlier measure and another is not")
+    key = "years_since_end" if ends == {True} else "years_ago"
+
     def within(p) -> bool:
-        ago = number(p["years_ago"])
+        if key not in p:
+            raise Refuse(("the window is counted from the end of the earlier measure: give the years from that end to "
+                          "this violation as \"years_since_end\" of each earlier disposition" if key == "years_since_end"
+                          else "an earlier disposition needs \"years_ago\""))
+        if key == "years_ago" and "years_since_end" in p:
+            raise Refuse("the window of this annex is not counted from the end of the earlier measure: give "
+                         "\"years_ago\" only")
+        ago = number(p[key])
         if not exact and abs(ago - years) <= Fraction(1, 200):
-            raise Refuse("an earlier disposition is at the end of a window counted in days or months, and \"years_ago\" "
+            raise Refuse(f"an earlier disposition is at the end of a window counted in days or months, and \"{key}\" "
                          "does not say on which side")
         return ago <= years
     inside = [p.get("ordinal", 1) for p in offence.get("priors", []) if p.get("counts") is not False and within(p)]
@@ -1684,7 +1709,7 @@ def _without_longer(offence: dict, rules: Rules) -> list:
     if not found:
         raise Refuse("the window of repeated violations is lengthened by the period of a suspension, which is not known")
     years, _ = rules.one("repeat_window", found, _years)
-    if any(p.get("counts") is not False and number(p["years_ago"]) > years - Fraction(1, 200)
+    if any(p.get("counts") is not False and _ago(p) > years - Fraction(1, 200)
            for p in offence.get("priors", [])):
         raise Refuse(f"an earlier disposition is at or past {show(years)} years and the window is lengthened by the "
                      "period of a suspension, which is not known")
@@ -1717,7 +1742,7 @@ def _step_sanction(lookups: list, offence, rules: Rules, query: dict) -> tuple:
             raise Refuse(f"a sanction of the numbered violation is not applied: \"{r.get('source', '')[:160]}\"")
         if isinstance(offence, dict):
             counted = [x for x in offence.get("priors", []) if x.get("counts") is not False]
-            if not counted or any(number(x["years_ago"]) > number(p["years"]) - Fraction(1, 200) for x in counted):
+            if not counted or any(_ago(x) > number(p["years"]) - Fraction(1, 200) for x in counted):
                 raise Refuse(f"whether the earlier violations fall within {p['years']} years is not settled: "
                              f"\"{r.get('source', '')[:160]}\"")
         rules.record = {**rules.record, "segments": [s for s in rules.record.get("segments", [])
