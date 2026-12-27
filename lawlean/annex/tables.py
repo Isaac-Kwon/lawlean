@@ -39,6 +39,8 @@ MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, 
 _LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후]"
 ITEM_LEVELS = tuple(re.compile(p) for p in (r"\d{1,2}\.(?!\s?\d)", _LETTER + r"\.", r"\d{1,2}\)", _LETTER + r"\)",
                                             r"\(\d{1,2}\)", r"\(" + _LETTER + r"\)"))
+RE_SPACED_MARK = re.compile(r"^([가-하]) \.")                        # "다 . 장비기준"
+RE_INSERTED = re.compile(r"^(\(?(?:\d{1,2}|[가-힣](?=의\d)))의\d{1,2}")   # an item put in between: "4의2"
 RE_REMARK = re.compile(r"^(?:비\s?고|참\s?고)$")
 # what a column must say before a unit declared by a caption is given to its bare numbers
 UNIT_WORDS = {"money": re.compile("금액|과태료|과징금|수수료|수당|액|요금|사용료|점용료|부담금|보상|급여|연금|가격|단가|비용|벌금|료$|료[ (（]"),
@@ -139,7 +141,13 @@ def _two_row_head(tbl: dict, idx: list[int]) -> bool:
 
 
 def _names_column(tbl: dict, idx: list[int], j: int, v: dict) -> bool:
-    """A first cell that reads as a suspension while everything below it is another kind of value."""
+    """A first cell that reads as a suspension while everything below it is another kind of value, or a cell of words
+    across the columns "1차 | 2차 | 3차" number ("영업정지 및 등록취소")."""
+    row = tbl["rows"][idx[0]]
+    under = _count_header(tbl["rows"][idx[1]])
+    if tbl["rows"][idx[1]][j] in under and not re.search(r"\d", row[j]) \
+            and row[j] in (row[j - 1], *row[j + 1:j + 2]):
+        return True
     below = [values.parse(tbl["rows"][i][j]) for i in idx[1:] if tbl["rows"][i][j]]
     return v["type"] == "suspension" and bool(below) and all(b and b["type"] == "money" for b in below)
 
@@ -209,6 +217,64 @@ def _asked_pair(row: list[str]) -> bool:
     return bool(v) and v["type"] == "range" and v.get("unit") not in (None, "급")
 
 
+RE_BARE_AMOUNT = re.compile(r"^(?:\d[\d,]*[만억](?:\d[\d,]*[천백]?)?|\d[\d,]*천)\s?원?$")    # "2만1천"
+
+
+RE_CODE_HEAD = re.compile(r"^\d{1,4}(?:[A-Z]|명(?:\s?이상)?)?$")
+
+
+def _priced_row(row: list[str], over: list[str]) -> bool:
+    """Figures of money written in words of ten thousands ("2만1천"), each under a bracket of the row above: the row of
+    amounts of that scale, not a further level of names."""
+    got = [j for j, c in enumerate(row) if j and RE_BARE_AMOUNT.match(c.strip())]
+    return len({row[j] for j in got}) >= 2 and all((v := values.parse(over[j])) and v["type"] == "range" for j in got)
+
+
+def _code_heads(rows: list[list[str]], anchor: list[list[bool]], prev: int, i: int) -> bool:
+    """A row of codes or angles that names the columns of a matrix: its stub is carried down from the header row above,
+    one name there spans the figures, and no two of them are alike ("2급" over "1103 | 1104 | 2401")."""
+    row = rows[i]
+    stub = 0
+    while stub < len(row) and not anchor[i][stub] and row[stub] and row[stub] == rows[prev][stub]:
+        stub += 1
+    if not stub:
+        return False
+    codes = [c for j, c in enumerate(row) if j >= stub and anchor[i][j]]
+    return (len(codes) >= 3 and len(codes) == len(set(codes)) and all(RE_CODE_HEAD.match(c.strip()) for c in codes)
+            and all(anchor[i][j] or row[j] == row[j - 1] for j in range(stub, len(row)))
+            and len(set(rows[prev][stub:])) == 1 and bool(rows[prev][stub]))
+
+
+def _page_row(first: list[str], second: list[str], head: list[str]) -> bool:
+    """A row of data carried over a page, at the top of a piece: the list numbers go on ("26" over "27") under a column
+    that is not headed by a number."""
+    number = first[0].strip()
+    return number.isdigit() and second[0].strip() == str(int(number) + 1) and not head[0].strip().isdigit()
+
+
+def _bound_names(row: list[str], over: list[str]) -> bool:
+    """"이상 | 미만" under one name that spans both, beside nothing but further column names: the two ends of a bracket
+    column, then "1명 | 2명 | …" or "단독가구 | 홑벌이 가구"."""
+    if len(row) < 2 or row[0].strip() not in ("이상", "초과") or row[1].strip() not in ("이하", "미만") \
+            or over[0] != over[1] or not over[0]:
+        return False
+    rest = [c.strip() for k, c in enumerate(row[2:], 2) if c.strip() and c != row[k - 1]]
+    return len(rest) == len(set(rest)) and all(RE_CODE_HEAD.match(c) or not any(ch.isdigit() for ch in c) for c in rest)
+
+
+def _two_level_names(rows: list[list[str]], anchor: list[list[bool]], prev: int, i: int, k: int) -> bool:
+    """Two rows of names without a figure under group names that span them ("남 자" over "나이 | 나이 | 기간" over
+    "연 | 월 | 기간"): the second carries a name of the first down and divides another."""
+    row, sub = rows[i], rows[k]
+    if any(any(ch.isdigit() for ch in c) for c in (*row, *sub)) or not all(row) or not all(sub):
+        return False
+    spans = any(not anchor[prev][j] and rows[prev][j] and rows[prev][j] == rows[prev][j - 1]
+                for j in range(1, len(rows[prev])))
+    carried = [j for j in range(len(sub)) if not anchor[k][j] and sub[j] == row[j]]
+    divided = [j for j in range(1, len(sub)) if anchor[k][j] and not anchor[i][j] and row[j] == row[j - 1]]
+    return spans and bool(carried) and bool(divided) and max(map(len, (*row, *sub))) <= 30
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2:
@@ -223,7 +289,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     # "1) 40명 이상 | 감차명령 (10대 감차)" under a header is a row of its list, not a new header
     if header and RE_SUB_ITEM.match(first[0]) and not RE_SUB_ITEM.match(header[0][0]):
         return 0
-    counts = _count_header(first)
+    if _page_row(first, rows[idx[1]], header[0] if header else [""]):
+        return 0
+    counts = _count_header(first) | _scores(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
@@ -243,6 +311,23 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
         counts = _count_header(rows[i])
+        if n < len(idx) - 1 and _code_heads(rows, anchor, prev, i):
+            n += 1
+            continue
+        if n < len(idx) - 1 and _bound_names(rows[i], rows[prev]):
+            n += 1
+            continue
+        if n < len(idx) - 2 and _two_level_names(rows, anchor, prev, i, idx[n + 1]):
+            n += 2
+            continue
+        if n < len(idx) - 1 and _scale_below(rows, anchor, prev, i):
+            n += 1
+            continue
+        if n < len(idx) - 1 and _subdivides(rows, anchor, prev, i):
+            n += 1
+            continue
+        if _priced_row(rows[i], rows[prev]):
+            break
         if _upper_ends(tbl, idx, n):
             n += 1
             continue
@@ -251,6 +336,44 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
             break
         n += 1
     return n
+
+
+def _scores(row: list[str]) -> set[str]:
+    """"등급구분요소 | 1점 | 2점 | 3점": the points name the columns."""
+    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(r"(\d{1,2})\s?점", c))]
+    ran = [n for _, n in got]
+    if len(got) < 3 or not row[0] or _typed(row[0]) or ran != list(range(ran[0], ran[0] + len(ran))):
+        return set()
+    return {c for c, _ in got}
+
+
+def _scale_below(rows: list, anchor: list, prev: int, i: int) -> bool:
+    """"8 | 10 | 12 | … | 30 이상" under one name across those columns, beside a first cell that runs down into the row."""
+    row, above = rows[i], rows[prev]
+    if anchor[i][0] or row[0] != above[0] or len(row) < 4 or len(set(above[1:])) != 1 or _typed(above[1]):
+        return False
+    got = [re.fullmatch(r"(\d+)(?:\s?(?:이상|이하))?", c) for c in _distinct(row[1:])]
+    return len(got) >= 3 and all(got) and all(int(a[1]) < int(b[1]) for a, b in zip(got, got[1:]))
+
+
+def _subdivides(rows: list, anchor: list, prev: int, i: int) -> bool:
+    """A further level of names: every cell of the row above that spans columns is split into two or more names that span
+    columns themselves or head one, and nothing in the row is a value ("운반 용기" over "내장 용기 | 외장 용기")."""
+    above, row = rows[prev], rows[i]
+    if any(_typed(c) or len(c) > 12 or not c for c in row):
+        return False
+    spans, start = [], 0
+    for j in range(1, len(above) + 1):
+        if j == len(above) or above[j] != above[start]:
+            spans.append((start, j))
+            start = j
+    wide = [(a, b) for a, b in spans if b - a >= 2]
+    if not wide or len(wide) != len(spans) or len(row) != len(above):
+        return False
+    for a, b in wide:
+        if len(_distinct(row[a:b])) < 2 or (a and row[a] == row[a - 1]) or (b < len(row) and row[b - 1] == row[b]):
+            return False
+    return any(row[j] == row[j - 1] and anchor[i][j - 1] for j in range(1, len(row)))
 
 
 def _distinct(cells) -> list[str]:
@@ -370,6 +493,23 @@ def _beside(multi: dict[int, list[str]], places: dict[int, list[str]]) -> dict[i
     return out
 
 
+def _open_ended(multi: dict) -> dict:
+    """Upper ends written one line short, the last bracket having none ("50 이하 … 9,000 이하" beside "(empty) | 50 초과
+    … 9,000 초과"): a dash closes the column, only where every upper end meets the lower end on the line after it."""
+    for low, ls in multi.items():
+        lows = [values.parse(x) for x in ls[1:]]
+        if ls[:1] != [""] or not all(v and v["type"] == "range" and v["lower"] and not v["upper"] for v in lows):
+            continue
+        for up, own in multi.items():
+            ups = [values.parse(x) for x in own]
+            if len(own) == len(lows) >= 2 and all(
+                    a and a["type"] == "range" and a["upper"] and not a["lower"] and a["unit"] == b["unit"]
+                    and a["upper"]["value"] == b["lower"]["value"] and a["upper"]["closed"] != b["lower"]["closed"]
+                    for a, b in zip(ups, lows)):
+                return {**multi, up: [*own, "-"]}
+    return multi
+
+
 # how a list inside one cell numbers its items
 ITEM_MARKS = (r"\d+\)", r"\d+\.", r"[가-하]\)", r"[가-하]\.", r"\(\d+\)")
 
@@ -392,6 +532,52 @@ def _leaf_items(lines: list[str], n: int) -> list[str] | None:
     return out if len(out) == n else None
 
 
+RE_LONG_NUMBER = re.compile(r"(\d{3,4})\.\s")                          # "118. 결절성 홍반"
+
+
+def _mark_at(line: str) -> tuple[int, int] | None:
+    """(level, number) of a line that begins with a list mark, items numbered in the hundreds included."""
+    if m := RE_LONG_NUMBER.match(line):
+        return (0, int(m[1]))
+    return _item_of(line) if _level(line) is not None else None
+
+
+def _under_titles(lines: list[str], at: list[int]) -> list[str] | None:
+    """Each item of a numbered list (the lines at `at`) with the outer titles it stands under: an outer mark ("나.")
+    ends the title before it and heads the items that follow. None where the marks do not say whose item a line is:
+    outer numbers that skip, or items that count from one again with no outer title between."""
+    level = _level(lines[at[0]])
+    heads = {j for j, x in enumerate(lines)
+             if j not in at and level is not None and (got := _mark_at(x)) and got[0] < level}
+    preamble: list[str] = []
+    stack: list[list] = []                          # [level, number, lines] of the titles in force
+    item: list[str] | None = None
+    out: list[list[str]] = []
+    last = None
+    for j, line in enumerate(lines):
+        if j in heads:
+            own = _mark_at(line)
+            ended = None
+            while stack and stack[-1][0] >= own[0]:
+                ended = stack.pop()
+            if ended and ended[0] == own[0] and own[1] != ended[1] + 1:
+                return None
+            stack.append([own[0], own[1], [line]])
+            item, last = None, 0
+        elif j in at:
+            own = _item_of(line)
+            if own and last is not None and (own[1] <= last or not last and own[1] != 1):
+                return None
+            last = own[1] if own else None
+            item = [line]
+            out.append([*preamble, *(x for t in stack for x in t[2]), item])
+        elif item is not None:
+            item.append(line)
+        else:
+            (stack[-1][2] if stack else preamble).append(line)
+    return [" ".join(x if isinstance(x, str) else " ".join(x) for x in parts) for parts in out]
+
+
 def _label_parts(lines: list[str], n: int) -> list[str] | None:
     """The n items of a cell of words that stands beside n values, or None when it is one label.
 
@@ -404,13 +590,32 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         kept = [i for i in at if not re.match(mark + r"\s*삭제", lines[i])]
         if len(kept) != n:
             return _leaf_items(lines, n)
-        ends = {i: j for i, j in zip(at, at[1:] + [len(lines)])}
-        return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
+        whole = _under_titles(lines, at)
+        return [x for i, x in zip(at, whole) if i in kept] if whole else False
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     levels = [_level(x) for x in lines]
     chain = None not in levels and len(levels) > 1 and all(a < b for a, b in zip(levels, levels[1:]))
-    return lines if len(lines) == n and not wrapped and not chain else None
+    return lines if len(lines) == n and not wrapped and not chain and not _one_name(lines) else None
+
+
+# a line that stops in the middle of a phrase ("무기성분 및" / "유해물질"), and a last line that names no item by itself
+RE_UNFINISHED = re.compile(r"(?:(?:^|\s)(?:및|또는|혹은)|장애물의|성과)$")
+RE_HEAD_NOUN = re.compile(r"형태|면허|표지|거리|규모")
+
+
+def _one_name(lines: list[str]) -> bool:
+    """The lines of one name wrapped in a narrow cell, not as many names."""
+    return any(RE_UNFINISHED.search(x) for x in lines[:-1]) or bool(RE_HEAD_NOUN.fullmatch(lines[-1]))
+
+
+def _name_beside_lists(same: dict, by_lines: list[int]) -> list[int]:
+    """Unmarked words cut by their lines where every other cut column is a numbered list of words: the requirements
+    "가. … 나. …" of one business do not prove that "전문 소방시설" / "설계업" are two businesses."""
+    others = [parts for j, parts in same.items() if j not in by_lines and len(set(parts)) > 1]
+    if not others or not all(RE_ITEM_MARK.match(x) for parts in others for x in parts if x):
+        return []
+    return [j for j in by_lines if len(set(same[j])) > 1 and not all(re.search(r"\d", x) for x in same[j])]
 
 
 def _shared_by_items(row: list[str], multi: dict, same: dict, whole: list[int]) -> bool:
@@ -460,7 +665,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
         multi = _beside(multi, {j: places[f"{i},{j}"] for j in cells if f"{i},{j}" in places})
-        multi = _staggered(multi)
+        multi = _open_ended(_staggered(multi))
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
             counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
@@ -469,6 +674,9 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
             counts = {max(counts)}
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
+        unsure = False                              # a list whose items cannot be told apart
+        by_lines = []                               # columns of words cut at their lines, no marks to go by
+        named = 0                                   # cells whose lines proved to be one name, not parts
         for j, ls in multi.items() if n else []:
             if _alike(ls):                          # the shorter half stands on rows of its own below
                 got = ls if len(ls) == n or halves and j in dict((r, l) for l, r in halves) else None
@@ -476,6 +684,10 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 got = ls                            # values with words among them: refused below
             else:
                 got = _label_parts(ls, n)
+                named += got is None and len(ls) == n and _one_name(ls)
+                unsure = unsure or got is False
+                if got is ls:
+                    by_lines.append(j)
             if got:
                 same[j] = got
                 if got is not ls:
@@ -485,6 +697,9 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                             if at else 0
                         if first:
                             split[f"split {len(split)}"] = [*ls[:first], ls[at[0]]]
+        for j in _name_beside_lists(same, by_lines):
+            del same[j]
+            named += 1
         # a column is values of one type or labels; values with labels among them are not parallel lines
         mixed = any(not _alike(parts) and any(values.parse(x) for x in parts) for parts in same.values())
         # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
@@ -493,7 +708,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         whole = [j for j in cells if j not in same and values.parse(row[j]) is not None]
         if whole and _shared_by_items(row, multi, same, whole):
             whole = []
-        if len(same) < 2 or mixed or short or whole:
+        # a name set aside still counts towards the two cells that show the row to be several
+        if not same or len(same) + named < 2 or mixed or short or whole or unsure:
             out_rows.append(row)
             out_anchor.append(anchor[i])
             origin.append((i, None))
@@ -1630,6 +1846,21 @@ def printed_once(block: dict) -> list[tuple[list[int], int]]:
     return found
 
 
+def _mark_unpaired(parts: list[dict], blocks: list[dict]) -> None:
+    """A cell that still lists several values, in a row where another cell has as many lines: the lines were not paired
+    (nothing showed which stands beside which), and the cell says so with `unpaired_lines`."""
+    for part in parts:
+        paras = blocks[part["block"]].get("paras") or {}
+        for c in part["cells"]:
+            if c["role"] != "value" or c.get("part") is not None:
+                continue
+            lines = _rejoined(paras.get(f"{c['r']},{c['c']}", []))
+            if len(lines) >= 2 and _alike(lines) and any(
+                    k != f"{c['r']},{c['c']}" and k.split(",")[0] == str(c["r"]) and len(v) == len(lines)
+                    for k, v in paras.items()):
+                c["unpaired_lines"] = len(lines)
+
+
 def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
     """A blank cell of a value column that no line parts from the cell above or below, and that nothing joins to an
     amount: the row says that no amount is printed in it, so that no neighbour's amount is taken for it."""
@@ -1665,6 +1896,30 @@ def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
                     continue
                 part["cells"].append({"r": r, "c": j, "rs": 1, "cs": 1, "role": "value", "literal": "",
                                       "value": {"type": "not_printed"}, "row_key": list(key), "columns": list(head)})
+
+
+RE_BARE_BOUND = re.compile(r"\d[\d,.]*\s?(?:미만|이하|이상|초과)")
+
+
+def _bare_bound(text: str) -> str | None:
+    """The cell that is a number and its bound and nothing else: "30 미만"."""
+    s = " ".join(text.split())
+    return s if RE_BARE_BOUND.fullmatch(s) else None
+
+
+def _column_and_figure(block: dict, i: int) -> bool:
+    """Row i is one of two rows across the whole width, the second a bare bound: the name of a column and its value,
+    not two titles."""
+    rows = block["rows"]
+
+    def whole(k: int) -> bool:
+        return 0 <= k < len(rows) and len(rows[k]) > 1 and len(set(rows[k])) == 1
+
+    if not whole(i):
+        return False
+    if _bare_bound(rows[i][0]):
+        return whole(i - 1) and len(rows[i - 1][0]) <= MAX_TITLE
+    return whole(i + 1) and bool(_bare_bound(rows[i + 1][0])) and len(rows[i][0]) <= MAX_TITLE
 
 
 def type_annex(blocks: list[dict]) -> dict:
@@ -1817,6 +2072,10 @@ def type_annex(blocks: list[dict]) -> dict:
         for i, spanning in _rows(block):
             if spanning and origin[i][1] is not None:  # a part of a split row is a row, never a title
                 spanning = None
+            if spanning and _column_and_figure(block, i):  # "편도 4차로 이상" over "30 미만": a table of one column
+                if _bare_bound(block["rows"][i][0]) is None:
+                    flush()
+                spanning = None
             if spanning is None:
                 if run and (_header_again(block, run, header, i) or _next_strip(block, run, header, i)):
                     flush()
@@ -1850,8 +2109,10 @@ def type_annex(blocks: list[dict]) -> dict:
                 noted = True
                 aside.clear()
             aside.extend(" ".join(x.split()) for x in (lines or segments))
+            if len(segments) == 1 and (passed := _item_of(last)):
+                titles_open.passed(passed)      # also an item too long to be a title ends the items named before it
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■") \
-                    and not RE_DELETED.match(last):
+                    and not RE_DELETED.match(last) and not last.startswith("※"):       # a remark is no title
                 section, from_note, noted, tabled = last, False, False, False
                 titles_open.open(_item_of(last), last)
             elif len(segments) == 1 and len(last) <= MAX_HEADING and (opened := _item_of(last)) \
@@ -1865,7 +2126,17 @@ def type_annex(blocks: list[dict]) -> dict:
                                                or RE_TABLE_TITLE.match(lines[-1].strip())
                                                or RE_SPECIFIC.search(lines[-2]) and RE_SHORT_ITEM.match(lines[-1].strip())):
                 section, from_note, noted, unsure = lines[-1].strip(), True, False, ""    # the title of what follows
-                titles_open.open(None, section)
+                titles_open.restart(_item_of(section), section)
+            # "나. 2016년 1월 1일부터 …까지" over the sentences of its rule: the first line is the title of the rows below
+            elif lines and len(lines) > 1 and len(first := lines[0].strip()) <= MAX_TITLE and not first.endswith(".") \
+                    and (item := _item_of(first)) and item[0] <= 1 and titles_open.below(item) and _item_of(lines[1].strip()):
+                section, from_note, noted, tabled = first, False, False, False
+                titles_open.open(item, first)
+            # "나. … 과징금을 부과하는 경우", too long for a title, over one more table with the same column names
+            elif len(segments) == 1 and last.endswith("경우") and (named := _item_of(last)) \
+                    and _names_again(block["rows"], i + 1):
+                section, from_note, noted, tabled = last, False, False, False
+                titles_open.open(named, last)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
                 titles_open = _Titles()
@@ -1876,6 +2147,16 @@ def type_annex(blocks: list[dict]) -> dict:
     context.parent_labels(parts, blocks)
     context.labels_below(parts, blocks)
     context.bracket_rows(parts, blocks)
+    context.priced_strips(parts, blocks)
+    context.speed_strips(parts)
+    context.item_codes(parts)
+    context.neighbour_columns(parts)
+    context.picture_titles(parts)
+    context.names_of_one_group(parts)
+    context.side_halves(parts)
+    context.parallel_bounds(parts)
+    context.unread_scale_rows(parts, blocks)
+    _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":
@@ -2029,13 +2310,24 @@ def _head_alone(row: list[str]) -> bool:
 
 
 def _item_of(label: str) -> tuple[int, int] | None:
-    """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2)."""
-    s = label.strip()
+    """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2). "(4의2) …" is at the level and number of
+    "(4)": it ends that item and the next number ends it."""
+    s = RE_INSERTED.sub(r"\1", RE_SPACED_MARK.sub(r"\1.", label.strip()), count=1)
     level = _level(s)
     if level is None:
         return None
     mark = re.match(r"\(?(\d+|[가-힣])", s)[1]
     return level, int(mark) if mark.isdigit() else _LETTER[1:-1].find(mark) + 1
+
+
+def _before_inner(words: str, item: tuple[int, int]) -> str:
+    """A title may name a list item of its own inside it: "2. 개별기준 (1) 설치자". The item "(2) …" ends the "(1) 설치자"
+    of it, and what stands before is still in force."""
+    for m in re.finditer(r"(?<=\s)(?<!\d\.\s)", words):
+        inner = _item_of(words[m.start():])
+        if inner and inner[0] == item[0] and inner[1] < item[1]:
+            return words[:m.start()].rstrip()
+    return words
 
 
 class _Titles:
@@ -2047,6 +2339,11 @@ class _Titles:
         self._open: list[tuple] = []
         self._listed: set[tuple[int, int]] = set()
 
+    def below(self, item: tuple[int, int]) -> bool:
+        """The title in force is numbered under an earlier item of the level of `item`: that item ends it."""
+        top = self._open[-1][0] if self._open else None
+        return bool(top) and top[0] >= item[0] + 2 and any(t[0] and t[0][0] < item[0] for t in self._open)
+
     def clear(self) -> None:
         self._open, self._listed = [], set()
 
@@ -2055,10 +2352,14 @@ class _Titles:
 
     def chain(self) -> list[str]:
         """Every title and group label the next row stands under, outermost first."""
-        return [t[1] for t in self._open]
+        return [t[1] for t in self._open if not t[1].startswith(("※", "⟦")) and not RE_UNIT_ONLY.fullmatch(t[1])]
 
     def _list(self, item: tuple[int, int]) -> None:
         self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
+
+    def passed(self, item: tuple[int, int]) -> None:
+        """An item of this number stands here: the items of its level named inside a title above are over."""
+        self._open = [(t[0], _before_inner(t[1], item), *t[2:]) for t in self._open]
 
     def open(self, item: tuple[int, int] | None, words: str, title: bool = True) -> None:
         if item is None:
@@ -2068,8 +2369,14 @@ class _Titles:
         # at its level ("1." under "2. 개별기준"), not after it.
         self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
                       or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
+        self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
+
+    def restart(self, item: tuple[int, int] | None, words: str) -> None:
+        """A title a note ends on: nothing above it is carried over, and its own number says when it is over."""
+        self._open = []
+        self.open(item, words)
 
     def row(self, item: tuple[int, int]) -> bool:
         """A row numbered `item`. True where it ends the title in force: it is the next of the title's own number, or
@@ -2182,6 +2489,12 @@ def _group_label(block: dict, i: int) -> bool:
     label = " ".join(row[0].split())
     return len(label) <= MAX_NAME and _item_of(label) is not None and not _given(label) and "삭제" not in label \
         and any(_given(x) for x in rows[i + 1][1:] if x)
+
+
+def _names_again(rows: list, i: int) -> bool:
+    """Row i is a row of column names that stands again further down the grid."""
+    row = rows[i] if i < len(rows) else []
+    return len({c for c in row if c}) > 1 and not any(_typed(c) for c in row) and row in rows[i + 2:]
 
 
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:

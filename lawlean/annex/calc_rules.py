@@ -60,7 +60,7 @@ from fractions import Fraction
 
 from . import ceilings as statute
 from . import calc_bands, calc_base, calc_each, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
-from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
+from .calc import TWO, UNNUMBERED, ByCase, Refuse, _has, _has_path, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -155,6 +155,23 @@ RE_GROUNDS = re.compile(r"(?:위반 ?행위의 동기[^,]{0,50}?)?다음(?:의|�
                         r"(?:경우(?:에는|에)?|고려하여)")
 # a list of what the authority weighs: it is what `reduce` / `aggravate` states, not a condition of its own
 RE_WEIGHED = re.compile(r"(?P<what>.*?)(?:을|를)? ?(?:모두 |종합적으로 )?고려(?:하여|해서)(?P<rest>.*)")
+# nothing but what is taken into account ("…등을 고려하여"): no case of its own
+RE_ONLY_WEIGHING = re.compile(r"(?:(?!경우|때|인정).)*(?:을|를) ?(?:모두 |종합적으로 )?고려(?:하여|해서)")
+# only the words over a list of grounds: no condition beside the grounds themselves
+RE_LIST_LEAD = re.compile(r"(?:[^,]{0,40}?[은는] )?(?:위반행위자가 )?다음(?:의)? ?(?:각 ?[호목]의 )?어느 ?하나에 "
+                          r"?해당(?:하는|되는) 경우(?:에는|에)?")
+# the rows a listed ground leaves out of itself, or keeps to: "(제2호가목의 경우는 제외한다)"
+RE_BRACKET = re.compile(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)|다만, ?([^.]*?제외(?:한다|함)?)")
+# an item of the annex; "제2조제1호" is an item of an Article and no row
+RE_ROW_REFERENCE = re.compile(r"(?<![조항])(?<![조항] )제\d+호(?!에 따른)|(?<![가-힣])[가-하]목")
+RE_OF_AN_ACT = re.compile(r"법 |제\d+조|같은 조")          # its 호 are the Act's
+# "제2호우목의 위반행위로 … 산정되는 경우": the rows named and something more about them
+RE_ROWS_AND_MORE = re.compile(r"\s*((?:제2호)?[가-하]목(?: ?(?:ㆍ|,|및|또는) ?[가-하]목)*)의 위반행위로 ")
+_OF_ROWS = r"\s*(?:의|에 ?해당(?:하는|되는))?\s*(?:위반 ?행위|경우)?\s*"
+RE_ROWS_LEFT_OUT = re.compile(_OF_ROWS + r"(?:에는|는|은)?\s*제외(?:한다|함)?\.?\s*$")
+RE_ROWS_KEPT = re.compile(_OF_ROWS + r"(?:에만|만)\s*(?:해당|적용)(?:한다|함)?\.?\s*$")
+# the kinds whose listed grounds are the grounds of one measure
+GROUND_MEASURE = {"reduction": "reduce", "replacement": "reduce", "aggravation": "aggravate"}
 RE_WEIGHED_REST = re.compile(r"(?: ?[^,]{0,30}?(?:줄일|감경할|늘릴|가중할) ?필요가 있다고 ?인정(?:되|하)는" + _END + r")?")
 _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|청장|지사|시장)[은는] |그 밖에|해당하는|해당|위반 ?행위|"
                             r"위반 ?상태|위반 ?사항|위반|동기|내용|정도|결과|횟수|기간|다음|아래|각 호|어느 하나|사유|사항|"
@@ -201,6 +218,38 @@ def item_paths(text: str) -> list | None:
         out += [(x,) for x in MARK_ORDER[a:b + 1]]
         span = None
     return out if out and span is None else None
+
+
+def _listed(entry: dict, ho: int | None, path: tuple | None, labels: list) -> bool | None:
+    """Is a row one an entry of `items.list` names? None where the row does not show it."""
+    if m := re.search(r"제 ?(\d+)호", entry.get("under") or ""):
+        if ho is not None and int(m[1]) != ho:
+            return False
+        if ho is None and int(m[1]) != 2:
+            return None
+    ends = [entry.get("mark") or entry.get("from") or "", entry.get("to") or ""]
+    if ends[0].startswith("제"):                 # rows that are numbered: "제5호의2"
+        marks = [m for x in labels[:1] if (m := re.match(r"\s*(\d+)(?:의 ?(\d+))?\.", str(x)))]
+        named = [m for e in ends if e and (m := re.fullmatch(r"제(\d+)호(?:의(\d+))?", e.replace(" ", "")))]
+        if not marks or len(named) != len([e for e in ends if e]) or "sub" in entry:
+            return None
+        own = (int(marks[0][1]), int(marks[0][2] or 0))
+        low, high = (int(named[0][1]), int(named[0][2] or 0)), (int(named[-1][1]), int(named[-1][2] or 0))
+        return low <= own <= high
+    if not path or path[0] not in MARK_ORDER:
+        return None
+    if "from" in entry:
+        return MARK_ORDER.index(ends[0]) <= MARK_ORDER.index(path[0]) <= MARK_ORDER.index(ends[1])
+    if path[0] != ends[0]:
+        return False
+    if "sub" not in entry and "sub_from" not in entry:
+        return True
+    if len(path) < 2:
+        return None                              # the row is the whole item and the rule names a part of it
+    if "sub" in entry:
+        return path[1] in entry["sub"]
+    numbers = [x[:-1] for x in (entry["sub_from"], path[1], entry["sub_to"])]
+    return int(numbers[0]) <= int(numbers[1]) <= int(numbers[2]) if all(x.isdigit() for x in numbers) else None
 
 
 def row_path(labels: list) -> tuple | None:
@@ -412,6 +461,7 @@ class Rules:
         self.cancellations: set = set()     # the words for a cancellation or closure in them
         self.table_words = ""               # every cell of the table, squeezed
         self.denied = False                 # a rule that names another word for them is taken not to apply
+        self.unreduced: tuple | None = None  # the value before any reduction, for a limit on how much they take
         self.daily: Fraction | None = None  # the looked-up amount for one day, where the cell states one
         self.used_ceilings: list[dict] = []
         self.checked_ceilings: list[dict] = []     # maxima of the Act that were read and do not cut the answer
@@ -423,7 +473,9 @@ class Rules:
         self.ruled_out: list[dict] = []     # rules dropped because a condition of theirs is false
         self.rows: list = []                # the item of every looked-up row (None: not shown)
         self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
+        self.item_rows: list = []           # (호, 목 path, labels) of every looked-up row, for `items_hold`
         self.texts: list = []               # the text of the annex, for quoted constants
+        self.lines: list = []               # its lines and cells, to show where a quoted number stands
         self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
         self.consumed = set() if consumed is None else consumed    # the stated facts some rule read
         self.taken: set = set()             # unread sentences that were applied all the same
@@ -515,6 +567,34 @@ class Rules:
             else:
                 got.add(False)
         return got.pop() if len(got) == 1 else None
+
+    def items_hold(self, r: dict) -> tuple | None:
+        """(holds: True / False / None, words, "only" | "except") of a record that lists its items (`items.list`),
+        over the looked-up rows; None where the record lists none."""
+        items = r.get("items") or {}
+        key = next((k for k in ("only", "except") if items.get(k)), None)
+        if not key or not items.get("list"):
+            return None
+        entries = [e for e in items["list"] if e.get("names", "row") != "paragraph"]
+        if not entries:                              # it names paragraphs of the annex: no row is limited
+            return True, items[key], key
+        rows = self.item_rows or [(None, row, []) for row in self.rows]
+        got = set()
+        for ho, path, labels in rows:
+            listed = set()
+            for entry in entries:
+                held = _listed(entry, ho, path, labels)
+                listed.add(None if held and entry.get("names") == "unsure" else held)
+            got.add(True if True in listed else None if None in listed else False)
+        among = got.pop() if len(got) == 1 else None
+        return (None if among is None else among == (key == "only")), items[key], key
+
+    def _items_left_open(self, r: dict) -> str | None:
+        """The words of the items a record holds for, where the query left that open and it was taken as not met."""
+        if not (held := self.items_hold(r)) or held[0] is not None:
+            return None
+        words = f"the row asked is {'one' if held[2] == 'only' else 'none'} of {held[1]}"
+        return words if self.assume.get(key_of(words)) is False else None
 
     def carried(self, r: dict) -> list[dict]:
         """A "이 경우" sentence continues the reduction sentence of its item: that one's conditions hold for it too."""
@@ -713,6 +793,15 @@ class Rules:
             return False
         fits = {k for k in clauses if flat in k}
         fits |= {k for k in asides if flat in k and not any(x in k for x in fits)}
+        if len(fits) > 1 and bool(self.facts.get("reduce")) != bool(self.facts.get("aggravate")):
+            # a ground of a reduction and one of a raise: the adjustment the query states says which is meant
+            def grounds(*kinds):
+                return {key_of(c["text"]) for r in (self.record or {}).get("rules", []) if r["kind"] in kinds
+                        for c in r.get("conditions") or [] if c.get("text")}
+            down, up = grounds("reduction", "replacement"), grounds("aggravation")
+            mine, other = (down, up) if self.facts.get("reduce") else (up, down)
+            if len(fits & mine) == 1 and fits - mine <= other - mine:
+                return fits & mine == {key}
         if len(fits) > 1:
             listed = " / ".join(f"{id_of(k)} \"{k[:60]}\"" for k in sorted(fits))
             raise Refuse(f"\"{name}\" fits {len(fits)} conditions of the annex ({listed}); give the whole phrase "
@@ -725,6 +814,95 @@ class Rules:
         yes, no = ([w for w in self.facts.get(k, []) if self._named(w, key)] for k in ("holds", "not_holds"))
         self.consumed.update(yes + no)
         return None if bool(yes) == bool(no) else bool(yes)
+
+    def rows_barred(self, ground: str) -> tuple:
+        """(does the listed ground leave the looked-up rows out: True / False / None where unclear, the words that
+        do)."""
+        verdict, by = False, ""
+        for m in RE_BRACKET.finditer(ground):
+            text = m[1] or m[2]
+            if not RE_ROW_REFERENCE.search(text) or RE_OF_AN_ACT.search(text):
+                continue
+            if (more := RE_ROWS_AND_MORE.match(text)) and self.among(more[1]) is False:
+                continue
+            for pattern, kept in ((RE_ROWS_LEFT_OUT, False), (RE_ROWS_KEPT, True)):
+                if not (end := pattern.search(text)):
+                    continue
+                got = self.among(text[:end.start()].strip())
+                if got is not None and got != kept:
+                    return True, m[0]
+                if got is None:
+                    verdict, by = None, m[0]
+        return verdict, by
+
+    def _names_ground(self, ground: str, flag: str) -> bool:
+        """Does the query name this listed ground: as `ground`, as the value of `reduce` / `aggravate`, or in
+        `holds`?"""
+        flat = sq(ground)
+        for word in (self.facts.get("ground"), self.facts.get(flag)):
+            if isinstance(word, str) and word != UNKNOWN and len(w := sq(word)) >= 4 \
+                    and (w in flat or flat in w or word == id_of(key_of(ground))):
+                return True
+        return self.said(" ".join(ground.split()).rstrip(" .,")) is True
+
+    def _grounds_of(self, flag: str) -> list:
+        """The listed grounds of every record of one measure."""
+        return [c["text"] for r in (self.record or {}).get("rules", []) if GROUND_MEASURE.get(r["kind"]) == flag
+                for c in r.get("conditions") or [] if c.get("of") == "listed" and c.get("text")]
+
+    def listed_hold(self, r: dict, grounds: list, open_: list) -> bool:
+        """Any one of the listed grounds suffices; False where none can, so the record is not about the case. A ground
+        that leaves the row out supports nothing. Where the query names grounds of the measure, only those count."""
+        flag = GROUND_MEASURE.get(r["kind"])
+        stated = bool(flag and self.facts.get(flag))
+        barred = [(c, about, *self.rows_barred(c["text"])) for c, about in grounds]
+        named = [x for x in barred if stated and self._names_ground(x[0]["text"], flag)]
+        if stated and not named:
+            # named in another list: where none of those survives, the measure does not apply at all
+            elsewhere = [g for g in self._grounds_of(flag) if self._names_ground(g, flag)]
+            if elsewhere and all(self.rows_barred(g)[0] is True or self.said(" ".join(g.split()).rstrip(" .,")) is False
+                                 for g in elsewhere):
+                self._note_grounds(f"the {r['kind']} listed under \"{r.get('source', '')[:120]}\" is not applied: every "
+                                   "ground the query names is barred for the row or denied")
+                return False
+            word = self.facts.get("ground")
+            if word and not elsewhere and any(out is not False or self.judge(c["text"], about, True) is False
+                            for c, about, out, _ in barred):
+                raise Refuse(f"the ground \"{word}\" is not matched to a listed ground, and some of them are barred "
+                             "for the row or denied: give the ground in the words of the annex")
+        got, why = [], []
+        for c, about, out, by in named or barred:
+            held = False if out else self.judge(c["text"], about, True)
+            if out:
+                self.said(" ".join(c["text"].split()).rstrip(" .,"))     # read, though it cannot support
+                why.append(f"\"{c['text']}\" is barred for the row by its words \"{by}\"")
+            elif held is False:
+                why.append(f"\"{c['text']}\" is denied by the query")
+            elif out is None:
+                held = None
+            got.append((c["text"], held))
+        if named and any(x[2] for x in named):
+            self._note_grounds("a ground the query names does not count: " + "; ".join(why))
+        if any(held is True for _, held in got):
+            return True
+        left = [text for text, held in got if held is None]
+        words = left[0] if len(left) == 1 else "one of these holds: " + " / ".join(left)
+        held = None
+        if len(left) > 1:
+            held = self.said(words)
+            if held is None:
+                held = self.assume.get(key_of(words))
+        if not left or held is False:
+            if stated and why:
+                self._note_grounds(f"the {r['kind']} is not applied: " + "; ".join(why))
+            return False
+        if held is None:
+            open_.append((key_of(words), words, r.get("source", "")))
+        return True
+
+    def _note_grounds(self, note: str) -> None:
+        if note not in self.doubts:
+            self.doubts.append(note)
 
     def judge(self, cond: str, r: dict, listed: bool = False, exception: bool = False) -> bool | None:
         """Is the condition true in the case? None: it is open."""
@@ -739,10 +917,14 @@ class Rules:
         flag = None if exception else {"reduction": "reduce", "replacement": "reduce",
                                        "aggravation": "aggravate"}.get(r["kind"])
         if flag and f.get(flag) and (listed or RE_ANNOUNCED.fullmatch(text) or RE_GROUNDS.fullmatch(text)
-                                     or weighed(text)):
+                                     or weighed(text) or RE_ONLY_WEIGHING.fullmatch(text)):
             return True                                    # the query says a ground of this rule holds
         if (m := RE_IS_DISPOSITION.fullmatch(text)) and self._cancels(sq(m["from"])):
             return True
+        # an exception for "지정취소의 경우" of a row whose every sanction is a suspension: the row is not in it
+        if exception and m and self.actions and all(a and all("정지" in x and not re.search("취소|말소|폐쇄", x) for x in a)
+                                      for a in self.actions):
+            return False
         if r["kind"] == "replacement" and self.words and (m := RE_IS_DISPOSITION.fullmatch(text)):
             word, named = sq(self.words), sq(m["from"])
             if word.endswith(named):
@@ -1026,15 +1208,36 @@ class Rules:
                     open_.append((key_of(words), words, source))
             if got is False:
                 return None
-        own = [(c, r) for c in self.clauses(r, "conditions")]
+        if held := self.items_hold(r):
+            got, listed, key = held
+            self.said(listed)                        # the rows decide it; a fact in these words is read
+            words = f"the row asked is {'one' if key == 'only' else 'none'} of {listed}"
+            if got is None:
+                got = self.said(words)
+            if got is None:
+                got = self.assume.get(key_of(words))
+            if got is None:
+                open_.append((key_of(words), words, source))
+            elif not got:
+                self._ruled_out(r)
+                flag = {"reduction": "reduce", "aggravation": "aggravate"}.get(r["kind"])
+                if flag and self.facts.get(flag):
+                    note = (f"the {r['kind']} holds {'for' if key == 'only' else 'for all but'} {listed} only, and the "
+                            f"row asked is outside it: \"{source}\"")
+                    if note not in self.doubts:
+                        self.doubts.append(note)
+                return None
+        own = [(c, r) for c in self.clauses(r, "conditions") if not (held and c.get("of") == "items")]
         have = {key_of(c.get("text", "")) for c, _ in own}
         own += [(c, {**r, "kind": "reduction"}) for c in self.carried(r) if key_of(c["text"]) not in have]
+        grounds = [(c, about) for c, about in own if c.get("of") == "listed" and c.get("text")]
         for c, about in own:
-            if c.get("of") == "deleted" or not c.get("text"):
-                continue
+            if c.get("of") in ("deleted", "listed") or not c.get("text") \
+                    or grounds and RE_LIST_LEAD.fullmatch(" ".join(c["text"].split()).rstrip(" .,")):
+                continue                             # the lead only announces the grounds, which decide
             got = self.among(c["text"]) if c.get("of") == "items" else None
             if got is None:
-                got = self.judge(c["text"], about, c.get("of") == "listed")
+                got = self.judge(c["text"], about)
             else:
                 self.said(" ".join(c["text"].split()).rstrip(" .,"))
             if got is False:
@@ -1048,6 +1251,9 @@ class Rules:
                 return None
             if got is None:
                 open_.append((key_of(c["text"]), c["text"], source))
+        if grounds and not self.listed_hold(r, grounds, open_):
+            self._ruled_out(r)
+            return None
         for c in self.clauses(r, "unless"):
             if c.get("of") == "deleted" or not c.get("text"):
                 continue
@@ -1079,6 +1285,9 @@ class Rules:
             open_ = self.state(r)
             if open_ is None:
                 continue
+            if kind == "repeat_window" and r["params"].get("counted_from") == FROM_END \
+                    and r.get("unparsed") == UNREAD_FROM_END:
+                r = {**r, "unparsed": ""}            # read by `_window`, from the years the query states
             if kind == "repeat_window" and RE_DATE_BASIS.fullmatch(" ".join(str(r.get("unparsed") or "").split())):
                 r = {**r, "unparsed": ""}
             if r.get("unparsed") and self._read_by_items(list(r.get("path") or []), r.get("source", ""),
@@ -1102,6 +1311,8 @@ class Rules:
         def about(r):
             if r["params"].get("with_item"):
                 return False                            # bars only a combination: `apart`
+            if r["params"].get("waiver") and r.get("modality") == "may":
+                return False                            # a power to exempt bars nothing: `_exemptions`
             return r["params"].get("what") == "no reduction" and "감경" in words or \
                 bool(re.search(words, r.get("quote") or r.get("source", "")))
         out = []
@@ -1151,6 +1362,14 @@ class Rules:
         return rules
 
     def missing(self, kind: str) -> Refuse:
+        # a rule of the kind is read and was set aside only because a condition the query leaves open was taken as
+        # not met: that case is not stated, and no rule read speaks of the other one
+        for r in self.of(kind):
+            if words := next((c["text"] for c in r.get("conditions") or []
+                              if c.get("text") and c.get("of") != "items"
+                              and self.assume.get(key_of(c["text"])) is False), None) or self._items_left_open(r):
+                return NotRead(f"not stated: the query does not say whether \"{words}\"; the {kind} rule read holds "
+                               "where it is so, and no rule read holds where it is not")
         why = ("no annex_rules run is given" if not self.given else
                "the annex has no general rules on record" if self.record is None else
                "no rule of the annex for this case was read from its general rules")
@@ -1643,10 +1862,20 @@ def _states_fraction(r: dict) -> bool:
 # which two dates a window is measured between: the query states the time between them ("years_ago")
 RE_DATE_BASIS = re.compile(r"이 경우 [^.]*?행정처분을? ?(?:받은|한) 날[^.]*?적발(?:된|한)? ?날을? ?(?:각각 )?기준으로 "
                            r"(?:한다|하여 (?:위반(?:행위)?(?:의)? ?)?횟수를 (?:계산|산정)한다)\.?")
+# a window counted from the end of the earlier measure ("이전의 참여제한 기간이 끝나는 날부터 5년 이내"): the query states the
+# time from that end ("years_since_end")
+FROM_END = "end_of_previous_measure"
+UNREAD_FROM_END = "not read by the calculator: a window counted from the end of the earlier measure"
 # only names what a ceiling overrides
 RE_ONLY_OVERRIDES = re.compile(r"[^.]{0,30}?에도 ?불구하고 ?")
 RE_CAPPED_AT = re.compile(r"([\d,.]+[십백천만억]*원)을 초과(?:하는|할) ?(?:경우|때)(?:에는)?[^.]*?(?<![\d,.])\1으로 한다")
 RE_PERIOD_CAP = re.compile(r"이 경우 [가-힣 ]{0,30}?기간은 (\d+)(개월|년)을 (?:초과할|넘을) 수 없다\.?")
+
+
+def _ago(prior: dict) -> Fraction:
+    if "years_ago" not in prior:
+        raise Refuse("an earlier disposition needs \"years_ago\"")
+    return number(prior["years_ago"])
 
 
 def _window(offence: dict, rules: Rules) -> int:
@@ -1660,10 +1889,22 @@ def _window(offence: dict, rules: Rules) -> int:
         found = [r for r in found if not r["params"].get("other_items")]     # the window of these items is stated
     years, exact = rules.one("repeat_window", found, _years)
 
+    ends = {r["params"].get("counted_from") == FROM_END for r in found}
+    if len(ends) > 1:
+        raise Refuse("one repeat window is counted from the end of the earlier measure and another is not")
+    key = "years_since_end" if ends == {True} else "years_ago"
+
     def within(p) -> bool:
-        ago = number(p["years_ago"])
+        if key not in p:
+            raise Refuse(("the window is counted from the end of the earlier measure: give the years from that end to "
+                          "this violation as \"years_since_end\" of each earlier disposition" if key == "years_since_end"
+                          else "an earlier disposition needs \"years_ago\""))
+        if key == "years_ago" and "years_since_end" in p:
+            raise Refuse("the window of this annex is not counted from the end of the earlier measure: give "
+                         "\"years_ago\" only")
+        ago = number(p[key])
         if not exact and abs(ago - years) <= Fraction(1, 200):
-            raise Refuse("an earlier disposition is at the end of a window counted in days or months, and \"years_ago\" "
+            raise Refuse(f"an earlier disposition is at the end of a window counted in days or months, and \"{key}\" "
                          "does not say on which side")
         return ago <= years
     inside = [p.get("ordinal", 1) for p in offence.get("priors", []) if p.get("counts") is not False and within(p)]
@@ -1684,7 +1925,7 @@ def _without_longer(offence: dict, rules: Rules) -> list:
     if not found:
         raise Refuse("the window of repeated violations is lengthened by the period of a suspension, which is not known")
     years, _ = rules.one("repeat_window", found, _years)
-    if any(p.get("counts") is not False and number(p["years_ago"]) > years - Fraction(1, 200)
+    if any(p.get("counts") is not False and _ago(p) > years - Fraction(1, 200)
            for p in offence.get("priors", [])):
         raise Refuse(f"an earlier disposition is at or past {show(years)} years and the window is lengthened by the "
                      "period of a suspension, which is not known")
@@ -1717,7 +1958,7 @@ def _step_sanction(lookups: list, offence, rules: Rules, query: dict) -> tuple:
             raise Refuse(f"a sanction of the numbered violation is not applied: \"{r.get('source', '')[:160]}\"")
         if isinstance(offence, dict):
             counted = [x for x in offence.get("priors", []) if x.get("counts") is not False]
-            if not counted or any(number(x["years_ago"]) > number(p["years"]) - Fraction(1, 200) for x in counted):
+            if not counted or any(_ago(x) > number(p["years"]) - Fraction(1, 200) for x in counted):
                 raise Refuse(f"whether the earlier violations fall within {p['years']} years is not settled: "
                              f"\"{r.get('source', '')[:160]}\"")
         rules.record = {**rules.record, "segments": [s for s in rules.record.get("segments", [])
@@ -1984,8 +2225,12 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         open_ = rules.state(r)
         if open_ is None:
             continue
-        if limit and limit["kind"] == "reduction_at_most" and not facts.get("reduce"):
-            continue                                 # it bounds how far a value is reduced, not the value
+        if limit and limit["kind"] == "reduction_at_most":
+            if not facts.get("reduce"):
+                continue                             # it bounds how far a value is reduced, not the value
+            if not r.get("unparsed") and rules.unreduced is not None:
+                x = _reduced_no_further(x, r, limit, rules)
+                continue
         if limit and limit["kind"] not in ("fixed", "sum_of_parts") and not limit.get("ref"):
             raise Refuse(f"a ceiling of a kind that is not applied here: \"{r.get('source', '')[:160]}\"")
         fixed = bool(limit) and limit["kind"] == "fixed"
@@ -2038,6 +2283,21 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
     return x
+
+
+def _reduced_no_further(x: tuple, r: dict, limit: dict, rules: Rules) -> tuple:
+    """`x` under a limit on how much all reductions may take ("감경의 범위는 … 2분의 1을 넘을 수 없다"). A reduction
+    within it is left as it is; a larger one is cut back where it is of the item the limit stands in, and else
+    refused: whether the limit of one item binds the reduction of another is not said."""
+    least = rules.unreduced[0] * (1 - number(limit["value"]))
+    if x[0] >= least:
+        return x
+    path = list(r.get("path") or [])
+    if any(list(a.get("path") or [])[:len(path)] != path for a in rules.applied_records if a["kind"] == "reduction"):
+        raise Refuse("the annex limits how much reductions may take, and whether that limit binds the reduction of "
+                     f"another item is not said: \"{r.get('source', '')[:200]}\"")
+    rules.use(r)
+    return least, max(x[1], least)
 
 
 def _cap_times_days(x: tuple, r: dict, rules: Rules) -> tuple:
@@ -2315,6 +2575,45 @@ def _set_aside(rules: Rules, kinds: list, out: dict) -> list:
     return every
 
 
+def _band(labels: list) -> str:
+    """The words of a row without its mark, figures and bounds: two bands of one measure read alike."""
+    text = re.sub(r"^\s*[가-힣]\.|^\s*\d+[.)]", "", str(labels[-1]) if labels else "")
+    return re.sub(r"[\d,.]+|[천만억조]|이상|이하|미만|초과|\s", "", text)
+
+
+def _longer_of_two(parts: list, units: list, periods: list, kinds: list, facts: dict, rules: Rules) -> int | None:
+    """"The whole suspension alone where it is at least as long as the partial one, else both, the partial one by what
+    goes beyond" (`longer_and_excess`). None where the annex has no such sentence for the case; the index of the whole
+    one where it stands alone; every other case of such a sentence is refused, never answered past it."""
+    records = [r for r in rules.of("sum_of_several") if r["params"].get("mode") == "longer_and_excess"
+               and rules.state({**r, "unparsed": ""}) is not None]
+    if not records:
+        return None
+    r = records[0]
+    refused = Refuse("the annex orders the longer of two measures and the excess of the other, which is read only for "
+                     f"a whole suspension at least as long as a partial one: \"{r.get('source', '')[:220]}\"")
+    lengths = []                             # (length, unit) of each: the number itself, or the period beside words
+    for v, unit, period in zip(parts, units, periods):
+        if not isinstance(v, str):
+            lengths.append((v[0], unit) if v[0] == v[1] else None)
+        else:
+            m = re.fullmatch(r"(\d+)(개월|일)", period or "")
+            lengths.append((Fraction(m[1]), m[2]) if m else None)
+    if len(records) != 1 or len(parts) != 2 or r.get("conditions") or r.get("unless") or None in lengths \
+            or len({unit for _, unit in lengths}) != 1 or lengths[0][1] not in ("개월", "일") \
+            or "전부" not in r["params"].get("first", "") or "일부" not in r["params"].get("second", "") \
+            or any(facts.get(k) for k in ("reduce", "aggravate", "combine_extra", "round", "repetitions")):
+        raise refused
+    whole = [i for i, k in enumerate(kinds) if "전부" in k and "일부" not in k]
+    partly = [i for i, k in enumerate(kinds) if "일부" in k and "전부" not in k]
+    if len(whole) != 1 or len(partly) != 1 or lengths[whole[0]][0] < lengths[partly[0]][0]:
+        raise refused
+    rules.use(r)
+    rules.doubts.append("only the whole suspension is ordered: it is at least as long as the partial one, each taken "
+                        "as the period of its own row")
+    return whole[0]
+
+
 def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
     """The looked-up values of several violations (two or more)."""
     total = (sum((x[0] for x in parts), Fraction(0)), sum((x[1] for x in parts), Fraction(0)))
@@ -2330,6 +2629,13 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         # "나머지 처분기준의 각 2분의 1을 합산": the others are added by a share, which the record of a sum does not hold
         if shared := next((r for r in added if RE_SHARE_SUMMED.search(r.get("source", ""))), None):
             raise Refuse(f"the sentence adds a share of the others, not their whole: \"{shared['source'][:160]}\"")
+        if apart := next((r for r in added if r["params"].get("how") == "separately" or not r["params"].get("how")
+                          and "summed" not in (r["params"].get("mode") or "summed")), None):
+            raise Refuse(f"the sentence does not say that the standards are added: \"{apart.get('source', '')[:200]}\"")
+        both = next((r for r in added if any("같이 발생" in c.get("text", "") for c in r.get("conditions") or [])), None)
+        if both and len(bands := [_band(labels) for _, _, labels in rules.item_rows]) != len(set(bands)):
+            raise Refuse("two of the looked-up rows are bands of one measure, and the sentence adds what happens "
+                         f"together: \"{both.get('source', '')[:200]}\"")
         rules.one("sum_of_several", added, lambda r: "sum")
         return total
     if how != "heaviest":
@@ -2550,6 +2856,13 @@ def _strings(x):
             yield from _strings(v)
 
 
+def _money_only(query: dict) -> bool:
+    """Every lookup of the query is an amount of money."""
+    more = query.get("b")
+    more = more if isinstance(more, list) else [more]
+    return query.get("unit") == "원" and all(isinstance(x, dict) and x.get("unit", "원") == "원" for x in more)
+
+
 def _paragraphs(text: dict | None) -> list:
     return [b["text"] for b in (text or {}).get("blocks", []) if b.get("t") == "p"]
 
@@ -2564,6 +2877,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
     texts = [sq(s) for s in raw]
     texts += [t for s in raw for t in calc_expr.after_item_numbers(s)]
     texts += [_cell_run(b) for b in (text or {}).get("blocks", []) if b.get("t") == "tbl"]
+    lines = _lines(record, text)
     consumed: set = set()
 
     def room() -> None:
@@ -2580,6 +2894,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings, consumed)
             rules.texts, rules.paragraphs, rules.annex = texts, paragraphs, q.get("annex") or ""
+            rules.lines = lines
             rules.month = month
             out["unread_rules"] = len(rules.unread())
             if record is None:
@@ -2602,6 +2917,8 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
                        needs_ceiling=getattr(e, "ref", None), unadjusted=[], otherwise=None)
             if isinstance(e, NotSettled):
                 out["not_settled"] = why
+            if isinstance(e, NotRead):
+                out["not_read"] = why
         out["applied"] = sorted(rules.applied, key=lambda r: (r["kind"], r["source"]))
         if out["status"] != "refused":
             out["open_grounds"] = out["open_grounds"] + [g for g in rules.found_grounds
@@ -2668,7 +2985,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
     said = isinstance(query.get("facts"), dict) and query["facts"].get("combine") and "b" in query \
-        and calc_each.sentence(rule_record, _paragraphs(text))
+        and calc_each.sentence(rule_record, _paragraphs(text), _money_only(query))
     got = None
     if said:
         try:
@@ -2849,7 +3166,7 @@ def _empty(query: dict) -> dict:
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
             "checked_ceilings": [],
             "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-            "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": [],
+            "sources": [], "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": [],
             "at_most": False, "unread": [], "parts": None}
 
 
@@ -2888,11 +3205,14 @@ def _together(leaves: list[tuple]) -> dict:
     if answered:
         out = answered[0][1]
     for conditions, leaf in leaves:
-        if leaf["status"] == "refused" and not (answered and leaf.get("not_settled")):
-            why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
-            return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
+        if leaf["status"] == "refused" and not (answered and (leaf.get("not_settled") or leaf.get("not_read"))):
+            why = "; ".join(f"\"{c['condition'][:60]}\" {'holds' if c['holds'] else 'does not hold'}"
+                            for c in conditions)
+            unsaid = "" if all(c["source"] == "the query says this is not known" for c in conditions) \
+                else "not stated by the query; "
+            return {**leaf, "reason": f"{unsaid}if {why}: {leaf['reason']}", "applied": []}
     gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
-                              "constants", "open_grounds", "added_sanctions", "unread", "row_conditions")}
+                              "constants", "open_grounds", "added_sanctions", "unread", "row_conditions", "sources")}
     out["formula_from_text"] = any(leaf["formula_from_text"] for _, leaf in leaves)
     for _, leaf in leaves:
         for k, seen in gather.items():
@@ -2909,13 +3229,21 @@ def _together(leaves: list[tuple]) -> dict:
     if len(merged) > MOST_CASES:
         raise Refuse(f"the answer depends on more conditions than {MOST_CASES} cases hold")
     used = {k for path, _ in merged for k in path}
+    cases: dict = {}
+    for path, leaf in merged:
+        case = {"assume": list(path.values()), "value": leaf["value"], "unit": leaf["unit"],
+                "disposition": leaf["disposition"], "open_above": leaf["open_above"],
+                "otherwise": leaf["otherwise"], "open_below": leaf["open_below"],
+                **{k: leaf[k] for k in ("not_settled", "not_read") if leaf.get(k)}}
+        same = json.dumps({k: v for k, v in case.items() if k != "assume"}, ensure_ascii=False, sort_keys=True,
+                          default=str)
+        if same in cases:                       # an outcome under other conditions too is one case
+            cases[same].setdefault("or_assume", []).append(case["assume"])
+        else:
+            cases[same] = case
     return {**out, "status": "conditional", "value": None, "unit": None, "disposition": None, "open_above": False,
             "otherwise": None, "not_material": [v for k, v in every.items() if k not in used],
-            "cases": [{"assume": list(path.values()), "value": leaf["value"], "unit": leaf["unit"],
-                       "disposition": leaf["disposition"], "open_above": leaf["open_above"],
-                       "otherwise": leaf["otherwise"], "open_below": leaf["open_below"],
-                       **({"not_settled": leaf["not_settled"]} if leaf.get("not_settled") else {})}
-                      for path, leaf in merged]}
+            "cases": list(cases.values())}
 
 
 def _kinds_order(record: dict) -> set:
@@ -2991,6 +3319,10 @@ def _compared(parts: list, units: list, periods: list) -> str | None:
 
 class NotSettled(Refuse):
     """No rule of the annex speaks of this case: an outcome of its own where other outcomes are answered."""
+
+
+class NotRead(Refuse):
+    """A case the query does not state and no rule read speaks of: listed beside the answered ones."""
 
 
 class NeedsMonth(Exception):
@@ -3134,6 +3466,142 @@ def _currency(constants: list) -> str | None:
     return "미화 달러" if any("미화" in q for q in quotes) else "달러"
 
 
+WAIVERS = ("allowed", "allowed_except", "allowed_for_some_grounds")
+
+
+def _exemptions(x, unit: str, rules: Rules, reduced: bool):
+    """The exemptions of the reduction rules (`params.waiver`). One whose sentence also reduces, on the grounds of every
+    reduction of the annex (`waiver_shares` "sentence", `own_grounds` false), takes the range down to nothing. Any other
+    is a case of its own: nothing is charged where one of its grounds holds and no bar on it applies, and the answer is
+    otherwise the one without it. A waiver of a value not known here exempts nothing."""
+    sentences: dict = {}
+    for r in (rules.record or {}).get("rules", []):
+        if r["params"].get("waiver") and r["kind"] in ("reduction", "exclusion"):
+            sentences.setdefault(sq(r.get("source", "")), []).append(r)
+    exempt = False
+    for records in sentences.values():
+        if unknown := {r["params"]["waiver"] for r in records} - set(WAIVERS):
+            if rules.state({**records[0], "unparsed": ""}) is not None:
+                rules.doubts.append(f"an exemption of a form not read here ({', '.join(sorted(map(str, unknown)))}) "
+                                    f"is not taken: \"{records[0].get('source', '')}\"")
+                rules.doubts = list(dict.fromkeys(rules.doubts))
+            continue
+        shared = all(r["params"]["waiver"] != "allowed_for_some_grounds"
+                     and r["params"].get("waiver_shares") == "sentence" and r["params"].get("own_grounds") is False
+                     for r in records) and any(r["kind"] == "reduction" for r in records)
+        if shared:
+            if reduced and not _barred(records, rules):     # else: barred, and the exemption of the sentence with it
+                x = _within_exemption(x, unit, records, rules)
+        else:
+            exempt = _exempt_apart(records, rules) or exempt
+    if not exempt:
+        return x
+    return "면제" if isinstance(x, str) else (Fraction(0), Fraction(0))
+
+
+def _barred(records: list, rules: Rules) -> bool:
+    """A case in which the sentence may reduce and may not exempt (`waiver_unless`): none of them may hold."""
+    for r in records:
+        for words in r["params"].get("waiver_unless") or []:
+            held = rules.judge(words, r, exception=True)
+            if held is None:
+                raise Branch(key_of(" ".join(words.split()).rstrip(" .,")), words, r.get("source", ""))
+            if held:
+                return True
+    return False
+
+
+def _within_exemption(x, unit: str, records: list, rules: Rules):
+    """One sentence permits a reduction and an exemption on the same grounds: down to nothing."""
+    for r in records:
+        open_ = rules.state(r)
+        if open_ is None:
+            continue
+        rules.use(r)
+        where = f", where \"{open_[0][1]}\"" if open_ else ""
+        if isinstance(x, str):
+            said = "the authority may also exempt altogether: that is another possible outcome"
+        else:
+            said = "the authority may exempt altogether, so the answer reaches down to nothing" \
+                   + (f" (a reduction short of that goes down to {show(x[0])}{unit})" if x[0] else "")
+            x = (Fraction(0), x[1])
+        rules.doubts.append(f"{said}{where}: \"{r.get('source', '')}\"")
+        break
+    rules.doubts = list(dict.fromkeys(rules.doubts))
+    return x
+
+
+def _exempt_apart(records: list, rules: Rules) -> bool:
+    """Whether the case is the one of an exemption with grounds of its own. A ground of a reduction does not open it:
+    each of its grounds is taken from `facts.holds` / `not_holds`, else the answer is conditional on them; and so for
+    the exceptions its record states."""
+    r = next((x for x in records if x["kind"] == "exclusion"), records[0])
+    source = r.get("source", "")
+    conditions = [c for c in rules.clauses(r, "conditions") if c.get("text") and c.get("of") != "deleted"]
+    open_ = rules.state({**r, "conditions": [c for c in conditions if c.get("of") == "items"], "unless": [],
+                         "unparsed": "", "applies_to": None})
+    if open_ is None:
+        return False                                     # its items or its scope leave the row out
+    grounds = [c["text"] for c in conditions if c.get("of") == "listed"]
+    lead = [c["text"] for c in conditions if c.get("of") not in ("listed", "items")]
+    if some := next((x["params"]["waiver_grounds"] for x in records if x["params"].get("waiver_grounds")), None):
+        grounds, lead = [g["text"] if isinstance(g, dict) else str(g) for g in some], []
+    words = "the exemption's own ground holds: " + " / ".join([*lead, *grounds] or [source])
+    said, barred = [], []
+    for g in grounds:
+        out, by = rules.rows_barred(g)
+        held = rules.said(g)
+        if out:
+            barred.append((g, by))
+        else:
+            said.append(None if out is None and held is not False else held)
+    if barred and (not said or any(rules.said(g) is True for g, _ in barred)):
+        rules._note_grounds("a ground of the exemption does not count for the row: "
+                            + "; ".join(f"\"{g}\" is barred by its words \"{by}\"" for g, by in barred))
+    if barred and not said:
+        return False
+    if barred:
+        grounds = [g for g in grounds if g not in [x for x, _ in barred]]
+        words = "the exemption's own ground holds: " + " / ".join([*lead, *grounds])
+    got = True if True in said else False if grounds and all(s is False for s in said) else None
+    if got is None and any(rules.said(x) is False for x in lead):
+        got = False
+    if got is None:
+        got = rules.said(words)
+    stated = got is True
+    if got is None:
+        got = rules.assume.get(key_of(words))
+    if got is None:
+        raise Branch(key_of(words), words, source)
+    if not got:
+        return False
+    for key, item_words, _ in open_:
+        held = rules.assume.get(key)
+        if held is None:
+            raise Branch(key, item_words, source)
+        if not held:
+            return False
+    if _barred(records, rules):
+        return False
+    for c in rules.clauses(r, "unless"):
+        if c.get("text") and c.get("of") != "deleted":
+            held = rules.judge(c["text"], r, exception=True)
+            if held is None:
+                raise Branch(key_of(c["text"]), c["text"], source)
+            if held:
+                return False
+    rules.use(r)
+    if rules.facts.get("arrears") and not any("체납" in c.get("text", "") for c in rules.clauses(r, "unless")):
+        rules.doubts.append("arrears are stated and no bar on them is read for this exemption sentence: whether they "
+                            f"bar it is not known: \"{source}\"")
+    if r.get("unparsed"):
+        rules.doubts.append(f"the exemption sentence is only partly read ({r['unparsed'][:60]}): \"{source}\"")
+    rules.doubts.append(("the case states a ground of this exemption: " if stated else "where its own ground holds, ")
+                        + f"the authority may exempt altogether: \"{source}\"")
+    rules.doubts = list(dict.fromkeys(rules.doubts))
+    return True
+
+
 def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
     """The reductions and aggravations of the annex that could still change the answer of a query silent on them."""
     out: list[dict] = []
@@ -3143,8 +3611,11 @@ def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
                                ("aggravate", ("aggravation",), "aggravation")):
         probe = Rules(rules.record, rules.given, {**facts, flag: True}, rules.assume)
         probe.rows, probe.words, probe.actions = rules.rows, word, rules.actions
+        probe.places, probe.item_rows = rules.places, rules.item_rows
         found = []
-        for r in (x for k in kinds for x in probe.of(k)):
+        may_exempt = [x for x in probe.of("exclusion") if x["params"].get("waiver") in WAIVERS] \
+            if flag == "reduce" else []
+        for r in (*(x for k in kinds for x in probe.of(k)), *may_exempt):
             if r["kind"] == "aggravation" and r["params"].get("object") == "heaviest standard":
                 continue
             if r["params"].get("direction") == "heavier" or r["params"].get("mode") == "per_ground" and flag == "aggravate" \
@@ -3393,6 +3864,115 @@ def _unheld_base(compute, rules: Rules) -> None:
                              f"([\"min\", amount, the quoted limit]): \"{r.get('source', '')}\"")
 
 
+def _lines(record: dict | None, text: dict | None) -> list:
+    """The lines of the text of an annex: each line of a paragraph and of a cell; without the text, of the typed cells."""
+    out: list = []
+    for b in (text or {}).get("blocks", []):
+        if b.get("t") == "p":
+            out += str(b.get("text", "")).split("\n")
+        elif b.get("t") == "tbl":
+            paras = b.get("paras") or {}
+            for i, row in enumerate(b.get("rows") or []):
+                for j, v in enumerate(row):
+                    out += paras.get(f"{i},{j}") or str(v).split("\n")
+    if not out:
+        out = [x for t in (record or {}).get("tables", []) for c in t["cells"]
+               for x in str(c.get("literal", "")).split("\n")]
+    return [x for x in out if x.strip()]
+
+
+def _places(part: str, record: dict, rules: Rules) -> tuple[list, bool]:
+    """([(what the place is under, its words)], is one of them in a drawing or a form) for every place of the annex the
+    words of a quote stand in: a typed cell under its row and column labels, a label, a line of a paragraph."""
+    edge, found, drawn = calc_expr.edged(part), {}, False
+    for tb in record.get("tables", []):
+        for c in tb.get("cells", []):
+            rows = [" ".join(str(x).split()) for x in c.get("row_key") or []]
+            columns = [" ".join(str(x).split()) for x in c.get("columns") or []]
+            here = False
+            if c.get("role") == "value" and re.search(edge, sq(c.get("literal", ""))):
+                found[("cell", *rows, *columns)] = "under " + " and ".join(
+                    f"the {n} \"{' / '.join(x)[:120]}\"" for n, x in (("row", rows), ("column", columns)) if x) \
+                    if rows or columns else "in a cell under no label"
+                here = True
+            for label in [*rows, *columns]:
+                if re.search(edge, sq(label)):
+                    found[("label", label)] = f"in the label \"{label[:120]}\""
+                    here = True
+            drawn = drawn or here and "drawing_or_form" in [*(tb.get("doubt") or []), *(c.get("doubt") or [])]
+    for line in (x for p in rules.paragraphs for x in str(p).split("\n")):
+        if re.search(edge, sq(line)):
+            found[("line", sq(line))] = f"in the line \"{' '.join(line.split())[:160]}\""
+    return list(found.values()), drawn
+
+
+def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, rules: Rules, out: dict) -> None:
+    """A quote that holds only a number, its unit and a bound does not say what the number measures. It is refused where
+    that is really open and no cell is named: in a drawing or a form, or where the same words stand in several places
+    under different labels. Elsewhere the labels the number stands under are said in a doubt."""
+    named = [(record["tables"][got["table"]], got) for (_, got), q in zip(looked, lookups)
+             if q.get("row") or q.get("column")]
+    for c in constants:
+        if not c.get("quote"):
+            continue
+        lines = calc_expr.holding(c["quote"], rules.lines)
+        if lines:
+            c["in"] = lines[:3]
+        parts = re.split(r"\s+/\s+", c["quote"])
+        alone = all(calc_expr.bare(p) for p in parts)
+        given = c.get("row") or c.get("column")
+        if given and (not re.search(r"[가-힣]{2}", " ".join([*c.get("row", []), *c.get("column", [])]))
+                      or not _cell_of(c, record)):
+            raise Refuse(f"the row and column given with the quote \"{c['quote']}\" show no cell that holds it, or name "
+                         "it in no words")
+        if not alone or any(sq(c["quote"]) in sq(x.get("literal", "")) and x.get("value") in got["matched"]
+                            and list(x.get("row_key") or []) in got["labels"] for tb, got in named for x in tb["cells"]):
+            continue
+        places, drawn = _places(parts[0], record, rules)
+        if drawn:
+            raise Refuse(f"the quote \"{c['quote']}\" is a bare number of a drawing or a form: the annex does not say "
+                         "in words what it measures")
+        if given:
+            out["doubts"] = sorted(set(out["doubts"]) | {
+                f"what the quoted \"{c['quote']}\" measures is taken from the labels the query names for its cell: "
+                f"{' / '.join([*c.get('row', []), *c.get('column', [])])}"})
+            continue
+        if len(places) > 1:
+            raise Refuse(f"the quote \"{c['quote']}\" is a bare number that stands in {len(places)} places of the annex "
+                         f"({'; '.join(places[:3])}): name its cell with \"row\" and \"column\" beside the quote")
+        where = places[0] if places else f"in: \"{lines[0][:160]}\"" if lines else "in no typed cell"
+        out["doubts"] = sorted(set(out["doubts"]) | {f"the quoted \"{c['quote']}\" is a bare number; it stands {where}"})
+
+
+def _sources(record: dict, names: list, looked: list, constants: list) -> list[dict]:
+    """Where each number of a computation was taken from: the cell of each lookup it uses, and the line or cell of each
+    quote."""
+    out = []
+    for name, got in looked:
+        cells = record["tables"][got["table"]]["cells"]
+        found = [c for c in cells if c.get("value") in got["matched"] and list(c.get("row_key") or []) in got["labels"]]
+        out += [{"name": name, "from": "a cell", "text": " ".join(str(c.get("literal", "")).split())[:300],
+                 "row": [str(x) for x in c.get("row_key") or []], "column": [str(x) for x in c.get("columns") or []]}
+                for c in found[:3]]
+    out += [{"name": c["value"], "from": "a quote", "quote": c["quote"], "text": " / ".join(x[:300] for x in c.get("in") or [])}
+            for c in constants if c.get("quote")]
+    return out
+
+
+def _cell_of(constant: dict, record: dict) -> bool:
+    """Is there a typed cell, of the row and column words given with a quoted constant, that holds the quoted words in
+    itself or in one of its labels?"""
+    flat, rows, columns = sq(constant["quote"]), constant.get("row", []), constant.get("column", [])
+    for tb in record.get("tables", []):
+        for x in tb.get("cells", []):
+            labels = [str(w) for w in x.get("row_key") or []]
+            heads = [p for w in x.get("columns") or [] for p in str(w).split(" / ")]
+            if x.get("role") == "value" and any(flat in sq(w) for w in [x.get("literal", ""), *labels, *heads]) \
+                    and _has_path(labels, rows) and all(_has(heads, w) for w in columns):
+                return True
+    return False
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
@@ -3628,6 +4208,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         hos = calc_scope.headings(record)
         rules.places += [(hos[n], row_path(x) or calc_scope.section_mok(record["tables"][n].get("section")))
                          for x, n in zip(got["labels"], got["row_tables"])]
+        rules.item_rows += [(*place, x) for place, x in zip(rules.places[-len(got["labels"]):], got["labels"])] \
+            if got["labels"] else []
         periods.append(got["period"])
         if rules.cites is not None:
             named = _cites(record, got)
@@ -3682,7 +4264,13 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     compute = query.get("compute", "a")
     if "compute" in query:
         compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
+        periods_of = {n for n, q in zip(names, lookups) if q.get("unit") in ("susp", "개월", "일")}
+        if calc_each.adds_periods(compute, periods_of) \
+                and (said := calc_each.sentence(rules.record, rules.paragraphs)):
+            raise Refuse("the computation adds looked-up periods and the annex disposes of each violation on its own: "
+                         f"\"{said[:300]}\"")
         _unheld_base(query["compute"], rules)
+        _alone_quotes(constants, record, looked, lookups, rules, out)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
     if formula:
@@ -3740,7 +4328,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         rules.sum_said = _sum_said(parts, parts_units)
         rules.standards = _compared(parts, parts_units, periods) if len(parts) > 1 else ""
         worded = [isinstance(v, str) for v in parts]
-        if len(parts) == 1:                             # the others are only added beside it
+        longer = _longer_of_two(parts, parts_units, periods, kinds, facts, rules) if combining == "heaviest" else None
+        if longer is not None:
+            vals["a"], unit = parts[longer], parts_units[longer]
+            periods = [periods[longer]]
+        elif len(parts) == 1:                             # the others are only added beside it
             vals["a"], unit = parts[0], parts_units[0]
             for r in rules.usable("heaviest"):          # one standard: there is nothing to add to it
                 rules.use(r)
@@ -3813,6 +4405,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     if isinstance(x, str) and any(facts.get(k) for k in ("aggravate", "round")):
         raise Refuse("a general rule on an amount cannot apply to words")
     reduce = bool(facts.get("reduce"))
+    rules.unreduced = None if isinstance(x, str) or x[1] is None else x
     if reduce and isinstance(x, str):
         rules.words = x
     if reduce:
@@ -3869,7 +4462,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                               for r in rules.of("aggravation")):
             f = rules.fraction("aggravation", fitting, ground)
             x, raised = (x[0], x[1] * (1 + f)), True
-            if f and fitting and all(map(mandatory, fitting)):
+            # one ordered raise is enough where the query states its case in its own words: a raise that is only
+            # permitted beside it does not bring the bare standard back
+            stated = any(mandatory(r) and r.get("conditions")
+                         and all(rules.said(c["text"]) for c in r["conditions"] if c.get("text")) for r in fitting)
+            if f and fitting and (all(map(mandatory, fitting)) or stated):
                 rules.open_below = True
     if facts.get("grounds") is not None and not any(r["params"].get("mode") == "per_ground" for r in rules.applied_records):
         raise Refuse("the case states a number of grounds and no amount per ground was applied")
@@ -3907,11 +4504,25 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     _deemed_repeat(lookups, offence, rules)
     if facts.get("round"):
         rules.check_read("rounding")
-        step = rules.one("rounding", rules.usable("rounding", lambda r: r["params"].get("mode") == "down"),
-                         lambda r: _amount(r["params"].get("below", ""), unit, rules))
+        fitting = rules.usable("rounding", lambda r: r["params"].get("mode") in ("down", "half_up"))
+        step, mode = rules.one("rounding", fitting, lambda r: (_amount(r["params"].get("below", ""), unit, rules),
+                                                               r["params"]["mode"]))
         if not step:
             raise Refuse("the unit of the rounding rule cannot be read")
-        x = ((x[0] // step) * step, (x[1] // step) * step)
+        if mode == "half_up":
+            half = {_amount(r["params"].get("half", ""), unit, rules) for r in fitting}
+            if half != {step / 2}:
+                raise Refuse("the half of the rounding rule is not half of its unit")
+            x = tuple((v + step / 2) // step * step for v in x)
+        else:
+            x = ((x[0] // step) * step, (x[1] // step) * step)
+        rules.doubts += [f"rounding: {r['note']}" for r in fitting if r.get("note")]
+    if facts.get("reduce"):
+        before, x = x, _exemptions(x, unit, rules, reduce)
+        if x != before:
+            open_above = not isinstance(x, str) and x[1] is None
+            if not isinstance(x, str) and x[1] == 0 or x == "면제":
+                out["otherwise"] = out["disposition"] = None
     below = rules.open_below and not isinstance(x, str)
     if below and not open_above and x[1] <= x[0]:       # a cap leaves nothing above the standard
         rules.doubts.append("the aggravation is mandatory and a cap leaves no period above the standard")
@@ -3947,6 +4558,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                review_candidate=spread or formula or bool(rules.applied or rules.ruled_out or grounds)
                or any(u["topic"] in ("maximum", "exclusion", "floor") for u in out["unread"]))
     _bounded_quote(query.get("compute"), out)
+    if "compute" in query:
+        out["sources"] = _sources(record, names, looked, constants)
     if len(looked) == 1 and not combining and query.get("compute", "a") == "a" \
             and not any(facts.get(k) for k in ("reduce", "aggravate")) \
             and len(rules.row_open) == 1 and rules.row_open[0]["holds"] is True:

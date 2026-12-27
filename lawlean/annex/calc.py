@@ -221,6 +221,8 @@ def _cell_doubts(tb: dict, c: dict) -> list:
     # `context_hint` is raised on cells that lost nothing about as often as not: a doubt, never a refusal
     if "column" in (c.get("context_hint") or []):
         out.append("the column of this value has no name in the table")
+    if "section_title" in (c.get("context_missing") or []):
+        out.append("the title over this value is a picture and is not read: what it limits the value to is not known")
     if c.get("section_unsure"):
         out.append("a note stands between the title of the section and this value: the title may not reach it")
     if c.get("joined_by") == "printed_once":
@@ -350,7 +352,8 @@ def table_rows(tb: dict, untyped: bool = False, nums: dict | None = None) -> lis
                 continue
             c = {**c, "value": {"type": "untyped", "value": c["literal"]}}
         rps = c.get("row_keys_covered") or [c["row_key"]]
-        cps = c.get("columns_covered") or [c["columns"]]
+        # a merged cell that covers no named position keeps the name it was given (`column_from`)
+        cps = [x for x in c.get("columns_covered") or [] if x] or [c["columns"]]
         for n, rp in enumerate(rps):
             r = c["r"] + (n if c["rs"] > 1 else 0)
             for cp in cps:
@@ -922,6 +925,10 @@ def resolve(record: dict, query: dict) -> dict:
     if why := next((w for r in every if isinstance(r[2], Doubts) and (w := _unproven_row(record, r[2].tb, r[2].cell))),
                    None):
         raise Refuse(why)
+    # the lines of several cells of the row were left unpaired: none of the figures of such a cell is the answer alone
+    if left := next((r[2].cell for r in every if isinstance(r[2], Doubts) and r[2].cell.get("unpaired_lines")), None):
+        raise Refuse(f"the cell lists {left['unpaired_lines']} lines that were not paired with the lines beside them "
+                     f"(\"{left.get('literal', '')[:120]}\"): none of them is stated alone")
     pool = match
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
@@ -1082,7 +1089,8 @@ def _in_words(record: dict, query: dict) -> str:
     words = query.get("row", [])
     found = []
     for tb in record.get("tables", []):
-        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])) \
+                or tb.get("doubt") and _in_strips(tb):
             continue
         for c in tb.get("cells", []):
             if c["role"] != "value" or c.get("value"):
@@ -1116,6 +1124,22 @@ def _runs_on(tb: dict, c: dict) -> bool:
     return bool(below) and not any(str(k).strip() for x in below[min(below)] for k in x.get("row_key") or [])
 
 
+def _one_entry(text: str) -> bool:
+    """Is the cell one short entry (a mark, a name, one sentence), not a list of several?"""
+    return len(text) <= 60 and not re.search(r"(?:^|\s)(?:\d+\)|[가-하]\)|\(\d+\)|[①-⑳])", text)
+
+
+def _in_strips(tb: dict) -> bool:
+    """Does a column name come back further on in the header? Then strips may stand side by side, and a row key of the
+    first strip says nothing about the cells of the others."""
+    for row in tb.get("header") or []:
+        names = [sq(str(x)) for x in row]
+        runs = [x for n, x in enumerate(names) if x and (not n or names[n - 1] != x)]
+        if len(runs) != len(set(runs)):
+            return True
+    return False
+
+
 def _text_cell(record: dict, query: dict) -> dict | None:
     """A cell of words nothing typed, given as it stands: asked for as words ("action"), with a row and a column named,
     where exactly one cell of the annex fits both. A mark (○), a cell that only repeats the label of its row, or a cell
@@ -1138,8 +1162,11 @@ def _text_cell(record: dict, query: dict) -> dict | None:
     ti, tb, c = found[0]
     text = " ".join(str(c.get("literal", "")).split())
     labels = [str(x) for x in c.get("row_key") or []]
-    if not RE_LETTERS.search(text) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
-            or tb.get("doubt") or c.get("section_unsure"):
+    # one capital under a column of grades is the grade; elsewhere it may be a mark
+    grade = re.fullmatch("[A-Z]", text) and any("등급" in str(x) for x in c.get("columns") or [])
+    if not (RE_LETTERS.search(text) or grade) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
+            or set(tb.get("doubt") or []) - {"keys_unproven"} or c.get("section_unsure") \
+            or tb.get("doubt") and (not tb.get("header") or _in_strips(tb) or not _one_entry(text)):
         return None
     if why := _unproven_row(record, tb, c):
         raise Refuse(why)

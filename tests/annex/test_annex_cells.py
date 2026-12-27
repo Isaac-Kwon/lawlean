@@ -607,3 +607,249 @@ def test_a_label_written_low_in_its_cell_keys_the_rows_above_it():
              {"r": 2, "c": 1, "role": "value", "row_key": ["3. 부문", "나. 그다음"]}]
     context.labels_below([{"block": 0, "cells": cells}], [block])
     assert cells[0]["row_key"] == ["3. 부문", "가. 다음"] and cells[0]["parent_from"] == "open_border"
+
+
+def test_the_next_item_ends_the_item_named_inside_a_title():
+    from lawlean.annex.tables import _item_of, _Titles
+    assert _item_of("(4의2) 운영자") == (4, 4) and _item_of("가의2. 검사") == (1, 1) and _item_of("12의2) 위반") == (2, 12)
+    titles = _Titles()
+    titles.open((0, 2), "2. 개별기준 (1) 설치자")
+    titles.open((4, 2), "(2) 운영자")
+    assert titles.chain() == ["2. 개별기준", "(2) 운영자"]
+    titles.open((4, 4), "(4) 건설자")
+    titles.open(_item_of("(4의2) 시설 운영자"), "(4의2) 시설 운영자")
+    assert titles.chain() == ["2. 개별기준", "(4의2) 시설 운영자"]        # put in between: the titles above stay
+    titles.open((4, 5), "(5) 사용자")
+    assert titles.chain() == ["2. 개별기준", "(5) 사용자"]
+    titles.open((0, 3), "3. 기준 (단위: 1. 원)")
+    assert titles.chain() == ["3. 기준 (단위: 1. 원)"]
+
+
+def test_amounts_under_brackets_at_the_top_of_a_table_are_values():
+    found = _cells(_grid(["길이 검사", "배의 길이(m)", "45 미만", "45 이상 70 미만"],
+                         ["길이 검사", "금액(원)", "2만1천", "3만4천"]))
+    amounts = {c["literal"]: c for c in found if c["literal"] in ("2만1천", "3만4천")}
+    assert [(c["role"], c["value"]["value"], c["columns"]) for c in amounts.values()] == [
+        ("value", "21000", ["배의 길이(m)", "45 미만"]), ("value", "34000", ["배의 길이(m)", "45 이상 70 미만"])]
+
+
+def test_figures_in_ten_thousands_are_money_only_where_the_row_says_won():
+    from lawlean.annex import context
+    block = {"rows": [["총톤수", "1만 미만"], ["대수", "2만1천"]]}
+    cells = [{"r": 1, "c": 0, "role": "value", "literal": "대수"}, {"r": 1, "c": 1, "role": "value", "literal": "2만1천"}]
+    context.priced_strips([{"block": 0, "cells": cells}], [block])
+    assert "value" not in cells[1] and "columns" not in cells[1]
+
+
+def test_figures_under_an_unread_row_of_brackets_have_their_column_in_doubt():
+    from lawlean.annex import context
+
+    def marks(over):
+        block = {"rows": [over, ["가구", "4·5", "6~8", "9~16"], ["지름", "25", "32", "40"]]}
+        cells = [{"r": r, "c": c, "role": "value", "literal": x}
+                 for r in (1, 2) for c, x in enumerate(block["rows"][r]) if c]
+        context.unread_scale_rows([{"block": 0, "cells": cells}], [block])
+        return [c.get("context_hint") for c in cells if c["r"] == 2]
+
+    assert marks(["급수관"] * 4) == [["column"]] * 3
+    assert marks(["", "가", "나", "다"]) == [None] * 3      # each column has a name of its own
+
+
+def test_an_item_too_long_to_be_a_title_ends_the_items_named_before_it():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((0, 3), "3. 배출허용기준 가. 2015년까지")
+    titles.passed((1, 2))
+    assert titles.chain() == ["3. 배출허용기준"]
+
+
+def test_upper_ends_one_line_short_are_closed_only_where_each_meets_the_next_lower_end():
+    from lawlean.annex.tables import _open_ended
+    multi = {1: ["", "50 초과", "100 초과"], 2: ["50 이하", "100 이하"]}
+    assert _open_ended(multi)[2] == ["50 이하", "100 이하", "-"]
+    assert _open_ended({1: ["", "60 초과", "100 초과"], 2: ["50 이하", "100 이하"]})[2] == ["50 이하", "100 이하"]
+
+
+def test_a_title_a_note_ends_on_is_over_at_the_next_outer_heading():
+    from lawlean.annex.tables import _item_of, _Titles
+    titles = _Titles()
+    titles.restart(_item_of("라. 2006년 이후 제작차"), "라. 2006년 이후 제작차")
+    titles.open(_item_of("2. 운행자동차"), "2. 운행자동차")
+    assert titles.chain() == ["2. 운행자동차"]
+    assert _item_of("다 . 장비기준") == _item_of("다. 장비기준")
+    titles.open(None, "※ 10장 미만은 10장으로 본다.")
+    assert titles.chain() == []
+
+
+def test_a_row_of_codes_under_one_spanning_name_is_part_of_the_header():
+    from lawlean.annex.tables import _code_heads
+    rows = [["분류번호", "2급", "2급", "2급"], ["분류번호", "1103", "1104", "2401"], ["2급", "1급", "", ""]]
+    anchor = [[True, True, False, False], [False, True, True, True], [True, True, True, True]]
+    assert _code_heads(rows, anchor, 0, 1)
+    assert not _code_heads(rows, anchor, 1, 2)
+
+
+def test_a_row_of_data_carried_over_a_page_is_no_header():
+    from lawlean.annex.tables import _page_row
+    assert _page_row(["26", "혼화공실", "15"], ["27", "해체공실", "45"], [""])
+    assert not _page_row(["1", "2", "3"], ["2", "5", "7"], ["1"])
+
+
+def test_speeds_in_a_small_table_inside_a_table_head_the_row_below():
+    from lawlean.annex.context import speed_strips
+    def cell(r, c, text, role="value"):
+        return {"r": r, "c": c, "cs": 1, "role": role, "literal": text, "value": None, "columns": ["설치기준"]}
+    part = {"cells": [cell(0, 0, "설계속도 (㎞/h)", "key"), cell(0, 1, "20"), cell(0, 2, "30"), cell(0, 3, "40"),
+                      cell(1, 0, "거리 (미터)", "key"), cell(1, 1, "20"), cell(1, 2, "40"), cell(1, 3, "60")]}
+    speed_strips([part])
+    assert [c["role"] for c in part["cells"][1:4]] == ["header"] * 3
+    assert part["cells"][6]["columns"] == ["설계속도 (㎞/h)", "30"]
+
+
+def test_names_in_two_rows_and_the_ends_of_a_bracket_column_are_headers():
+    from lawlean.annex.tables import _bound_names, _two_level_names
+    assert _bound_names(["이상", "미만", "1명", "2명"], ["월급여액", "월급여액", "가족", "가족"])
+    assert not _bound_names(["이상", "미만", "5", "5"], ["5,180", "5,200", "1", "1"])
+    rows = [["남 자", "남 자", "남 자"], ["나이", "나이", "기간"], ["연", "월", "기간"], ["0", "0", "444"]]
+    anchor = [[True, False, False], [True, False, True], [True, True, False], [True, True, True]]
+    assert _two_level_names(rows, anchor, 0, 1, 2)
+
+
+def test_a_commodity_number_in_a_table_of_origin_is_no_figure():
+    from lawlean.annex.context import item_codes
+    part = {"section": None, "cells": [{"role": "value", "literal": "6402.91", "value": {"type": "number"},
+                                        "columns": ["원산지 인정요건"]}]}
+    item_codes([part])
+    assert part["cells"][0]["value"] is None
+
+
+def test_an_outer_mark_inside_a_stacked_cell_ends_the_title_before_it():
+    from lawlean.annex.tables import _label_parts
+    lines = ["가. 전세버스", "1) 대형", "2) 중형", "나. 특수여객", "1) 대형승합", "2) 승용"]
+    assert _label_parts(lines, 4) == ["가. 전세버스 1) 대형", "가. 전세버스 2) 중형", "나. 특수여객 1) 대형승합",
+                                      "나. 특수여객 2) 승용"]
+    # items that count from one again with no title between cannot be told apart
+    assert _label_parts(["가. 전세버스", "1) 대형", "2) 중형", "1) 대형승합", "2) 승용"], 4) is False
+
+
+def test_zeros_standing_for_a_figure_are_not_a_value():
+    from lawlean.annex import values
+
+    for blank in ("000,000.0", "0,000", "0000원", "0 0 0", "00", "○○", "○○○원"):
+        assert values.parse(blank) is None, blank
+    for figure in ("0", "0.0", "0.00", "0원", "100,000", "1,000.0"):
+        assert values.parse(figure) is not None, figure
+
+
+def test_one_name_wrapped_over_two_lines_is_not_two_keys():
+    from lawlean.annex.tables import _label_parts, _name_beside_lists
+
+    assert _label_parts(["무기성분 및", "유해물질"], 2) is None
+    assert _label_parts(["오르막", "차로", "표지"], 3) is None
+    assert _label_parts(["관리관", "이사관"], 2) == ["관리관", "이사관"]
+    lists = {0: ["전문 소방시설", "설계업"], 7: ["가. 주된 기술인력", "나. 보조기술인력"]}
+    assert _name_beside_lists(lists, [0]) == [0]
+
+
+def test_each_half_of_a_table_set_side_by_side_has_its_own_key():
+    from lawlean.annex.context import side_halves
+
+    def row(r, *literals):
+        names = ["연", "월", "계수"] * 2
+        return [{"r": r, "c": c, "role": "key" if c == 0 else "value", "literal": x, "value": None,
+                 "row_key": [literals[0]], "columns": [names[c]]} for c, x in enumerate(literals)]
+
+    part = {"cells": row(0, "1", "5", "4.9", "21", "5", "88.1") + row(1, "2", "0", "9.8", "", "", "91.0")}
+    side_halves([part])
+    keys = [c["row_key"] for c in part["cells"]]
+    assert keys[2] == ["1", "5"] and keys[5] == ["21", "5"]
+    # the right half of the second row has a figure and no key of its own: no pairing is taken from the left
+    assert keys[11] == [] and part["cells"][11]["value"] is None
+    assert part["cells"][11]["context_missing"] == ["halves"]
+
+
+def test_a_row_of_bare_bounds_under_its_columns_is_all_values():
+    from lawlean.annex.tables import type_annex
+
+    names, figures = ["편도 4차로 이상", "편도 3차로 이하"], ["21 미만", "15 미만"]
+    block = {"t": "table", "rows": [["30분 이상"] * 2, ["30 미만"] * 2], "anchor": [[True, False]] * 2}
+    blocks = [{"t": "table", "rows": [names, figures], "anchor": [[True, True]] * 2}, block]
+    cells = [c for t in type_annex(blocks)["tables"] for c in t["cells"] if c["role"] != "header"]
+    assert [(c["role"], c["literal"], c["row_key"]) for c in cells] == [
+        ("value", "21 미만", []), ("value", "15 미만", []), ("value", "30 미만", [])]
+    assert cells[2]["columns"] == ["30분 이상"]
+
+
+def test_a_ratio_column_is_named_after_the_column_to_its_left():
+    from lawlean.annex.context import neighbour_columns
+
+    names = ["법원사무", "배점비율(%)", "등기사무", "배점비율(%)"]
+    part = {"cells": [{"r": 1, "c": c, "role": "value", "columns": ["사법행정사무", x]} for c, x in enumerate(names)]}
+    neighbour_columns([part])
+    assert part["cells"][1]["columns"] == ["사법행정사무", "법원사무", "배점비율(%)"]
+    assert part["cells"][3]["columns"] == ["사법행정사무", "등기사무", "배점비율(%)"]
+
+
+def test_a_row_that_splits_every_name_above_it_is_a_further_level_of_names():
+    from lawlean.annex.tables import _subdivides
+
+    rows = [["운반 용기"] * 4 + ["종류"] * 4, ["내장", "내장", "외장", "외장", "1류", "1류", "2류", "2류"]]
+    anchor = [[True, False, False, False] * 2, [True, False] * 4]
+    assert _subdivides(rows, anchor, 0, 1)
+    assert not _subdivides([rows[0], ["내장", "내장", "10ℓ", "10ℓ", "1류", "1류", "2류", "2류"]], anchor, 0, 1)
+    assert not _subdivides([["품명"] + ["종류"] * 7, rows[1]], anchor, 0, 1)
+
+
+def test_a_remark_across_the_table_leaves_the_titles_around_it():
+    from lawlean.annex.tables import _Titles, type_annex
+
+    wide = [True, False]
+    rows = [["2. 성과심사 기준"] * 2, ["구분", "수수료"], ["가", "100원"], ["※ 10장 미만은 10장으로 본다."] * 2,
+            ["라. 영상지도"] * 2, ["나", "200원"]]
+    anchor = [wide, [True, True], [True, True], wide, wide, [True, True]]
+    cells = [c for t in type_annex([{"t": "table", "rows": rows, "anchor": anchor}])["tables"] for c in t["cells"]]
+    last = next(c for c in cells if c["literal"] == "200원")
+    assert last["under"] == ["2. 성과심사 기준"]
+    titles = _Titles()
+    titles.open((0, 3), "3. 기준")
+    titles.open((3, 2), "나) 협정 이후")
+    assert titles.below((1, 2)) and not titles.below((3, 3))
+
+
+def test_names_that_read_as_a_sanction_or_stand_again_further_down():
+    from lawlean.annex.tables import _names_again, _names_column, values
+
+    head = ["위반사항", "영업정지 및 등록취소", "영업정지 및 등록취소", "영업정지 및 등록취소"]
+    tbl = {"rows": [head, ["위반사항", "1차", "2차", "3차"]]}
+    assert _names_column(tbl, [0, 1], 1, values.parse(head[1]) or {"type": "action"})
+    rows = [["등급", "금액"], ["1", "5"], ["등급", "금액"], ["1", "8"]]
+    assert _names_again(rows, 0) and not _names_again(rows, 1) and not _names_again(rows, 2)
+
+
+def test_names_of_points_and_of_a_scale_are_headers_and_a_picture_title_is_marked():
+    from lawlean.annex.context import picture_titles
+    from lawlean.annex.tables import _scale_below, _scores
+
+    assert _scores(["등급구분요소", "1점", "2점", "3점"]) == {"1점", "2점", "3점"}
+    assert not _scores(["감점", "3점", "5점", "10점"])
+    rows = [["수종"] + ["가슴높이 지름"] * 3, ["수종", "8", "10", "12 이상"]]
+    assert _scale_below(rows, [[True] * 4, [False, True, True, True]], 0, 1)
+    assert not _scale_below(rows, [[True] * 4, [True] * 4], 0, 1)
+    part = {"section": "⟦picture⟧", "cells": [{"role": "value"}]}
+    picture_titles([part])
+    assert part["cells"][0]["context_missing"] == ["section_title"]
+
+
+def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
+    from lawlean.annex.context import names_of_one_group
+
+    def cell(r, literal, columns, key):
+        return {"r": r, "c": 2, "role": "value", "literal": literal, "value": None, "columns": columns, "row_key": key}
+
+    part = {"cells": [cell(5, "퇴적암", ["점수", "1"], ["모암"]), cell(6, "가", ["점수", "1", "퇴적암"], ["모암", "점수"]),
+                      cell(7, "0-1/10", ["점수", "1"], ["경사위치"]),
+                      cell(8, "나", ["점수", "1", "퇴적암"], ["경사위치", "점수"]), cell(9, "다", ["x"], ["임상"]),
+                      cell(10, "라", ["x"], ["사면형"])]}
+    names_of_one_group([part])
+    assert part["cells"][1]["columns"] == ["점수", "1", "퇴적암"]
+    assert part["cells"][3]["columns"] == ["점수", "1"]

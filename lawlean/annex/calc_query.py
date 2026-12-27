@@ -11,8 +11,8 @@ LOOKUP = frozenset({"row", "column", "section", "num", "of", "share", "year", "u
 QUERY = LOOKUP | {"id", "compute", "facts", "b"}
 MORE = "cdefgh"                                                  # further lookups written under their own names
 OFFENCE = frozenset({"count", "of", "priors"})
-PRIOR = frozenset({"ordinal", "years_ago", "counts"})
-CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value"}))
+PRIOR = frozenset({"ordinal", "years_ago", "years_since_end", "counts"})
+CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value", "row", "column"}))
 EITHER = frozenset({"either", "name"})
 
 
@@ -135,7 +135,8 @@ def said(out: dict) -> str:
     """What of an answer a key of the query could change."""
     parts = {k: out.get(k) for k in ("status", "value", "unit", "disposition", "otherwise", "open_above",
                                      "open_below")}
-    parts["cases"] = [[c.get("value"), c.get("unit"), [(a["id"], a["holds"]) for a in c.get("assume", [])]]
+    parts["cases"] = [[c.get("value"), c.get("unit"), [(a["id"], a["holds"]) for path in
+                       (c.get("assume", []), *c.get("or_assume", [])) for a in path]]
                       for c in out.get("cases") or []]
     return json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str)
 

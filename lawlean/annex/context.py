@@ -595,6 +595,277 @@ def bracket_rows(parts: list[dict], blocks: list[dict]) -> None:
                     c.pop(field, None)
 
 
+def _loose(brackets: list[dict]) -> list[dict]:
+    """"545점 ~ 568점" says neither end is left out: taken as closed for the question whether brackets follow on."""
+    return [{**x, **{k: {**x[k], "closed": x[k]["closed"] is not False} for k in ("lower", "upper") if x.get(k)}}
+            for x in brackets]
+
+
+def unread_scale_rows(parts: list[dict], blocks: list[dict]) -> None:
+    """A row that reads like a header of brackets and was not taken for one (some cells are not brackets, or they do
+    not cut one scale): the figures under it may belong to its cells and do not say so, so their column is in doubt.
+    Only where nothing above gives each of those columns a name of its own."""
+    for part in parts:
+        rows: dict[int, dict[int, dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], {})[c["c"]] = c
+        order = sorted(rows)
+        for n, r in enumerate(order[:-1]):
+            tail = []
+            for _, c in sorted(rows[r].items(), reverse=True):
+                if c["role"] == "value" and _bracket(c["literal"]):
+                    tail.append(c)
+                elif tail or c["role"] != "value":      # "… | 1년 미만 | 신 규 자": a word may close the scale
+                    break
+            tail.reverse()
+            if len(tail) < 2 or len({_one_line(c["literal"]) for c in tail}) < 2 or order[n + 1] != r + 1:
+                continue
+            found = [_bracket(c["literal"]) for c in tail]
+            over = [_one_line(blocks[part["block"]]["rows"][r - 1][c["c"]]) for c in tail] if r else []
+            above = [_bracket(x) for x in over]
+            if not (len(set(over)) <= 1 or all(x in ("", "～", "~", "∼") for x in over) and any(over)
+                    or all(above) and _one_scale(_loose(above)) and _one_scale(_loose(found))):
+                continue
+            for k in order[n + 1:]:
+                got = [x for x in rows[k].values() if x["c"] + x.get("cs", 1) > tail[0]["c"]]
+                if not got or not all(x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) for x in got):
+                    break
+                for x in rows[k].values():
+                    if x["role"] == "value" and RE_AMOUNT_TEXT.match(_one_line(x["literal"])) \
+                            and "column" not in (x.get("context_hint") or []):
+                        x["context_hint"] = sorted([*(x.get("context_hint") or []), "column"])
+
+
+RE_PRICE_LABEL = re.compile(r"^금액\s?\(원\)$")
+
+
+def priced_strips(parts: list[dict], blocks: list[dict]) -> None:
+    """Two rows written as a pair, "배의 길이(m) | 45 미만 | …" over "금액(원) | 2만1천 | …": the figures are money in won,
+    under the quantity and its bracket. Only where both names say so and every bracket reads as one."""
+    for part in parts:
+        rows = blocks[part["block"]]["rows"]
+        for label in [c for c in part["cells"] if c["role"] != "header" and c.get("part") is None
+                      and RE_PRICE_LABEL.match(_one_line(c["literal"])) and c["r"]]:
+            r, k = label["r"], label["c"]
+            quantity = _one_line(rows[r - 1][k])
+            got = [c for c in part["cells"] if c["r"] == r and c["c"] > k and c["role"] == "value"]
+            if not (re.search(r"\)$", quantity) and got):
+                continue
+            over = [_one_line(rows[r - 1][c["c"]]) for c in got]
+            if not all(_bracket(x) for x in over):
+                continue
+            for c, bracket in zip(got, over):
+                c["columns"] = [quantity, bracket]
+                figure = _one_line(c["literal"])
+                if RE_AMOUNT_TEXT.match(figure) and figure[0] != "`" and (money := values.parse(figure.rstrip("원") + "원")):
+                    c["value"] = money
+                    c.pop("context_hint", None)
+            label["role"], label["value"] = "header", None
+            for field in ("row_key", "columns", "under", "context_hint", "context_missing"):
+                label.pop(field, None)
+
+
+RE_SPEED_LABEL = re.compile(r"속도\s?\((?:㎞|km|Km)/h\)$")                        # "설계속도 (㎞/h)"
+
+
+def speed_strips(parts: list[dict]) -> None:
+    """"설계속도 (㎞/h) | 20 | 30 | 40" inside a larger table: the speeds head the row below that stands in the same
+    columns. They are conditions, not values of the table's own columns."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], []).append(c)
+        for r, cells in rows.items():
+            for label in [c for c in cells if RE_SPEED_LABEL.search(_one_line(c["literal"]))]:
+                scale = sorted((c for c in cells if c["c"] > label["c"] and c["role"] == "value"), key=lambda c: c["c"])
+                said = [_one_line(c["literal"]) for c in scale]
+                if len(said) < 3 or not all(x.isdigit() for x in said) \
+                        or any(int(a) >= int(b) for a, b in zip(said, said[1:])):
+                    continue
+                at = {(c["c"], c.get("cs", 1)): x for c, x in zip(scale, said)}
+                below = [c for c in rows.get(r + 1, []) if c["role"] == "value" and c["c"] > label["c"]]
+                for c in scale:
+                    c["role"], c["value"] = "header", None
+                    for field in ("row_key", "row_key_of", "columns", "columns_covered", "under", "context_hint",
+                                  "context_missing"):
+                        c.pop(field, None)
+                if {(c["c"], c.get("cs", 1)) for c in below} == set(at):
+                    for c in below:
+                        c["columns"] = [_one_line(label["literal"]), at[c["c"], c.get("cs", 1)]]
+                        c.pop("columns_covered", None)
+
+
+RE_HS_CODE = re.compile(r"\d{4}\.\d{2}")                                         # "6402.91"
+RE_HS_TABLE = re.compile(r"품목\s?번호|원산지")
+
+
+def item_codes(parts: list[dict]) -> None:
+    """A six-figure commodity number in a table of origin or item numbers is a code, not a figure: left untyped."""
+    for part in parts:
+        said = " ".join([str(part.get("section") or "")] + [c["literal"] for c in part["cells"] if c["role"] == "header"]
+                        + [x for c in part["cells"] for x in (c.get("columns") or []) + (c.get("under") or [])])
+        if RE_HS_TABLE.search(said):
+            for c in part["cells"]:
+                if c["role"] == "value" and RE_HS_CODE.fullmatch(c["literal"].strip()):
+                    c["value"] = None
+
+
+def _units(cells: list[dict]) -> tuple[int, list[int]] | None:
+    """(columns of one unit, columns) where the column names repeat in units, "G | K | G | K"."""
+    path: dict[int, str] = {}
+    for c in cells:
+        if c["role"] != "header":
+            path.setdefault(c["c"], _norm((c.get("columns") or [""])[-1]))
+    cols = sorted(path)
+    for k in range(2, len(cols) // 2 + 1):
+        names = [tuple(path[c] for c in cols[i:i + k]) for i in range(0, len(cols), k)]
+        if not len(cols) % k and len(set(names)) == 1 and len(set(names[0])) >= 2 and all(names[0]):
+            return k, cols
+    return None
+
+
+def parallel_bounds(parts: list[dict]) -> None:
+    """One row of bare bounds ("21 미만 | 15 미만") under its column names, with no column that names the row: all are
+    values, none the key of another. Also where the names are the row above and the header of the table before them was
+    taken over."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            rows.setdefault(c["r"], []).append(c)
+        body = sorted(r for r, cs in rows.items() if any(c["role"] != "header" for c in cs))
+        if not 1 <= len(body) <= 2:
+            continue
+        last = rows[body[-1]]
+        got = [re.fullmatch(r"\d[\d,.]*\s?(미만|이하|이상|초과)", _one_line(c["literal"])) for c in last]
+        if not all(got) or len({m[1] in ("미만", "이하") for m in got}) != 1:
+            continue
+        if len(body) == 2:
+            names = {c["c"]: _one_line(c["literal"]) for c in rows[body[0]]}
+            if len(last) < 2 or len(set(names.values())) != len(last) or set(names) != {c["c"] for c in last} \
+                    or any(re.search(r"\d", x) or not x for x in names.values()):
+                continue
+            for c in rows[body[0]]:
+                c.update(role="header", row_key=None, columns=None)
+            for c in last:
+                c["columns"] = [names[c["c"]]]
+        elif not all(c.get("columns") for c in last):
+            continue
+        for c in last:
+            c.update(role="value", row_key=[])
+            c.pop("context_hint", None)
+
+
+RE_OF_NEIGHBOUR = re.compile(r"(?:배점(?:비율)?|점수|의미)(?:\([%％점]\))?")
+
+
+def neighbour_columns(parts: list[dict]) -> None:
+    """"법원사무 | 배점비율 | 등기사무 | 배점비율": the columns of one name each say something of the column to their left,
+    and are named after it."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header" and c.get("columns")]
+        paths = {c["c"]: tuple(c["columns"]) for c in cells}
+        runs: list[tuple[tuple, list[int]]] = []
+        for j in sorted(paths):
+            key = tuple(map(_norm, paths[j]))
+            if runs and runs[-1][0] == key:
+                runs[-1][1].append(j)
+            else:
+                runs.append((key, [j]))
+        seen = [key for key, _ in runs]
+        named: dict[int, str] = {}
+        for key in set(seen):
+            at = [n for n, k in enumerate(seen) if k == key]
+            if len(at) < 2 or at[0] == 0 or not RE_OF_NEIGHBOUR.fullmatch(key[-1]):
+                continue
+            left = [seen[n - 1] for n in at]
+            if len(set(left)) < len(left) or any(seen.count(x) > 1 for x in left):
+                continue
+            named.update({j: paths[runs[n - 1][1][0]][-1] for n in at for j in runs[n][1]})
+        for c in cells:
+            if c["c"] in named:
+                c["columns"] = [*c["columns"][:-1], named[c["c"]], c["columns"][-1]]
+
+
+def picture_titles(parts: list[dict]) -> None:
+    """A section whose title is a picture: the values under it say that the title is not read."""
+    for part in parts:
+        if re.fullmatch(r"(\s*⟦[^⟧]*⟧)+\s*", part.get("section") or ""):
+            for c in part["cells"]:
+                if c["role"] == "value":
+                    add_missing(c, "section_title")
+
+
+def names_of_one_group(parts: list[dict]) -> None:
+    """"모암 | 퇴적암 | 화성암 …" names the columns of the rows of 모암 only: under "경사위치" the same columns are not
+    those rocks. A column name taken from a row of the table is dropped where the first row key is another."""
+    for part in parts:
+        named: dict[tuple[int, str], tuple[str, int]] = {}      # (column, words) -> (first row key, row) of the names
+        for c in part["cells"]:
+            if c["role"] == "value" and len(c.get("row_key") or []) == 1 and c.get("value") is None:
+                named.setdefault((c["c"], _norm(c["literal"])), (c["row_key"][0], c["r"]))
+        # a group with names of its own: its label stands alone on a row
+        own = {c["row_key"][0] for c in part["cells"] if c["role"] == "value" and len(c.get("row_key") or []) == 1}
+        for c in part["cells"]:
+            if c["role"] != "value" or len(c.get("row_key") or []) < 1 or len(c.get("columns") or []) < 3:
+                continue
+            got = named.get((c["c"], _norm(c["columns"][-1])))
+            if got and c["r"] > got[1] and c["row_key"][0] != got[0] and c["row_key"][0] in own \
+                    and len(own) >= 3:
+                c["columns"] = c["columns"][:-1]
+
+
+def side_halves(parts: list[dict]) -> None:
+    """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
+    columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
+    untyped and without a key. "연 | 월" under one name are both keys."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header"]
+        found = _units(cells)
+        if not found:
+            continue
+        k, cols = found
+        roles = [{c["role"] for c in cells if c["c"] == j} for j in cols[:k]]
+        keys = 0
+        while keys < k and roles[keys] == {"key"}:
+            keys += 1
+        if not keys:
+            continue
+        leaf = {c["c"]: _norm((c.get("columns") or [""])[-1]) for c in cells}
+        compound = keys < k and leaf[cols[keys - 1]] in ("연", "년") and leaf[cols[keys]] == "월"
+        keys += compound
+        rows: dict[tuple, dict[int, dict]] = {}
+        for c in cells:
+            rows.setdefault((c["r"], c.get("part")), {})[c["c"]] = c
+        for row in rows.values():
+            for u in range(0, len(cols), k):
+                own = [row.get(j) for j in cols[u:u + keys]]
+                rest = [row[j] for j in cols[u + keys:u + k] if j in row]
+                lits = [_one_line(c["literal"]) for c in own if c]
+                said = len(lits) == keys and all(lits)
+                if u == 0:
+                    if not said or any((c.get("row_key") or [])[-1:] == [] for c in own):
+                        break                   # the leftmost unit is read as it was
+                    if not compound:
+                        continue
+                if not any(_one_line(c["literal"]) for c in (*rest, *filter(None, own))):
+                    continue
+                whole = (row[cols[0]].get("row_key") or [])
+                sure = said and (u == 0 or len(whole) <= keys or compound)
+                for c in (*filter(None, own), *rest):
+                    for field in ("row_bracket", "row_key_of", "row_key_from"):
+                        c.pop(field, None)
+                    c["row_key"] = list(lits) if sure else []
+                for c in filter(None, own):
+                    c["role"] = "key"
+                    c.pop("context_hint", None)
+                if not sure:
+                    for c in rest:
+                        c["value"] = None
+                        add_missing(c, "halves")
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
