@@ -235,3 +235,66 @@ def test_longer_measure_and_the_excess_is_no_sum():
     text = "업무정지기간이 품목업무정지 기간보다 길거나 같을 때에는 업무정지처분을 하고, 짧을 때에는 두 처분을 병과한다."
     got = held(rules_forms.say_how, "sum_of_several", text)
     assert got["rules"][0]["unparsed"].startswith("not held") and got["segments"][0]["status"] == "partial"
+
+
+def read(*texts):
+    return [r for t in texts for r in rules.parse_sentence(t)[1]]
+
+
+def test_reduction_of_a_cancellation_to_a_range_is_read_beside_the_share():
+    text = ("이 경우 그 처분기준이 운행 제한인 경우에는 그 처분기준의 2분의 1의 범위에서 줄일 수 있고, 승인 취소인 경우에는 "
+            "6개월 이상 1년 이하의 운행 제한으로 줄일 수 있다.")
+    assert rules.parse_sentence(text)[0] == "full"
+    assert [r["kind"] for r in read(text)] == ["reduction", "replacement"]
+
+
+def test_reduction_said_again_in_square_brackets_is_two_reductions():
+    text = ("처분권자는 그 처분기준의 2분의 1 범위에서 감경[그 처분이 등록취소인 경우에는 6개월의 영업정지 처분으로의 감경을 "
+            "말한다]할 수 있다.")
+    assert rules.parse_sentence(text)[0] == "full"
+    assert [r["kind"] for r in read(text)] == ["reduction", "replacement"]
+
+
+def test_heaviest_and_up_to_a_share_of_each_other_is_no_plain_sum():
+    text = ("위반사항이 둘 이상인 경우에는 그 중 무거운 행정처분의 기준에 따르되, 그 행정처분의 기준이 업무정지에 해당하는 경우에는 "
+            "무거운 처분의 업무정지기간에 가벼운 처분의 업무정지기간별로 2분의 1 범위에서 합산·가중하여 행정처분을 한다.")
+    got = read(text)
+    assert [r["kind"] for r in got] == ["heaviest", "aggravation"]
+    assert got[1]["params"]["fraction_of"] == "each other standard" and got[1]["params"]["mode"] == "up_to"
+
+
+def test_items_that_are_weighed_are_grounds():
+    got = rules.parse_annex({"general_rules": [
+        {"mark": "1.", "text": "다음의 사유를 고려하여 과징금 금액의 2분의 1 범위에서 이를 감경할 수 있다."},
+        {"mark": "1)", "text": "석탄의 수급 사정"}], "notes": []})
+    [r] = got["rules"]
+    assert [c["of"] for c in r["conditions"]] == ["listed"] and not r["unparsed"]
+
+
+def limited(share):
+    reduction = rules._rec("reduction", "may", fraction=share, mode="up_to")
+    cap = rules._rec("cap", "must", value="1/2 of the standard reduction")
+    cap.update(limit={"kind": "reduction_at_most", "value": "1/2"})
+    for r, text in ((reduction, "줄일 수 있다."), (cap, "감경의 범위는 2분의 1을 넘을 수 없다.")):
+        r.update(source=text, path=["1."], origin="pattern")
+    got = {"segments": [{"path": ["1."], "text": cap["source"], "status": "full", "rules": ["cap"]}],
+           "rules": [reduction, cap]}
+    rules_forms.link_ceilings("A", got, Counter(), [])
+    return got["rules"][1]["kind"]
+
+
+def test_limit_on_reductions_that_cannot_bind_is_no_ceiling():
+    assert limited("1/2") == "other" and limited("7/10") == "cap"
+
+
+def test_notwithstanding_is_no_condition_of_a_ceiling():
+    cap = rules._rec("cap", "must", value="10억원")
+    cap.update(source="x", path=["1."], origin="pattern", conditions=[{"mark": "", "text": "나목에도 불구하고"}])
+    rules_forms.link_ceilings("A", {"segments": [], "rules": [cap]}, Counter(), [])
+    assert cap["conditions"] == []
+
+
+def test_repeated_while_proceedings_run_is_heaviest_and_a_share_of_each_other():
+    text = ("행정처분을 하기 위한 절차가 진행되는 기간에 반복하여 같은 사항을 위반한 경우에는 그 위반횟수를 기준으로 그 중 "
+            "무거운 처분기준에 나머지 행정처분기준의 2분의 1씩을 더하여 처분한다.")
+    assert [r["kind"] for r in read(text)] == ["heaviest", "aggravation"]

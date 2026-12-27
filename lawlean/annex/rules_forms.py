@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from fractions import Fraction
 
 from . import rules
 
@@ -680,6 +681,10 @@ def link_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> Non
                 if _SUBJECT_IN_FACTOR.match(str(r["params"].get(k) or "")):
                     r["params"][k] = _SUBJECT_IN_FACTOR.sub("", r["params"][k])
                     note("subject_is_no_factor", r)
+        if r["kind"] == "cap" and (aside := [c for c in r.get("conditions") or []
+                                             if c.get("text", "").strip(" ,").endswith("에도 불구하고")]):
+            r["conditions"] = [c for c in r["conditions"] if c not in aside]
+            note("notwithstanding_is_no_condition", r)
         if r["kind"] == "cap":
             # "늘릴 때에도" says which value the ceiling is for, which the sentence shows without a condition
             held_to = [c for c in r.get("conditions") or [] if _ONLY_RAISING.fullmatch(c.get("text", "").strip(" ,"))]
@@ -703,6 +708,32 @@ def link_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> Non
                          "limit": {"kind": "sum_of_parts"}})
             note("sum_beside_number", r)
     records += more
+    _idle_limit(got, note)
+
+
+def _idle_limit(got: dict, note) -> None:
+    """"감경 사유가 여러 개 있는 경우라도 … 2분의 1을 넘을 수 없다" beside one reduction by no more than that share limits
+    nothing that rule can give: it is kept as text, and is no ceiling of the result."""
+    reductions = [r for r in got["rules"] if r["kind"] == "reduction"]
+    shares = [_stated_share(r["params"].get("fraction")) for r in reductions]
+    if not reductions or len({r["source"] for r in reductions}) != 1 or None in shares \
+            or any(r["params"].get("mode") != "up_to" for r in reductions):
+        return
+    for r in got["rules"]:
+        limit = r.get("limit") or {}
+        if r["kind"] != "cap" or limit.get("kind") != "reduction_at_most" or (top := _stated_share(limit["value"])) is None \
+                or max(shares) > top:
+            continue
+        note("limit_on_reductions_is_idle", r)
+        r.update(kind="other", params={"text": r["source"], "reductions_at_most": limit["value"]}, limit=None,
+                 unparsed="")
+        for s in got["segments"]:
+            if s["text"] == r["source"] and s["path"] == r.get("path"):
+                s["rules"] = ["other" if k == "cap" else k for k in s["rules"]]
+
+
+def _stated_share(text) -> Fraction | None:
+    return Fraction(text) if re.fullmatch(r"\d+/\d+", str(text or "")) else None
 
 
 def _raise_before(got: dict, cap: dict) -> int | None:
@@ -726,7 +757,7 @@ def _raise_before(got: dict, cap: dict) -> int | None:
 # ---- several violations: one added total, or a disposition each ----------------------------------------------------
 _NO_SUM = (("the longer of two measures and the excess of the other is no sum",
             re.compile(r"길거나 같[^.]*?(?:병과|동시에)")),
-           ("the heaviest and a share of each other is no plain sum", re.compile(r"나머지[^.]{0,40}?분의")),
+           ("the heaviest and a share of each other is no plain sum", re.compile(r"(?:나머지|가벼운)[^.]{0,60}?분의")),
            ("an average worked out from amounts is no rule of several violations", re.compile(r"나눈 금액")))
 _ADDED = re.compile(r"합산|합한|합하|더하|더한|누산|합계")
 _IMPOSED = re.compile(r"부과(?:한다|하며|하되|하여야)")                 # fines imposed each come to their total
