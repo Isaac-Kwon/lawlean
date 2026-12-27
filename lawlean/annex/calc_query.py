@@ -135,7 +135,8 @@ def said(out: dict) -> str:
     """What of an answer a key of the query could change."""
     parts = {k: out.get(k) for k in ("status", "value", "unit", "disposition", "otherwise", "open_above",
                                      "open_below")}
-    parts["cases"] = [[c.get("value"), c.get("unit"), [(a["id"], a["holds"]) for a in c.get("assume", [])]]
+    parts["cases"] = [[c.get("value"), c.get("unit"), [(a["id"], a["holds"]) for path in
+                       (c.get("assume", []), *c.get("or_assume", [])) for a in path]]
                       for c in out.get("cases") or []]
     return json.dumps(parts, ensure_ascii=False, sort_keys=True, default=str)
 

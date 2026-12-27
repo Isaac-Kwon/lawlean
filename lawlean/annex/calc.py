@@ -221,6 +221,8 @@ def _cell_doubts(tb: dict, c: dict) -> list:
     # `context_hint` is raised on cells that lost nothing about as often as not: a doubt, never a refusal
     if "column" in (c.get("context_hint") or []):
         out.append("the column of this value has no name in the table")
+    if "section_title" in (c.get("context_missing") or []):
+        out.append("the title over this value is a picture and is not read: what it limits the value to is not known")
     if c.get("section_unsure"):
         out.append("a note stands between the title of the section and this value: the title may not reach it")
     if c.get("joined_by") == "printed_once":

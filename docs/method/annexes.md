@@ -296,6 +296,17 @@ row is left whole. A list with sub-items ("가. …", "나. …", "1) …", "2) 
 split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
 with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
 it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
+One name wrapped over two lines is not cut into two keys: a line that stops mid-phrase ("… 및"), a last line that names nothing by itself ("표지", "형태"), or words without numbers beside cells that are numbered lists ("전문 소방시설" / "설계업" beside "가. … 나. …").
+
+**Halves side by side** (`context.side_halves`). Where the column names repeat in units ("연 | 월 | 계수 | 연 | 월 | 계수"), each unit is keyed by its own leading columns, and "연" with "월" are both keys. A half that holds figures and no key of its own is left untyped with `context_missing: halves`.
+
+**A row of bounds only** (`context.parallel_bounds`, `tables._column_and_figure`). "21 미만 | 15 미만" under its column names, with no column naming the row, is two values; "편도 4차로 이상" over "30 미만", each across the whole width, is a column name and its value, not two titles.
+
+**Names of columns.** A row under the header that splits every name above it into narrower names is a further header level ("운반 용기" over "내장 용기 | 외장 용기", `tables._subdivides`). Columns called "배점비율", "점수" or "의미" that repeat are named after the column to their left (`context.neighbour_columns`).
+
+**Titles inside a table.** A "※" remark across the table is not a title and ends none. A long cell whose first line is an outer item ("나. 2016년 1월 1일부터 …까지" over "1) …") ends a deeper title in force and titles the rows below it. So is a long "… 경우" item over one more table with the same column names. A spanning name that reads as a sanction ("영업정지 및 등록취소") over "1차 | 2차 | 3차" is a column name.
+
+**Figures that name columns.** "1점 | 2점 | 3점 …" and a rising scale under one name ("가슴높이 지름" over "8 | 10 | … | 30 이상") are header rows. Values under a section title that is a picture carry `context_missing: section_title`.
 
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
@@ -649,6 +660,27 @@ Every record with `params.waiver` also says `waiver_shares` ("sentence" where th
 grounds, else "alone") and `own_grounds` (true where another sentence of the annex reduces on grounds that this one does
 not list, so that a ground of that sentence does not open this exemption).
 
+### What a record reaches
+
+`rules_reach` also settles the following. Grounds listed under a sentence are listed on the records of an "이 경우"
+sentence after it, per direction. Where the annex heads its grounds (가중 사유, 감경 사유), each record keeps those of its
+direction; an exemption keeps only grounds whose heading allows it, and a record that also reduces then has
+`params.waiver` `allowed_for_some_grounds` with `params.waiver_grounds`. A sentence that opens with its case ("하나의
+행위 …") has that case as a condition. A fraction followed by "까지" or "범위" is `up_to`, not `exact`. A bar on reducing
+is `exclusion` with `what` "no reduction"; where it bars only the reductions it names, it is left unread. A reduction by
+another period, two minimums in brackets, and a heaviest rule in brackets for one ground are left unread.
+
+Each entry of `items.list` says in `names` what it names: a `row` of the table, a `paragraph` of the annex (a general
+rule or a section, which limits no row), or `unsure` where general rules and rows carry the same number. A reader limits
+rows by `row` entries only and takes `unsure` as open. An item of an Act is no item of the annex and is not listed.
+
+### The exception of a lead
+
+A sentence that goes on from a lead ("이 경우 …", or an item under a lead that announces "다음의 기준에 따라") stands under the
+lead's exception: its records carry the same `unless` and `items.except`. An exception written after the word of one
+direction (감경) stays with that direction. One written on a measure the later sentence does not speak of is not carried;
+where the words leave the reach open, the record is marked and not applied.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -889,15 +921,29 @@ of the reduced amount or period goes down to 0. Any other exemption is a case of
 it, with a further case of 0 (a sanction in words: "면제") where one of its own grounds holds and no exception of its
 record applies. The grounds are answered in `facts.holds` / `not_holds`; left open, the answer is `conditional`. Under
 `allowed_except` the cases of `waiver_unless` bar the exemption and not the reduction. A waiver of another value exempts
-nothing and is named in a doubt. A query for the heaviest standard of several is refused where a `longer_and_excess`
-record applies.
+nothing and is named in a doubt. Where a `longer_and_excess` record applies, a query for the heaviest standard of several is answered only for one whole
+suspension at least as long as one partial one (the whole one alone); every other case is refused.
 
 **Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
 refused where two looked-up rows are bands of one measure.
 
-**Listed items.** A record with `items.list` holds for the looked-up rows the list names (`only`) or for all others
-(`except`). A bare "나목" or "제3호" in a sentence of the general rules that have a paragraph of that mark names the
-paragraph, not a row, and limits no row. Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
+**Listed items.** A record with `items.list` holds for the looked-up rows its `row` entries name (`only`) or for all
+others (`except`); `paragraph` entries limit no row and an `unsure` entry is open. Where the rows do not show their
+item, the answer is conditional on it (`facts.holds` / `not_holds`).
+
+**Listed grounds.** Conditions of `of` "listed" are alternatives: any one suffices, and denying some rules the record out
+only when none is left. A condition that only says what is taken into account ("…을 고려하여") is met where the query
+states the reduction or the raise. A phrase that fits a ground of a reduction and one of a raise is taken for the side
+the query states.
+
+A ground the query names (`ground`, or a `holds` phrase of a listed ground) limits the list to it: where every named
+ground is barred for the row or denied, the measure does not apply, and the answer's doubts name the ground and the words
+that bar it. A list that holds none of the named grounds is left as before while one of them survives. A listed ground
+that leaves rows out of itself ("(제2호가목의 경우는 제외한다)") supports nothing for those rows, named or not; where the
+words do not show whether the row is among them, the ground is open. The same holds for the grounds of an exemption.
+
+**Joined cases.** Cases of a conditional answer with the same outcome are one case: `assume` holds one set of
+conditions and `or_assume` the others.
 
 **Rounding half up.** `round: true` also applies a `rounding` record of mode `half_up`: a remainder of `half` or more
 goes up to the next `below`; the record's note is given as a doubt.

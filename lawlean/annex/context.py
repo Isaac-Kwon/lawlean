@@ -712,6 +712,160 @@ def item_codes(parts: list[dict]) -> None:
                     c["value"] = None
 
 
+def _units(cells: list[dict]) -> tuple[int, list[int]] | None:
+    """(columns of one unit, columns) where the column names repeat in units, "G | K | G | K"."""
+    path: dict[int, str] = {}
+    for c in cells:
+        if c["role"] != "header":
+            path.setdefault(c["c"], _norm((c.get("columns") or [""])[-1]))
+    cols = sorted(path)
+    for k in range(2, len(cols) // 2 + 1):
+        names = [tuple(path[c] for c in cols[i:i + k]) for i in range(0, len(cols), k)]
+        if not len(cols) % k and len(set(names)) == 1 and len(set(names[0])) >= 2 and all(names[0]):
+            return k, cols
+    return None
+
+
+def parallel_bounds(parts: list[dict]) -> None:
+    """One row of bare bounds ("21 미만 | 15 미만") under its column names, with no column that names the row: all are
+    values, none the key of another. Also where the names are the row above and the header of the table before them was
+    taken over."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            rows.setdefault(c["r"], []).append(c)
+        body = sorted(r for r, cs in rows.items() if any(c["role"] != "header" for c in cs))
+        if not 1 <= len(body) <= 2:
+            continue
+        last = rows[body[-1]]
+        got = [re.fullmatch(r"\d[\d,.]*\s?(미만|이하|이상|초과)", _one_line(c["literal"])) for c in last]
+        if not all(got) or len({m[1] in ("미만", "이하") for m in got}) != 1:
+            continue
+        if len(body) == 2:
+            names = {c["c"]: _one_line(c["literal"]) for c in rows[body[0]]}
+            if len(last) < 2 or len(set(names.values())) != len(last) or set(names) != {c["c"] for c in last} \
+                    or any(re.search(r"\d", x) or not x for x in names.values()):
+                continue
+            for c in rows[body[0]]:
+                c.update(role="header", row_key=None, columns=None)
+            for c in last:
+                c["columns"] = [names[c["c"]]]
+        elif not all(c.get("columns") for c in last):
+            continue
+        for c in last:
+            c.update(role="value", row_key=[])
+            c.pop("context_hint", None)
+
+
+RE_OF_NEIGHBOUR = re.compile(r"(?:배점(?:비율)?|점수|의미)(?:\([%％점]\))?")
+
+
+def neighbour_columns(parts: list[dict]) -> None:
+    """"법원사무 | 배점비율 | 등기사무 | 배점비율": the columns of one name each say something of the column to their left,
+    and are named after it."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header" and c.get("columns")]
+        paths = {c["c"]: tuple(c["columns"]) for c in cells}
+        runs: list[tuple[tuple, list[int]]] = []
+        for j in sorted(paths):
+            key = tuple(map(_norm, paths[j]))
+            if runs and runs[-1][0] == key:
+                runs[-1][1].append(j)
+            else:
+                runs.append((key, [j]))
+        seen = [key for key, _ in runs]
+        named: dict[int, str] = {}
+        for key in set(seen):
+            at = [n for n, k in enumerate(seen) if k == key]
+            if len(at) < 2 or at[0] == 0 or not RE_OF_NEIGHBOUR.fullmatch(key[-1]):
+                continue
+            left = [seen[n - 1] for n in at]
+            if len(set(left)) < len(left) or any(seen.count(x) > 1 for x in left):
+                continue
+            named.update({j: paths[runs[n - 1][1][0]][-1] for n in at for j in runs[n][1]})
+        for c in cells:
+            if c["c"] in named:
+                c["columns"] = [*c["columns"][:-1], named[c["c"]], c["columns"][-1]]
+
+
+def picture_titles(parts: list[dict]) -> None:
+    """A section whose title is a picture: the values under it say that the title is not read."""
+    for part in parts:
+        if re.fullmatch(r"(\s*⟦[^⟧]*⟧)+\s*", part.get("section") or ""):
+            for c in part["cells"]:
+                if c["role"] == "value":
+                    add_missing(c, "section_title")
+
+
+def names_of_one_group(parts: list[dict]) -> None:
+    """"모암 | 퇴적암 | 화성암 …" names the columns of the rows of 모암 only: under "경사위치" the same columns are not
+    those rocks. A column name taken from a row of the table is dropped where the first row key is another."""
+    for part in parts:
+        named: dict[tuple[int, str], tuple[str, int]] = {}      # (column, words) -> (first row key, row) of the names
+        for c in part["cells"]:
+            if c["role"] == "value" and len(c.get("row_key") or []) == 1 and c.get("value") is None:
+                named.setdefault((c["c"], _norm(c["literal"])), (c["row_key"][0], c["r"]))
+        # a group with names of its own: its label stands alone on a row
+        own = {c["row_key"][0] for c in part["cells"] if c["role"] == "value" and len(c.get("row_key") or []) == 1}
+        for c in part["cells"]:
+            if c["role"] != "value" or len(c.get("row_key") or []) < 1 or len(c.get("columns") or []) < 3:
+                continue
+            got = named.get((c["c"], _norm(c["columns"][-1])))
+            if got and c["r"] > got[1] and c["row_key"][0] != got[0] and c["row_key"][0] in own \
+                    and len(own) >= 3:
+                c["columns"] = c["columns"][:-1]
+
+
+def side_halves(parts: list[dict]) -> None:
+    """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
+    columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
+    untyped and without a key. "연 | 월" under one name are both keys."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header"]
+        found = _units(cells)
+        if not found:
+            continue
+        k, cols = found
+        roles = [{c["role"] for c in cells if c["c"] == j} for j in cols[:k]]
+        keys = 0
+        while keys < k and roles[keys] == {"key"}:
+            keys += 1
+        if not keys:
+            continue
+        leaf = {c["c"]: _norm((c.get("columns") or [""])[-1]) for c in cells}
+        compound = keys < k and leaf[cols[keys - 1]] in ("연", "년") and leaf[cols[keys]] == "월"
+        keys += compound
+        rows: dict[tuple, dict[int, dict]] = {}
+        for c in cells:
+            rows.setdefault((c["r"], c.get("part")), {})[c["c"]] = c
+        for row in rows.values():
+            for u in range(0, len(cols), k):
+                own = [row.get(j) for j in cols[u:u + keys]]
+                rest = [row[j] for j in cols[u + keys:u + k] if j in row]
+                lits = [_one_line(c["literal"]) for c in own if c]
+                said = len(lits) == keys and all(lits)
+                if u == 0:
+                    if not said or any((c.get("row_key") or [])[-1:] == [] for c in own):
+                        break                   # the leftmost unit is read as it was
+                    if not compound:
+                        continue
+                if not any(_one_line(c["literal"]) for c in (*rest, *filter(None, own))):
+                    continue
+                whole = (row[cols[0]].get("row_key") or [])
+                sure = said and (u == 0 or len(whole) <= keys or compound)
+                for c in (*filter(None, own), *rest):
+                    for field in ("row_bracket", "row_key_of", "row_key_from"):
+                        c.pop(field, None)
+                    c["row_key"] = list(lits) if sure else []
+                for c in filter(None, own):
+                    c["role"] = "key"
+                    c.pop("context_hint", None)
+                if not sure:
+                    for c in rest:
+                        c["value"] = None
+                        add_missing(c, "halves")
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged

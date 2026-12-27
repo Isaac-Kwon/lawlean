@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from . import rules_forms
+from . import rules, rules_forms
 
 _sq = lambda t: re.sub(r"\s", "", str(t))
 
@@ -104,6 +104,426 @@ def mark_waivers(annex: str, got: dict, stats: Counter, log: list[dict]) -> None
                            own_grounds=other)
 
 
+# a sentence that reduces and exempts at once: "줄이거나 면제할 수 있다", "감경 또는 면제", "면제하거나 … 경감하여"
+_BOTH = re.compile(r"(?:줄이|줄여|감경|경감|감면|가중ㆍ감경)[^.]{0,40}?(?:거나|또는|,)[^.]{0,40}?면제|면제(?:하거나|할 수 있거나)[^.]{0,60}?(?:감경|경감|감면|줄)")
+
+
+def mark_waivers(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Every record that exempts says whether its sentence also reduces (`waiver_shares` "sentence", else "alone"),
+    and whether another sentence of the annex reduces on grounds of its own (`own_grounds`)."""
+    listed = lambda r: {_sq(c["text"]) for c in r.get("conditions") or [] if c.get("of") == "listed"}
+    for r in got["rules"]:
+        if not r["params"].get("waiver"):
+            continue
+        same = any(x["kind"] == "reduction" and x["source"] == r["source"] and x.get("path") == r.get("path")
+                   for x in got["rules"])
+        other = any(x["kind"] == "reduction" and x["source"] != r["source"] and listed(x) - listed(r)
+                    for x in got["rules"])
+        r["params"].update(waiver_shares="sentence" if same or _BOTH.search(r["source"]) else "alone",
+                           own_grounds=other)
+
+
+# ---- the exception of a lead reaches the sentences that go on from it --------------------------------------------------
+_GOES_ON = re.compile(r"^(?:이 경우|이때|이 때|그 경우)")
+_BY_THE_FOLLOWING = re.compile(r"다음의? ?(?:각 (?:목|호)의 )?(?:기준|방법|구분)(?:에 (?:따라|따른))")
+_ITEMS_TAIL = re.compile(r"(?:은|는)? ?제외(?:한다|하며|하고|함)?$")
+_OF_A_MEASURE = re.compile(r"(?P<m>[가-힣]+제한) ?(?:기준|기간)(?:은|는)?(?: 제외한다)?$")
+
+
+def _lead_of(segments: list[dict], at: int) -> tuple[list[dict], dict | None]:
+    """(the leads the sentence goes on from, the sentence before a proviso that stands between)."""
+    s = segments[at]
+    if _GOES_ON.match(s["text"]):
+        for n in range(at - 1, -1, -1):
+            x = segments[n]
+            if x["path"] != s["path"]:
+                break
+            if _GOES_ON.match(x["text"]):
+                continue
+            earlier = segments[n - 1] if n and segments[n - 1]["path"] == s["path"] else None
+            return [x], earlier if x["text"].startswith("다만") else None
+        return [], None
+    return [x for x in segments[:at] if len(s["path"]) > len(x["path"]) and s["path"][:len(x["path"])] == x["path"]
+            and _BY_THE_FOLLOWING.search(x["text"])], None
+
+
+def _excepted(got: dict, lead: dict, up: bool) -> tuple[list[str], dict | None]:
+    """(what the lead excepts from a raise (`up`) or a reduction, its `items` with an exception)."""
+    same = [r for r in _of(got, lead) if r["kind"] in ("reduction", "aggravation") and _raises(r) == up]
+    if same:
+        words = [c["text"] for r in same for c in r.get("unless") or []]
+        items = next((r["items"] for r in same if (r.get("items") or {}).get("except")), None)
+        return list(dict.fromkeys(words)), items
+    words = []                                       # no record of the lead: the brackets of its sentence
+    for m in rules.RE_EXCEPT.finditer(lead["text"]):
+        before = lead["text"][:m.start()].rstrip()
+        if before.endswith("가중") and not up or re.search(r"(?:감경|경감|감면)$", before) and up:
+            continue
+        words.append(re.sub(r"(경우)에는$", r"\1", m["x"].strip()))
+    return words, None
+
+
+def inherit_exception(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…처분(제2호가목은 제외한다)을 감경할 수 있다. 이 경우 …": the sentence that goes on says how much, under the
+    lead's exception. An exception of one measure does not reach a sentence about another; where the words leave
+    that open the record is marked."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        here = [r for r in _of(got, s) if r["kind"] in ("reduction", "aggravation", "replacement")]
+        if not here:
+            continue
+        leads, earlier = _lead_of(segments, at)
+        for r in here:
+            up = _raises(r)
+            if earlier is not None and _excepted(got, earlier, up) != ([], None):
+                _mark(got, r, "whether the exception of the sentence before the proviso reaches this one is open")
+                _held(log, stats, annex, "exception_of_the_lead_open", r)
+            for lead in leads:
+                words, items = _excepted(got, lead, up)
+                have = {_sq(c["text"]) for c in r.get("unless") or []}
+                gained = []
+                for w in words:
+                    measure = _OF_A_MEASURE.search(w)
+                    if measure and measure["m"] not in s["text"]:
+                        if re.search(r"그 (?:처분|기준|기간)", s["text"]):
+                            _mark(got, r, "whether the lead's exception reaches this sentence is open: " + w)
+                            _held(log, stats, annex, "exception_of_the_lead_open", r)
+                        continue
+                    if _sq(w) not in have:
+                        gained.append(w)
+                if gained:
+                    r["unless"] = [*(r.get("unless") or []), *({"mark": "", "text": w, "of": "inline"} for w in gained)]
+                mine = r.get("items") or {}
+                took = bool(gained)
+                if items and not any(_OF_A_MEASURE.search(w) for w in words) and mine.get("except") != items["except"]:
+                    if mine.get("only") or mine.get("except"):
+                        _mark(got, r, "the items of this sentence and the lead's exception " + items["except"])
+                        _held(log, stats, annex, "exception_of_the_lead_open", r)
+                    else:
+                        r["items"] = {k: ([dict(e) for e in v] if k == "list" else v) for k, v in items.items()}
+                        took = True
+                if took:
+                    _held(log, stats, annex, "exception_of_the_lead", r)
+
+
+def bare_item_exception(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"제2호(가목 및 라목은 제외한다)": an exception that was kept with its closing words names the items alone."""
+    for r in got["rules"]:
+        if r["kind"] not in ("reduction", "aggravation", "replacement"):
+            continue
+        for c in r.get("unless") or []:
+            words = _ITEMS_TAIL.sub("", c["text"]).strip()
+            if words == c["text"] or not re.fullmatch(rules.ITEMS, words) or not rules.RE_NAMES_ITEM.search(words):
+                continue
+            m = re.search(r"(제\d+호)(?:의)?(?: ?개별 ?기준)? ?[(\[]\s*" + re.escape(words), r["source"])
+            c["text"] = (m[1] if m and not words.startswith("제") else "") + words
+            if c["text"].startswith("제") and not r.get("items"):
+                r["items"] = {"except": c["text"]}
+            _held(log, stats, annex, "bare_item_exception", r)
+
+
+# ---- the case a sentence opens with -----------------------------------------------------------------------------------
+_OPENS_ONE = re.compile(r"^(?:다만,? )?(?:[가-힣]목 (?:외에 )?)?(?P<c>(?:하나의|1개의|1의|한 개의) [^.]{0,80}?(?:경우|때|하면))")
+
+
+def carry_case(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"하나의 행위로 둘 이상의 위반행위가 발생한 경우 …": the rule is for that case, and its records say so."""
+    for r in got["rules"]:
+        if r["kind"] not in ("heaviest", "aggravation", "sum_of_several"):
+            continue
+        m = _OPENS_ONE.search(" ".join(r["source"].split()))
+        if not m or any(re.search(r"하나의|1개의|1의|한 개의", c["text"]) for c in r.get("conditions") or []):
+            continue
+        r["conditions"] = [{"mark": "", "text": m["c"], "of": "inline"}, *(r.get("conditions") or [])]
+        _held(log, stats, annex, "opening_case", r)
+
+
+# ---- "이 경우" goes on under the same listed grounds -------------------------------------------------------------------
+def _raises(r: dict) -> bool:
+    return r["kind"] == "aggravation" or r["params"].get("direction") == "heavier"
+
+
+def carry_grounds(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…다음의 어느 하나에 해당하는 경우에는 감경할 수 있다. 이 경우 …": the sentence after says how much under the
+    same grounds, so its records list them too."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        if not s["text"].startswith("이 경우"):
+            continue
+        donors: list[dict] = []
+        for x in reversed(segments[:at]):
+            if x["path"] != s["path"]:
+                break
+            donors = [r for r in _of(got, x) if r["kind"] in ("reduction", "aggravation")
+                      and any(c.get("of") == "listed" for c in r.get("conditions") or [])]
+            if donors or not x["text"].startswith(("이 경우", "다만")):
+                break
+        for r in _of(got, s):
+            if r["kind"] not in ("reduction", "aggravation", "replacement") \
+                    or any(c.get("of") == "listed" for c in r.get("conditions") or []):
+                continue
+            donor = next((d for d in donors if _raises(d) == _raises(r)), None)
+            if donor is None:
+                continue
+            have = {_sq(c["text"]) for c in r.get("conditions") or []}
+            r["conditions"] = [*(r.get("conditions") or []), *(
+                dict(c) for c in donor["conditions"] if c.get("of") in ("listed", "unread") and _sq(c["text"]) not in have)]
+            if "listed item" in donor.get("unparsed", "") or any(c.get("of") == "unread" for c in donor["conditions"]):
+                _mark(got, r, "a listed item of the grounds was not read")
+            _held(log, stats, annex, "grounds_of_the_sentence_before", r)
+
+
+# ---- grounds under a heading of their own -----------------------------------------------------------------------------
+_HEADING = re.compile(r"(?:[가-힣]\)|\d+\)|\d+\.|[가-힣]\.|\(\d+\)|[①-⑮]|:)"
+                      r"(?P<h>(?:가중|감경|경감|감면)(?:처분)?(?:사유|사항|기준|요소))")
+_LABELLED = re.compile(r"^(?:\d+\) ?)?(?P<h>가중|감경|경감|감면) ?(?:사유|사항)")
+# a heading that was listed as if it were a ground: "효력정지기간을 늘려서 처분할 수 있는 경우"
+_AS_GROUND = re.compile(r"^[^.]{0,40}?(?:(?P<up>늘려서|가중하여)|(?P<down>줄여서|감경하여|감경할|감경하거나 면제할|면제할))"
+                        r"[^.]{0,20}?수 있는 경우$")
+
+
+def _sides(c: str, source: str, blob: str) -> set[bool]:
+    """{True: stands under a heading that raises, False: that lowers} for each place the ground stands."""
+    if m := _LABELLED.match(c):
+        return {m["h"] == "가중"}
+    start = max(blob.find(_sq(source)[:40]), 0)
+    heads = [(m.start(), m["h"].startswith("가중")) for m in _HEADING.finditer(blob, start)]
+    found, at = set(), blob.find(_sq(c), start)
+    while at >= 0:
+        before = [up for where, up in heads if where < at]
+        if before:
+            found.add(before[-1])
+        at = blob.find(_sq(c), at + 1)
+    return found
+
+
+def split_grounds(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
+    """Grounds to raise and grounds to lower, each under its heading, stay apart; a waiver keeps only the grounds
+    that allow one."""
+    blob = _sq(" ".join(str(e.get("text", "") if isinstance(e, dict) else e)
+                        for key in ("general_rules", "notes") for e in record.get(key) or []))
+    segments = got["segments"]
+    for r in got["rules"]:
+        if r["kind"] not in ("reduction", "aggravation", "replacement", "exclusion"):
+            continue
+        listed = [c for c in r.get("conditions") or [] if c.get("of") == "listed"]
+        if not listed:
+            continue
+        drop: set[str] = set()
+        texts = {c["text"] for c in listed}
+        headings = {x["text"]: (m, set(_under(got, x["path"]))) for x in segments
+                    if (m := _AS_GROUND.match(x["text"])) and (x["text"] in texts or texts & set(_under(got, x["path"])))}
+        if r["kind"] != "exclusion":
+            up = _raises(r)
+            sides = {c["text"]: _sides(c["text"], r["source"], blob) for c in listed}
+            if set().union(set(), *sides.values()) == {True, False}:
+                drop |= {t for t, x in sides.items() if x == {not up}}
+        no_waiver: set[str] = set()
+        for text, (m, below) in headings.items():
+            drop.add(text)
+            if r["kind"] != "exclusion" and bool(m["up"]) != _raises(r):
+                drop |= below
+            if not m["up"] and "면제" not in text:
+                no_waiver |= below | {text}
+        if r["params"].get("waiver") and no_waiver:
+            if r["kind"] == "exclusion":
+                drop |= no_waiver
+            else:
+                r["params"].update(waiver="allowed_for_some_grounds",
+                                   waiver_grounds=[c["text"] for c in listed if c["text"] not in no_waiver | drop])
+                _held(log, stats, annex, "waiver_for_some_grounds", r)
+        if drop & {c["text"] for c in listed}:
+            r["conditions"] = [c for c in r["conditions"] if c.get("of") != "listed" or c["text"] not in drop]
+            _held(log, stats, annex, "grounds_of_the_other_heading", r)
+            if not any(c.get("of") == "listed" for c in r["conditions"]):
+                _mark(got, r, "no listed ground stands under the heading of this rule")
+        if r["params"].get("waiver") and any(re.search(r"(?:감경|경감)할 필요", c["text"]) and "면제" not in c["text"]
+                                             for c in r["conditions"]):
+            r["note"] = "a listed ground speaks of a reduction only; whether it also allows the waiver is open"
+
+
+# ---- one rule's grounds on another --------------------------------------------------------------------------------------
+def off_other_rule(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A sentence that first says how several violations are added up and then lists cases for a raise: the cases are
+    the raise's. A heaviest rule in brackets for one listed ground is not held for all of them."""
+    for r in got["rules"]:
+        if r["kind"] not in ("sum_of_several", "heaviest"):
+            continue
+        source = r["source"]
+        listed = [c for c in r.get("conditions") or [] if c.get("of") == "listed"]
+        if not listed:
+            continue
+        summed, cases = re.search(r"더하여|합산", source), source.find("다음의 어느 하나")
+        if summed and cases > summed.start():
+            r["conditions"] = [c for c in r["conditions"] if c.get("of") != "listed" and "다음의" not in c["text"]]
+            _held(log, stats, annex, "grounds_of_the_raise", r)
+        elif re.search(r"\[\d+\)의 경우에는[^\]]*(?:많은|무거운)", source):
+            _mark(got, r, "grounds: the rule in brackets is for one listed ground")
+            _held(log, stats, annex, "grounds_of_one_case", r)
+
+
+# ---- "up to" read as "exactly" ----------------------------------------------------------------------------------------
+def up_to(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        p = r["params"]
+        if r["kind"] not in ("aggravation", "reduction") or p.get("mode") != "exact":
+            continue
+        top, _, part = str(p.get("fraction") or "").partition("/")
+        figure = f"{part}분의 ?{top}" if part else re.escape(str(p.get("value") or ""))
+        if figure and re.search(figure + r"(?:까지| ?(?:의 )?범위)[^.]{0,20}?(?:가중|감경|경감|늘|줄)", r["source"]) \
+                or r["kind"] == "aggravation" and re.search(r"합산한 (?:기간|금액)까지 가중", r["source"]):
+            p["mode"] = "up_to"
+            _held(log, stats, annex, "up_to", r)
+
+
+# ---- items read from words that do not limit the record ---------------------------------------------------------------
+def mend_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        items = r.get("items") or {}
+        only, out = items.get("only"), items.get("except")
+        conditions = r.get("conditions") or []
+        source = r["source"]
+        if only == "항목" or only and r["kind"] == "repeat_window" \
+                and re.search(r"적용하되, ?" + re.escape(only) + r"에 따른", source):
+            # "같은 항목의 위반행위" names no item; an item named only by the second clause does not limit the window
+            r.pop("items")
+            r["conditions"] = [c for c in conditions if not (c.get("of") == "items" and c["text"] == only)]
+            _held(log, stats, annex, "no_item_limit", r)
+        elif out and any(out in c["text"] and not re.search(r"외의|제외", c["text"]) for c in conditions):
+            # the record of the case in brackets holds for those items, not for all but them
+            items["only"] = items.pop("except")
+            _held(log, stats, annex, "items_of_the_case", r)
+
+
+# ---- another minimum in brackets --------------------------------------------------------------------------------------
+_OTHER_MINIMUM = re.compile(r"(?P<a>\d+개월) 이상\[(?P<who>[^\[\]]+?)(?P<b>\d+개월) 이상\]")
+
+
+def bracket_minimum(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"3개월 이상[…까지는 4개월 이상]의 정지처분으로": two minimums; a record that takes the bracket for its case
+    would narrow the replacement to those items."""
+    for s in got["segments"]:
+        if not (m := _OTHER_MINIMUM.search(s["text"])):
+            continue
+        same = [r for r in _of(got, s) if r["kind"] == "replacement"]
+        if not same:
+            continue
+        for r in same:
+            r["unparsed"] = f"not held: two minimums, {m['a']} and in brackets {m['b']}: {m['who'].strip()}"
+        first, rest = same[0], same[1:]
+        first["conditions"] = [c for c in first.get("conditions") or [] if c["text"] not in m["who"] + m["b"]]
+        rules_forms._without(got, rest)
+        _held(log, stats, annex, "two_minimums", first)
+
+
+# ---- a bar on reducing read as an exemption ---------------------------------------------------------------------------
+_NOT_REDUCED = re.compile(r"(?:줄이지|감경하지|경감하지) ?(?:않|아니)")
+_SOME_ONLY = re.compile(r"추가로 (?:감경|경감)|(?:[가-힣]목|제\d+호)에 따라 (?:줄이지|감경하지)")
+
+
+def no_reduction(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        if r["kind"] != "exclusion" or r["params"].get("what") != "excluded" or not _NOT_REDUCED.search(r["source"]):
+            continue
+        r["params"]["what"] = "no reduction"
+        _held(log, stats, annex, "a_bar_on_reducing", r)
+        if _SOME_ONLY.search(r["source"]):
+            _mark(got, r, "only the reductions the sentence names are barred")
+
+
+# ---- an amount that is another period ---------------------------------------------------------------------------------
+_TAKEN_OFF = re.compile(r"그 (?:제한|처분|정지)? ?기간(?:만큼)?을 (?:감경|차감|공제|뺀)")
+
+
+def deducted_period(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        if r["kind"] == "reduction" and not r.get("unparsed") and _TAKEN_OFF.search(r["source"]) \
+                and not any(r["params"].get(k) for k in ("fraction", "value", "money")):
+            _mark(got, r, "the amount taken off is another period")
+            _held(log, stats, annex, "amount_is_another_period", r)
+
+
+# ---- two standards referred to ----------------------------------------------------------------------------------------
+_APPLIED = re.compile(r"에 대해서는 (?P<w>[^.\"“”]+? 및 [^.\"“”]+?)의 처분 ?기준을 적용한다")
+
+
+def both_referred(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…에 대해서는 영 제5조제1항 전단 및 별표 1 제2호머목의 처분기준을 적용한다": both are referred to."""
+    for r in got["rules"]:
+        if r["kind"] == "reference" and (m := _APPLIED.search(r["source"])) and r["params"].get("ref") != m["w"]:
+            r["params"]["ref"] = m["w"]
+            _held(log, stats, annex, "both_referred", r)
+
+
+# ---- an amount per ground under a power -------------------------------------------------------------------------------
+def say_why_may(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        if r["params"].get("mode") == "per_ground" and r["modality"] == "may" and "수 있" not in r["source"] \
+                and re.search(r"(?:감경|가중)(?:\([^()]*\))?한다", r["source"]):
+            r["note"] = ("the sentence ends in 한다 and states the amount of each ground; may, because the sentence "
+                         "over it says that raising or reducing is a power (수 있다)")
+
+
+STEPS = (bar_waivers, bare_item_exception, inherit_exception, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
+         deducted_period, both_referred, say_why_may)
+
+
+# ---- what the words of `items` name -----------------------------------------------------------------------------------
+_OF_AN_ACT = re.compile(r"제\d+(?:조(?:의\d+)?|항)$")
+_ROW_WORDS = re.compile(r"^(?:까지(?:의 규정)?)?(?:의)? ?(?:개별 ?기준|(?:(?:의 규정)?에 ?(?:따른|해당하는) )?위반 ?행위)")
+_AMOUNT_WORDS = re.compile(r"^(?:까지(?:의 규정)?)?(?:의 규정)?(?:(?:에 ?따(?:른|라)|에서)(?: ?(?:산정|계산|정)한?)? ?(?:1일당 )?"
+                           r"(?:과징금|과태료|부과|금액|영업 ?정지 ?기간|업무 ?정지 ?기간|처분 ?기준|감경|기준)|의 (?:영업|업무)정지 기간은)")
+_ROW_MARK = re.compile(r"\s*(?:제 ?(\d+)호|([가-힣])(?=[.)])|(\d+)(?=[.)]))")
+
+
+def _row_marks(record: dict) -> set[str]:
+    return {next(x for x in m.groups() if x) for t in record.get("tables") or [] for c in t.get("cells") or []
+            for key in c.get("row_key") or [] if (m := _ROW_MARK.match(str(key)))}
+
+
+def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
+    """Each entry of `items.list` says in `names` what it names: a "row" of the table, a "paragraph" of the annex (a
+    general rule or a section, which limits no row), or "unsure". An item of an Act ("법 제82조제1항제8호") is no item
+    of the annex and is taken out."""
+    rows = _row_marks(record)
+    paragraphs = {step.rstrip(".") for s in got["segments"] for step in s["path"]}
+    for r in got["rules"]:
+        items = r.get("items") or {}
+        key = next((k for k in ("only", "except") if items.get(k)), None)
+        if not key or not items.get("list"):
+            continue
+        words, source = items[key], r["source"]
+        at = source.find(words)
+        before, after = (source[:at].rstrip(), source[at + len(words):]) if at >= 0 else ("", "")
+        if _OF_AN_ACT.search(before):
+            r.pop("items")
+            r["conditions"] = [c for c in r.get("conditions") or [] if not (c.get("of") == "items" and c["text"] == words)]
+            _held(log, stats, annex, "item_of_an_act", r)
+            continue
+        for e in items["list"]:
+            mark = e.get("mark") or e.get("from") or ""
+            bare = re.sub(r"^제 ?(\d+)호.*", r"\1", mark)
+            if e["under"] in ("제2호",) or e["under"].startswith("위 표") or before.endswith(("위 표의", "위 표", "개별기준")):
+                e["names"] = "row"
+            elif _ROW_WORDS.search(after):
+                e["names"] = "row"
+            elif _AMOUNT_WORDS.search(after) and mark.startswith("제"):
+                # general rules and rows may both be numbered
+                e["names"] = "unsure" if bare in rows else "paragraph"
+            elif _AMOUNT_WORDS.search(after) and bare in paragraphs:
+                e["names"] = "paragraph"
+            elif bare in rows:
+                e["names"] = "row"
+            elif mark.startswith("제") or bare in paragraphs:
+                e["names"] = "paragraph"
+            else:
+                e["names"] = "unsure"
+        stats.update(f"items.names_{e['names']}" for e in items["list"])
+
+
 def reach(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
-    for step in (bar_waivers, mark_waivers):
+    for step in STEPS:
         step(annex, got, stats, log)
+    split_grounds(annex, got, record, stats, log)
+    mark_waivers(annex, got, stats, log)
+    items_name(annex, got, record, stats, log)
