@@ -1,7 +1,7 @@
 {
- "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. settings and max_usd fix what the run's configuration may say, bodies_sha256 the first requests. An entry may name joint_runs (run directories under one cap) and, for a second request, recheck_of and recheck_prompt. Enabled now: sym/p9-check (1,000 articles) and sym/p9-recheck (200 of them), $5 for both together; sym/p8-review no longer matches the files.",
+ "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. settings and max_usd fix what the run's configuration may say, bodies_sha256 the first requests. An entry may name joint_runs (run directories under one cap) and, for a second request, recheck_of and recheck_prompt. Enabled now: none. sym/p8-review and sym/p9-* are kept as the record of what ran and are disabled: their files have changed since (sym/p10), so their request hashes are void, and p9 is not used further. sym/p10 has no entry: nothing of it may be sent.",
  "sym/p8-review": {
-  "enabled": true,
+  "enabled": false,
   "code_commit": "2729871e4a4086de4c728bdcab86e643916c0876",
   "reader": "penalty/7",
   "prompts": [
@@ -58,7 +58,7 @@
   }
  },
  "sym/p9-check": {
-  "enabled": true,
+  "enabled": false,
   "code_commit": "46064cca996ed4562bd70b702683bb7e5796c290",
   "reader": "penalty/7",
   "prompts": [
@@ -122,7 +122,7 @@
   ]
  },
  "sym/p9-recheck": {
-  "enabled": true,
+  "enabled": false,
   "code_commit": "46064cca996ed4562bd70b702683bb7e5796c290",
   "reader": "penalty/7",
   "prompts": [

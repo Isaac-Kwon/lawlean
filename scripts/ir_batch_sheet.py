@@ -56,7 +56,8 @@ def cmd_sheet(a) -> None:
         print(f"sanction sheet: {len(sealed['articles'])} articles, {sealed['rows']} rows")
         return
     if a.recheck_dir:                                 # both versions, three readers
-        sheets, sealed = SH.paired_sheets(run, IB.Run(a.recheck_dir, PROMPTS), SH.read_list(a.list), a.seed, a.shared)
+        one = run.cfg.get("prompt_version") in IB.P10_VERSIONS      # one reader for both versions of a changed slot
+        sheets, sealed = (SH.together_sheets if one else SH.paired_sheets)(run, IB.Run(a.recheck_dir, PROMPTS), SH.read_list(a.list), a.seed, a.shared)
         sealed["recheck_dir"] = a.recheck_dir.name
     else:
         sheets, sealed = SH.build_sheets(run, SH.read_list(a.list), a.seed, a.shared)
@@ -79,6 +80,8 @@ def cmd_sheet(a) -> None:
 def cmd_score(a) -> None:
     run = IB.Run(a.run_dir, PROMPTS)
     sealed = json.loads((a.out / "sealed" / "sheet_map.json").read_text(encoding="utf-8"))
+    if sealed.get("together"):
+        return score_together(a, run, sealed)
     names = SH.READERS if sealed.get("paired") else ("A", "B")
     files = {s: a.out / "read" / f"verdicts_{s}.tsv" for s in names}
     progress.phase("score", total=1, unit="run")
@@ -97,6 +100,37 @@ def cmd_score(a) -> None:
         got.update(recheck_run=again, recheck_reading=both["R"], paired=both["paired"],
                    recheck_decision=SH.decide(counts, both["R"], a.plan_articles, True, again),
                    recheck_not_used=both["recheck_not_used"], articles_that_differ=both["articles_that_differ"])
+    path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
+    manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
+    progress.update(done=1)
+    print(json.dumps(got, ensure_ascii=False, indent=1))
+
+
+def score_together(a, run, sealed: dict) -> None:
+    """sym/p10: every figure twice, `strict` (an openly incomplete row is faulty) and `open_allowed`."""
+    files = {s: a.out / "read" / f"verdicts_{s}.tsv" for s in SH.READERS}
+    progress.phase("score", total=1, unit="run")
+    qualified = {tuple(x.split("\t")) for x in sealed["qualified"]}
+    filled = {s: SH.verdicts(p, sealed["expected"][s], True, qualified) for s, p in files.items()}
+    counts = SH.run_counts(run)
+    again = SH.run_counts(IB.Run(a.run_dir.parent / sealed["recheck_dir"], PROMPTS))
+    terms = SH.together_counts(sealed, filled)
+    extra, rows = a.out / "sealed" / "sanction_map.json", None
+    if extra.is_file():
+        files["sanction"] = a.out / "read" / "verdicts_sanction.tsv"
+        other = json.loads(extra.read_text(encoding="utf-8"))
+        rows = SH.verdicts(files["sanction"], other["expected"], False, {tuple(x.split("\t")) for x in other["qualified"]})
+    got = {"note": "review candidates, not errors. `strict`: an openly incomplete row counts as faulty; `open_allowed`: "
+                   "as right. Which of the two the terms use is the owner's to decide.",
+           "verdict_sha256": {s: runs.sha256(p) for s, p in files.items()}, "run": counts, "recheck_run": again}
+    for term, both in terms.items():
+        read = both["F"]
+        if rows:
+            read = SH.add_sanction_rows(read, rows if term == "strict" else {k: SH.allow_open(r) for k, r in rows.items()})
+        got[term] = {"reading": read, "decision": SH.decide(counts, read, a.plan_articles, True),
+                     "recheck_reading": both["R"], "paired": both["paired"],
+                     "recheck_decision": SH.decide(counts, both["R"], a.plan_articles, True, again),
+                     "recheck_not_used": both["recheck_not_used"], "articles_that_differ": both["articles_that_differ"]}
     path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
     manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
     progress.update(done=1)

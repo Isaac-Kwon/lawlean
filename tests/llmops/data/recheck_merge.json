@@ -1,0 +1,943 @@
+{
+ "L001525.A26": {
+  "slots": [
+   "N1"
+  ],
+  "findings": [
+   {
+    "slot": "N1",
+    "type": "limit"
+   }
+  ],
+  "first": {
+   "norms": [
+    {
+     "slot": "N1",
+     "kind": "constitutive",
+     "vars": [
+      "x"
+     ],
+     "subject": "적용우선규정(x)",
+     "cond": "⊤",
+     "act": "∃ r. 금융실명법제4조(r) ∧ 우선적용(x,r)",
+     "tgt": "금융실명법 제4조",
+     "tgt_class": "rule",
+     "obj": "적용우선규정",
+     "obj_class": "rule",
+     "overrides": [
+      "L000549.A4"
+     ]
+    }
+   ],
+   "vocab": [
+    {
+     "name": "적용우선규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A26"
+    },
+    {
+     "name": "금융실명법제4조",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000549.A4"
+    },
+    {
+     "name": "우선적용",
+     "arity": 2,
+     "kind": "prim",
+     "src": "L001525.A26"
+    }
+   ]
+  },
+  "raw": {
+   "norms": [
+    {
+     "slot": "N1",
+     "kind": "constitutive",
+     "vars": [
+      "x"
+     ],
+     "subject": "우선적용조항(x)",
+     "cond": "⊤",
+     "act": "∃ r. 금융실명법제4조(r) ∧ 우선적용(x,r)",
+     "tgt": "금융실명법 제4조",
+     "tgt_class": "rule",
+     "obj": "우선적용조항",
+     "obj_class": "rule",
+     "overrides": [
+      "L000549.A4"
+     ]
+    }
+   ],
+   "vocab": [
+    {
+     "name": "제11조의3제5항규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A11_3.P5"
+    },
+    {
+     "name": "제20조규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A20"
+    },
+    {
+     "name": "제23조규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A23"
+    },
+    {
+     "name": "제24조규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A24"
+    },
+    {
+     "name": "제25조제2항규정",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L001525.A25.P2"
+    },
+    {
+     "name": "우선적용조항",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "x"
+     ],
+     "def": "제11조의3제5항규정(x) ∨ 제20조규정(x) ∨ 제23조규정(x) ∨ 제24조규정(x) ∨ 제25조제2항규정(x)",
+     "src": "L001525.A26"
+    }
+   ]
+  }
+ },
+ "L009502.A16": {
+  "slots": [
+   "N1",
+   "N2",
+   "N3",
+   "N4",
+   "N5",
+   "N5b",
+   "N6"
+  ],
+  "findings": [
+   {
+    "slot": "N2",
+    "type": "time_order"
+   },
+   {
+    "slot": "N4",
+    "type": "limit"
+   },
+   {
+    "slot": "N5",
+    "type": "count"
+   }
+  ],
+  "first": {
+   "norms": [
+    {
+     "slot": "N2",
+     "kind": "obligation",
+     "vars": [
+      "x"
+     ],
+     "subject": "탱크시험자되고자하는자(x)",
+     "cond": "⊤",
+     "act": "∃ c e. 기술능력시설장비(c) ∧ 갖춤(e) ∧ 행위자(e,x) ∧ 대상(e,c) ∧ ∃ f s. 탱크시험자등록(f) ∧ 행위자(f,x) ∧ 상대방(f,s) ∧ 시도지사(s)",
+     "tgt": "시ㆍ도지사에게 등록",
+     "tgt_class": "proceeding",
+     "obj": "탱크시험자",
+     "obj_class": "body"
+    },
+    {
+     "slot": "N4",
+     "kind": "constitutive",
+     "vars": [
+      "x"
+     ],
+     "subject": "결격자(x)",
+     "cond": "결격사유(x)",
+     "act": "탱크시험자등록불가(x) ∨ 업무종사불가(x)",
+     "tgt": "탱크시험자 등록 또는 업무 종사",
+     "tgt_class": "act",
+     "obj": "탱크시험자",
+     "obj_class": "body"
+    },
+    {
+     "slot": "N5",
+     "kind": "power",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "시도지사(x)",
+     "cond": "탱크시험자(y) ∧ 취소정지사유(y)",
+     "act": "(∃ e. 등록취소(e) ∧ 행위자(e,x) ∧ 상대방(e,y)) ∨ (∃ f g. 업무정지명령(f) ∧ 행위자(f,x) ∧ 상대방(f,y) ∧ 기간(g) ∧ 대상(f,g))",
+     "tgt": "등록 취소 또는 업무 정지",
+     "tgt_class": "measure",
+     "obj": "탱크시험자",
+     "obj_class": "body",
+     "exempt": "허위등록(y) ∨ 결격발생(y) ∨ 증서대여(y)"
+    }
+   ],
+   "vocab": [
+    {
+     "name": "시도지사",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A6.P1"
+    },
+    {
+     "name": "탱크시험자",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "제조소등관계인",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "안전관리업무",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "전문효율적수행",
+     "arity": 2,
+     "kind": "ot",
+     "phrase": "전문적이고 효율적으로 수행하기 위하여",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "검사점검",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "검사점검위탁",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P1"
+    },
+    {
+     "name": "기술능력시설장비",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "대통령령",
+     "what": "기술능력·시설 및 장비",
+     "src": "L009502.A16.P2"
+    },
+    {
+     "name": "갖춤",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P2"
+    },
+    {
+     "name": "탱크시험자되고자하는자",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P2"
+    },
+    {
+     "name": "탱크시험자등록",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P2"
+    },
+    {
+     "name": "결격자",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4"
+    },
+    {
+     "name": "결격사유",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "x"
+     ],
+     "def": "피성년후견인(x) ∨ 실형결격(x) ∨ 집행유예결격(x) ∨ 취소후결격(x) ∨ 법인대표결격(x)",
+     "src": "L009502.A16.P4"
+    },
+    {
+     "name": "실형결격",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4.I3"
+    },
+    {
+     "name": "집행유예결격",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4.I4"
+    },
+    {
+     "name": "취소후결격",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4.I5"
+    },
+    {
+     "name": "법인대표결격",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4.I6"
+    },
+    {
+     "name": "탱크시험자등록불가",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4"
+    },
+    {
+     "name": "업무종사불가",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4"
+    },
+    {
+     "name": "중요사항변경",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P3"
+    },
+    {
+     "name": "등록사항",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P3"
+    },
+    {
+     "name": "중요사항",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "행정안전부령",
+     "what": "중요사항",
+     "src": "L009502.A16.P3"
+    },
+    {
+     "name": "변경신고",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P3"
+    },
+    {
+     "name": "변경신고기한",
+     "arity": 2,
+     "kind": "timely",
+     "phrase": "그 날부터 30일 이내에",
+     "src": "L009502.A16.P3"
+    },
+    {
+     "name": "허위등록",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I1"
+    },
+    {
+     "name": "결격발생",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I2"
+    },
+    {
+     "name": "증서대여",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I3"
+    },
+    {
+     "name": "기준미달",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I4"
+    },
+    {
+     "name": "허위점검",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I5"
+    },
+    {
+     "name": "기준위반점검",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5.I5"
+    },
+    {
+     "name": "부적합사유",
+     "arity": 1,
+     "kind": "ot",
+     "phrase": "탱크시험자로서 적합하지 아니하다고 인정하는 경우",
+     "src": "L009502.A16.P5.I5"
+    },
+    {
+     "name": "취소정지사유",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "허위등록(y) ∨ 결격발생(y) ∨ 증서대여(y) ∨ 기준미달(y) ∨ 허위점검(y) ∨ 기준위반점검(y) ∨ 부적합사유(y)",
+     "src": "L009502.A16.P5"
+    },
+    {
+     "name": "중대사유",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "허위등록(y) ∨ 결격발생(y) ∨ 증서대여(y)",
+     "src": "L009502.A16.P5.I1"
+    },
+    {
+     "name": "등록취소",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5"
+    },
+    {
+     "name": "업무정지명령",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P5"
+    },
+    {
+     "name": "탱크안전성능시험점검업무",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P6"
+    },
+    {
+     "name": "업무성실수행",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P6"
+    },
+    {
+     "name": "준수근거",
+     "arity": 2,
+     "kind": "prim",
+     "src": "L009502.A16.P6"
+    },
+    {
+     "name": "이법명령",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P6"
+    }
+   ]
+  },
+  "raw": {
+   "norms": [
+    {
+     "slot": "N2",
+     "kind": "obligation",
+     "vars": [
+      "x"
+     ],
+     "subject": "탱크시험자되고자하는자(x)",
+     "cond": "⊤",
+     "act": "∃ c e f s. 기술능력시설장비(c) ∧ 갖춤(e) ∧ 행위자(e,x) ∧ 대상(e,c) ∧ 탱크시험자등록(f) ∧ 행위자(f,x) ∧ 상대방(f,s) ∧ 시도지사(s) ∧ 선행(e,f)",
+     "tgt": "시ㆍ도지사에게 등록",
+     "tgt_class": "proceeding",
+     "obj": "탱크시험자",
+     "obj_class": "body"
+    },
+    {
+     "slot": "N4",
+     "kind": "constitutive",
+     "vars": [
+      "x"
+     ],
+     "subject": "결격자(x)",
+     "cond": "결격사유제외형(x)",
+     "act": "탱크시험자등록불가(x) ∨ 업무종사불가(x)",
+     "tgt": "탱크시험자 등록 또는 업무 종사",
+     "tgt_class": "act",
+     "obj": "탱크시험자",
+     "obj_class": "body"
+    },
+    {
+     "slot": "N5",
+     "kind": "power",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "시도지사(x)",
+     "cond": "탱크시험자(y) ∧ 취소정지사유(y)",
+     "act": "(∃ e. 등록취소(e) ∧ 행위자(e,x) ∧ 상대방(e,y)) ∨ (∃ f g. 업무정지명령(f) ∧ 행위자(f,x) ∧ 상대방(f,y) ∧ 기간(g) ∧ 대상(f,g))",
+     "tgt": "등록 취소 또는 업무 정지",
+     "tgt_class": "measure",
+     "obj": "탱크시험자",
+     "obj_class": "body",
+     "exempt": "허위등록(y) ∨ 결격발생(y) ∨ 증서대여(y)"
+    }
+   ],
+   "vocab": [
+    {
+     "name": "선행",
+     "arity": 2,
+     "kind": "prim",
+     "src": "L009502.A16.P2"
+    },
+    {
+     "name": "취소후결격자",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009502.A16.P4.I5"
+    },
+    {
+     "name": "결격사유제외형",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "x"
+     ],
+     "def": "피성년후견인(x) ∨ 실형결격(x) ∨ 집행유예결격(x) ∨ 취소후결격자(x) ∨ 법인대표결격(x)",
+     "src": "L009502.A16.P4"
+    }
+   ]
+  }
+ },
+ "L009136.A11": {
+  "slots": [
+   "N1",
+   "N2",
+   "N3",
+   "N4"
+  ],
+  "findings": [
+   {
+    "slot": "N1",
+    "type": "limit"
+   },
+   {
+    "slot": "N1",
+    "type": "limit"
+   },
+   {
+    "slot": "N1",
+    "type": "limit"
+   }
+  ],
+  "first": {
+   "norms": [
+    {
+     "slot": "N1",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "관리청(x)",
+     "cond": "지원대상(y)",
+     "act": "∃ p e f. 주민지원계획(p) ∧ 계획대상(p,y) ∧ 계획수립(e) ∧ 행위자(e,x) ∧ 내용(e,p) ∧ 계획시행(f) ∧ 행위자(f,x) ∧ 내용(f,p)",
+     "tgt": "주민지원사업에 관한 계획",
+     "tgt_class": "record",
+     "obj": "지원대상",
+     "obj_class": "act"
+    },
+    {
+     "slot": "N2",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "관리청(x)",
+     "cond": "지원대상(y)",
+     "act": "∃ p e c. 주민지원계획(p) ∧ 계획대상(p,y) ∧ 심의거침(e) ∧ 행위자(e,x) ∧ 내용(e,p) ∧ 한강수계관리위원회(c) ∧ 대상(e,c)",
+     "tgt": "한강수계관리위원회의 심의",
+     "tgt_class": "body",
+     "obj": "지원대상",
+     "obj_class": "act"
+    },
+    {
+     "slot": "N3",
+     "skip": "delegation"
+    },
+    {
+     "slot": "N4",
+     "kind": "constitutive",
+     "vars": [
+      "y"
+     ],
+     "subject": "주민지원사업(y)",
+     "cond": "⊤",
+     "act": "수도법제9조적용배제(y) ∧ 수도법제10조적용배제(y)",
+     "tgt": "「수도법」 제9조와 제10조",
+     "tgt_class": "rule",
+     "obj": "주민지원사업",
+     "obj_class": "act",
+     "overrides": [
+      "L001818.A9",
+      "L001818.A10"
+     ]
+    }
+   ],
+   "vocab": [
+    {
+     "name": "관리청",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A2.I6"
+    },
+    {
+     "name": "지원대상",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "상수원관리지역주민(y) ∨ 상수원관리지역토지소유주민(y) ∨ 자율수질지역(y) ∨ 관할시군구지역(y)"
+    },
+    {
+     "name": "상수원관리지역주민",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1.I1"
+    },
+    {
+     "name": "상수원관리지역토지소유주민",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1.I1_2"
+    },
+    {
+     "name": "자율수질지역",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1.I2"
+    },
+    {
+     "name": "관할시군구지역",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1.I3"
+    },
+    {
+     "name": "주민지원계획",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "계획대상",
+     "arity": 2,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "계획수립",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "계획시행",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "심의거침",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "한강수계관리위원회",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A24"
+    },
+    {
+     "name": "주민지원사업",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1"
+    },
+    {
+     "name": "수도법제9조적용배제",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P4"
+    },
+    {
+     "name": "수도법제10조적용배제",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P4"
+    },
+    {
+     "name": "위임_주민지원사업세부사항",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "대통령령",
+     "what": "주민지원사업 계획의 수립·시행 절차, 세부 내용, 재원 배분 기준, 지원대상 주민 또는 지역의 범위 등"
+    }
+   ]
+  },
+  "raw": {
+   "norms": [
+    {
+     "slot": "N1",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "관리청(x)",
+     "cond": "지원대상범위(y)",
+     "act": "∃ p e f. 주민지원계획(p) ∧ 계획대상(p,y) ∧ 계획수립(e) ∧ 행위자(e,x) ∧ 내용(e,p) ∧ 계획시행(f) ∧ 행위자(f,x) ∧ 내용(f,p)",
+     "tgt": "주민지원사업에 관한 계획",
+     "tgt_class": "record",
+     "obj": "지원대상",
+     "obj_class": "act"
+    },
+    {
+     "slot": "N2",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "y"
+     ],
+     "subject": "관리청(x)",
+     "cond": "지원대상범위(y)",
+     "act": "∃ p e c. 주민지원계획(p) ∧ 계획대상(p,y) ∧ 심의거침(e) ∧ 행위자(e,x) ∧ 내용(e,p) ∧ 한강수계관리위원회(c) ∧ 대상(e,c)",
+     "tgt": "한강수계관리위원회의 심의",
+     "tgt_class": "body",
+     "obj": "지원대상",
+     "obj_class": "act"
+    },
+    {
+     "slot": "N3",
+     "skip": "delegation"
+    },
+    {
+     "slot": "N4",
+     "kind": "constitutive",
+     "vars": [
+      "y"
+     ],
+     "subject": "주민지원사업(y)",
+     "cond": "⊤",
+     "act": "수도법제9조적용배제(y) ∧ 수도법제10조적용배제(y)",
+     "tgt": "「수도법」 제9조와 제10조",
+     "tgt_class": "rule",
+     "obj": "주민지원사업",
+     "obj_class": "act",
+     "overrides": [
+      "L001818.A9",
+      "L001818.A10"
+     ]
+    }
+   ],
+   "vocab": [
+    {
+     "name": "관할시군구거주토지소유주민",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L009136.A11.P1.I1_2"
+    },
+    {
+     "name": "위임_자율수질기준",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "대통령령",
+     "what": "상수원관리지역 연평균 수질을 이내로 유지하는 기준"
+    },
+    {
+     "name": "위임_자율수질유지기간",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "기후에너지환경부령",
+     "what": "연평균 수질 기준을 유지해야 하는 일정 기간"
+    },
+    {
+     "name": "위임_관할시군구기준",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "기후에너지환경부령",
+     "what": "상수원관리지역 면적, 거주인구 등을 고려한 시·군·구 지역 기준"
+    },
+    {
+     "name": "자율수질지역범위",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "자율수질지역(y) ∧ 위임_자율수질기준(y) ∧ 위임_자율수질유지기간(y)"
+    },
+    {
+     "name": "관할시군구지역범위",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "관할시군구지역(y) ∧ 위임_관할시군구기준(y)"
+    },
+    {
+     "name": "지원대상범위",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "y"
+     ],
+     "def": "상수원관리지역주민(y) ∨ 관할시군구거주토지소유주민(y) ∨ 자율수질지역범위(y) ∨ 관할시군구지역범위(y)"
+    }
+   ]
+  }
+ },
+ "L000942.A5": {
+  "slots": [
+   "N1",
+   "N2",
+   "N3",
+   "N4",
+   "N5"
+  ],
+  "findings": [
+   {
+    "slot": "N3",
+    "type": "condition"
+   }
+  ],
+  "first": {
+   "norms": [
+    {
+     "slot": "N3",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "i"
+     ],
+     "subject": "기념사업회(x)",
+     "cond": "기념관자료(i) ∧ 무기류(i)",
+     "act": "∃ e. 수집보존관리전시(e) ∧ 행위자(e,x) ∧ 대상(e,i) ∧ ∃ m e0. 국방부장관(m) ∧ 국방부승인(e0) ∧ 행위자(e0,m) ∧ 상대방(e0,x) ∧ 대상(e0,i)",
+     "tgt": "기념관 자료 중 무기류",
+     "tgt_class": "record",
+     "obj": "기념관 자료",
+     "obj_class": "record"
+    }
+   ],
+   "vocab": [
+    {
+     "name": "기념사업회",
+     "arity": 1,
+     "kind": "ext",
+     "see": "L000942.A2"
+    },
+    {
+     "name": "목적사업",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P1"
+    },
+    {
+     "name": "사업수행",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P1"
+    },
+    {
+     "name": "기념관자료",
+     "arity": 1,
+     "kind": "def",
+     "params": [
+      "x"
+     ],
+     "def": "전쟁실상실증자료(x) ∧ 실증적역사적가치(x) ∧ ∃ y e. 기념사업회(y) ∧ 수집보존관리전시(e) ∧ 행위자(e,y) ∧ 대상(e,x)",
+     "src": "L000942.A5.P2"
+    },
+    {
+     "name": "전쟁실상실증자료",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P2"
+    },
+    {
+     "name": "실증적역사적가치",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P2"
+    },
+    {
+     "name": "수집보존관리전시",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P1"
+    },
+    {
+     "name": "무기류",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P3"
+    },
+    {
+     "name": "국방부장관",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P3"
+    },
+    {
+     "name": "국방부승인",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P3"
+    },
+    {
+     "name": "안전관리법적용배제",
+     "arity": 1,
+     "kind": "prim",
+     "src": "L000942.A5.P3"
+    },
+    {
+     "name": "기념관자료수집등필요사항",
+     "arity": 1,
+     "kind": "delegated",
+     "instrument": "대통령령",
+     "what": "기념관 자료의 수집·보존·관리 및 전시 등에 필요한 사항",
+     "src": "L000942.A5.P4"
+    }
+   ]
+  },
+  "raw": {
+   "norms": [
+    {
+     "slot": "N3",
+     "kind": "obligation",
+     "vars": [
+      "x",
+      "i"
+     ],
+     "subject": "기념사업회(x)",
+     "cond": "기념관자료(i) ∧ 무기류(i) ∧ ∃ m e0. 국방부장관(m) ∧ 국방부승인(e0) ∧ 행위자(e0,m) ∧ 상대방(e0,x) ∧ 대상(e0,i)",
+     "act": "∃ e. 수집보존관리전시(e) ∧ 행위자(e,x) ∧ 대상(e,i)",
+     "tgt": "기념관 자료 중 무기류",
+     "tgt_class": "record",
+     "obj": "기념관 자료",
+     "obj_class": "record"
+    }
+   ],
+   "vocab": []
+  }
+ }
+}

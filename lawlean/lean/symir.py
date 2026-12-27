@@ -988,6 +988,13 @@ class Emitter:
         items = [x for k in ("norms", "sanctions", "deemings") for x in self.doc.get(k) or []]
         return [self.law] + sorted({full_id(x, self.law).split(".")[0] for x in items} - {self.law})
 
+    @staticmethod
+    def _open_lines(item: dict) -> str:
+        """Doc-comment lines for quoted qualifiers: the declaration does not say them."""
+        clean = lambda s: str(s).replace("-/", "- /").replace("/-", "/ -").replace("\n", " ")
+        return "".join(f"\n    미형식화({clean(q.get('type'))}): {clean(q.get('quote'))} — 이 선언은 이 말을 담지 않는다"
+                       for q in item.get("qualifiers") or [] if isinstance(q, dict))
+
     def emit(self):
         out = header_lines(self.laws()) + ["import Lawlean.Sym", "", "set_option linter.unusedVariables false", "",
                f"/-! 자동 생성: lawlean/lean/symir.py ← {self.doc.get('name', self.law)}",
@@ -1024,7 +1031,7 @@ class Emitter:
             ax = n.get("axes", {})
             out.append(f"/-- {n['src']} {n.get('slot', '')} · vars ({', '.join(vs)}) · axes "
                        + " ".join(f"{k}={v}" for k, v in ax.items())
-                       + (f"\n    {n['note']}" if n.get("note") else "") + " -/")
+                       + (f"\n    {n['note']}" if n.get("note") else "") + self._open_lines(n) + " -/")
             out.append(f"def {name} : NormB ({kappa}) :=")
             out.append(f"  {{ src := {q(n['src'])}")
             out.append(f"    kind := .{n['kind']}")
@@ -1063,7 +1070,7 @@ class Emitter:
                 caps.append(f"({lhs} → {' ∨ '.join(sides)})")
             out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
                        + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "")
-                       + "".join(f"\n    {line}" for line in penalty_notes(s, self.vocab)) + " -/")
+                       + "".join(f"\n    {line}" for line in penalty_notes(s, self.vocab)) + self._open_lines(s) + " -/")
             out.append(f"def {name} : SanctionB :=")
             out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
@@ -1085,7 +1092,8 @@ class Emitter:
                     if isinstance(d.get(k), str) and d[k].strip() not in ("", "none")]
             said += [f"풀지 못한 범위: {r}" for r in sc.get("ranges") or []]
             out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{name}.extend ctx penal «{d['as']}»`"
-                       + "".join("\n    " + x.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for x in said) + " -/")
+                       + "".join("\n    " + x.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for x in said)
+                       + self._open_lines(d) + " -/")
             out.append(f"def {name} : Deeming :=")
             fields = [f"src := {q(d['src'])}", f"who := {self.lam(d['who'], ['x'])}"]
             if sc.get("uids"):
@@ -1175,6 +1183,9 @@ class Emitter:
                 "deemings": len(self.doc.get("deemings", [])),
                 "unused_vocab": sorted(set(self.vocab) - used),
                 "quantities": dict(self.qcount)}
+        open_ = [x["id"] for k in ("norms", "sanctions", "deemings") for x in self.doc.get(k) or [] if x.get("qualifiers")]
+        if open_:                                      # only then: the declarations that do not say all their text does
+            out["openly_incomplete"] = open_
         slotted = [n for n in self.doc.get("norms", []) if "effect" in n]
         if slotted:                                    # only then: stats of answers without the slot are unchanged
             out["effects"] = {"norms": len(slotted), "errors": [e for n in slotted for e in check_effects(n)]}

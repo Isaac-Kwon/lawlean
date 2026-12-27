@@ -11,7 +11,7 @@ from lawlean.corpus.slots import article_slots, clauses, modal_parts, segmentati
 from lawlean.lean.symir import tokenize, SymError
 
 NORM_KEYS = ("id", "src", "slot", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides",
-             "tgt", "tgt_class", "obj", "obj_class", "axes", "note")
+             "tgt", "tgt_class", "obj", "obj_class", "axes", "note", "qualifiers")
 VOCAB_KEYS = ("name", "kind", "arity", "src", "params", "def", "gloss", "phrase", "instrument", "what", "see",
               "note")
 VOCAB_KINDS = {"prim", "def", "delegated", "ot", "timely", "measure", "ext"}
@@ -122,7 +122,8 @@ def record(row: dict, run_id: str, slots: list[dict], model: str = "") -> dict:
     ok = bool(row.get("ok"))
     part = row.get("part") or {}
     answer = row.get("answer") if isinstance(row.get("answer"), dict) else {}
-    skipped = [{"slot": str(n.get("slot", "")), "reason": str(n["skip"])}
+    skipped = [{"slot": str(n.get("slot", "")), "reason": str(n["skip"]),
+                **({"qualifiers": n["qualifiers"]} if n.get("qualifiers") else {})}
                for n in answer.get("norms") or [] if isinstance(n, dict) and n.get("skip")]
     rec = {"article": row["key"], "ok": ok, "run_id": row.get("run_id") or run_id, "model": row.get("model") or model,
            "method": "file" if row.get("model") == "manual" else "model",
@@ -133,6 +134,10 @@ def record(row: dict, run_id: str, slots: list[dict], model: str = "") -> dict:
            "skipped": skipped if ok else []}
     if "unread" in (row.get("review_candidate"), answer.get("review_candidate")):
         rec["review_candidate"] = "unread"
+    open_ = sorted({str(n.get("slot", "")) for n in [*(part.get("norms") or []), *(answer.get("norms") or [])]
+                    if isinstance(n, dict) and n.get("qualifiers")}) if ok else []
+    if open_:                                   # quoted qualifiers the formulas of these slots do not carry
+        rec["openly_incomplete"] = open_
     if not ok:
         rec["errors"] = [str(e) for e in row.get("errors") or []]
     return rec
