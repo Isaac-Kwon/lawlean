@@ -59,7 +59,7 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_base, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
+from . import calc_bands, calc_base, calc_each, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
 from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
@@ -163,7 +163,9 @@ _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|
 RE_IS_DISPOSITION = re.compile(r"(?:(?:이 경우 )?(?:그 )?(?:위반행위가 )?(?:행정)?(?:처분이 )?)?(?P<from>[가-힣 ]*?(?:취소|말소|폐쇄))(?: ?처분)?(?: ?대상)?"
                                r"(?: ?\([^()]*\))?(?:인|일|의)" + _END)
 # only names the provision this sentence overrides ("나목에도 불구하고"): nothing the case could make false
-RE_NOTWITHSTANDING = re.compile(r"(?:(?:제\d+[조항호](?:의\d+)?|[가-힣]목)(?:의 규정)?(?: ?(?:및|ㆍ|,|와|과) ?)?)+에도 불구하고")
+RE_NOTWITHSTANDING = re.compile(
+    r"(?:(?:제\d+[조항호](?:의\d+)?|[가-힣]목)(?:(?:부터|내지) ?(?:제\d+[조항호]|[가-힣]목)까지)?(?:의)?"
+    r"(?: 규정| 과징금(?: 기준|의? 산정 ?방법))?(?: ?(?:및|ㆍ|,|와|과) ?)?)+에도 불구하고")
 # a sentence that speaks of raising: its ceiling binds only a raised value
 RE_RAISE_WORDS = re.compile(r"(?:늘리|늘려|가중)\S*(?: (?:부과|처분)하\S*)? (?:경우|때)")
 
@@ -2548,13 +2550,16 @@ def _strings(x):
             yield from _strings(v)
 
 
+def _paragraphs(text: dict | None) -> list:
+    return [b["text"] for b in (text or {}).get("blocks", []) if b.get("t") == "p"]
+
+
 def _solve(query: dict, record: dict | None, rule_record: dict | None = None, rules_given: bool = False,
            ceilings: dict | None = None, text: dict | None = None) -> dict:
     """The answer to one query; `record` is the annex_tables record of its annex, `rule_record` the annex_rules one,
     `ceilings` the annex_ceilings rows of the annex by (ref, kind)."""
     leaves: list[tuple] = []
-    paragraphs = [s for b in (text or {}).get("blocks", [])
-                  for s in ([b["text"]] if b.get("t") == "p" else [])]
+    paragraphs = _paragraphs(text)
     raw = list(_strings([(text or {}).get("blocks"), record]))
     texts = [sq(s) for s in raw]
     texts += [t for s in raw for t in calc_expr.after_item_numbers(s)]
@@ -2662,7 +2667,17 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     """`_solve`, with the keys of the query that the answer does not depend on listed in `unused_facts`."""
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
-    out = calc_query.unused(query, solve(query), solve)
+    said = isinstance(query.get("facts"), dict) and query["facts"].get("combine") and "b" in query \
+        and calc_each.sentence(rule_record, _paragraphs(text))
+    got = None
+    if said:
+        try:
+            normal = calc_query.normalise(query)
+            got = calc_each.together(normal, _lookups(normal), said, rule_record, solve)
+        except Refuse as e:
+            got = {**_empty(query), "status": "refused", "value": None, "unit": None, "reason": str(e), "applied": [],
+                   "open_caps": [], "ruled_out": [], "unread_rules": 0}
+    out = got or calc_query.unused(query, solve(query), solve)
     out["established"] = established(query, out)
     return out
 
@@ -3656,6 +3671,13 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     _added_to_a_part(record, {got["table"] for _, got in looked}, query.get("compute"))
     if "compute" not in query:
         _not_a_basis(record, looked)
+    if not combining and len(lookups) > 1:
+        read = {n.split(".")[0] for n in _variables(query.get("compute", "a"), {
+            f"{n}{x}" for n in names for x in ("", ".mo", ".day")})}
+        if left := [n for n in names[1:len(lookups)] if n not in read]:   # "a" is the query itself
+            raise Refuse(f"the query looks up {', '.join(left)} and neither facts.combine nor the computation uses "
+                         "it: the annex may have a rule for several violations, so an answer on the others alone "
+                         "would hide it")
     constants: list = []
     compute = query.get("compute", "a")
     if "compute" in query:
