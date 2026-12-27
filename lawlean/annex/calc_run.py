@@ -14,7 +14,7 @@ from lawlean.official_net.article_dates import C, Scope, emit
 from lawlean.official_net.common import Board, Cache, MissingData, Result
 from lawlean.platform import atomicio
 
-from . import calc, calc_forms, calc_passage, calc_rules
+from . import calc, calc_forms, calc_passage, calc_rules, calc_valid
 from .calc import Refuse
 from .build import TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 from .ceilings_run import CEILINGS_FILE
@@ -93,7 +93,9 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 return _refused(query, str(e))
             if got is not None:
                 return got
-        return calc_passage.apply(run(query), query, record)
+        got = calc_passage.apply(run(query), query, record)
+        # a passage is made of a refusal, which was not held against `as_of` or the periods
+        return calc_valid.apply(query, record, got) if got["status"] == "passage" else got
     except Exception as e:      # noqa: BLE001
         return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
 

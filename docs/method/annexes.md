@@ -1148,7 +1148,8 @@ Not read: periods written without "적용", "시행" or "유효" in a label ("20
 refuses with the reason.
 
 **What the table could not read.** Where the title over a value is a picture and another table of the annex has the
-same row labels or columns, the query is refused. Where the unit of a figure was taken over from the title of the
+same row labels or columns, the query is refused. A figure that carries the mark of a note is given with a doubt that
+names the mark; where the mark is stuck to the figure and not separated, the cell is neither answered nor quoted. Where the unit of a figure was taken over from the title of the
 table, the lines above it or a row label, a doubt names the place and the words.
 
 **No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in
