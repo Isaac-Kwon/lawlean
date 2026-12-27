@@ -301,7 +301,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                       for a in parsed["articles"]}
             for key in sorted(arts, key=uid_key):
                 records.append(sym.record(arts[key], symrun.run_id,
-                                          sym.spans(by_uid[key], law) if key in by_uid else [],
+                                          sym.spans(by_uid[key], law, arts[key]) if key in by_uid else [],
                                           model=(lineage.art.get(key) or {}).get("model", "") if lineage else ""))
         if reading_ko and records and group_of(law) in lean_results:
             from lawlean.leangen.korean import reading as _reading

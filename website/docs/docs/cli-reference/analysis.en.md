@@ -62,6 +62,7 @@ Rule-based analyses over the corpus and the graph.
 | [`interp-stale`](#analysis-interp-stale) | Interpretations that the law has outrun (E5) |
 | [`interp-vs-findings`](#analysis-interp-vs-findings) | Review candidates on interpreted provisions (E2) |
 | [`interp-vs-questions`](#analysis-interp-vs-questions) | Interpretations that bear on the open questions of the review sheet (E3) |
+| [`ir-prompt-trial`](#analysis-ir-prompt-trial) | Trial of sym prompt versions on a labelled sample: targets, seeded DEV/TEST/EFFECT lists, self-contained request packets, scoring of the answer files with intervals and McNemar counts; calls no model |
 | [`law-dates`](#analysis-law-dates) | Date table of the pinned snapshot and date-based queries (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
 | [`modal-study`](#analysis-modal-study) | Clause-final predicates of every modality of the harness (`prohibition`, `cannot`, `obligation`, `may`, `negation`, `deeming`, `presumption`, `declarative`) by verb, a seeded stratified sample, labelling packets and an open-coding sample per modality (HS3) |
@@ -1945,6 +1946,46 @@ lawlean-cli analysis interp-vs-questions --job
 | `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis ir-prompt-trial` { #analysis-ir-prompt-trial }
+
+Trial of sym prompt versions on a labelled sample: targets, seeded DEV/TEST/EFFECT lists, self-contained request packets, scoring of the answer files with intervals and McNemar counts; calls no model
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.ir-prompt-trial">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis ir-prompt-trial <COMMAND> --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `command` (positional) | `string` |  | yes | one of `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `sanctionsample`, `check`, `checkrepair`, `checksheet` | step of the trial, run in this order |
+| `--run` | `path` |  | yes | from `runs` | run directory of the trial |
+| `--store` | `path` |  |  | free path | targets: annot_merge run directory |
+| `--graph` | `path` |  |  | from `runs` | sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges) |
+| `--prior` | `path` |  |  | free path | confirm: the trial run whose DEV and TEST laws are left out |
+| `--confirm` | `path` |  |  | free path | checksample: the run whose CONFIRM laws are left out as well |
+| `--checked` | `path` |  |  | free path | sanctionsample: the targeted-check run whose laws are left out as well |
+| `--plan` | `path` |  |  | free path | checksample: plan.tsv of the batch run (the articles to draw from) |
+| `--seed` | `string` | `irt-1` |  | free text | sample: seed (default irt-1) |
+| `--dev-share` | `number` | `0.2` |  | free number | sample: share of laws kept for DEV |
+| `--max-chars` | `integer` | `7000` |  | free number | sample: longest article packet taken |
+| `--max-slots` | `integer` | `10` |  | free number | sample: most norm slots of an article taken |
+| `--packet-dir` | `path` |  |  | free path | packets: where the request and answer files go (default DIR/arms); the runner sees this path, so it should say nothing about the trial |
+| `--arms` | `string` |  |  | free text | packets/score: comma list of A1,A2,A3,D2,D3 (default all) |
+| `--leave-out` | `string` |  |  | free text | score: comma list of packet numbers dropped in every arm (side result) |
+| `--workers` | `integer` | `8` |  | free number | targets: corpus parsing processes |
+| `--no-tui --plain` (common) | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

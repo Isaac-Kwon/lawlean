@@ -115,18 +115,18 @@ def _closes(span: dict, text: str, e: dict) -> bool:
             and not _PARENS.sub("", text[e["form_end"]:span["end"]]).strip(" .,·"))
 
 
-def article_slot_spans(lid: str, art: dict) -> list[dict]:
+def article_slot_spans(lid: str, art: dict, split: bool = False, provisos: bool = False) -> list[dict]:
     """irscore.slot_spans with the proviso and list-item flags of the slots."""
-    flags = {s["slot"]: s for s in slots_mod.article_slots(lid, art)}
+    flags = {s["slot"]: s for s in slots_mod.article_slots(lid, art, split, provisos)}
     return [dict(s, proviso=bool(flags[s["slot"]].get("proviso")), item=bool(flags[s["slot"]].get("item")))
-            for s in irscore.slot_spans(lid, art)]
+            for s in irscore.slot_spans(lid, art, split, provisos)]
 
 
-def account(lid: str, art: dict, norms: list[dict]) -> dict:
+def account(lid: str, art: dict, norms: list[dict], seg: dict | None = None) -> dict:
     """Accounting of one article against the answer's `norms` list (norms and skips, by slot).
     → {"consumed": [...], "unconsumed": [...], "double": [...], "non_norm": {kind: n}}; each listed row holds uid,
     start, end, ending (the word as written), cls, and slot and reason where they apply."""
-    spans = article_slot_spans(lid, art)
+    spans = article_slot_spans(lid, art, **(seg or slots_mod.segmentation({"norms": norms})))
     entries: dict[str, list] = defaultdict(list)
     for n in norms or []:
         if isinstance(n, dict):
@@ -188,18 +188,20 @@ def account_run(answers: dict[str, dict], articles: dict, progress=None) -> dict
     slots no longer match the answer is listed in `skipped`."""
     res: dict = {"articles": 0, "consumed": 0, "unconsumed": [], "double": [], "non_norm": Counter(), "skipped": []}
     for i, (key, row) in enumerate(sorted(answers.items()), 1):
+        if "unread" in (row.get("review_candidate"), (row.get("answer") or {}).get("review_candidate")):
+            res["unread_review_candidates"] = res.get("unread_review_candidates", 0) + 1
         norms = (row.get("answer") or {}).get("norms") or []
         answered = [n.get("slot") for n in norms if isinstance(n, dict)]
         hit = None
         for lid, art in articles.get(key, []):
-            want = [s["slot"] for s in slots_mod.article_slots(lid, art)]
+            want = [s["slot"] for s in slots_mod.article_slots(lid, art, **slots_mod.segmentation(row.get("answer")))]
             if list(dict.fromkeys(answered)) == want:          # a repeated slot is what `double` reports
                 hit = lid, art
                 break
         if hit is None:
             res["skipped"].append({"article": key, "reason": "slots_changed" if key in articles else "article_not_found"})
         else:
-            got = account(*hit, norms)
+            got = account(*hit, norms, slots_mod.segmentation(row.get("answer")))
             res["articles"] += 1
             res["consumed"] += len(got["consumed"])
             res["non_norm"].update(got["non_norm"])

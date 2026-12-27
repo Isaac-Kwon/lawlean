@@ -18,7 +18,8 @@ Quantities (N1.1, lawlean/lean/quantity.py): a symbol whose name carries a numbe
 임기3년, 제28조적용제외) is emitted with the number as a typed value (lean/Lawlean/Quantity.lean) instead of as
 part of an opaque name; sym/v2 writes values directly as {…} literals in Korean wording.
 """
-import json, re
+import copy, json, re
+from fractions import Fraction
 from collections import Counter, defaultdict
 
 from lawlean.lean import quantity as QT
@@ -236,6 +237,284 @@ def lean_type(arity, res="Prop"):
 
 def q(s):
     return json.dumps(s, ensure_ascii=False)
+
+
+# The optional effect slot of a norm or skip entry (prompts/task_sym_effect.md): what the sentence itself does
+# (a period, an amount, an end, a transfer, invalidity, a deemed fact), in words of the text. It is read and checked
+# here and nowhere else: the Lean emitter does not use it, so an answer without it is emitted exactly as before.
+EFFECT_KINDS = ("create", "end", "transfer", "change", "void", "voidable", "valid", "bar", "deemed", "presumed",
+                "period", "amount", "exclude", "persist", "incapable")
+# `"effect":"none"` with `effect_none` (why) says that a marked sentence states no effect (sym/p5)
+EFFECT_UNITS = ("일", "주", "개월", "년", "시간", "원", "%", "비율", "배", "세", "명", "회", "개")
+EFFECT_BOUNDS = ("이내", "이전", "이후", "이상", "이하", "초과", "미만", "같음")
+_EFFECT_KEYS = ("kind", "what", "span", "value", "anchor", "until", "holder", "unless", "p")
+_EFFECT_NUM = re.compile(r"\d+(\.\d+)?(/\d+)?")
+
+
+def check_effects(entry: dict, text: str | None = None) -> list[str]:
+    """Problems of the `effect` list of one norm entry; [] when the entry has none. `text` (the statute text of the
+    article, optional) requires `span` and `unless` to be quoted from it; whitespace is not compared."""
+    if "effect" not in entry:
+        return []
+    where, effects = entry.get("slot") or entry.get("id") or "?", entry["effect"]
+    if effects == "none":
+        why = entry.get("effect_none")
+        return [] if isinstance(why, str) and why.strip() else [f'{where}: effect "none" without the reason in effect_none']
+    if not isinstance(effects, list):
+        return [f"{where}: effect is not a list"]
+    squash = (lambda s: re.sub(r"\s", "", s))
+    body = squash(text) if text is not None else None
+    errs = []
+    for i, e in enumerate(effects, 1):
+        at = f"{where} effect {i}"
+        if not isinstance(e, dict):
+            errs.append(f"{at}: not an object")
+            continue
+        extra = sorted(set(e) - set(_EFFECT_KEYS))
+        if extra:
+            errs.append(f"{at}: unknown keys {', '.join(extra)}")
+        if e.get("kind") not in EFFECT_KINDS:
+            errs.append(f"{at}: kind {e.get('kind')!r} is not in the list")
+        for k in ("what", "span"):
+            if not isinstance(e.get(k), str) or not e[k].strip():
+                errs.append(f"{at}: {k} is missing")
+        for k in ("anchor", "until", "holder", "unless"):
+            if k in e and not isinstance(e[k], str):
+                errs.append(f"{at}: {k} is not a string")
+        for k in ("span", "unless"):
+            if body is not None and isinstance(e.get(k), str) and squash(e[k].strip(" .…")) not in body:
+                errs.append(f"{at}: {k} is not quoted from the text")
+        if "p" in e and not _probability(e["p"]):
+            errs.append(f"{at}: p is not a number from 0 to 1")
+        if "value" in e:
+            v = e["value"]
+            if not isinstance(v, dict) or set(v) - {"num", "unit", "bound"}:
+                errs.append(f"{at}: value is not {{num, unit, bound}}")
+                continue
+            if not _EFFECT_NUM.fullmatch(str(v.get("num", "")).replace(",", "")):
+                errs.append(f"{at}: value.num {v.get('num')!r} is not a number")
+            if v.get("unit") not in EFFECT_UNITS:
+                errs.append(f"{at}: value.unit {v.get('unit')!r} is not in the list")
+            if v.get("bound") not in EFFECT_BOUNDS:
+                errs.append(f"{at}: value.bound {v.get('bound')!r} is not in the list")
+    return errs
+
+
+# Penalties of a sanction entry (sym/p6): one item per kind of sanction, instead of `cap`. The Lean emitter is unchanged:
+# `cap_of_penalties` gives it the money bounds it has a place for; custody terms keep coming from the rule records
+# (`SanctionB.ceilings`), and the other kinds stay in the JSON. A levy-procedure sentence is `levy`, not a penalty.
+PENALTY_MONEY = ("벌금", "과료", "과태료", "과징금", "이행강제금", "추징")
+PENALTY_CUSTODY = ("징역", "금고", "구류")
+PENALTY_KINDS = PENALTY_MONEY + PENALTY_CUSTODY + ("사형", "무기징역", "무기금고", "몰수", "자격상실", "자격정지", "취소",
+                                                   "정지", "폐쇄", "기타")
+PENALTY_UNITS = ("원", "배", "년", "개월", "일")
+SET_BY = ("decree", "ref", "unstated")
+COMBINE = ("or", "may_both", "both")
+PENALTY_PER = ("일", "월", "년", "회", "건", "명", "대", "개", "톤", "제곱미터", "킬로그램")
+_PENALTY_KEYS = ("kind", "max", "min", "unit", "ratio", "of", "set_by", "ref", "when",
+                 "per", "times", "plus", "review",          # sym/p7: what keeps an amount from being a total cap
+                 "exact", "higher_of",                      # sym/p7: a fixed amount; "A와 B 중 높은 금액"
+                 "min_ratio", "min_unit")                    # the lower end of a range
+
+
+def check_penalties(entry: dict) -> list[str]:
+    """Problems of `penalties` and `combine`, or of `levy`, of one sanction entry."""
+    where = f"sanctions {entry.get('id')}"
+    if "levy" in entry:
+        levy = entry["levy"]
+        if not isinstance(levy, dict) or not str(levy.get("by") or "").strip():
+            return [f"{where}: levy 는 {{\"by\": 근거(대통령령 등 또는 unstated)}}"]
+        miss = [f for f in ("id", "imposer") if not entry.get(f)]
+        if entry.get("penalties") or entry.get("cap"):
+            miss.append("levy 항목에는 penalties·cap 을 쓰지 않음")
+        return [f"{where}: {', '.join(miss)}"] if miss else []
+    items = entry.get("penalties")
+    if not isinstance(items, list) or not items:
+        return [f"{where}: penalties 가 없거나 비었다 (제재 종류마다 한 항목)"]
+    errs = []
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    for i, p in enumerate(items, 1):
+        at = f"{where} penalties {i}"
+        if not isinstance(p, dict) or p.get("kind") not in PENALTY_KINDS:
+            errs.append(f"{at}: kind 가 목록에 없다")
+            continue
+        extra = sorted(set(p) - set(_PENALTY_KEYS))
+        if extra:
+            errs.append(f"{at}: 모르는 칸 {', '.join(extra)}")
+        for k in ("max", "min"):
+            if k in p and not num(p[k]):
+                errs.append(f"{at}: {k} 는 숫자")
+        if ("max" in p or "min" in p) and p.get("unit") not in PENALTY_UNITS:
+            errs.append(f"{at}: max·min 에는 unit (원·배·년·개월·일)")
+        r = p.get("ratio")
+        if "ratio" in p and not (isinstance(r, list) and len(r) == 2 and all(num(x) for x in r) and r[1]):
+            errs.append(f"{at}: ratio 는 [분자, 분모]")
+        if "ratio" in p and p.get("unit") == "배":
+            errs.append(f"{at}: 배수는 max·min 과 unit 배 로만 쓴다 (ratio 와 unit 배 를 함께 쓰지 않는다)")
+        low = p.get("min_ratio")
+        if "min_ratio" in p and not (isinstance(low, list) and len(low) == 2 and all(num(x) for x in low) and low[1]):
+            errs.append(f"{at}: min_ratio 는 [분자, 분모]")
+        if "min_unit" in p and p["min_unit"] not in PENALTY_UNITS:
+            errs.append(f"{at}: min_unit 은 원·배·년·개월·일")
+        if "per" in p and p["per"] not in PENALTY_PER:
+            errs.append(f"{at}: per 는 {'·'.join(PENALTY_PER)}")
+        for k in ("times", "plus", "review"):
+            if k in p and not (isinstance(p[k], str) and p[k].strip()):
+                errs.append(f"{at}: {k} 는 비어 있지 않은 글")
+        if "exact" in p and not isinstance(p["exact"], bool):
+            errs.append(f"{at}: exact 는 true")
+        h = p.get("higher_of")
+        if "higher_of" in p and not (isinstance(h, list) and len(h) >= 2 and all(
+                isinstance(q, dict) and set(q) <= {"max", "min", "unit", "ratio", "of"}
+                and any(k in q for k in ("max", "ratio", "of")) and all(num(q[k]) for k in ("max", "min") if k in q) for q in h)):
+            errs.append(f"{at}: higher_of 는 max·unit 또는 of 를 가진 항목 둘 이상")
+        if "set_by" in p and p["set_by"] not in SET_BY:
+            errs.append(f"{at}: set_by 는 decree·ref·unstated")
+        if p.get("set_by") == "ref" and not p.get("ref"):
+            errs.append(f"{at}: set_by ref 에는 ref 에 그 ID")
+        if p["kind"] in PENALTY_MONEY[:5] + PENALTY_CUSTODY and not any(k in p for k in ("max", "min", "ratio", "set_by", "higher_of")):
+            errs.append(f"{at}: 금액·기간이 없으면 set_by 를 쓴다")
+    # items of one kind told apart by `when` are cases of one penalty, not two penalties to combine
+    cases = [(p.get("kind"), str(p.get("when") or "")) for p in items if isinstance(p, dict)]
+    several = len({k for k, _ in cases}) > 1 or len(set(cases)) < len(cases)
+    if len(items) > 1 and several and entry.get("combine") not in COMBINE:
+        errs.append(f"{where}: 제재가 둘 이상이면 combine (or·may_both·both)")
+    return errs
+
+
+def _left_out_of_cap(p: dict) -> bool:
+    return any(p.get(k) for k in ("per", "times", "plus", "review"))
+
+
+def _bounds(p: dict, vocab: dict) -> list[dict]:
+    """[{"won": …}] and [{"ratio": …, "of": …}] of one amount; a multiple of a declared measure is a ratio."""
+    out = []
+    top = p.get("max")
+    if p.get("unit") == "원" and isinstance(top, (int, float)):
+        out.append({"won": int(top)})
+    ratio = p.get("ratio")
+    if not ratio and p.get("unit") == "배" and isinstance(top, (int, float)):
+        f = Fraction(str(top))
+        ratio = [f.numerator, f.denominator]
+    elif not ratio and top is None and p.get("of"):
+        ratio = [1, 1]
+    if ratio and (vocab.get(p.get("of")) or {}).get("kind") == "measure":
+        out.append({"ratio": ratio, "of": p["of"]})
+    return out
+
+
+def _higher_bounds(p: dict, vocab: dict) -> list[dict] | None:
+    """The bounds of a higher-of ceiling, None when a part cannot be said (then there is no cap at all)."""
+    parts = [_bounds(q, vocab) for q in p.get("higher_of") or [] if isinstance(q, dict)]
+    return [b[0] for b in parts] if parts and all(parts) else None
+
+
+def cap_of_penalties(entry: dict, vocab: dict) -> list[dict]:
+    """The `cap` list the emitter reads, from `penalties`: stated money maxima, and ratios or multiples of a declared
+    measure. What it cannot express is left out (no bound). An amount per day or per occasion, or one with a part added,
+    is not a total cap and is left out too (`penalty_notes` says so in the Lean file), as is every amount of a kind with
+    an item marked for review. An amount without `when` beside cases with `when` holds where none of them does."""
+    items = [p for p in entry.get("penalties") or [] if isinstance(p, dict) and p.get("kind") in PENALTY_MONEY]
+    held = {p["kind"] for p in items if p.get("review")}
+    out = []
+    for p in items:
+        if p["kind"] in held or _left_out_of_cap(p):
+            continue
+        others = [q["when"] for q in items if q["kind"] == p["kind"] and q.get("when") not in (None, "", "⊤")]
+        when = {"when": p.get("when") or " ∧ ".join(f"¬({w})" for w in others) or "⊤"}
+        if "higher_of" in p:
+            either = _higher_bounds(p, vocab)
+            if either:
+                out.append(dict(when, any=either))
+            continue
+        for bound in _bounds(p, vocab) if "max" in p or "ratio" in p else []:
+            out.append(dict(when, **bound, **({"exact": True} if p.get("exact") else {})))
+    return out
+
+
+def penalty_notes(entry: dict, vocab: dict | None = None) -> list[str]:
+    """The lines a SanctionB's comment carries for what its `capOk` leaves out."""
+    items = [p for p in entry.get("penalties") or [] if isinstance(p, dict)]
+    held = {p.get("kind") for p in items if p.get("review")}
+    out = []
+    for p in items:
+        if not (_left_out_of_cap(p) or (p.get("kind") in held and p.get("kind") in PENALTY_MONEY)):
+            continue
+        amount = " ".join(f"{p[k]}{p.get('unit', '')}" for k in ("min", "max") if k in p)
+        if "ratio" in p:
+            amount = f"{p.get('of', '')} × {p['ratio'][0]}/{p['ratio'][1]}".strip()
+        why = [f"1{p['per']}당" if p.get("per") else "", f"횟수 {p['times']}" if p.get("times") else "",
+               f"더해지는 것: {p['plus']}" if p.get("plus") else "", f"검토 필요: {p['review']}" if p.get("review") else ""]
+        out.append(f"상한에서 뺌 (총액 상한이 아님): {p.get('kind')} {amount} — {', '.join(w for w in why if w) or '같은 종류에 검토 항목'}")
+    for p in items:
+        if "higher_of" in p and vocab is not None and not _higher_bounds(p, vocab):
+            out.append(f"상한에서 뺌: {p.get('kind')} 중 높은 금액 — 한쪽을 식으로 쓸 수 없음")
+    if entry.get("review"):
+        out.append(f"검토 필요: {entry['review']}")
+    return [line.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for line in out]
+
+
+# Other readings of a slot (prompts/task_sym_alts.md): `p` on the entry, `alts` beside it. The first reading is the
+# answer; an alt is checked as a norm of its own and dropped when it fails, so it never rejects the answer.
+ALT_KINDS = ("obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive",
+             "declaration")
+ALT_SKIPS = ("delegation", "sanction", "deeming", "definition", "mutatis")
+ALT_FIELDS = ("vars", "subject", "cond", "act", "exempt")
+
+
+def _probability(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1
+
+
+def check_alts(entry: dict, vocab: list[dict], law: str) -> tuple[list[dict], list[str]]:
+    """(the alts of one norm or skip entry that hold, the problems of the others and of `p`). `entry` as in a sym doc
+    (`id`, `src`); an alt of a norm takes over every field it does not give."""
+    where, alts = entry.get("slot") or entry.get("id") or "?", entry.get("alts")
+    errs = [] if _probability(entry.get("p")) else [f"{where}: p is missing or not a number from 0 to 1"]
+    if alts is None:
+        return [], errs
+    if not isinstance(alts, list):
+        return [], errs + [f"{where}: alts is not a list"]
+    kept: list[dict] = []
+    total = entry["p"] if _probability(entry.get("p")) else 0.0
+    for i, a in enumerate(alts, 1):
+        at = f"{where} alt {i}"
+        if not isinstance(a, dict) or not _probability(a.get("p")):
+            errs.append(f"{at}: not an object with p from 0 to 1")
+            continue
+        if len(kept) == 2:
+            errs.append(f"{at}: more than two")
+            continue
+        if total + a["p"] > 1 + 1e-6:
+            errs.append(f"{at}: the p of the readings add to more than 1")
+            continue
+        if a.get("skip"):
+            if a["skip"] not in ALT_SKIPS or a["skip"] == entry.get("skip"):
+                errs.append(f"{at}: skip {a['skip']!r} is not another reading")
+                continue
+        else:
+            base = {} if entry.get("skip") else {k: entry[k] for k in ("kind", *ALT_FIELDS) if k in entry}
+            merged = base | {k: a[k] for k in ("kind", *ALT_FIELDS) if k in a}
+            if merged.get("kind") not in ALT_KINDS:
+                errs.append(f"{at}: kind {merged.get('kind')!r} is not in the list")
+                continue
+            if not entry.get("skip") and merged == base:
+                errs.append(f"{at}: does not differ from the first reading")
+                continue
+            if not all(merged.get(f) for f in ("subject", "cond", "act")):
+                errs.append(f"{at}: subject, cond and act are needed")
+                continue
+            merged.setdefault("vars", [])
+            norm = merged | {"id": entry.get("id") or "A0.N0", "src": entry.get("src") or law, "slot": entry.get("slot")}
+            try:
+                to_lean({"law": law, "vocab": copy.deepcopy(vocab), "norms": [norm], "sanctions": [], "deemings": []},
+                        allow_dangling=True, autofix=True)
+            except (SymError, KeyError, TypeError, ValueError, AttributeError) as e:
+                errs.append(f"{at}: {str(e)[:120]}")
+                continue
+        total += a["p"]
+        kept.append(a)
+    return kept, errs
 
 
 class Emitter:
@@ -748,9 +1027,12 @@ class Emitter:
             caps = []
             for c in s["cap"]:
                 lhs = self.f(Parser(c.get("when", "⊤")).parse(), {"x"})
-                if "won" in c:
-                    rhs = f"m ≤ {c['won']}"
-                else:
+                sides = []
+                for c in c.get("any") or [c]:
+                    op = "=" if c.get("exact") else "≤"
+                    if "won" in c:
+                        sides.append(f"m {op} {c['won']}")
+                        continue
                     num, den = c["ratio"]
                     of, mv = c["of"], self.vocab.get(c["of"], {})
                     if mv.get("kind") != "measure":
@@ -762,10 +1044,11 @@ class Emitter:
                         of = f"{of}/1"
                         self.fixes["arity_variant"] += 1
                         self.vocab[of] = self.auto[of] = {"name": of, "arity": 1, "kind": "measure", "auto": True}
-                    rhs = f"m * {den} ≤ {num} * «{self.lv(of)}» w x"
-                caps.append(f"({lhs} → {rhs})")
+                    sides.append(f"m * {den} {op} {num} * «{self.lv(of)}» w x")
+                caps.append(f"({lhs} → {' ∨ '.join(sides)})")
             out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
-                       + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "") + " -/")
+                       + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "")
+                       + "".join(f"\n    {line}" for line in penalty_notes(s, self.vocab)) + " -/")
             out.append(f"def {name} : SanctionB :=")
             out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
@@ -868,11 +1151,15 @@ class Emitter:
         used = {s for s in self.uses if not s.startswith("@")}
         shared = {s for s in used if len(owners_norm(s) | {o for o in self.uses[s] if str(o).startswith("def:")}) >= 2}
         kinds = Counter(self.vocab[s]["kind"] if s in self.vocab else "core" for s in used)
-        return {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
+        out = {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
                 "norms": len(self.doc.get("norms", [])), "sanctions": len(self.doc.get("sanctions", [])),
                 "deemings": len(self.doc.get("deemings", [])),
                 "unused_vocab": sorted(set(self.vocab) - used),
                 "quantities": dict(self.qcount)}
+        slotted = [n for n in self.doc.get("norms", []) if "effect" in n]
+        if slotted:                                    # only then: stats of answers without the slot are unchanged
+            out["effects"] = {"norms": len(slotted), "errors": [e for n in slotted for e in check_effects(n)]}
+        return out
 
 
 def to_lean(doc, allow_dangling=False, autofix=False, **quantity_args):

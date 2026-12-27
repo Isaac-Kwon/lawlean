@@ -33,7 +33,8 @@ from lawlean.corpus import slots as slots_mod  # noqa: E402
 from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens  # noqa: E402
 from lawlean.llm.pool import make_client  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
-from lawlean.lean.symir import CORE_ROLES, Parser, SymError, to_lean  # noqa: E402
+from lawlean.lean.symir import (check_alts, cap_of_penalties, check_penalties, CORE_ROLES, Parser, SymError,  # noqa: E402
+                                 to_lean)
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
 batch = importlib.util.module_from_spec(_spec)
@@ -114,15 +115,33 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
             continue
         unit = next((s.get("unit") for s in slots if s.get("slot") == n["slot"]), art_uid)
         doc_norms.append(dict(n, id=f"{short}.{n['slot']}", src=unit or art_uid))
+    for n in norms:                        # other readings: a bad one is dropped, it never rejects the answer
+        if "alts" in n:
+            unit = next((s.get("unit") for s in slots if s.get("slot") == n.get("slot")), art_uid)
+            n["alts"], n["_alt_problems"] = check_alts(dict(n, id=f"{short}.{n.get('slot')}", src=unit or art_uid),
+                                                       vocab + new_vocab, law)
+    doc_norms = [dict(d, **{k: n[k] for k in ("alts", "_alt_problems") if k in n}) if "alts" in n else d
+                 for d, n in ((d, next((n for n in norms if n.get("slot") == d.get("slot")), {})) for d in doc_norms)]
     doc = {"law": law, "vocab": vocab + new_vocab,
            "norms": list(accepted["norms"]) + doc_norms,
            "sanctions": list(accepted["sanctions"]) + [dict(s, src=s.get("src") or art_uid) for s in ans.get("sanctions") or [] if isinstance(s, dict)],
            "deemings": list(accepted["deemings"]) + [dict(d, src=d.get("src") or art_uid) for d in ans.get("deemings") or [] if isinstance(d, dict)]}
+    declared = {v["name"]: v for v in vocab + new_vocab}
+    levies = []
+    for s in [s for s in doc["sanctions"] if "levy" in s or "penalties" in s]:          # sym/p6
+        errs += check_penalties(s)
+        if "levy" in s:                              # how a fine named elsewhere is levied: not a sanction for Lean
+            doc["sanctions"].remove(s)
+            levies.append(s)
+        else:
+            s["cap"] = cap_of_penalties(s, declared) if isinstance(s["penalties"], list) else []
+    if levies:
+        doc["levies"] = levies
     for coll, req in (("sanctions", ("id", "sort", "imposer", "subject", "trigger", "cap")), ("deemings", ("id", "as", "who", "scope"))):
         for s in doc[coll]:
             miss = [f for f in req if f not in s]
             if miss:
-                errs.append(f"{coll} {s.get('id')}: {', '.join(miss)} 없음")
+                errs.append(f"{coll} {s.get('id')}: {', '.join(miss).replace('cap', 'cap(sym/p6: penalties 또는 levy)')} 없음")
             s.setdefault("mandatory", True)
     if not errs:
         try:

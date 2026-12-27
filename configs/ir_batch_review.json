@@ -1,0 +1,19 @@
+{
+ "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. None is enabled.",
+ "sym/p8-review": {
+  "enabled": false,
+  "code_commit": null,
+  "reader": "penalty/7",
+  "prompts": [
+   "system_base.md",
+   "task_sym_v7.md",
+   "task_sym_effect_v4.md"
+  ],
+  "alts": false,
+  "effect_marks": true,
+  "penalty_read": true,
+  "sha256": {},
+  "articles_sha256": null,
+  "max_articles": 1000
+ }
+}

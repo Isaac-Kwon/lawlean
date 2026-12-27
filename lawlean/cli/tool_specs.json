@@ -10596,6 +10596,720 @@
    }
   }
  },
+ "scripts/ir_batch.py": {
+  "description": "The sym rerun of the law articles (kinds and effects in one prompt) by Anthropic Message Batches.",
+  "options": [],
+  "subcommands": {
+   "compare": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "stored",
+      "flags": [
+       "--stored"
+      ],
+      "help": "accepted answers of the stored run (JSONL, .gz)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "stored",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "init": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (laws.jsonl, parsed/, edges.jsonl)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "plan",
+      "flags": [
+       "--plan"
+      ],
+      "help": "plan.tsv of the stored sym run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "plan",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "tranche1",
+      "flags": [
+       "--tranche1"
+      ],
+      "help": "TSV with a column article",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "tranche1",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "config",
+      "flags": [
+       "--config"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "config",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "alts",
+      "flags": [
+       "--alts"
+      ],
+      "help": "add the other-readings part to the prompt",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "alts",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_review",
+      "flags": [
+       "--owner-approved-review"
+      ],
+      "help": "set up a review tranche of a version that has not passed its check (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_review",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "measure": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "report": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "resolve": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "part",
+      "flags": [
+       "--part"
+      ],
+      "help": "the interrupted part, e.g. part-0003",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "part",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "batch_id",
+      "flags": [
+       "--batch-id"
+      ],
+      "help": "the batch exists: its ID",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "batch_id",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "not_sent",
+      "flags": [
+       "--not-sent"
+      ],
+      "help": "no batch was made: send the part again",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "not_sent",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "run": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory, the same for both tranches",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": [
+       1,
+       2
+      ],
+      "count": false,
+      "default": 1,
+      "dest": "tranche",
+      "flags": [
+       "--tranche"
+      ],
+      "help": "1: the listed articles; 2: the rest",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "tranche",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "max_usd",
+      "flags": [
+       "--max-usd"
+      ],
+      "help": "optional cap in dollars over the whole run directory (no default)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "max_usd",
+      "positional": false,
+      "required": false,
+      "type": "float"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_submit",
+      "flags": [
+       "--owner-approved-submit"
+      ],
+      "help": "send batches (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_submit",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_review",
+      "flags": [
+       "--owner-approved-review"
+      ],
+      "help": "run a review tranche; its answers are marked unread review candidates (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_review",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 60.0,
+      "dest": "poll",
+      "flags": [
+       "--poll"
+      ],
+      "help": "seconds between status checks",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "poll",
+      "positional": false,
+      "required": false,
+      "type": "float"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/ir_prompt_trial.py": {
+  "description": "Trial of sym prompt versions on a labelled sample. No model is called: the packets are given to a runner.",
+  "options": [
+   {
+    "choices": [
+     "targets",
+     "sample",
+     "confirm",
+     "repair",
+     "packets",
+     "score",
+     "checksample",
+     "sanctionsample",
+     "check",
+     "checkrepair",
+     "checksheet"
+    ],
+    "count": false,
+    "default": null,
+    "dest": "command",
+    "flags": [],
+    "help": "step of the trial, run in this order",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "command",
+    "positional": true,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "run directory of the trial",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "store",
+    "flags": [
+     "--store"
+    ],
+    "help": "targets: annot_merge run directory",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "store",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "prior",
+    "flags": [
+     "--prior"
+    ],
+    "help": "confirm: the trial run whose DEV and TEST laws are left out",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "prior",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "confirm",
+    "flags": [
+     "--confirm"
+    ],
+    "help": "checksample: the run whose CONFIRM laws are left out as well",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "confirm",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "checked",
+    "flags": [
+     "--checked"
+    ],
+    "help": "sanctionsample: the targeted-check run whose laws are left out as well",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "checked",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "plan",
+    "flags": [
+     "--plan"
+    ],
+    "help": "checksample: plan.tsv of the batch run (the articles to draw from)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "plan",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": "irt-1",
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "sample: seed (default irt-1)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 0.2,
+    "dest": "dev_share",
+    "flags": [
+     "--dev-share"
+    ],
+    "help": "sample: share of laws kept for DEV",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "dev_share",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 7000,
+    "dest": "max_chars",
+    "flags": [
+     "--max-chars"
+    ],
+    "help": "sample: longest article packet taken",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "max_chars",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 10,
+    "dest": "max_slots",
+    "flags": [
+     "--max-slots"
+    ],
+    "help": "sample: most norm slots of an article taken",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "max_slots",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "packet_dir",
+    "flags": [
+     "--packet-dir"
+    ],
+    "help": "packets: where the request and answer files go (default DIR/arms); the runner sees this path, so it should say nothing about the trial",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "packet_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "arms",
+    "flags": [
+     "--arms"
+    ],
+    "help": "packets/score: comma list of A1,A2,A3,D2,D3 (default all)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "arms",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": "",
+    "dest": "leave_out",
+    "flags": [
+     "--leave-out"
+    ],
+    "help": "score: comma list of packet numbers dropped in every arm (side result)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "leave_out",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "targets: corpus parsing processes",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/lawmap.py": {
   "description": "MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.",
   "options": [],

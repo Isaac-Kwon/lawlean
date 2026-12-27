@@ -26,6 +26,7 @@ LIBRARY = {
     "scripts/lawgo_dashboard.py": "dashboard of collect_lawgo_all.py, drawn with platform/dashkit; no command line",
 }
 ENTRY_POINTS = {
+    "lawlean/llmops/irsend.py": "python -m lawlean.llmops.irsend: sends the frozen request bodies of one check run, one arm at a time, from the pinned worktree; needs the owner's approval",
     "lawlean/tui/app.py": "lawlean (the TUI)",
     "lawlean/daemon/main.py": "lawleand (the daemon)",
     "lawlean/daemon/worker.py": "daemon worker process, started by lawleand for each job",

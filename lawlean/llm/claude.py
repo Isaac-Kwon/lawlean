@@ -83,6 +83,8 @@ def parse_message(msg: Any, model: str, batch: bool = False) -> tuple[dict, dict
     if m.get("stop_reason") == "refusal":
         d = m.get("stop_details") or {}
         raise ClaudeError(f"refusal: {d.get('category')} {d.get('explanation') or ''}".strip(), meta)
+    if m.get("stop_reason") == "schema_enforcement_failed":        # the text may be cut short: never an answer
+        raise ClaudeError("schema_enforcement_failed: 답이 형식에 맞지 않음", meta)
     text = "".join(b.get("text", "") for b in m.get("content") or [] if b.get("type") == "text").strip()
     if m.get("stop_reason") == "max_tokens":
         raise ClaudeError(f"max_tokens: 답이 잘림 ({meta['output_tokens']} 토큰)", meta)

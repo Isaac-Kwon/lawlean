@@ -31,7 +31,7 @@ import copy
 from pathlib import Path
 
 from lawlean.corpus.ids import make_uid
-from lawlean.corpus.slots import article_slots
+from lawlean.corpus.slots import article_slots, segmentation
 from lawlean.graph import legal
 from lawlean.lean.symir import Parser, SymError
 
@@ -369,7 +369,7 @@ def triage(law_id: str, article: dict, answer: dict, lexicon: dict | None = None
     """→ {"gate": pass|deferred|fail, "gate_m52": the same without `anchors`, "checks": {name: {status, detail}}}.
 
     lexicon: what the law group already declares: {"delegated": {names}, "delegated_src": {article uids}}."""
-    slots = article_slots(law_id, article)
+    slots = article_slots(law_id, article, **segmentation(answer))
     norms = {n.get("slot"): n for n in _rows(answer, "norms")}
     us = units(law_id, article)
     blob = json.dumps(answer, ensure_ascii=False)

@@ -203,6 +203,8 @@ def write_account(out: Path, res: dict) -> dict:
                "consumed": res["consumed"], "unconsumed": len(res["unconsumed"]), "double": len(res["double"]),
                "unconsumed_by_reason": dict(sorted(Counter(r["reason"] for r in res["unconsumed"]).items())),
                "non_norm": res["non_norm"], "skipped_articles": res["skipped"], "units_to_rerun": len(rerun)}
+    if res.get("unread_review_candidates"):
+        summary["unread_review_candidates"] = res["unread_review_candidates"]
     write_tsv(out / "account_rerun.tsv", ["uid", "article", "unconsumed", "double", "reason"], rerun)
     atomicio.write_jsonl(out / "unconsumed.jsonl", res["unconsumed"])
     atomicio.write_jsonl(out / "double.jsonl", res["double"])

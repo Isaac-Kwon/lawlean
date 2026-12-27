@@ -67,7 +67,7 @@ class Hints:
                 "table_sha256": _sha(table), "review_sha256": _sha(review) if review.is_file() else None, "drafts": drafts}
         return cls(store.read_records(records), readings.Table(rows, drafts, listed), drafts, info)
 
-    def rows(self, lid: str, art: dict) -> list[dict]:
+    def rows(self, lid: str, art: dict, split: bool = False) -> list[dict]:
         """The table rows of one article: one per labelled clause whose text is the article's, in text order."""
         article = coverage.units(lid, art)[0]["uid"]
         recs = self.by_article.get(article)
@@ -76,7 +76,7 @@ class Hints:
         texts = {u["uid"]: u["text"] for u in coverage.units(lid, art)}
         recs = [r for r in recs if r["uid"] in texts and corpus.text_sha256(texts[r["uid"]]) == r["text_sha256"]]
         clauses = irscore.group_labels(recs, self.table)
-        spans = irscore.slot_spans(lid, art)
+        spans = irscore.slot_spans(lid, art, split)
         ids: dict[tuple, list] = defaultdict(list)
         for r in recs:
             ids[record.key_of(r)].append(r["id"])
@@ -94,9 +94,9 @@ class Hints:
                         "clause": c, "facets": facets, "ids": sorted(ids[key])})
         return out
 
-    def block(self, lid: str, art: dict) -> tuple[str, list[str]]:
+    def block(self, lid: str, art: dict, split: bool = False) -> tuple[str, list[str]]:
         """(the section to append to the article packet, the record ids it shows); ('', []) when there is none."""
-        rows = self.rows(lid, art)
+        rows = self.rows(lid, art, split)
         if not rows:
             return "", []
         lines = ["[절 라벨 표] 한 모델이 붙인 참고 라벨. 원문과 다르면 원문을 따르고 note 에 이유를 적는다."]

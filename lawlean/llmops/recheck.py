@@ -79,8 +79,8 @@ def recheck_group(sym, store: Store, base_vocab: list, state: dict, items: list,
                 continue
             src.seek(off)
             r = json.loads(src.readline())
-            sl = slots_mod.article_slots(store.base(law), art)
             ans = r["answer"]
+            sl = slots_mod.article_slots(store.base(law), art, **slots_mod.segmentation(ans))
             known = {v["name"] for v in st["vocab"]}
             ans["vocab"] = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
             text = art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False)

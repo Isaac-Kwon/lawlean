@@ -546,6 +546,36 @@ KO: dict[str, str] = {
         "출력 형식: md, json, dot(그래프), lean.",
     "Follow links forward (what the item refers to) instead of backward (what refers to it).":
         "링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다.",
+    "the run directory, the same for both tranches":
+        "실행 디렉터리 (두 차례분 공통)",
+    "graph run (laws.jsonl, parsed/, edges.jsonl)":
+        "그래프 실행 (laws.jsonl, parsed/, edges.jsonl)",
+    "plan.tsv of the stored sym run":
+        "저장된 sym 실행의 plan.tsv",
+    "TSV with a column article":
+        "article 열이 있는 TSV (1차분)",
+    "add the other-readings part to the prompt":
+        "프롬프트에 다른 해석 부분을 더함",
+    "optional cap in dollars over the whole run directory (no default)":
+        "실행 디렉터리 전체의 비용 상한(달러). 선택, 기본값 없음",
+    "set up a review tranche of a version that has not passed its check (only on the owner's word)":
+        "검사를 통과하지 못한 판의 검토용 묶음을 만듭니다(소유자의 지시가 있을 때만).",
+    "run a review tranche; its answers are marked unread review candidates (only on the owner's word)":
+        "검토용 묶음을 실행합니다. 답은 아직 읽지 않은 검토 후보로 표시합니다(소유자의 지시가 있을 때만).",
+    "send batches (only on the owner's word)":
+        "배치를 보냄 (소유자가 말한 때에만)",
+    "seconds between status checks":
+        "상태 확인 간격(초)",
+    "accepted answers of the stored run (JSONL, .gz)":
+        "저장된 실행의 채택된 답 (JSONL, .gz)",
+    "1: the listed articles; 2: the rest":
+        "1: 지정한 조문, 2: 나머지",
+    "the interrupted part, e.g. part-0003":
+        "중단된 묶음 (예: part-0003)",
+    "the batch exists: its ID":
+        "배치가 있음: 그 ID",
+    "no batch was made: send the part again":
+        "배치가 만들어지지 않음: 묶음을 다시 보냄",
     "directory under out/runs with batches/; default: the newest batch-recover run that has results":
         "batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행",
     "Start at this step; earlier steps are skipped.":
@@ -1325,6 +1355,12 @@ SUMMARY_KO: dict[str, str] = {
     "llm.batch": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
     "llm.batch-fetch": "배치 결과 원본 내려받기",
     "llm.batch-fetch-all": "기록된 모든 배치의 결과 내려받기",
+    "llm.ir-batch-init": "sym 일괄 재실행 준비: 모델, 프롬프트, 가격, 두 차례분을 고정",
+    "llm.ir-batch-measure": "아무것도 보내지 않고 sym 재실행의 모든 요청을 만들어 크기를 잼",
+    "llm.ir-batch-run": "sym 재실행의 한 차례분을 보내고 받음. 승인 플래그 없이는 보내지 않음",
+    "llm.ir-batch-resolve": "중단된 배치 제출이 서버에 닿았는지 지정",
+    "llm.ir-batch-report": "sym 재실행의 실제 토큰·비용·품질과 전체 추정",
+    "llm.ir-batch-compare": "기존 답과 재실행 답 비교: 종류별 변화, 건너뜀, 효과, 시드 표본",
     "llm.batch-list": "로컬 기록에 있는 Anthropic 배치 목록",
     "llm.batch-map": "내려받은 배치 결과를 조문에 대응시키고 재검증",
     "llm.batch-plan": "배치 결과를 조문에 되돌려 대응시키는 계획 세우기",
@@ -1789,4 +1825,25 @@ KO.update({
     "Annotation store (annot_import run or records.jsonl): add the clause labels of each article to the prompt, as a new prompt version the model may disagree with. Off by default.": "주석 저장소(annot_import 실행 또는 records.jsonl)를 지정합니다. 조문의 절 라벨을 프롬프트에 더하며, 모델이 달리 답할 수 있는 새 프롬프트 판입니다. 기본은 꺼짐.",
     "With label hints: reading table (default vocab/readings.tsv).": "라벨 힌트에 쓰는 읽기 표를 지정합니다(기본값 vocab/readings.tsv).",
     "With label hints: also use draft rows of the reading table.": "라벨 힌트에서 읽기 표의 초안 행도 사용합니다.",
+})
+KO.update({
+    "step of the trial, run in this order": "시험의 단계입니다. 이 순서대로 실행합니다.",
+    "run directory of the trial": "시험의 실행 디렉터리를 지정합니다.",
+    "targets: annot_merge run directory": "targets 단계에서 쓰는 `annot_merge` 실행 디렉터리입니다.",
+    "sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)": "sample, confirm, repair 단계에서 쓰는 그래프 실행 디렉터리입니다.",
+    "confirm: the trial run whose DEV and TEST laws are left out": "confirm 단계에서 그 DEV·TEST 법령을 제외할 시험 실행입니다.",
+    "sanctionsample: the targeted-check run whose laws are left out as well": "sanctionsample 단계에서 그 표적 점검 실행의 법령도 함께 제외합니다.",
+    "checksample: the run whose CONFIRM laws are left out as well": "checksample 단계에서 그 CONFIRM 법령도 함께 제외할 실행입니다.",
+    "checksample: plan.tsv of the batch run (the articles to draw from)": "checksample 단계에서 조문을 뽑을 배치 실행의 `plan.tsv` 파일입니다.",
+    "score: comma list of packet numbers dropped in every arm (side result)": "score 단계에서 모든 실험군에서 빼는 패킷 번호를 쉼표로 지정합니다(보조 결과).",
+    "sample: seed (default irt-1)": "sample 단계의 시드입니다(기본값 irt-1).",
+    "sample: share of laws kept for DEV": "sample 단계에서 DEV용으로 남겨 두는 법령의 비율입니다.",
+    "sample: longest article packet taken": "sample 단계에서 뽑는 조문 입력의 최대 길이입니다.",
+    "sample: most norm slots of an article taken": "sample 단계에서 뽑는 조문의 최대 규범 슬롯 수입니다.",
+    "packets: where the request and answer files go (default DIR/arms); the runner sees this path, so it should say nothing about the trial": "packets 단계에서 요청 파일과 답 파일을 두는 위치입니다. 실행자에게 이 경로가 보이므로 시험임이 드러나지 않는 이름을 씁니다.",
+    "packets/score: comma list of A1,A2,A3,D2,D3 (default all)": "packets와 score 단계의 실험군을 쉼표로 지정합니다(기본값은 전부).",
+    "targets: corpus parsing processes": "targets 단계의 말뭉치 구문 분석 프로세스 수입니다.",
+})
+SUMMARY_KO.update({
+    "analysis.ir-prompt-trial": "라벨이 붙은 표본으로 sym 프롬프트 판을 시험합니다. 대상 절, 시드를 고정한 조문 목록, 요청 묶음을 만들고 답 파일을 채점합니다(모델 호출 없음).",
 })

@@ -177,3 +177,34 @@ atom := … | '@span[' 기간 비교 '](' a ',' e ')'      5천만원 이하, 18
   number and unit is still accepted from v1 answers and converted as in §5.2; v2 prompts ask for values instead.
 - To do with the next model run (not now): prompt text (`prompts/task_sym.md`), examples, and a check that every
   value occurs in its source article (as `scripts/quantities.py` does for v1).
+
+## 6. Optional effect slot (`prompts/task_sym_effect.md`)
+
+A norm entry, or a skip entry, may carry `"effect": [{"kind", "what", "span", "value"?, "anchor"?, "holder"?,
+"unless"?}]`: what the sentence itself does, in words of the statute. `value` is `{"num", "unit", "bound"}`.
+
+- Kinds: create, end, transfer, change, void, voidable, valid, bar, deemed, presumed, period, amount, exclude.
+- Absent or `[]` when the sentence states none. Answers without the slot are read and emitted as before.
+- Checked by `symir.check_effects(entry, text)` (closed lists, number form, `span` and `unless` quoted from the text).
+  Problems are reported (`stats["effects"]`, and by `scripts/ir_prompt_trial.py score`); they do not reject an answer.
+- The Lean emitter does not read the slot. It is not yet connected to `lean/Lawlean/Effect.lean`.
+- Not covered by the slot: powers (the kind already says it), definitions and classification, priority, the content of
+  incorporated rules (준용), computation expressions (formulas, brackets, rounding, sums, table lookup), links to other
+  articles, doctrinal attributes, counterparties.
+- Trial of 2026-12-27 (28 articles, small model): 52 items, kind, span and value right in all; holder often missing;
+  no item on `skip:deeming` entries; no kind for "does not lapse" or "is not suspended".
+
+## 7. Slots added by splitting (`corpus.slots.article_slots(..., split=True)`)
+
+A predicate joined by a modal connective without a comma, and a "may" in a proviso, get slots of their own with a letter
+after the number (`N3b`). Every other id is that of the unsplit segmentation, so an old `N3` is the new `N3`; where a
+clause was cut, the old answer for `N3` covered what is now `N3` and `N3b`. Readers of stored answers choose the
+segmentation from the ids the answer uses. New sym runs split; stored runs are read unsplit.
+
+## 8. Other readings and certainty (`prompts/task_sym_alts.md`, optional)
+
+Per entry `p` and up to two `alts`; `choices` (scope, items, holder, term) where the text leaves a point open; per norm
+`fit` and `weak`; per article `refs` for references the rules did not settle. The first reading is the answer: an alt is
+checked as a norm (`symir.check_alts`) and dropped when it fails; other bad figures are dropped and counted
+(`llmops/certainty.py`). The export and the Lean output use the first reading only. `p` and `fit` are a model's ordering,
+not calibrated probabilities until measured.

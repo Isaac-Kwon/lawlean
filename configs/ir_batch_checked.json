@@ -1,0 +1,3 @@
+{
+ "_": "The prompt versions a batch may run. None at present: no version has passed its check. A version not listed here is refused, and so is an entry without passed_check. An entry is \"sym/pN\": {passed_check: the run id of the check it passed, code_commit: the commit that was checked, reader: penalty_read.VERSION, prompts: [file names], alts, effect_marks, penalty_read, sha256: {file: hash of the file with LF line ends}}. sha256 covers the prompts and lawlean/llmops/penalty_read.py, lawlean/llmops/prompt_trial.py, lawlean/llmops/certainty.py, lawlean/lean/symir.py, scripts/sym_trial.py, scripts/13_sym_run.py, lawlean/corpus/slots.py, lawlean/annot/irscore.py, lawlean/llmops/irbatch.py."
+}
