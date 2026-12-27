@@ -685,6 +685,23 @@ An exception written on one of two measures (지급제한, 등록제한) excepts
 record is marked. A bracket after "가중하거나 감경" marks the raise as open. A mark of a 목 without its 호 ("가목 및 나목에 따른
 처분") names the general rules beside the sentence (`names` "paragraph").
 
+**Cases joined by "or".** Where the cases of one sentence are joined by "-거나", "경우 또는", "경우와" or a list that ends
+in "그 밖에", any one suffices: they are conditions of `of` "listed". Cases joined by "-고", "및" or a relative clause
+stay conditions that must all hold. A join that is not clear (an "or" inside a name, a second group of grounds) is
+marked. A case that names its own 호 ("해당 호에 따른") has a record of its own with that item.
+
+**What is weighed.** A phrase that only says what the authority weighs ("…을 고려하여", "…을 참작하여") is in
+`params.weighed` and is no condition: denying it rules nothing out.
+
+**A proviso about items.** "다만, 제2호가목 … 에 해당하면 낮출 수 없다" is an exclusion of those items (`items.only`);
+under a lead that goes on in sub-items, the reductions of the lead and the sub-items leave them out (`items.except`).
+
+**A repeat that brings another measure.** "…처분을 받은 날부터 3년 이내에 다시 같은 위반행위를 한 경우에는 … 처분을 해야
+한다" is a heavier replacement under that case; where the annex states no counting window, the sentence also gives it.
+
+**Words of a limit that set none** (the bracket on delegated detailed standards, an amount below an actual-cost ceiling)
+make no `floor` or `cap` record.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)

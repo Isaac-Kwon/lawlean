@@ -600,6 +600,209 @@ STEPS = (bar_waivers, exemption_alone, bare_item_exception, inherit_exception, c
          deducted_period, both_referred, say_why_may)
 
 
+# ---- cases joined by "or" -------------------------------------------------------------------------------------------
+_OPEN_OR = re.compile(r"(?:거나|(?:경우|때) ?(?:와|또는|혹은))$")
+_OF_A_HO = re.compile(r"^(?P<ho>제\d+호)에 따른 ")
+
+
+def _join(a: str, b: str, texts: list[str]) -> str:
+    """How two conditions of a sentence are joined: "or", "list" (a comma), "open" (an "or" whose other side is not
+    where the next condition begins) or "" (all must hold, or unrelated)."""
+    for text in texts:
+        at = text.find(a)
+        to = text.find(b, at + len(a)) if at >= 0 else -1
+        if to < 0:
+            continue
+        gap, tail = text[at + len(a):to].strip(), a.rstrip(" ,.")
+        bare = gap.strip(" ,ㆍ")
+        if bare in ("또는", "혹은") and re.search(r"(?:경우|때|거나)$", tail) or not bare and _OPEN_OR.search(tail) \
+                or bare in ("와", "과") and re.search(r"(?:경우|때)$", tail):
+            return "or"
+        if re.search(r"(?:거나|또는|혹은)$", tail) or re.match(r"(?:또는|혹은)\b", bare) or re.search(r"이나$", tail):
+            return "open"
+        return "list" if not bare and ("," in gap or a.endswith(",")) else ""
+    return ""
+
+
+def _groups(plain: list[dict], texts: list[str]) -> tuple[list[list[dict]], bool]:
+    """(runs of conditions any one of which suffices, whether a join is left open)."""
+    joins = [_join(x["text"], y["text"], texts) for x, y in zip(plain, plain[1:])]
+    for n in range(len(joins) - 1, -1, -1):              # "A, B, 그 밖에 …": the commas of a list that ends so
+        if joins[n] == "list" and (plain[n + 1]["text"].startswith("그 밖에") or joins[n + 1:n + 2] == ["or"]):
+            joins[n] = "or"
+    groups, run = [], [plain[0]] if plain else []
+    for join, c in zip(joins, plain[1:]):
+        if join == "or":
+            run.append(c)
+            continue
+        if len(run) > 1:
+            groups.append(run)
+        run = [c]
+    if len(run) > 1:
+        groups.append(run)
+    return groups, "open" in joins
+
+
+def alternatives(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
+    """"…경미한 부주의로 인한 경우이거나, …책임 없는 사유로 인한 경우에는": any one suffices, so the cases are listed
+    grounds, not conditions that must all hold. A record lists one group of grounds: where it has another, or where
+    the other side of an "or" is not found, it is marked. An alternative that names its own 호 ("해당 호에 따른") has
+    a record of its own for that row."""
+    for r in list(got["rules"]):
+        plain = [c for c in r.get("conditions") or [] if c.get("of") in ("inline", "carried") and c.get("text")]
+        if len(plain) < 2:
+            continue
+        groups, left_open = _groups(plain, [r["source"], *(s["text"] for s in got["segments"])])
+        if left_open or len(groups) > 1 or groups and any(c.get("of") == "listed" for c in r["conditions"]):
+            _mark(got, r, "cases joined by \"or\" are kept as separate conditions")
+            _held(log, stats, annex, "alternatives_left_open", r)
+            continue
+        if not groups:
+            continue
+        [group] = groups
+        rows = [_OF_A_HO.match(c["text"]) for c in group]
+        if all(rows) and len({m["ho"] for m in rows}) == len(group) and "해당 호" in r["source"] and not r.get("items"):
+            rest = [c for c in r["conditions"] if c not in group]
+            made = []
+            for c, m in zip(group, rows):
+                made.append({**r, "params": dict(r["params"]), "conditions": [dict(c), *(dict(x) for x in rest)],
+                             "items": {"only": m["ho"], "list": [{"under": "", "mark": m["ho"]}]}})
+            r.update(made[0])
+            got["rules"].extend(made[1:])            # at the end: `applies_to` points by position
+            _held(log, stats, annex, "alternative_of_its_own_row", r)
+            continue
+        texts = {c["text"] for c in group}
+        r["conditions"] = [{**c, "of": "listed"} if c.get("text") in texts and c.get("of") != "items" else c
+                           for c in r["conditions"]]
+        _held(log, stats, annex, "alternatives", r)
+
+
+# ---- what is only weighed is no condition ------------------------------------------------------------------------------
+_WEIGHED = re.compile(r"(?:(?!경우|때|인정|로서|아니|않).)*(?:을|를) ?(?:모두 |종합적으로 )?(?:고려|참작)(?:하여|해서),?")
+
+
+def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"위반행위의 동기와 그 결과 등을 고려하여" says what the authority weighs: denying it rules nothing out. It is
+    kept in `params.weighed` and is no condition. A phrase that also states a case stays a condition."""
+    for r in got["rules"]:
+        if r["kind"] == "exclusion":
+            continue
+        gone = [c for c in r.get("conditions") or [] if c.get("of") in ("inline", "carried")
+                and _WEIGHED.fullmatch(" ".join(c.get("text", "").split()))]
+        if not gone:
+            continue
+        r["conditions"] = [c for c in r["conditions"] if c not in gone]
+        r["params"] = {**r["params"], "weighed": list(dict.fromkeys(c["text"] for c in gone))}
+        _held(log, stats, annex, "weighed", r)
+
+
+# ---- "다만, 제2호가목 또는 아목에 해당하면 낮출 수 없다" -----------------------------------------------------------------
+_ITEM_CASE = re.compile(r"(?P<items>" + rules.ITEMS + r"(?: ?\d\)(?:ㆍ\d\))*)?)"
+                        r"(?:에 해당하(?:면|는 (?:경우|때)(?:에는)?)|의 위반 ?행위)")
+_ITEM_BAR = re.compile(r"다만,? " + _ITEM_CASE.pattern + r",? (?:낮출|감경할|경감할|줄일) 수 (?:는 )?없다\.?")
+_LOWERING = ("reduction", "replacement", "step_replacement")
+
+
+def _listed_items(words: str, key: str) -> dict | None:
+    entries = rules_forms.typed_items(re.sub(r"(?<=목) (?=\d\))", "", words))       # "가목 1)ㆍ2)"
+    return {key: words, "list": entries} if entries else None
+
+
+def item_bars(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A proviso that bars the reduction for items of the annex holds for those rows only: its record says so in
+    `items`. Under a lead that goes on in sub-items ("다음의 구분에 따라"), every reduction of the lead and of the
+    sub-items leaves those rows out. A proviso that no pattern read gets its record here."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        text = " ".join(s["text"].split())
+        lead = segments[at - 1] if at and segments[at - 1]["path"] == s["path"] else None
+        if (m := _ITEM_BAR.fullmatch(text)) and not _of(got, s) and lead:
+            got["rules"].append({"kind": "exclusion", "modality": "must", "scope": "", "origin": "pattern",
+                                 "params": {"what": "no reduction"}, "limit": None, "unparsed": "", "applies_to": None,
+                                 "conditions": [{"mark": "", "of": "inline", "text": m["items"]}], "source": s["text"],
+                                 "path": s["path"], **{k: s[k] for k in ("where", "slot") if k in s}})
+            _held(log, stats, annex, "proviso_of_items_read", got["rules"][-1])
+        for r in _of(got, s):
+            if r["kind"] != "exclusion" or r["params"].get("what") != "no reduction":
+                continue
+            cases = [c for c in r.get("conditions") or [] if c.get("of") in ("inline", "items")]
+            if len(cases) != 1:
+                continue
+            words = cases[0]["text"].rstrip(" .")
+            if found := _ITEM_CASE.fullmatch(words):
+                words = found["items"]
+            elif not (m and words == m["items"]):
+                continue
+            if not (items := _listed_items(words, "only")):
+                continue
+            r["items"] = items
+            r["conditions"] = [{"mark": "", "of": "items", "text": words}]
+            _held(log, stats, annex, "proviso_of_items", r)
+            if not lead:
+                continue
+            below = [x for x in segments[at + 1:] if len(x["path"]) > len(s["path"])
+                     and x["path"][:len(s["path"])] == s["path"]]
+            targets = [t for x in (lead, *below) for t in _of(got, x) if t["kind"] in _LOWERING]
+            if targets and r.get("unparsed") == "the sentence it qualifies was not read":
+                r["unparsed"] = ""
+            if not (_BY_THE_FOLLOWING.search(lead["text"]) and below):
+                continue
+            for t in targets:
+                if (t.get("items") or {}).get("except") == words:
+                    continue
+                if t.get("items"):
+                    _mark(got, t, "the items of this sentence and the lead's exception " + words)
+                    _held(log, stats, annex, "exception_of_the_lead_open", t)
+                else:
+                    t["items"] = _listed_items(words, "except")
+                    _held(log, stats, annex, "proviso_of_the_lead", t)
+
+
+# ---- "…처분을 받은 날부터 3년 이내에 다시 같은 위반행위를 한 경우에는 … 처분을 해야 한다" ------------------------------
+_REPEAT_THEN = re.compile(
+    r"(?:다만,? )?(?:위반행위에 대하여 )?(?:진료제한 조치를 받은 [^,.]{2,20}[이가] )?(?P<case>(?P<from>업무정지|영업정지|과징금 부과|진료제한 조치)(?: ?처분)?[을를] 받은 날부터 "
+    r"(?P<n>\d+)년 이내에 다시 (?:(?P<same>같은 위반행위를) (?:(?:하였거나 (?P<other>[^.]+?한 경우))|한 경우)에는|"
+    r"[^.]{0,40}?위반행위를 하면)) "
+    r"(?:(?P<to>[가-힣 ]{2,20}?) ?처분을 해야 한다|그 지정을 (?P<cancel>취소)한다)\.?")
+
+
+def repeat_then(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A repeat within so many years of one disposition brings another one: a replacement that is heavier, under the
+    case, and where the annex states no counting window of its own, the window the sentence states."""
+    for s in list(got["segments"]):
+        m = _REPEAT_THEN.fullmatch(" ".join(s["text"].split()))
+        if not m:
+            continue
+        case = m["case"].removesuffix("에는").strip()
+        if m["other"]:                                   # "…를 하였거나 … 위반행위를 한 경우": either case
+            cases = [case.split(" 하였거나 ")[0] + " 한 경우", m["other"]]
+            conditions = [{"mark": "", "of": "listed", "text": t} for t in cases]
+        else:
+            conditions = [{"mark": "", "of": "inline", "text": case}]
+        source = {"source": s["text"], "path": s["path"], "origin": "pattern", "modality": "must", "scope": "",
+                  "limit": None, "unparsed": "", "applies_to": None, **{k: s[k] for k in ("where", "slot") if k in s}}
+        new = {"kind": "replacement", **source, "conditions": conditions,
+               "params": {"mode": "replace", "from": m["from"].removesuffix(" 부과").removesuffix(" 조치"),
+                          "to": "지정취소" if m["cancel"] else m["to"], "direction": "heavier"}}
+        old = _of(got, s)
+        if any(r["kind"] != "other" for r in old):
+            continue
+        if old:
+            old[0].clear()
+            old[0].update(new)
+            rules_forms._without(got, old[1:])
+        else:
+            got["rules"].append(new)
+        _held(log, stats, annex, "a_repeat_brings_another_measure", new)
+        if m["same"] and not any(r["kind"] == "repeat_window" for r in got["rules"]):
+            window = {"kind": "repeat_window", **source, "conditions": [],
+                      "params": {"years": m["n"], "same": "same violation"}}
+            basis = {"kind": "repeat_count_basis", **source, "conditions": [],
+                     "params": {"start": "disposition_received", "end": "violated_again"}}
+            got["rules"] += [window, basis]
+            _held(log, stats, annex, "a_window_the_repeat_states", window)
+
+
 # ---- what the words of `items` name -----------------------------------------------------------------------------------
 _OF_AN_ACT = re.compile(r"제\d+(?:조(?:의\d+)?|항)$")
 _ROW_WORDS = re.compile(r"^(?:까지(?:의 규정)?)?(?:의)? ?(?:개별 ?기준|(?:(?:의 규정)?에 ?(?:따른|해당하는) )?위반 ?행위)")
@@ -623,18 +826,30 @@ def _general_rule(segments: list[dict], path: list, mok: str) -> bool:
 _A_SECTION = re.compile(r"(?:의)? ?(?:개별 ?기준|과태료 ?부과 ?기준)")
 
 
+def _sections(segments: list[dict], record: dict) -> set[str]:
+    """The numbers of the sections ("2. 개별기준") an annex that titles its tables so is divided into."""
+    titled = {m[1] for t in record.get("tables") or []
+              if (m := re.match(r"\s*(\d+)\. ?(?:개별|일반|과태료|행정)", t.get("section") or ""))}
+    top = {s["path"][0].rstrip(".") for s in segments if s["path"] and re.fullmatch(r"\d+\.", s["path"][0])}
+    return titled | top if titled else set()
+
+
 def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
     """Each entry of `items.list` says in `names` what it names: a "row" of the table, a "paragraph" of the annex (a
     general rule or a section, which limits no row), or "unsure". An item of an Act ("법 제82조제1항제8호") is no item
     of the annex and is taken out."""
     rows = _row_marks(record)
     paragraphs = {step.rstrip(".") for s in got["segments"] for step in s["path"]}
+    divided = _sections(got["segments"], record)
     for r in got["rules"]:
         items = r.get("items") or {}
         key = next((k for k in ("only", "except") if items.get(k)), None)
         if not key or not items.get("list"):
             continue
         words, source = items[key], r["source"]
+        # only a list whose every 호 is a section: a list that mixes one with something else stays as it was
+        numbers = {m[1] for e in items["list"] if (m := re.match(r"제 ?(\d+)호", e.get("mark") or e.get("from") or ""))}
+        sections = divided if numbers <= divided else set()
         at = source.find(words)
         before, after = (source[:at].rstrip(), source[at + len(words):]) if at >= 0 else ("", "")
         if _OF_AN_ACT.search(before):
@@ -658,6 +873,8 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
                 e["names"] = "row"
             elif _ROW_WORDS.search(after):
                 e["names"] = "row"
+            elif _AMOUNT_WORDS.search(after) and mark.startswith("제") and bare in sections:
+                e["names"] = "paragraph"          # "제3호에 따른 과태료 금액": the amounts of a section
             elif _AMOUNT_WORDS.search(after) and mark.startswith("제"):
                 # general rules and rows may both be numbered
                 e["names"] = "unsure" if bare in rows else "paragraph"
@@ -675,6 +892,10 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
 def reach(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
     for step in STEPS:
         step(annex, got, stats, log)
+    item_bars(annex, got, stats, log)
+    repeat_then(annex, got, stats, log)
+    weighing(annex, got, stats, log)
     split_grounds(annex, got, record, stats, log)
+    alternatives(annex, got, record, stats, log)
     mark_waivers(annex, got, stats, log)
     items_name(annex, got, record, stats, log)
