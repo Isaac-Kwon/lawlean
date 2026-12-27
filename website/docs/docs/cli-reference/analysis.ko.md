@@ -1969,12 +1969,13 @@ lawlean-cli analysis ir-prompt-trial <COMMAND> --run <RUN>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `check`, `checkrepair`, `checksheet` | 시험의 단계입니다. 이 순서대로 실행합니다. |
+| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `sanctionsample`, `check`, `checkrepair`, `checksheet` | 시험의 단계입니다. 이 순서대로 실행합니다. |
 | `--run` | `path` |  | 예 | `runs`에서 | 시험의 실행 디렉터리를 지정합니다. |
 | `--store` | `path` |  |  | 자유 입력 (path) | targets 단계에서 쓰는 `annot_merge` 실행 디렉터리입니다. |
 | `--graph` | `path` |  |  | `runs`에서 | `sample`, `confirm`, `repair` 단계에서 쓰는 그래프 실행 디렉터리입니다. |
 | `--prior` | `path` |  |  | 자유 입력 (path) | confirm 단계에서 그 DEV·TEST 법령을 제외할 시험 실행입니다. |
 | `--confirm` | `path` |  |  | 자유 입력 (path) | checksample 단계에서 그 CONFIRM 법령도 함께 제외할 실행입니다. |
+| `--checked` | `path` |  |  | 자유 입력 (path) | sanctionsample 단계에서 그 표적 점검 실행의 법령도 함께 제외합니다. |
 | `--plan` | `path` |  |  | 자유 입력 (path) | checksample 단계에서 조문을 뽑을 배치 실행의 `plan.tsv` 파일입니다. |
 | `--seed` | `string` | `irt-1` |  | 자유 입력 (text) | sample 단계의 시드입니다(기본값 irt-1). |
 | `--dev-share` | `number` | `0.2` |  | 자유 입력 (number) | sample 단계에서 DEV용으로 남겨 두는 법령의 비율입니다. |

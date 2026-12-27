@@ -24986,6 +24986,7 @@
       "packets",
       "score",
       "checksample",
+      "sanctionsample",
       "check",
       "checkrepair",
       "checksheet"
@@ -25107,6 +25108,27 @@
      "help_ko": "checksample 단계에서 그 CONFIRM 법령도 함께 제외할 실행입니다.",
      "multiple": false,
      "name": "confirm",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--checked"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "sanctionsample: the targeted-check run whose laws are left out as well",
+     "help_ko": "sanctionsample 단계에서 그 표적 점검 실행의 법령도 함께 제외합니다.",
+     "multiple": false,
+     "name": "checked",
      "positional": false,
      "provider": null,
      "provider_args": {},

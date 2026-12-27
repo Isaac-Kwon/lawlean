@@ -7,6 +7,7 @@
   python scripts/ir_prompt_trial.py packets --run DIR [--arms A1,A2,A3,D2,D3] # self-contained request files
   python scripts/ir_prompt_trial.py score   --run DIR [--arms ...]            # read the answer files and compare
   python scripts/ir_prompt_trial.py checksample --run DIR --graph RUN --prior R --confirm R --plan TSV  # targeted check
+  python scripts/ir_prompt_trial.py sanctionsample --run DIR --graph RUN --prior R --confirm R --checked R --plan TSV
   python scripts/ir_prompt_trial.py checkrepair --run DIR --packet-dir D       # its one repair request per article
   python scripts/ir_prompt_trial.py checksheet  --run DIR                      # its blind reading sheet
   python scripts/ir_prompt_trial.py check   --run DIR                          # its pass conditions
@@ -40,6 +41,7 @@ from lawlean.annot import irscore, irscore_view, readings, store   # noqa: E402
 from lawlean.llm.ollama import est_tokens                          # noqa: E402
 from lawlean.llm.store import Store                                # noqa: E402
 from lawlean.llmops import certainty as CT                         # noqa: E402
+from lawlean.llmops import penalty_read                            # noqa: E402
 from lawlean.llmops import prompt_trial as PT                      # noqa: E402
 from lawlean.platform import atomicio                              # noqa: E402
 from lawlean.quality import runio                                  # noqa: E402
@@ -56,9 +58,20 @@ ARMS = {"A1": ("task_sym.md", False, "TEST"), "A2": ("task_sym_v2.md", False, "T
         "B4": ("task_sym_v3.md", True, "CONFIRM"), "B5": ("task_sym_v3.md", True, "CONFIRM"),
         # the targeted check of sym/p5 (sanctions across articles, overriding clauses): C1 = p5 with the effect part,
         # C2 = C1 with the alts part
-        "C1": ("task_sym_v4.md", True, "CHECK"), "C2": ("task_sym_v4.md", True, "CHECK")}
+        "C1": ("task_sym_v4.md", True, "CHECK"), "C2": ("task_sym_v4.md", True, "CHECK"),
+        # the sanction check of sym/p6 (penalties per kind, levy form, holder of an effect), effect part v3
+        "S1": ("task_sym_v5.md", True, "CHECK")}
 REPAIRED = ("B2", "B3", "B4", "B5")   # arms whose packets come from sample/articles_repaired.jsonl
 ALTS = ("B4", "B5", "C2")             # arms with the part prompts/task_sym_alts.md
+CHECK_EFFECT = {"task_sym_v4.md": "task_sym_effect_v2.md", "task_sym_v5.md": "task_sym_effect_v3.md"}
+# the sanction check: the rare kinds are filled first
+SANCTION_QUOTA = {"levy": 4, "ratio": 4, "surcharge": 3, "confiscation": 3, "disqualification": 2, "custody_only": 3,
+                  "fine_only": 2, "admin_fine": 3, "custody_money": 6, "holder": 10}
+# the words an article needs before it is worth building for a stratum
+SANCTION_WORDS = {"levy": r"(과태료|과징금|이행강제금)(은|는)[^.\"]*부과", "ratio": r"(100분의|\d\s?배)[^.\"]*(벌금|과태료|과징금)",
+                  "surcharge": r"과징금[^.\"]*부과", "confiscation": r"몰수|추징", "disqualification": r"자격(정지|상실)",
+                  "custody_only": r"징역|금고", "fine_only": r"벌금", "admin_fine": r"과태료", "custody_money": r"징역",
+                  "holder": r"에게"}
 CHECK_QUOTA = {"sanction": 20, "override": 8, "priority": 2, "cut": 10, "barred": 10, "marked": 5, "ordinary": 10}
 TEST_QUOTA = {"no_power": 25, "no_right": 25, "power": 25, "prohibition": 25, "random": 20}
 CONFIRM_QUOTA = {"no_power": 13, "no_right": 12, "power": 13, "prohibition": 12, "random": 10}
@@ -449,17 +462,106 @@ def cmd_checksample(a, view) -> None:
 REF_ID = re.compile(r"@(?:breach|unlicensed)\[([^\]]+)\]")
 
 
+def sanction_strata(built: dict) -> set[str]:
+    out = set()
+    for r in built["penalties"].values():
+        if r.get("levy"):
+            out.add("levy")
+            continue
+        kinds = {p["kind"] for p in r["penalties"]}
+        custody = bool(kinds & {"징역", "금고", "구류", "사형", "무기징역", "무기금고"})
+        if any("ratio" in p or p.get("unit") == "배" for p in r["penalties"]):
+            out.add("ratio")
+        if "과징금" in kinds:
+            out.add("surcharge")
+        if kinds & {"몰수", "추징"}:
+            out.add("confiscation")
+        if kinds & {"자격정지", "자격상실"}:
+            out.add("disqualification")
+        if custody:
+            out.add("custody_money" if "벌금" in kinds else "custody_only")
+        elif "벌금" in kinds:
+            out.add("fine_only")
+        if "과태료" in kinds:
+            out.add("admin_fine")
+    # an effect whose holder the sentence states beside another party
+    for s in built["slots"]:
+        text = built["unit_text"].get(s["unit"], "")
+        if (s["hint"] != "sanction" and {"cannot", "lapse", "reduction", "period"} & set(built["marked"].get(s["slot"], []))
+                and "에게" in text and re.search(r"(자|사람|장|관)(은|는) ", text)):
+            out.add("holder")
+    return out
+
+
+def cmd_sanctionsample(a, view) -> None:
+    """The articles of the sanction check of sym/p6: new laws, filled by kind of sanction, plus articles whose effect
+    has a stated holder."""
+    used = {r["key"].split(".")[0] for run in (a.prior, a.confirm, a.checked)
+            for side in ("DEV", "TEST", "CONFIRM", "CHECK")
+            if (run / "sample" / f"{side}.tsv").is_file() for r in read_tsv(run / "sample" / f"{side}.tsv")}
+    ir_batch = load("ir_batch", "ir_batch.py")
+    shown = example_articles(Store(Path(a.graph)).laws)
+    plan = {r["article"]: r["law"] for r in read_tsv(a.plan)}
+    pool = sorted((k for k, law in plan.items() if law not in used | EXCLUDED_LAWS and k not in shown),
+                  key=lambda k: PT.seeded(a.seed, "sanction", k))
+    step, taken, laws, got = 1000, [], set(), Counter()
+    built = {}
+    full = lambda: all(got[s] >= n for s, n in SANCTION_QUOTA.items())
+    for start in range(0, len(pool), step):
+        part = pool[start:start + step]
+        b = ir_batch.Builder(Path(a.graph), {k: (plan[k], 1) for k in part}, False, True, True)
+        for k in part:
+            if full():
+                break
+            law = plan[k]
+            if law in laws:
+                continue
+            if law not in b.cache:
+                b.cache[law] = dict(b.store.articles(law)) if law in b.store.laws else {}
+            if k not in b.cache[law] or not any(re.search(SANCTION_WORDS[s], json.dumps(b.cache[law][k], ensure_ascii=False))
+                                             for s, n in SANCTION_QUOTA.items() if got[s] < n):
+                continue
+            e = b.one(k)
+            if e is None or len(e["slots"]) > a.max_slots or len(e["packet"]) > a.max_chars:
+                continue
+            units = units_of(law, b.cache[law][k])
+            e = dict(e, key=k, open_refs=CT.open_refs(b.store.edges_from(k)),
+                     unit_text={s["unit"]: units.get(s["unit"], "") for s in e["slots"]})
+            strata = sanction_strata(e)
+            stratum = next((s for s, n in SANCTION_QUOTA.items() if got[s] < n and s in strata), None)
+            if stratum is None:
+                continue
+            got[stratum] += 1
+            laws.add(law)
+            taken.append((k, stratum))
+            built[k] = e
+        view.say(f"looked at {min(start + step, len(pool)):,} of {len(pool):,}: {dict(got)}")
+        if full():
+            break
+    out = a.run / "sample"
+    out.mkdir(parents=True, exist_ok=True)
+    tsv(out / "CHECK.tsv", ["key", "stratum", "slots"],
+        [{"key": k, "stratum": s, "slots": len(built[k]["slots"])} for k, s in taken])
+    atomicio.write_text(out / "articles.jsonl", "".join(json.dumps(built[k], ensure_ascii=False) + "\n" for k in sorted(built)))
+    write_json(out / "sample.json", {"seed": a.seed, "max_packet_chars": a.max_chars, "max_slots": a.max_slots,
+                                     "strata": dict(got), "laws_left_out": len(used),
+                                     "sha256": {n: runio_sha(out / n) for n in ("CHECK.tsv", "articles.jsonl")}})
+    print(json.dumps(dict(got), ensure_ascii=False))
+
+
 def check_one(trial, ans: dict | None, art: dict) -> dict:
     """The figures of one answer for the pass conditions of the targeted check."""
     out = {"answered": ans is not None, "rejected": True, "errors": ["no answer line"], "sanction_missing": [],
            "invented_breach": [], "top_trigger": [], "override_due": 0, "override_missing": [], "override_unknown_id": [],
-           "marked": len(art["marked"]), "mark_missing": list(art["marked"]), "effect_none": [], "negation": []}
+           "marked": len(art["marked"]), "mark_missing": list(art["marked"]), "effect_none": [], "negation": [],
+           "penalty_slots": len(art.get("penalties") or {}), "penalty_differs": []}
     if ans is None:
         return out
     v = PT.validate(trial, ans, art)
     errors = ([] if v["ok"] else v["errors"]) + PT.effect_problems(ans, art["text"])
     out.update(rejected=bool(errors), errors=errors, sanction_missing=PT.sanction_problems(ans, art),
                negation=PT.negation_problems(ans, art["cannot"]),
+               penalty_differs=penalty_read.problems(ans, art),
                mark_missing=[x.split(":", 1)[0] for x in PT.mark_problems(ans, art["marked"])],
                effect_none=[n.get("slot") for n in ans.get("norms") or [] if isinstance(n, dict)
                             and n.get("effect") == "none" and n.get("slot") in art["marked"]])
@@ -484,7 +586,7 @@ def check_one(trial, ans: dict | None, art: dict) -> dict:
 
 
 def repair_note(c: dict) -> list[str]:
-    return c["errors"] * c["rejected"] + c["sanction_missing"] + c["negation"] + [
+    return c["errors"] * c["rejected"] + c["sanction_missing"] + c["negation"] + c["penalty_differs"] + [
         f'{s}: ⟨효과⟩ 표시 슬롯에 effect 가 없다 — 항목을 쓰거나 "effect":"none","effect_none":"이유"' for s in c["mark_missing"]]
 
 
@@ -496,11 +598,11 @@ def cmd_checkrepair(a, view) -> None:
     index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
     arts, out = articles_of(a.run), {}
     base = a.packet_dir or a.run / "arms"
-    for arm in [x for x in ("C1", "C2") if x in index]:
+    for arm in [x for x in index if ARMS[x][2] == "CHECK"]:
         got = arm_answers(a.run, arm, index)[0]
         head, tail = PT.split_template((PROMPTS / ARMS[arm][0]).read_text(encoding="utf-8"), "\n\n".join(
             (PROMPTS / x).read_text(encoding="utf-8").rstrip()
-            for x in ["task_sym_effect_v2.md"] + (["task_sym_alts.md"] if arm in ALTS else [])))
+            for x in [CHECK_EFFECT[ARMS[arm][0]]] + (["task_sym_alts.md"] if arm in ALTS else [])))
         todo = []
         for k in sorted(arts):
             errors = repair_note(check_one(trial, got.get(k), arts[k]))
@@ -546,7 +648,7 @@ def cmd_check(a, view) -> None:
     index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
     arts = articles_of(a.run)
     report, rows = {}, []
-    for arm in [x for x in ("C1", "C2") if x in index]:
+    for arm in [x for x in index if ARMS[x][2] == "CHECK"]:
         first, final, bad, missing = check_answers(a.run, arm, index)
         before = {k: check_one(trial, first.get(k), arts[k]) for k in sorted(arts)}
         each = {k: check_one(trial, final.get(k), arts[k]) for k in sorted(arts)}
@@ -562,6 +664,10 @@ def cmd_check(a, view) -> None:
              "marked_answered_final": marked - total(each, "mark_missing"), "marked_given_none": total(each, "effect_none"),
              "negation_first": total(before, "negation"), "negation_final": total(each, "negation"),
              "repair_packets_done": (a.run / "arms" / "repairs.json").is_file(), "bad_lines": bad, "missing_files": missing}
+        if total(each, "penalty_differs") or any(v["penalty_slots"] for v in each.values()):
+            read = sum(v["penalty_slots"] for v in each.values())
+            r.update(penalty_slots_read=read, penalty_differs_first=total(before, "penalty_differs"),
+                     penalty_differs_final=total(each, "penalty_differs"))
         r["pass"] = {"rejected": r["rejected_first"] <= 1,
                      "sanction_entries": r["sanction_slots_without_entry"] == 0,
                      "no_invented_breach": r["invented_breach"] == 0 and r["top_trigger"] == 0,
@@ -682,7 +788,7 @@ def cmd_packets(a, view) -> None:
     for arm in a.arms.split(","):
         name, effect, _ = ARMS[arm]
         use = articles_of(a.run, "articles_repaired.jsonl") if arm in REPAIRED else arts
-        part = "task_sym_effect_v2.md" if ARMS[arm][2] == "CHECK" else "task_sym_effect.md"
+        part = CHECK_EFFECT.get(name, "task_sym_effect.md")
         parts = ([part] if effect else []) + (["task_sym_alts.md"] if arm in ALTS else [])
         head, tail = PT.split_template((PROMPTS / name).read_text(encoding="utf-8"),
                                        "\n\n".join((PROMPTS / x).read_text(encoding="utf-8").rstrip() for x in parts))
@@ -978,13 +1084,15 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["targets", "sample", "confirm", "repair", "packets", "score", "checksample", "check", "checkrepair", "checksheet"],
+    ap.add_argument("command", choices=["targets", "sample", "confirm", "repair", "packets", "score", "checksample", "sanctionsample", "check", "checkrepair",
+                                     "checksheet"],
                     help="step of the trial, run in this order")
     ap.add_argument("--run", type=Path, required=True, help="run directory of the trial")
     ap.add_argument("--store", type=Path, help="targets: annot_merge run directory")
     ap.add_argument("--graph", type=Path, help="sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)")
     ap.add_argument("--prior", type=Path, help="confirm: the trial run whose DEV and TEST laws are left out")
     ap.add_argument("--confirm", type=Path, help="checksample: the run whose CONFIRM laws are left out as well")
+    ap.add_argument("--checked", type=Path, help="sanctionsample: the targeted-check run whose laws are left out as well")
     ap.add_argument("--plan", type=Path, help="checksample: plan.tsv of the batch run (the articles to draw from)")
     ap.add_argument("--seed", default="irt-1", help="sample: seed (default irt-1)")
     ap.add_argument("--dev-share", type=float, default=0.2, help="sample: share of laws kept for DEV")
@@ -1000,16 +1108,18 @@ def main(argv: list[str] | None = None) -> int:
     a.arms = a.arms or ",".join(ARMS)
     if a.command == "targets" and not a.store:
         ap.error("targets needs --store")
-    if a.command in ("sample", "confirm", "repair", "checksample") and not a.graph:
+    if a.command in ("sample", "confirm", "repair", "checksample", "sanctionsample") and not a.graph:
         ap.error(f"{a.command} needs --graph")
     if a.command == "confirm" and not a.prior:
         ap.error("confirm needs --prior")
     if a.command == "checksample" and not (a.prior and a.confirm and a.plan):
         ap.error("checksample needs --prior, --confirm and --plan")
+    if a.command == "sanctionsample" and not (a.prior and a.confirm and a.checked and a.plan):
+        ap.error("sanctionsample needs --prior, --confirm, --checked and --plan")
     with irscore_view.View("prompt trial: " + a.command, a.plain) as view:
         {"targets": cmd_targets, "sample": cmd_sample, "confirm": cmd_confirm, "repair": cmd_repair,
          "packets": cmd_packets, "score": cmd_score,
-         "checksample": cmd_checksample, "check": cmd_check, "checkrepair": cmd_checkrepair,
+         "checksample": cmd_checksample, "sanctionsample": cmd_sanctionsample, "check": cmd_check, "checkrepair": cmd_checkrepair,
          "checksheet": cmd_checksheet}[a.command](a, view)
     return 0
 

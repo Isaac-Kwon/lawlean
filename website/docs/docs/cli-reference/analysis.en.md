@@ -1969,12 +1969,13 @@ lawlean-cli analysis ir-prompt-trial <COMMAND> --run <RUN>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `command` (positional) | `string` |  | yes | one of `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `check`, `checkrepair`, `checksheet` | step of the trial, run in this order |
+| `command` (positional) | `string` |  | yes | one of `targets`, `sample`, `confirm`, `repair`, `packets`, `score`, `checksample`, `sanctionsample`, `check`, `checkrepair`, `checksheet` | step of the trial, run in this order |
 | `--run` | `path` |  | yes | from `runs` | run directory of the trial |
 | `--store` | `path` |  |  | free path | targets: annot_merge run directory |
 | `--graph` | `path` |  |  | from `runs` | sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges) |
 | `--prior` | `path` |  |  | free path | confirm: the trial run whose DEV and TEST laws are left out |
 | `--confirm` | `path` |  |  | free path | checksample: the run whose CONFIRM laws are left out as well |
+| `--checked` | `path` |  |  | free path | sanctionsample: the targeted-check run whose laws are left out as well |
 | `--plan` | `path` |  |  | free path | checksample: plan.tsv of the batch run (the articles to draw from) |
 | `--seed` | `string` | `irt-1` |  | free text | sample: seed (default irt-1) |
 | `--dev-share` | `number` | `0.2` |  | free number | sample: share of laws kept for DEV |

@@ -1828,6 +1828,7 @@ KO.update({
     "targets: annot_merge run directory": "targets 단계에서 쓰는 `annot_merge` 실행 디렉터리입니다.",
     "sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)": "sample, confirm, repair 단계에서 쓰는 그래프 실행 디렉터리입니다.",
     "confirm: the trial run whose DEV and TEST laws are left out": "confirm 단계에서 그 DEV·TEST 법령을 제외할 시험 실행입니다.",
+    "sanctionsample: the targeted-check run whose laws are left out as well": "sanctionsample 단계에서 그 표적 점검 실행의 법령도 함께 제외합니다.",
     "checksample: the run whose CONFIRM laws are left out as well": "checksample 단계에서 그 CONFIRM 법령도 함께 제외할 실행입니다.",
     "checksample: plan.tsv of the batch run (the articles to draw from)": "checksample 단계에서 조문을 뽑을 배치 실행의 `plan.tsv` 파일입니다.",
     "score: comma list of packet numbers dropped in every arm (side result)": "score 단계에서 모든 실험군에서 빼는 패킷 번호를 쉼표로 지정합니다(보조 결과).",

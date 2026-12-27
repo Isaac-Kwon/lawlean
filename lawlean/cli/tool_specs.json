@@ -10982,6 +10982,7 @@
      "packets",
      "score",
      "checksample",
+     "sanctionsample",
      "check",
      "checkrepair",
      "checksheet"
@@ -11080,6 +11081,23 @@
     "metavar": null,
     "multiple": false,
     "name": "confirm",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "checked",
+    "flags": [
+     "--checked"
+    ],
+    "help": "sanctionsample: the targeted-check run whose laws are left out as well",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "checked",
     "positional": false,
     "required": false,
     "type": "path"

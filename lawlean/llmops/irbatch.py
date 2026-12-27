@@ -37,6 +37,7 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
+from lawlean.llmops import penalty_read
 
 OPEN_STATES = ("submitting", "submitted")
 EXIT_CAP, EXIT_UNRESOLVED = 3, 4
@@ -198,7 +199,7 @@ class Run:
         user = self.tail.replace("{lexicon}", built["lexicon"]).replace("{packet}", built["packet"]) + note
         return {"key": key, "law": built["law"], "user": user, "slots": built["slots"], "lex": built["lex"],
                 "text": built["text"], "est_in": est_tokens(self.system) + est_tokens(user),
-                **{k: built[k] for k in ("marked", "cannot") if k in built}}
+                **{k: built[k] for k in ("marked", "cannot", "penalties") if k in built}}
 
     # -- planning the next part
     def queue(self, tranche: int) -> tuple[str, list[str]]:
@@ -325,6 +326,11 @@ class Run:
             errors = ([] if v["ok"] else v["errors"]) + effects + PT.sanction_problems(ans, req)
             if req.get("marked") is not None:                    # packets of sym/p5
                 errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
+            read = penalty_read.problems(ans, req)               # sym/p6: asked once, never a reason to lose an answer
+            if read and "[이전 답의 오류" not in req["user"]:
+                errors += read
+            elif read:
+                row["penalty_open"] = read
             note = ""
             if errors:
                 note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12]) +

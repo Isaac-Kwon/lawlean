@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean.annot import irscore              # noqa: E402
 from lawlean.llmops import certainty as CT      # noqa: E402
+from lawlean.llmops import penalty_read
 from lawlean.llmops import irbatch as IB        # noqa: E402
 from lawlean.llmops import prompt_trial as PT   # noqa: E402
 from lawlean.llmops import runs                 # noqa: E402
@@ -52,13 +53,15 @@ def load(name: str, file: str):
 class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
-    def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False) -> None:
+    def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False,
+                 penalties: bool = False) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
         self.store.filter = {law for law, _ in articles.values()}
         self.base = self.sym.load_base_vocab()
         self.articles, self.alts, self.marks = articles, alts, marks
+        self.penalties = penalties                   # sym/p6: the penalties code reads, shown and compared
         self.cache: dict[str, dict] = {}
 
     def one(self, key: str) -> dict | None:
@@ -76,8 +79,9 @@ class Builder:
             hints = {s["slot"]: s["hint"] for s in slots}
             spans = [dict(s, hint=hints[s["slot"]]) for s in irscore.slot_spans(law, art, True)]
             notes = PT.slot_notes(spans)
+            if self.penalties:
+                notes["penalties"] = penalty_read.slot_readings(law, art, spans)
             packet = PT.annotate(packet, notes)
-            notes = {"marked": notes["marked"], "cannot": notes["cannot"], "leads": notes["leads"]}
         if self.alts:
             refs = CT.open_refs(self.store.edges_from(key))
             packet += "\n" + CT.open_refs_block(refs) if refs else ""
@@ -175,7 +179,8 @@ def cmd_init(a) -> None:
 
 
 def builder_of(run: IB.Run) -> Builder:
-    return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False))
+    return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False),
+                   run.cfg.get("penalty_read", False))
 
 
 def cmd_run(a) -> None:

@@ -299,6 +299,79 @@ def check_effects(entry: dict, text: str | None = None) -> list[str]:
     return errs
 
 
+# Penalties of a sanction entry (sym/p6): one item per kind of sanction, instead of `cap`. The Lean emitter is unchanged:
+# `cap_of_penalties` gives it the money bounds it has a place for; custody terms keep coming from the rule records
+# (`SanctionB.ceilings`), and the other kinds stay in the JSON. A levy-procedure sentence is `levy`, not a penalty.
+PENALTY_MONEY = ("벌금", "과료", "과태료", "과징금", "추징")
+PENALTY_CUSTODY = ("징역", "금고", "구류")
+PENALTY_KINDS = PENALTY_MONEY + PENALTY_CUSTODY + ("사형", "무기징역", "무기금고", "몰수", "자격상실", "자격정지", "취소",
+                                                   "정지", "폐쇄", "기타")
+PENALTY_UNITS = ("원", "배", "년", "개월", "일")
+SET_BY = ("decree", "ref", "unstated")
+COMBINE = ("or", "may_both", "both")
+_PENALTY_KEYS = ("kind", "max", "min", "unit", "ratio", "of", "set_by", "ref", "when")
+
+
+def check_penalties(entry: dict) -> list[str]:
+    """Problems of `penalties` and `combine`, or of `levy`, of one sanction entry."""
+    where = f"sanctions {entry.get('id')}"
+    if "levy" in entry:
+        levy = entry["levy"]
+        if not isinstance(levy, dict) or not str(levy.get("by") or "").strip():
+            return [f"{where}: levy 는 {{\"by\": 근거(대통령령 등 또는 unstated)}}"]
+        miss = [f for f in ("id", "imposer") if not entry.get(f)]
+        if entry.get("penalties") or entry.get("cap"):
+            miss.append("levy 항목에는 penalties·cap 을 쓰지 않음")
+        return [f"{where}: {', '.join(miss)}"] if miss else []
+    items = entry.get("penalties")
+    if not isinstance(items, list) or not items:
+        return [f"{where}: penalties 가 없거나 비었다 (제재 종류마다 한 항목)"]
+    errs = []
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    for i, p in enumerate(items, 1):
+        at = f"{where} penalties {i}"
+        if not isinstance(p, dict) or p.get("kind") not in PENALTY_KINDS:
+            errs.append(f"{at}: kind 가 목록에 없다")
+            continue
+        extra = sorted(set(p) - set(_PENALTY_KEYS))
+        if extra:
+            errs.append(f"{at}: 모르는 칸 {', '.join(extra)}")
+        for k in ("max", "min"):
+            if k in p and not num(p[k]):
+                errs.append(f"{at}: {k} 는 숫자")
+        if ("max" in p or "min" in p) and p.get("unit") not in PENALTY_UNITS:
+            errs.append(f"{at}: max·min 에는 unit (원·배·년·개월·일)")
+        r = p.get("ratio")
+        if "ratio" in p and not (isinstance(r, list) and len(r) == 2 and all(num(x) for x in r) and r[1]):
+            errs.append(f"{at}: ratio 는 [분자, 분모]")
+        if "set_by" in p and p["set_by"] not in SET_BY:
+            errs.append(f"{at}: set_by 는 decree·ref·unstated")
+        if p.get("set_by") == "ref" and not p.get("ref"):
+            errs.append(f"{at}: set_by ref 에는 ref 에 그 ID")
+        if p["kind"] in PENALTY_MONEY[:4] + PENALTY_CUSTODY and not any(k in p for k in ("max", "min", "ratio", "set_by")):
+            errs.append(f"{at}: 금액·기간이 없으면 set_by 를 쓴다")
+    if len(items) > 1 and entry.get("combine") not in COMBINE:
+        errs.append(f"{where}: 제재가 둘 이상이면 combine (or·may_both·both)")
+    return errs
+
+
+def cap_of_penalties(entry: dict, vocab: dict) -> list[dict]:
+    """The `cap` list the emitter reads, from `penalties`: stated money maxima, and ratios or multiples of a declared
+    measure. What it cannot express is left out (no bound)."""
+    out = []
+    for p in entry.get("penalties") or []:
+        if not isinstance(p, dict) or p.get("kind") not in PENALTY_MONEY:
+            continue
+        when = {"when": p.get("when") or "⊤"}
+        top = p.get("max")
+        if p.get("unit") == "원" and isinstance(top, (int, float)):
+            out.append(dict(when, won=int(top)))
+        ratio = p.get("ratio") or ([top, 1] if p.get("unit") == "배" and isinstance(top, (int, float)) else None)
+        if ratio and (vocab.get(p.get("of")) or {}).get("kind") == "measure":
+            out.append(dict(when, ratio=ratio, of=p["of"]))
+    return out
+
+
 # Other readings of a slot (prompts/task_sym_alts.md): `p` on the entry, `alts` beside it. The first reading is the
 # answer; an alt is checked as a norm of its own and dropped when it fails, so it never rejects the answer.
 ALT_KINDS = ("obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive",

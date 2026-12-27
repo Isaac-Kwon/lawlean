@@ -3,6 +3,7 @@
   "max_tokens": 128000,
   "alts": false,
   "effect_marks": false,
+  "penalty_read": false,
   "prompts": [
     "system_base.md",
     "task_sym_v3.md",

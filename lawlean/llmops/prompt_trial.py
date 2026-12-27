@@ -16,6 +16,7 @@ import re
 from collections import Counter, defaultdict
 
 from lawlean.corpus import slots as slots_mod
+from lawlean.llmops import penalty_read
 from lawlean.lean.symir import CORE_ROLES, SymError, check_alts, check_effects, to_lean
 from lawlean.nlp.decompose import _RX as _DECOMPOSE_RX
 
@@ -407,6 +408,8 @@ def annotate(packet: str, notes: dict) -> str:
         out.append(line + (" ⟨효과⟩" if slot in notes["marked"] else ""))
         if slot in notes["leads"]:
             out.append(f"      (이어받음 — 같은 문장의 앞부분: {notes['leads'][slot]})")
+        if slot in notes.get("penalties", {}):                      # sym/p6
+            out.append("      " + penalty_read.note_of(notes["penalties"][slot]))
     return "\n".join(out)
 
 
