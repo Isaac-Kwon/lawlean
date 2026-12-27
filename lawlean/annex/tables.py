@@ -482,6 +482,52 @@ def _leaf_items(lines: list[str], n: int) -> list[str] | None:
     return out if len(out) == n else None
 
 
+RE_LONG_NUMBER = re.compile(r"(\d{3,4})\.\s")                          # "118. 결절성 홍반"
+
+
+def _mark_at(line: str) -> tuple[int, int] | None:
+    """(level, number) of a line that begins with a list mark, items numbered in the hundreds included."""
+    if m := RE_LONG_NUMBER.match(line):
+        return (0, int(m[1]))
+    return _item_of(line) if _level(line) is not None else None
+
+
+def _under_titles(lines: list[str], at: list[int]) -> list[str] | None:
+    """Each item of a numbered list (the lines at `at`) with the outer titles it stands under: an outer mark ("나.")
+    ends the title before it and heads the items that follow. None where the marks do not say whose item a line is:
+    outer numbers that skip, or items that count from one again with no outer title between."""
+    level = _level(lines[at[0]])
+    heads = {j for j, x in enumerate(lines)
+             if j not in at and level is not None and (got := _mark_at(x)) and got[0] < level}
+    preamble: list[str] = []
+    stack: list[list] = []                          # [level, number, lines] of the titles in force
+    item: list[str] | None = None
+    out: list[list[str]] = []
+    last = None
+    for j, line in enumerate(lines):
+        if j in heads:
+            own = _mark_at(line)
+            ended = None
+            while stack and stack[-1][0] >= own[0]:
+                ended = stack.pop()
+            if ended and ended[0] == own[0] and own[1] != ended[1] + 1:
+                return None
+            stack.append([own[0], own[1], [line]])
+            item, last = None, 0
+        elif j in at:
+            own = _item_of(line)
+            if own and last is not None and (own[1] <= last or not last and own[1] != 1):
+                return None
+            last = own[1] if own else None
+            item = [line]
+            out.append([*preamble, *(x for t in stack for x in t[2]), item])
+        elif item is not None:
+            item.append(line)
+        else:
+            (stack[-1][2] if stack else preamble).append(line)
+    return [" ".join(x if isinstance(x, str) else " ".join(x) for x in parts) for parts in out]
+
+
 def _label_parts(lines: list[str], n: int) -> list[str] | None:
     """The n items of a cell of words that stands beside n values, or None when it is one label.
 
@@ -494,8 +540,8 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         kept = [i for i in at if not re.match(mark + r"\s*삭제", lines[i])]
         if len(kept) != n:
             return _leaf_items(lines, n)
-        ends = {i: j for i, j in zip(at, at[1:] + [len(lines)])}
-        return [" ".join(lines[:at[0]] + lines[i:ends[i]]) for i in kept]
+        whole = _under_titles(lines, at)
+        return [x for i, x in zip(at, whole) if i in kept] if whole else False
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     levels = [_level(x) for x in lines]
@@ -559,6 +605,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
             counts = {max(counts)}
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
+        unsure = False                              # a list whose items cannot be told apart
         for j, ls in multi.items() if n else []:
             if _alike(ls):                          # the shorter half stands on rows of its own below
                 got = ls if len(ls) == n or halves and j in dict((r, l) for l, r in halves) else None
@@ -566,6 +613,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 got = ls                            # values with words among them: refused below
             else:
                 got = _label_parts(ls, n)
+                unsure = unsure or got is False
             if got:
                 same[j] = got
                 if got is not ls:
@@ -583,7 +631,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         whole = [j for j in cells if j not in same and values.parse(row[j]) is not None]
         if whole and _shared_by_items(row, multi, same, whole):
             whole = []
-        if len(same) < 2 or mixed or short or whole:
+        if len(same) < 2 or mixed or short or whole or unsure:
             out_rows.append(row)
             out_anchor.append(anchor[i])
             origin.append((i, None))
