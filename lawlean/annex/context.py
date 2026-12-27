@@ -1327,8 +1327,10 @@ def side_halves(parts: list[dict]) -> None:
                 lits = [_one_line(c["literal"]) for c in own if c]
                 said = len(lits) == keys and all(lits)
                 if u == 0:
-                    if not any(j in row for j in cols[:k]):
-                        continue                # the left half's cell is merged down from the line above
+                    r = next(iter(row.values()))["r"]
+                    if not any(j in row for j in cols[:k]) \
+                            and any(c["c"] == cols[0] and c["role"] == "key" and c["r"] <= r for c in cells):
+                        continue                # the left half's key stands on a line above, or ran out
                     if not said or any((c.get("row_key") or [])[-1:] == [] for c in own):
                         break                   # the leftmost unit is read as it was
                     if not compound:

@@ -320,12 +320,15 @@ def _carried_over(rows: list, anchor: list) -> bool:
 
 
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
+    """Where the header before is taken to hold, a table that starts under its own unit line still has its own."""
+    return _read_header_count(tbl, idx, header) or (_declared_head(tbl, idx) if header else 0)
+
+
+def _read_header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
     if len(idx) < 2 or tbl.get("continued") and idx[0] == 0:
         return 0
     first = rows[idx[0]]
-    if header and (n := _declared_head(tbl, idx)):
-        return n
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
         return 1                                    # the next strip of names over values
     if not header and _asked_pair(first) and (_asked_pair(rows[idx[1]]) or max(map(len, rows[idx[1]][1:]), default=0) > 20):
