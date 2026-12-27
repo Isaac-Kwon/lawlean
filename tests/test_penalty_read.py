@@ -26,6 +26,13 @@ def test_levy_sentence_has_no_amount():
     assert PR.read("제1항에 따른 과태료는 대통령령으로 정하는 바에 따라 예제_장관이 부과ㆍ징수한다.") == {"levy": {"by": "대통령령"}}
 
 
+def test_may_impose_slot_is_read():
+    text = "예제_장관은 3억원 이하의 과징금을 부과할 수 있다."
+    spans = [{"slot": "N1", "uid": "L1.A1.P1", "hint": "permission|power", "text": text, "start": 0, "end": len(text)}]
+    art = {"kind": "article", "num": 1, "branch": 0, "text": "", "children": []}
+    assert PR.slot_readings("L1", art, spans)["N1"]["penalties"] == [{"kind": "과징금", "max": 300000000, "unit": "원"}]
+
+
 ART = {"law": "L1", "slots": [{"slot": "N1", "unit": "L1.A1.P1.I1"}],
        "penalties": {"N1": {"penalties": [{"kind": "징역", "max": 1, "unit": "년"},
                                           {"kind": "벌금", "max": 10000000, "unit": "원"}], "combine": "or", "lead": True}}}

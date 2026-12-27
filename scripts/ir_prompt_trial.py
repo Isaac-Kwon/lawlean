@@ -69,7 +69,7 @@ SANCTION_QUOTA = {"levy": 4, "ratio": 4, "surcharge": 3, "confiscation": 3, "dis
                   "fine_only": 2, "admin_fine": 3, "custody_money": 6, "holder": 10}
 # the words an article needs before it is worth building for a stratum
 SANCTION_WORDS = {"levy": r"(과태료|과징금|이행강제금)(은|는)[^.\"]*부과", "ratio": r"(100분의|\d\s?배)[^.\"]*(벌금|과태료|과징금)",
-                  "surcharge": r"과징금[^.\"]*부과", "confiscation": r"몰수|추징", "disqualification": r"자격(정지|상실)",
+                  "surcharge": r"(과징금|이행강제금)[^.\"]*부과", "confiscation": r"몰수|추징", "disqualification": r"자격(정지|상실)",
                   "custody_only": r"징역|금고", "fine_only": r"벌금", "admin_fine": r"과태료", "custody_money": r"징역",
                   "holder": r"에게"}
 CHECK_QUOTA = {"sanction": 20, "override": 8, "priority": 2, "cut": 10, "barred": 10, "marked": 5, "ordinary": 10}
@@ -472,7 +472,7 @@ def sanction_strata(built: dict) -> set[str]:
         custody = bool(kinds & {"징역", "금고", "구류", "사형", "무기징역", "무기금고"})
         if any("ratio" in p or p.get("unit") == "배" for p in r["penalties"]):
             out.add("ratio")
-        if "과징금" in kinds:
+        if kinds & {"과징금", "이행강제금"}:
             out.add("surcharge")
         if kinds & {"몰수", "추징"}:
             out.add("confiscation")
@@ -681,6 +681,17 @@ def cmd_check(a, view) -> None:
     print(json.dumps(report, ensure_ascii=False, indent=1))
 
 
+SANCTION_RULES = """## Sanction and holder columns (this sheet has one candidate, X)
+
+- `sanction` (rows with `sanction`): judge the `sanction` entries of that slot's unit against the text (the lead sentence
+  of a list counts for its items): `right` | `wrong` (an amount, term, kind or choice the text does not state) |
+  `left_out` (the text states an amount, term or kind no entry has) | `no_entry`. A sentence about how a fine is levied
+  is right as a `levy` entry without an amount.
+- `holder` (rows with `effect` whose candidate has an effect entry): `right` | `wrong` (not the person who gains, loses
+  or is bound) | `missing` (the text states one and the entry has none) | `none_stated`.
+"""
+
+
 CHECK_RULES = """# Reading rules (targeted check)
 
 Two candidate conversions, X and Y, of each article, in random order. Judge each against the article text only; do not
@@ -708,7 +719,8 @@ def cmd_checksheet(a, view) -> None:
     index = json.loads((a.run / "arms" / "packets.json").read_text(encoding="utf-8"))
     arts = articles_of(a.run)
     seed = json.loads((a.run / "sample" / "sample.json").read_text(encoding="utf-8"))["seed"]
-    answers = {arm: check_answers(a.run, arm, index)[1] for arm in ("C1", "C2")}
+    arms = [x for x in index if ARMS[x][2] == "CHECK"]
+    answers = {arm: check_answers(a.run, arm, index)[1] for arm in arms}
     if (a.run / "read" / "verdicts.tsv").exists():
         raise SystemExit("verdicts.tsv exists, not overwritten")
     keep = ("slot", "skip", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides", "tgt", "tgt_class",
@@ -734,27 +746,32 @@ def cmd_checksheet(a, view) -> None:
                 for v in new))
         return "```\n" + "\n".join(lines) + "\n```\n"
 
-    sheet, rows, mapping = [CHECK_RULES], [], []
+    penalties = any(a_.get("penalties") for a_ in arts.values())
+    sheet, rows, mapping = [CHECK_RULES] + ([SANCTION_RULES] if penalties else []), [], []
     for k in sorted(arts, key=lambda k: PT.seeded(seed, "read", k)):
         art = arts[k]
         meaning = set(art["cannot"]) | set(art["leads"])
-        look = [s for s in art["slots"] if s["slot"] in meaning or s["slot"] in art["marked"]]
+        punished = {s["slot"] for s in art["slots"] if s["hint"] == "sanction" or s["slot"] in art.get("penalties", {})} if penalties else set()
+        look = [s for s in art["slots"] if s["slot"] in meaning | punished or s["slot"] in art["marked"]]
         if not look:
             continue
-        order = sorted(("C1", "C2"), key=lambda x: PT.seeded(seed, "read-order", k, x))
+        order = sorted(arms, key=lambda x: PT.seeded(seed, "read-order", k, x))
         sheet.append(f"\n---\n\n## {k}\n\n```\n{art['text']}\n```\n\n{art['packet'][art['packet'].index('[규범 슬롯]'):].split(chr(10) + '[규칙 분해')[0]}")
-        for label, arm in zip("XY", order):
+        labels = "XY"[:len(arms)]
+        for label, arm in zip(labels, order):
             sheet.append(f"\n### {label}\n{block(art, answers[arm].get(k))}")
             mapping.append({"key": k, "candidate": label, "arm": arm})
         rows += [{"key": k, "slot": s["slot"], "candidate": c,
-                  "read": "+".join(["meaning"] * (s["slot"] in meaning) + ["effect"] * (s["slot"] in art["marked"]))}
-                 for s in look for c in "XY"]
+                  "read": "+".join(["meaning"] * (s["slot"] in meaning) + ["effect"] * (s["slot"] in art["marked"])
+                                  + ["sanction"] * (s["slot"] in punished))}
+                 for s in look for c in labels]
     for d in ("read", "sealed"):
         (a.run / d).mkdir(exist_ok=True)
     atomicio.write_text(a.run / "read" / "sheet.md", "\n".join(sheet) + "\n")
-    tsv(a.run / "read" / "verdicts.tsv", ["key", "slot", "candidate", "read", "verdict", "effect", "note"], rows)
+    tsv(a.run / "read" / "verdicts.tsv", ["key", "slot", "candidate", "read", "verdict", "effect"]
+        + (["sanction", "holder"] if penalties else []) + ["note"], rows)
     tsv(a.run / "sealed" / "read_map.tsv", ["key", "candidate", "arm"], mapping)
-    view.say(f"{len(mapping) // 2} articles, {len(rows)} rows")
+    view.say(f"{len(mapping) // len(arms)} articles, {len(rows)} rows")
 
 
 def cmd_repair(a, view) -> None:

@@ -11,7 +11,6 @@ from lawlean.corpus import slots as slots_mod
 from lawlean.extract import money
 
 _M = money.AMOUNT.pattern.removesuffix(r"\s*원").replace(rf"(?<![\d,])", "") + r"\s*원"
-_MONEY_NOUN = r"(벌금|과태료|과징금|과료)"
 _TERM = re.compile(r"(?:(\d+)\s*(년|개월|일)\s*이상\s*(?:의\s*)?)?(?:(\d+)\s*(년|개월|일)\s*(이하)\s*)?의?\s*(?:유기\s*)?"
                    r"(징역|금고|구류|자격정지)")
 # "1천만원 이상 5천만원 이하의 벌금", "5억원 이하의 범위에서 …과징금", "10억원을 초과하지 아니하는 범위에서 …과징금"
@@ -19,11 +18,15 @@ _BOUND = r"\s*(이상|이하|미만|을\s*초과하지\s*(?:아니|않)\S*|을\s
 _AMOUNT = re.compile(rf"({_M}){_BOUND}")
 _TIMES = re.compile(r"(\d+)\s*배(?:\s*(이상|이하))?")
 _RATIO = re.compile(r"(100분|1천분|1000분)의\s*(\d+(?:\.\d+)?)")
-_NOUN = re.compile(r"벌금|과태료|과징금|과료")
+_NOUN = re.compile(r"벌금|과태료|과징금|과료|이행강제금")
 _LEVY = re.compile(r"(과태료|과징금|이행강제금)(?:은|는)\b[^.]*?(?:부과|징수)[^.]*(?:한다|할 수 있다)\.?\s*$")
 _INSTRUMENT = re.compile(r"([가-힣]*(?:대통령령|총리령|부령|규칙|조례))(?:으?로)\s*정하는")
 # the lead of a list of penalised acts
 _PENALTY_END = re.compile(r"(처한다|부과한다|과한다|부과ㆍ징수한다|부과할\s*수\s*있다|몰수한다|추징한다)\.?\s*(?:<[^>]*>)?\s*$")
+
+
+# "…과징금을 부과할 수 있다": the slot hint takes it for a power, the kind rules for a sanction
+_MAY_IMPOSE = re.compile(r"(과태료|과징금|이행강제금)[^.]*?(?:부과|징수)(?:ㆍ징수)?할\s*수\s*있다\.?\s*$")
 
 
 def _won(text: str) -> int:
@@ -53,17 +56,17 @@ def _sentence_penalties(s: str) -> list[dict]:
         found: list[tuple[int, str, str, object]] = []          # position, "won"|"times"|"ratio", bound, value
         for m in _AMOUNT.finditer(s):
             tail = s[m.end():m.end() + 40]
-            if not re.match(r"\s*(?:의\s*(?:범위|벌금|과태료|과징금|과료)|에\s*(?:상당|해당)하는|\S{0,3}\s*(?:범위|이하|벌금|과태료|과징금|과료)"
-                            r"|[^.]{0,30}?(?:벌금|과태료|과징금|과료))", tail):
+            if not re.match(r"\s*(?:의\s*(?:범위|벌금|과태료|과징금|과료)|에\s*(?:상당|해당)하는|\S{0,3}\s*(?:범위|이하|벌금|과태료|과징금|과료|이행강제금)"
+                            r"|[^.]{0,30}?(?:벌금|과태료|과징금|과료|이행강제금))", tail):
                 continue                                          # an amount of the condition, not of the penalty
             found.append((m.start(), "won", "min" if m.group(2) == "이상" else "max", _won(m.group(1))))
         for m in _TIMES.finditer(s):
-            if re.search(r"(벌금|과태료|과징금)|에\s*(?:상당|해당)하는", s[m.end():m.end() + 45]):
+            if re.search(r"(벌금|과태료|과징금|이행강제금)|에\s*(?:상당|해당)하는", s[m.end():m.end() + 45]):
                 found.append((m.start(), "times", "min" if m.group(2) == "이상" else "max", int(m.group(1))))
         for m in _RATIO.finditer(s):
             if re.match(r"\s*이상", s[m.end():]):               # a lower bound: the form has no place for it
                 continue
-            if re.search(r"벌금|과태료|과징금", s[m.end():m.end() + 70]):
+            if re.search(r"벌금|과태료|과징금|이행강제금", s[m.end():m.end() + 70]):
                 den = 100 if m.group(1) == "100분" else 1000
                 num = float(m.group(2))
                 found.append((m.start(), "ratio", "max", [int(num) if num.is_integer() else num, den]))
@@ -125,10 +128,10 @@ def slot_readings(law: str, art: dict, spans: list[dict]) -> dict[str, dict]:
     texts = dict(irscore._nodes(law, art))
     out = {}
     for sp in spans:
-        if sp["hint"] != "sanction":
-            continue
         text = sp.get("text") or ""
         clause = text[sp["start"]:sp["end"]].strip(" ,")
+        if sp["hint"] != "sanction" and not (sp["hint"] == "permission|power" and _MAY_IMPOSE.search(clause)):
+            continue
         lead = _lead(sp["uid"], texts)
         r = read(lead or clause)
         if not lead and not r.get("levy") and not r.get("penalties"):     # a cut clause: the whole sentence

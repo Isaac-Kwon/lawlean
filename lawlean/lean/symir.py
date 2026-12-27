@@ -302,7 +302,7 @@ def check_effects(entry: dict, text: str | None = None) -> list[str]:
 # Penalties of a sanction entry (sym/p6): one item per kind of sanction, instead of `cap`. The Lean emitter is unchanged:
 # `cap_of_penalties` gives it the money bounds it has a place for; custody terms keep coming from the rule records
 # (`SanctionB.ceilings`), and the other kinds stay in the JSON. A levy-procedure sentence is `levy`, not a penalty.
-PENALTY_MONEY = ("벌금", "과료", "과태료", "과징금", "추징")
+PENALTY_MONEY = ("벌금", "과료", "과태료", "과징금", "이행강제금", "추징")
 PENALTY_CUSTODY = ("징역", "금고", "구류")
 PENALTY_KINDS = PENALTY_MONEY + PENALTY_CUSTODY + ("사형", "무기징역", "무기금고", "몰수", "자격상실", "자격정지", "취소",
                                                    "정지", "폐쇄", "기타")
@@ -348,7 +348,7 @@ def check_penalties(entry: dict) -> list[str]:
             errs.append(f"{at}: set_by 는 decree·ref·unstated")
         if p.get("set_by") == "ref" and not p.get("ref"):
             errs.append(f"{at}: set_by ref 에는 ref 에 그 ID")
-        if p["kind"] in PENALTY_MONEY[:4] + PENALTY_CUSTODY and not any(k in p for k in ("max", "min", "ratio", "set_by")):
+        if p["kind"] in PENALTY_MONEY[:5] + PENALTY_CUSTODY and not any(k in p for k in ("max", "min", "ratio", "set_by")):
             errs.append(f"{at}: 금액·기간이 없으면 set_by 를 쓴다")
     if len(items) > 1 and entry.get("combine") not in COMBINE:
         errs.append(f"{where}: 제재가 둘 이상이면 combine (or·may_both·both)")
