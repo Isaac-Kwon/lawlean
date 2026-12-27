@@ -612,6 +612,16 @@ agree in every parameter both state are left as two records. A reduction the sen
 gives the power stays `may`. A `rounding` of mode `half_up` from a sentence that does not name the remainder (단수)
 says so in `note`.
 
+### Provisos of an exemption, and what an exemption shares
+
+A proviso belongs to the sentence before it, or to the item it names ("다목에도 불구하고 … 면제하지 않는다"). The arrears
+bar is an exception (`unless`) of every record of that sentence that reduces or exempts. A proviso that bars only the
+exemption is an exception of the exemption record; on a record that both reduces and exempts, `params.waiver` is then
+`allowed_except` and `params.waiver_unless` holds the barred cases, so that only a reader that knows the value exempts.
+Every record with `params.waiver` also says `waiver_shares` ("sentence" where the same sentence reduces on the same
+grounds, else "alone") and `own_grounds` (true where another sentence of the annex reduces on grounds that this one does
+not list, so that a ground of that sentence does not open this exemption).
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
