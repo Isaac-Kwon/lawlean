@@ -292,6 +292,11 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     if _page_row(first, rows[idx[1]], header[0] if header else [""]):
         return 0
     counts = _count_header(first) | _scores(first)
+    # a cell merged over several grades below would be taken for their label: such a table keeps the row as it was
+    if any(c.endswith("급") for c in _scores(first)) and any(
+            rows[i][j] and rows[i][j] == rows[i][j + 1] and first[j] != first[j + 1]
+            for i in idx[1:] for j in range(1, len(first) - 1)):
+        counts = _count_header(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
@@ -340,7 +345,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
 
 def _scores(row: list[str]) -> set[str]:
     """"등급구분요소 | 1점 | 2점 | 3점": the points name the columns."""
-    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(r"(\d{1,2})\s?점", c))]
+    # "계급 | 1급 | 2급 | 3급": grades name the columns too, where the first cell says they are ranks
+    mark = "[점급]" if row and "계급" in "".join(row[0].split()) else "점"
+    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(rf"(\d{{1,2}})\s?{mark}", c))]
     ran = [n for _, n in got]
     if len(got) < 3 or not row[0] or _typed(row[0]) or ran != list(range(ran[0], ran[0] + len(ran))):
         return set()
@@ -2334,6 +2341,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)
+    context.names_of_strips(parts)
     _outer_units(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:

@@ -909,3 +909,15 @@ def test_values_pair_with_the_leaves_of_a_list_whose_inner_marks_repeat():
     got = _label_parts(lines, 3)
     assert [x.split()[-1] for x in got] == ["경우", "이상", "(Grade)"] and got[2].startswith("2) 발병 후 나)")
     assert not _label_parts(lines, 4)
+
+
+def test_a_row_of_figures_that_names_the_columns_below_is_a_header():
+    from lawlean.annex.context import names_of_strips
+
+    def cell(r, c, literal, columns):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "columns": columns}
+
+    part = {"cells": [cell(0, 1, "2이하", []), cell(0, 2, "3", []), cell(1, 1, "2.64", ["2이하"]),
+                      cell(1, 2, "2.52", ["3"])]}
+    names_of_strips([part])
+    assert [c["role"] for c in part["cells"]] == ["header", "header", "value", "value"]

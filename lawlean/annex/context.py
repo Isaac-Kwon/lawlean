@@ -178,6 +178,29 @@ def name_keys(part: dict, block: dict) -> None:
             c["row_bracket"] = said
 
 
+def names_of_strips(parts: list[dict]) -> None:
+    """A row of figures that the typing gave no column, every one of which names the column of the cells below it
+    ("W(톤) | 2이하 | 3 | 4" over "Cs | 2.64 | 2.52 | 2.46"), is a header row, not a row of values."""
+    for part in parts:
+        rows: dict[tuple, list[dict]] = {}
+        below: dict[int, list[tuple[int, str]]] = {}
+        for c in part["cells"]:
+            rows.setdefault((c["r"], c.get("part")), []).append(c)
+            if c.get("columns"):
+                below.setdefault(c["c"], []).append((c["r"], "".join(str(c["columns"][-1]).split())))
+        for (r, _), cells in rows.items():
+            own = [c for c in cells if c["role"] == "value"]
+            if len(own) < 2 or any(c.get("columns") for c in own) or not all(
+                    any(k > r and name == "".join(c["literal"].split()) for k, name in below.get(c["c"], ()))
+                    for c in own):
+                continue
+            for c in own:
+                c["role"] = "header"
+                for field in ("row_key", "columns", "columns_covered", "row_keys_covered", "context_hint",
+                              "context_missing", "range_as"):
+                    c.pop(field, None)
+
+
 def stand_under(part: dict, under: dict[int, list[str]]) -> None:
     """`under`, on a value cell: the titles and group labels above its row, outermost first, that neither the section
     of its part nor its row key holds."""
