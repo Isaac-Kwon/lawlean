@@ -235,7 +235,7 @@
     "qualifiers": {
       "type": "array",
       "description": "quotes of the text that the formulas of the item do not carry, attached by code; the item is openly incomplete and no consumer may read them as conditions",
-      "items": { "type": "object", "additionalProperties": false, "required": ["type", "quote", "formalised"], "properties": { "type": { "enum": ["limit", "exclusion", "inclusion", "manner"] }, "quote": { "type": "string" }, "formalised": { "const": false } } }
+      "items": { "type": "object", "additionalProperties": false, "required": ["type", "quote", "formalised"], "properties": { "type": { "enum": ["limit", "exclusion", "inclusion", "manner", "other"] }, "quote": { "type": "string" }, "formalised": { "const": false }, "state": { "const": "open", "description": "sym/p11: a phrase of the text that the answer did not say it carried, or whose place code did not find" } } }
     },
     "sym": {
       "type": "object",

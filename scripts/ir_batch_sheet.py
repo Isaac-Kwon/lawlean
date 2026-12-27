@@ -4,12 +4,15 @@
 
   python scripts/ir_batch_sheet.py sheet --run-dir D --list READ.tsv --out DIR
   python scripts/ir_batch_sheet.py score --run-dir D --out DIR
+  python scripts/ir_batch_sheet.py sheet --run-dir CTL --recheck-dir CTL2 --new-run NEW --new-reask NEW2
+                                         --new-recheck NEW3 --list READ.tsv --out DIR [--audit]
 
 READ.tsv has a column `article`. `sheet` writes DIR/read/sheet_{A,B}.md and verdicts_{A,B}.tsv for two readers and
 DIR/sealed/sheet_map.json, which the readers do not open; it does not write over verdicts that exist. `score` reads the
 filled verdicts and writes DIR/score/reading.json: the counts of the reading, what the run itself says (first-answer
 rejections, failures after the repair, cache reads, cost) and both against the bars fixed before the answers. The rules
-of sheets and count are in lawlean/llmops/irsheet.py. No model is called; findings are review candidates.
+of sheets and count are in lawlean/llmops/irsheet.py. With --new-run two prompt versions over the same list are read
+and counted (lawlean/llmops/armsheet.py); --audit, after the verdicts, adds the sheet of the phrases said carried. No model is called; findings are review candidates.
 """
 from __future__ import annotations
 
@@ -21,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean.llmops import armsheet as AR       # noqa: E402
 from lawlean.llmops import irbatch as IB        # noqa: E402
 from lawlean.llmops import irsheet as SH        # noqa: E402
 from lawlean.llmops import runs                 # noqa: E402
@@ -41,7 +45,66 @@ def manifest(out: Path, stage: str, a, outputs: list[Path]) -> None:
                         status="ok")
 
 
+def arms_of(a, sealed_names: dict) -> tuple[dict, dict]:
+    """({arm: (answers, requests)}, {arm: its runs}) of the run directories beside --run-dir."""
+    runs_ = {arm: [IB.Run(a.run_dir.parent / n, PROMPTS) for n in names] for arm, names in sealed_names.items()}
+    return {arm: AR.answers(r[0], r[1:], a.keys) for arm, r in runs_.items()}, runs_
+
+
+def sheet_arms(a) -> None:
+    read = a.out / "read"
+    names = {"control": [a.run_dir.name, a.recheck_dir.name],
+             "new": [a.new_run.name, *([a.new_reask.name] if a.new_reask else []), a.new_recheck.name]}
+    a.keys = SH.read_list(a.list)
+    arms, _ = arms_of(a, names)
+    progress.phase("sheet", total=1, unit="run")
+    if a.audit:                                       # after the main verdicts: it names the method
+        if not all((read / f"verdicts_{r}.tsv").is_file() for r in ("A", "B")):
+            raise IB.Stop("the audit sheet names one method: fill the two main verdict files first")
+        files, sealed, name = *AR.audit(arms, a.seed), "audit_map.json"
+    else:
+        files, sealed = AR.sheets(arms, a.keys, a.seed, a.shared)
+        sealed["runs"], name = names, "sheet_map.json"
+    if any((read / f).exists() for f in files if f.startswith("verdicts")):
+        raise IB.Stop(f"{read} has verdicts already; they are not written over")
+    done = [write(read / f, text) for f, text in files.items()]
+    done.append(write(a.out / "sealed" / name, json.dumps(sealed, ensure_ascii=False, indent=1) + "\n"))
+    manifest(a.out, "ir-batch-sheet", a, done)
+    progress.update(done=1)
+    print(f"{', '.join(sorted(files))} written to {read}")
+
+
+def score_arms(a, sealed: dict) -> None:
+    read = a.out / "read"
+    files = {r: read / f"verdicts_{r}.tsv" for r in ("A", "B", "changed")}
+    progress.phase("score", total=1, unit="run")
+    filled = {r: AR.read_tsv(files[r].read_text(encoding="utf-8"), AR.COLUMNS, 3, sealed["expected"][r]) for r in ("A", "B")}
+    changed = AR.read_tsv(files["changed"].read_text(encoding="utf-8"), AR.CHANGED_COLUMNS, 3,
+                          sorted("\t".join((k, n, code)) for code, (_, k, n, _) in sealed["changed"].items()))
+    got = AR.count(sealed, filled, changed, sealed["seed"])
+    for arm, names in sealed["runs"].items():
+        got[f"{arm}_cost"] = AR.costs([IB.Run(a.run_dir.parent / n, PROMPTS) for n in names], len(sealed["keys"]))
+    audit = a.out / "sealed" / "audit_map.json"
+    if audit.is_file():
+        files["audit"] = read / "verdicts_audit.tsv"
+        rows = AR.read_tsv(files["audit"].read_text(encoding="utf-8"), AR.AUDIT_COLUMNS, 2,
+                           json.loads(audit.read_text(encoding="utf-8"))["expected"])
+        false = sum(r["carried"] == "no" for r in rows)
+        got["carry_audit"] = {"sampled": len(rows), "false": false, "share": round(false / len(rows), 4) if rows else None,
+                              "ci95": SH.wilson(false, len(rows))}
+    path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
+    manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
+    progress.update(done=1)
+    print(json.dumps(got, ensure_ascii=False, indent=1))
+
+
 def cmd_sheet(a) -> None:
+    if a.new_run:
+        if not (a.recheck_dir and a.new_recheck):
+            raise IB.Stop("two versions: --run-dir, --recheck-dir, --new-run and --new-recheck are needed")
+        if a.seed == SH.SEED:
+            a.seed = AR.SEED
+        return sheet_arms(a)
     names = ["sanction"] if a.sanction_rows else list(SH.READERS) if a.recheck_dir else ["A", "B"]
     if any((a.out / "read" / f"verdicts_{s}.tsv").exists() for s in names):
         raise IB.Stop(f"{a.out / 'read'} has verdicts already; they are not written over")
@@ -80,6 +143,8 @@ def cmd_sheet(a) -> None:
 def cmd_score(a) -> None:
     run = IB.Run(a.run_dir, PROMPTS)
     sealed = json.loads((a.out / "sealed" / "sheet_map.json").read_text(encoding="utf-8"))
+    if sealed.get("arms"):
+        return score_arms(a, sealed)
     if sealed.get("together"):
         return score_together(a, run, sealed)
     names = SH.READERS if sealed.get("paired") else ("A", "B")
@@ -150,6 +215,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--shared", type=int, default=SH.SHARED, help="articles put on both sheets")
     p.add_argument("--sanction-rows", type=int, default=0,
                    help="make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many")
+    p.add_argument("--new-run", type=Path, help="the first run of the other prompt version over the same list")
+    p.add_argument("--new-reask", type=Path, help="its targeted second request (sym/p11)")
+    p.add_argument("--new-recheck", type=Path, help="its recheck run")
+    p.add_argument("--audit", action="store_true", help="after the verdicts: the sheet of the phrases said carried")
     p.set_defaults(fn=cmd_sheet)
     p = sub.add_parser("score", parents=[common])
     p.add_argument("--plan-articles", type=int, default=82866, help="articles of the whole plan, for the cost of the rest")

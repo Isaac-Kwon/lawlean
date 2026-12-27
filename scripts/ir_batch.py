@@ -39,6 +39,7 @@ from lawlean.llmops import certainty as CT      # noqa: E402
 from lawlean.llmops import penalty_read
 from lawlean.llmops import irbatch as IB        # noqa: E402
 from lawlean.llmops import carried               # noqa: E402
+from lawlean.llmops import phrases as PH          # noqa: E402
 from lawlean.llmops import irsheet as SH         # noqa: E402
 from lawlean.llmops import second_ask           # noqa: E402
 from lawlean.llmops import ranges              # noqa: E402
@@ -68,7 +69,7 @@ class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
     def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False,
-                 penalties: bool = False, provisos: int = 0) -> None:
+                 penalties: bool = False, provisos: int = 0, phrases: bool = False) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
@@ -77,6 +78,7 @@ class Builder:
         self.articles, self.alts, self.marks = articles, alts, marks
         self.penalties = penalties                   # sym/p6: the penalties code reads, shown and compared
         self.provisos = provisos                     # sym/p7: penalty provisos get slots, linked to their base
+        self.phrases = phrases                       # sym/p11: the numbered phrases of the text, listed after the article
         self.cache: dict[str, dict] = {}
 
     def one(self, key: str) -> dict | None:
@@ -117,6 +119,10 @@ class Builder:
         if lex:
             lines = self.sym.trial.lexicon_text(lex).split("\n")[len(PT.CORE_ROLES):]
             lexicon += "\n### 이 조문에 나오는 기본 어휘 (이미 선언됨)\n" + "\n".join(lines)
+        if self.phrases:
+            found_phrases = PH.cut(self.store.base(law), art, slots)
+            packet += "\n" + PH.block(found_phrases)
+            notes["phrases"] = found_phrases
         return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(_walk(art)),
                 **({"ranges": found} if found else {}), **notes}
 
@@ -237,6 +243,19 @@ class RecheckBuilder:
         open_ = [k for k in run.articles if not self.progress.get(k, {}).get("final")]
         if open_:
             raise IB.Stop(f"the first run is not finished for {len(open_)} articles, e.g. {open_[:3]}")
+        self.stage = run.cfg.get("stage") or "recheck"
+        self.after: dict[str, dict] = {}             # sym/p11: the answers of the targeted second request
+        if run.cfg.get("after"):
+            between = run.rd.parent / run.cfg["after"]
+            if not (between / "config.json").is_file():
+                raise IB.Stop(f"{between}: the run in between is not there")
+            mid = IB.Run(between, PROMPTS)
+            done = mid.progress()
+            open_ = [k for k in mid.articles if not done.get(k, {}).get("final")]
+            if open_:
+                raise IB.Stop(f"{between.name} is not finished for {len(open_)} articles, e.g. {open_[:3]}")
+            self.after = {k: s["rows"][-1]["answer"] for k, s in done.items()
+                          if s["rows"] and s["rows"][-1]["status"] == "accepted"}
         self.sym = builder_of(self.first).sym              # the validator of the first run
 
     def one(self, key: str) -> dict | None:
@@ -246,11 +265,18 @@ class RecheckBuilder:
         req = self.reqs[key]
         if self.frozen and IB.body_sha256(self.first.params(req)) != self.frozen.get(key):
             raise IB.Stop(f"{key}: the first request is not the frozen one; nothing sent")
-        first = rows[-1]["answer"]
-        look = carried.places(first, req) if self.version in IB.P10_VERSIONS else []
+        first = self.after.get(key) or rows[-1]["answer"]
+        if self.version not in IB.P11_VERSIONS:
+            look = carried.places(first, req) if self.version in IB.P10_VERSIONS else []
+            user = second_ask.user_message(req["user"], self.instructions, first, look)
+        elif self.stage == "reask":
+            user = PH.reask_message(req["user"], self.instructions, first, req)
+            if user is None:                         # every phrase answered and its place found: nothing to ask
+                return None
+        else:
+            user = PH.recheck_message(req["user"], self.instructions, first, req)
         return {"law": req["law"], "slots": req["slots"], "lex": req["lex"], "text": req["text"],
-                "user": second_ask.user_message(req["user"], self.instructions, first, look), "first": first,
-                **{k: req[k] for k in IB.BUILT_KEYS if k in req}}
+                "user": user, "first": first, **{k: req[k] for k in IB.BUILT_KEYS if k in req}}
 
     def __call__(self, keys: list[str]) -> dict:
         return {k: self.one(k) for k in keys}
@@ -260,7 +286,8 @@ def builder_of(run: IB.Run) -> Builder | RecheckBuilder:
     if run.cfg.get("recheck_of"):
         return RecheckBuilder(run)
     return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False),
-                   run.cfg.get("penalty_read", False), IB.slots_mod.proviso_level(run.cfg.get("prompt_version")))
+                   run.cfg.get("penalty_read", False), IB.slots_mod.proviso_level(run.cfg.get("prompt_version")),
+                   run.cfg.get("prompt_version") in IB.P11_VERSIONS)
 
 
 def cmd_run(a) -> None:
