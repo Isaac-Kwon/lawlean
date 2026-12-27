@@ -232,3 +232,10 @@ def test_tax_recovery_is_not_a_penalty_for_p7():
     old = slots.article_slots("L1", back, True)
     new = slots.article_slots("L1", back, True, True)
     assert [s["hint"] for s in old] == ["sanction"] and [s["hint"] for s in new] == ["obligation"]
+
+
+def test_an_amount_inside_the_condition_is_not_a_ceiling():
+    got = PR.read("이 경우 거래한 대금 총액의 3배에 상당하는 금액이 1억원을 초과하는 때에는 3년 이하의 징역 또는 "
+                  "거래한 대금 총액의 3배에 상당하는 금액 이하의 벌금에 처한다.")
+    fines = [p for p in got["penalties"] if p["kind"] == "벌금"]
+    assert len(fines) == 1 and "초과하는 때" in fines[0]["when"]

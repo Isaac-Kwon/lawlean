@@ -50,6 +50,7 @@ _UNSURE = (("뺀 값이 든 계산식", re.compile(r"[을를]\s*뺀")), ("더한
 _NUMBER = re.compile(rf"{_M}|\d\s*배|분의\s*\d")
 _HIGHER = re.compile(r"중\s*(?:더\s*)?(?:높은|많은|큰)\s*(?:금액|액|가액)")
 _CONDITION = re.compile(r"(경우|때)(?:\s*등)?(?:에는|에(?![가-힣])|는(?![가-힣]))")
+_TESTED = re.compile(r"[^,]{0,60}?(?:금액|액)이\s*[^,.]{0,30}?(?:초과|이상|이하|미만)")
 _REFERRED = re.compile(r"해당\s*(?:조문|조)의\s*(벌금|과태료)")
 # the condition under which a proviso or fallback amount applies
 _PROVISO = re.compile(r"^다만,?\s*(.*?(?:경우|때)(?:\s*등)?)(?:에는|에|는)(?![가-힣])")
@@ -232,6 +233,10 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
         count = _COUNT.search(s)
         added = bool(_ADDED.search(s))
         for at, what, bound, value in sorted(found, key=lambda x: x[0]):
+            rest = s[at:]                                 # "…3배에 상당하는 금액이 1억원을 초과하는 때에는": the condition
+            then, tested = _CONDITION.search(rest), _TESTED.match(rest)
+            if then and tested and tested.end() <= then.start():
+                continue
             kind, extra = noun_at(at), {}
             basis = next((n for end, n, far in per if 0 <= at - end <= far), None)
             if count and kind == "이행강제금":
