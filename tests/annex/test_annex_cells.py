@@ -1217,9 +1217,10 @@ def test_a_right_half_keyed_by_a_bracket_still_says_what_the_bracket_counts():
     from lawlean.annex.context import side_halves
 
     names = ["매출액(백만원)", "금액", "매출액(백만원)", "금액"]
-    cells = [{"r": 1, "c": c, "role": "key" if c % 2 == 0 else "value", "literal": x, "value": None,
+    cells = [{"r": 1, "c": c, "role": "key" if c % 2 == 0 else "value", "literal": x, "value": {"type": "money"} if c % 2 else None,
               "row_key": ["100 이하"], "row_key_of": ["매출액(백만원)"], "columns": [names[c]]}
              for c, x in enumerate(["100 이하", "60", "100 초과 200 이하", "620"])]
     side_halves([{"cells": cells}])
     assert cells[3]["row_key"] == ["100 초과 200 이하"] and cells[3]["row_key_of"] == ["매출액(백만원)"]
+    assert cells[2]["role"] == "key" and "row_key_of" not in cells[2]                  # a key cell carries none
 
