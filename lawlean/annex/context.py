@@ -712,6 +712,70 @@ def item_codes(parts: list[dict]) -> None:
                     c["value"] = None
 
 
+def _units(cells: list[dict]) -> tuple[int, list[int]] | None:
+    """(columns of one unit, columns) where the column names repeat in units, "G | K | G | K"."""
+    path: dict[int, str] = {}
+    for c in cells:
+        if c["role"] != "header":
+            path.setdefault(c["c"], _norm((c.get("columns") or [""])[-1]))
+    cols = sorted(path)
+    for k in range(2, len(cols) // 2 + 1):
+        names = [tuple(path[c] for c in cols[i:i + k]) for i in range(0, len(cols), k)]
+        if not len(cols) % k and len(set(names)) == 1 and len(set(names[0])) >= 2 and all(names[0]):
+            return k, cols
+    return None
+
+
+def side_halves(parts: list[dict]) -> None:
+    """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
+    columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
+    untyped and without a key. "연 | 월" under one name are both keys."""
+    for part in parts:
+        cells = [c for c in part["cells"] if c["role"] != "header"]
+        found = _units(cells)
+        if not found:
+            continue
+        k, cols = found
+        roles = [{c["role"] for c in cells if c["c"] == j} for j in cols[:k]]
+        keys = 0
+        while keys < k and roles[keys] == {"key"}:
+            keys += 1
+        if not keys:
+            continue
+        leaf = {c["c"]: _norm((c.get("columns") or [""])[-1]) for c in cells}
+        compound = keys < k and leaf[cols[keys - 1]] in ("연", "년") and leaf[cols[keys]] == "월"
+        keys += compound
+        rows: dict[tuple, dict[int, dict]] = {}
+        for c in cells:
+            rows.setdefault((c["r"], c.get("part")), {})[c["c"]] = c
+        for row in rows.values():
+            for u in range(0, len(cols), k):
+                own = [row.get(j) for j in cols[u:u + keys]]
+                rest = [row[j] for j in cols[u + keys:u + k] if j in row]
+                lits = [_one_line(c["literal"]) for c in own if c]
+                said = len(lits) == keys and all(lits)
+                if u == 0:
+                    if not said or any((c.get("row_key") or [])[-1:] == [] for c in own):
+                        break                   # the leftmost unit is read as it was
+                    if not compound:
+                        continue
+                if not any(_one_line(c["literal"]) for c in (*rest, *filter(None, own))):
+                    continue
+                whole = (row[cols[0]].get("row_key") or [])
+                sure = said and (u == 0 or len(whole) <= keys or compound)
+                for c in (*filter(None, own), *rest):
+                    for field in ("row_bracket", "row_key_of", "row_key_from"):
+                        c.pop(field, None)
+                    c["row_key"] = list(lits) if sure else []
+                for c in filter(None, own):
+                    c["role"] = "key"
+                    c.pop("context_hint", None)
+                if not sure:
+                    for c in rest:
+                        c["value"] = None
+                        add_missing(c, "halves")
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged

@@ -298,6 +298,8 @@ with fewer lines than the column of upper ends beside it is aligned where every 
 it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
 One name wrapped over two lines is not cut into two keys: a line that stops mid-phrase ("… 및"), a last line that names nothing by itself ("표지", "형태"), or words without numbers beside cells that are numbered lists ("전문 소방시설" / "설계업" beside "가. … 나. …").
 
+**Halves side by side** (`context.side_halves`). Where the column names repeat in units ("연 | 월 | 계수 | 연 | 월 | 계수"), each unit is keyed by its own leading columns, and "연" with "월" are both keys. A half that holds figures and no key of its own is left untyped with `context_missing: halves`.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 

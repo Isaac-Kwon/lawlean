@@ -749,3 +749,20 @@ def test_one_name_wrapped_over_two_lines_is_not_two_keys():
     assert _label_parts(["관리관", "이사관"], 2) == ["관리관", "이사관"]
     lists = {0: ["전문 소방시설", "설계업"], 7: ["가. 주된 기술인력", "나. 보조기술인력"]}
     assert _name_beside_lists(lists, [0]) == [0]
+
+
+def test_each_half_of_a_table_set_side_by_side_has_its_own_key():
+    from lawlean.annex.context import side_halves
+
+    def row(r, *literals):
+        names = ["연", "월", "계수"] * 2
+        return [{"r": r, "c": c, "role": "key" if c == 0 else "value", "literal": x, "value": None,
+                 "row_key": [literals[0]], "columns": [names[c]]} for c, x in enumerate(literals)]
+
+    part = {"cells": row(0, "1", "5", "4.9", "21", "5", "88.1") + row(1, "2", "0", "9.8", "", "", "91.0")}
+    side_halves([part])
+    keys = [c["row_key"] for c in part["cells"]]
+    assert keys[2] == ["1", "5"] and keys[5] == ["21", "5"]
+    # the right half of the second row has a figure and no key of its own: no pairing is taken from the left
+    assert keys[11] == [] and part["cells"][11]["value"] is None
+    assert part["cells"][11]["context_missing"] == ["halves"]

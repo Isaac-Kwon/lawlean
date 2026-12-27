@@ -2062,6 +2062,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.priced_strips(parts, blocks)
     context.speed_strips(parts)
     context.item_codes(parts)
+    context.side_halves(parts)
     context.unread_scale_rows(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:
