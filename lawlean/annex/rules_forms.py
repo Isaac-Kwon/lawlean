@@ -9,6 +9,7 @@ so in `unparsed`, and the segment names the kind in `missing`, so an answer that
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from fractions import Fraction
@@ -951,6 +952,36 @@ _SUBJECT_ONLY = re.compile(r"위반 ?행위를 한 [^,]*의|[^,]*속(?:한|하�
 _CASE_ONLY = re.compile(r"(?:다만,? )?(?P<a>[^.]*?(?:경우|때))")
 
 
+_MAY_WAIVE = re.compile(r"면제(?:(?:할|해 줄|하여 줄) 수 있|하거나[^.]{0,60}?수 있)")
+# the second half of a condition cut in two by a bracket
+_FRAGMENT = re.compile(r"(?:이 다른|이 지난|의 감경 ?사유)")
+
+
+def _rejoin(r: dict, note) -> None:
+    """"…처분기준(법 … 제외한다)이 다른 경우": the words after the bracket belong to the words before it."""
+    for key in ("conditions", "unless"):
+        held = r.get(key) or []
+        for c in list(held):
+            text = c.get("text", "")
+            at = r["source"].find(text)
+            if not _FRAGMENT.match(text) or at < 1 or r["source"][at - 1] != ")":
+                continue
+            depth, start = 0, at - 1
+            while start >= 0:
+                depth += {")": 1, "(": -1}.get(r["source"][start], 0)
+                if depth == 0:
+                    break
+                start -= 1
+            if start <= 0:
+                continue
+            head = next((x for x in held if x is not c and r["source"][:start].rstrip().endswith(x.get("text", "\0"))),
+                        None)
+            c["text"] = (head["text"] if head else r["source"][:start].rstrip()) + text
+            if head:
+                held.remove(head)
+            note("condition_cut_by_a_bracket", r)
+
+
 def _as_text(got: dict, r: dict, why: str) -> None:
     """The record keeps its sentence and stands for no value: kind "other"."""
     _without_kind = r["kind"]
@@ -1026,6 +1057,30 @@ def hold_apart(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
             at = r["conditions"].index(c)
             r["conditions"][at:at + 1] = [{**c, "text": x} for x in parts]
             note("condition_is_the_case", r)
+        # an exemption the authority may give is kept with the reduction or exclusion of its sentence
+        if _MAY_WAIVE.search(source) and not re.search(r"면제할 수 없", source) and r["kind"] in ("reduction", "exclusion"):
+            if r["kind"] == "exclusion" and not re.search(r"제외|적용하지 (?:아니|않)", source):
+                r["modality"] = "may"
+            elif r["kind"] == "exclusion":
+                continue
+            if r["params"].get("waiver") != "allowed":
+                r["params"]["waiver"] = "allowed"
+                note("may_exempt", r)
+    for r in got["rules"]:
+        _rejoin(r, note)
+    seen: list[str] = []
+    for r in got["rules"]:
+        if r["kind"] == "reference" and r["params"].get("ref") == "법":
+            note("the_act_is_no_reference", r)
+            gone.append(r)
+            continue
+        same = json.dumps([r.get(k) for k in ("kind", "modality", "scope", "params", "conditions", "unless", "limit",
+                                               "applies_to", "items", "path", "where", "source", "unparsed")],
+                          ensure_ascii=False, sort_keys=True)
+        if same in seen:
+            note("read_twice", r)
+            gone.append(r)
+        seen.append(same)
     if gone:
         _without(got, gone)
     # "… 그 중 무거운 처분만 적용하고 합산·가중하여 처분하지 않는다": every raise and sum of the annex has the exception
@@ -1039,3 +1094,113 @@ def hold_apart(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                 if not any(x.get("text") == c["text"] for x in r.get("unless") or []):
                     r["unless"] = [*(r.get("unless") or []), {"mark": "", "text": c["text"], "of": "inline"}]
                     note("never_added_or_raised", r)
+
+
+# ---- the items a record holds for, typed ---------------------------------------------------------------------------
+_HO = r"제 ?\d+호(?:의 ?\d+)?"
+_ITEM = r"(?:(?:" + _HO + r"|같은 ?호)(?: ?[가-힣]목)?(?:\d+\))*|[가-힣]목(?:\d+\))*|\d+\))"
+_ITEM_LIST = (r"(?:위 표 (?:중 )?|위 표의 )?" + _ITEM + r"(?:(?: ?[ㆍ·,] ?| 및 | 또는 |부터 |와 |과 )(?:위 표의? )?" + _ITEM + r")*(?:까지)?")
+# the grammatical places where the items are what the rule holds for; "…에 따라 감경하여" only points at them
+_HOLDS_FOR = re.compile(
+    r"(?<!비고 )(?P<items>" + _ITEM_LIST + r")(?:"
+    r"(?:의 (?:개별 ?기준|규정))?(?:에 ?(?:따른|해당하는)|의) (?:각각의 )?(?=위반 ?행위|처분(?! ?기준을 (?:적용|따))|영업 ?정지|과태료|과징금|"
+    r"효력 ?정지|지급 ?제한|도시철도채권)"
+    r"|의 (?=위반 ?행위의? (?:횟수|차수))|의 (?=기준은 적용하지)|의 (?=영업 ?정지 기간은)"
+    r"| 각 목에 (?=해당하는 위반 ?행위)|의 (?=과태료 부과 ?기준에 해당하는)"
+    r"|의 규정에 따른 (?=처분 ?기준의 \d+분의))")
+_PIECE = re.compile(r"(?:(?P<ho>" + _HO + r"|같은 ?호) ?)?(?:(?P<mok>[가-힣])목)?(?P<subs>(?:\d+\))*)")
+
+
+def typed_items(words: str) -> list[dict] | None:
+    """"제2호가목부터 다목까지 및 마목1)" as [{under, from, to}, {under, mark, sub}]; None if a part is not understood.
+    `under` is the heading the marks stand under as the words state it ("" where they state none)."""
+    text = words.strip()
+    table = bool(re.match(r"위 표", text))
+    under = "위 표" if table else ""
+    text = re.sub(r"위 표(?: 중|의)? ?", "", text)
+    text = re.sub(r"(?:의)? ?(?:개별 ?기준|규정)$|까지(?:의)?$| 각 목$", "", text)
+    out: list[dict] = []
+    ranged = False
+    if m := re.fullmatch(r"(?:(" + _HO + r") ?)?([가-힣])목(\d+\))부터 (\d+\))", text):     # "나목1)부터 5)까지"
+        return [{"under": m[1] or under, "mark": m[2], "sub_from": m[3], "sub_to": m[4]}]
+    for piece in re.split(r"( ?[ㆍ·,] ?| 및 | 또는 |부터 |와 |과 )", text):
+        if piece == "부터 ":
+            ranged = True
+            continue
+        if not piece or re.fullmatch(r" ?[ㆍ·,] ?| 및 | 또는 |와 |과 ", piece):
+            continue
+        m = _PIECE.fullmatch(piece.removesuffix("까지").strip())
+        if not m or not m[0]:
+            return None
+        ho = m["ho"] and re.sub(r" (?=\d)", "", m["ho"])
+        subs = re.findall(r"\d+\)", m["subs"])
+        if m["mok"]:
+            if ho and not ho.startswith("같은"):
+                under = ("위 표 " if table else "") + ho
+            entry = {"under": under, "mark": m["mok"]}
+        elif ho:
+            entry = {"under": "위 표" if table else "", "mark": ho}
+        elif subs and out and "sub" in out[-1] and not ranged:        # "나목1)ㆍ2)": one mark, two sub-items
+            out[-1]["sub"] += subs
+            continue
+        else:
+            return None
+        if subs:
+            entry["sub"] = subs
+        if ranged:
+            if not out or "mark" not in out[-1] or "sub" in out[-1] or subs:
+                return None
+            first = out.pop()
+            entry = {"under": first["under"], "from": first["mark"], "to": entry["mark"]}
+            ranged = False
+        out.append(entry)
+    return out if out and not ranged else None
+
+
+def _only_item_scope(why: str) -> bool:
+    return why.startswith("not held: item_scope") and all(
+        p.startswith("item_scope") for p in why.removeprefix("not held: ").split("; "))
+
+
+def type_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A record limited to items lists them in `items.list`. One refused only because nothing held the items is held
+    to them by a condition of kind "items"."""
+    freed: list[dict] = []
+    for r in got["rules"]:
+        items = dict(r.get("items") or {})
+        key = next((k for k in ("only", "except") if items.get(k)), None)
+        words = items.get(key) if key else None
+        if not words:
+            words = next((c["text"] for c in r.get("conditions") or [] if c.get("of") == "items"), None)
+            key = "only"
+        if not words:
+            found = {m["items"] for m in _HOLDS_FOR.finditer(r["source"])}
+            refused = "item_scope" in r.get("unparsed", "")
+            apart = re.search(r"에도 불구하고 " + _HO + r" 각 목에 해당하는", r["source"])
+            if len(found) != 1 or not (refused or apart):
+                if refused:
+                    stats["items.not_typed"] += 1
+                continue
+            words, key = found.pop(), "only"
+        listed = typed_items(words)
+        if listed is None:
+            stats["items.not_typed"] += 1
+            continue
+        items.update({key: words, "list": listed})
+        r["items"] = items
+        stats["items.typed"] += 1
+        if _only_item_scope(r.get("unparsed", "")) and key == "only":
+            if not any(c.get("of") == "items" for c in r.get("conditions") or []):
+                r["conditions"] = [{"mark": "", "text": words, "of": "items"}, *(r.get("conditions") or [])]
+            r["unparsed"] = ""
+            freed.append(r)
+            log.append({"annex": annex, "outcome": "held", "check": "items", "detail": words, "text": r["source"]})
+    for r in freed:
+        for s in got["segments"]:
+            if s["text"] != r["source"] or s["path"] != r.get("path"):
+                continue
+            left = [x for x in s.get("missing") or [] if x[0] != "item_scope"]
+            if not left and not any(x["unparsed"] for x in got["rules"]
+                                    if x["source"] == s["text"] and x.get("path") == s["path"]):
+                s.update(status="full", unparsed="")
+                s.pop("missing", None)
