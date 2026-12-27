@@ -170,3 +170,15 @@ def test_a_label_is_no_number_and_a_quote_may_name_its_cell():
         return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4, **named}}, record, text=text)
     assert of()["status"] == "refused" and of(row=["도장"], column=["글자"])["status"] == "range"
     assert "show no cell" in of(row=["기타"])["reason"]
+
+
+def test_a_limit_on_how_much_reductions_take():
+    limit = {"kind": "cap", "source": "감경의 범위는 2분의 1을 넘을 수 없다.", "params": {"value": "1/2"},
+             "conditions": [], "path": ["1.", "마."], "limit": {"kind": "reduction_at_most", "value": "1/2"}}
+    rules = calc_rules.Rules({"rules": [limit], "segments": []}, False, {"reduce": True})
+    rules.unreduced = (1000, 1000)
+    assert calc_rules._reduced_no_further((500, 1000), limit, limit["limit"], rules) == (500, 1000)
+    assert calc_rules._reduced_no_further((300, 1000), limit, limit["limit"], rules) == (500, 1000)
+    rules.applied_records = [{"kind": "reduction", "path": ["1.", "바."]}]
+    with pytest.raises(Refuse, match="another item"):
+        calc_rules._reduced_no_further((300, 1000), limit, limit["limit"], rules)

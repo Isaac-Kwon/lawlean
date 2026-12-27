@@ -412,6 +412,7 @@ class Rules:
         self.cancellations: set = set()     # the words for a cancellation or closure in them
         self.table_words = ""               # every cell of the table, squeezed
         self.denied = False                 # a rule that names another word for them is taken not to apply
+        self.unreduced: tuple | None = None  # the value before any reduction, for a limit on how much they take
         self.daily: Fraction | None = None  # the looked-up amount for one day, where the cell states one
         self.used_ceilings: list[dict] = []
         self.checked_ceilings: list[dict] = []     # maxima of the Act that were read and do not cut the answer
@@ -2010,8 +2011,12 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         open_ = rules.state(r)
         if open_ is None:
             continue
-        if limit and limit["kind"] == "reduction_at_most" and not facts.get("reduce"):
-            continue                                 # it bounds how far a value is reduced, not the value
+        if limit and limit["kind"] == "reduction_at_most":
+            if not facts.get("reduce"):
+                continue                             # it bounds how far a value is reduced, not the value
+            if not r.get("unparsed") and rules.unreduced is not None:
+                x = _reduced_no_further(x, r, limit, rules)
+                continue
         if limit and limit["kind"] not in ("fixed", "sum_of_parts") and not limit.get("ref"):
             raise Refuse(f"a ceiling of a kind that is not applied here: \"{r.get('source', '')[:160]}\"")
         fixed = bool(limit) and limit["kind"] == "fixed"
@@ -2064,6 +2069,21 @@ def _cap(x: tuple, unit: str, raised: bool, facts: dict, rules: Rules) -> tuple:
         rules.use(r)
         x = (min(x[0], top), min(x[1], top))
     return x
+
+
+def _reduced_no_further(x: tuple, r: dict, limit: dict, rules: Rules) -> tuple:
+    """`x` under a limit on how much all reductions may take ("감경의 범위는 … 2분의 1을 넘을 수 없다"). A reduction
+    within it is left as it is; a larger one is cut back where it is of the item the limit stands in, and else
+    refused: whether the limit of one item binds the reduction of another is not said."""
+    least = rules.unreduced[0] * (1 - number(limit["value"]))
+    if x[0] >= least:
+        return x
+    path = list(r.get("path") or [])
+    if any(list(a.get("path") or [])[:len(path)] != path for a in rules.applied_records if a["kind"] == "reduction"):
+        raise Refuse("the annex limits how much reductions may take, and whether that limit binds the reduction of "
+                     f"another item is not said: \"{r.get('source', '')[:200]}\"")
+    rules.use(r)
+    return least, max(x[1], least)
 
 
 def _cap_times_days(x: tuple, r: dict, rules: Rules) -> tuple:
@@ -3921,6 +3941,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     if isinstance(x, str) and any(facts.get(k) for k in ("aggravate", "round")):
         raise Refuse("a general rule on an amount cannot apply to words")
     reduce = bool(facts.get("reduce"))
+    rules.unreduced = None if isinstance(x, str) or x[1] is None else x
     if reduce and isinstance(x, str):
         rules.words = x
     if reduce:
