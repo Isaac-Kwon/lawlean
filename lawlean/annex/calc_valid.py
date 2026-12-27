@@ -250,6 +250,6 @@ def apply(query: dict, record: dict | None, out: dict) -> dict:
 
 
 def _refuse(out: dict, why: str) -> dict:
-    return {**out, "status": "refused", "value": None, "unit": None, "reason": why, "cases": [], "established": None,
+    return {**{k: x for k, x in out.items() if k != "passages"}, "status": "refused", "value": None, "unit": None, "reason": why, "cases": [], "established": None,
             **({"disposition": None} if "disposition" in out else {}),
             **({"otherwise": None} if "otherwise" in out else {})}

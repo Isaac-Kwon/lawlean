@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from . import calc
+from . import calc, calc_valid
 
 MOST = 5                        # as many passages as are listed; more that fit are a refusal
 MOST_ITEMS = 10                 # where several passages fit: the most items written out below one of them
@@ -208,6 +208,10 @@ def _of_tables(record: dict, query: dict) -> list:
         if calc._unproven_row(record, tb, c):
             return []                                   # which row the words belong to is not shown: stays refused
         row, col = _labels(c)
+        quoted = [c] if columns else [x for x in tb["cells"] if x["role"] != "header" and x["r"] == c["r"]]
+        if any("footnote" in (x.get("context_missing") or []) for x in quoted):
+            return []                        # a figure with a note mark stuck to it is not quoted as its words
+        calc_valid.seen(tb, c)
         if columns:
             text, below = _words_of(c), _below(tb, c)
         else:
@@ -268,6 +272,7 @@ def apply(got: dict, query: dict, record: dict | None) -> dict:
     row of values answers. Everything else is returned as it is."""
     if record is None or not _plain(query):
         return got
+    calc_valid.start()
     if got["status"] == "value" and query.get("unit") == "action" and not got.get("applied") \
             and not got.get("parts") and isinstance(got.get("value"), str) and is_passage(got["value"]):
         text = " ".join(got["value"].split())
