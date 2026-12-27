@@ -668,3 +668,14 @@ def test_upper_ends_one_line_short_are_closed_only_where_each_meets_the_next_low
     multi = {1: ["", "50 초과", "100 초과"], 2: ["50 이하", "100 이하"]}
     assert _open_ended(multi)[2] == ["50 이하", "100 이하", "-"]
     assert _open_ended({1: ["", "60 초과", "100 초과"], 2: ["50 이하", "100 이하"]})[2] == ["50 이하", "100 이하"]
+
+
+def test_a_title_a_note_ends_on_is_over_at_the_next_outer_heading():
+    from lawlean.annex.tables import _item_of, _Titles
+    titles = _Titles()
+    titles.restart(_item_of("라. 2006년 이후 제작차"), "라. 2006년 이후 제작차")
+    titles.open(_item_of("2. 운행자동차"), "2. 운행자동차")
+    assert titles.chain() == ["2. 운행자동차"]
+    assert _item_of("다 . 장비기준") == _item_of("다. 장비기준")
+    titles.open(None, "※ 10장 미만은 10장으로 본다.")
+    assert titles.chain() == []

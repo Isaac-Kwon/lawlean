@@ -39,6 +39,7 @@ MAX_HEAD_CELL = 60          # a longer cell beside the first column is content, 
 _LETTER = "[가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후]"
 ITEM_LEVELS = tuple(re.compile(p) for p in (r"\d{1,2}\.(?!\s?\d)", _LETTER + r"\.", r"\d{1,2}\)", _LETTER + r"\)",
                                             r"\(\d{1,2}\)", r"\(" + _LETTER + r"\)"))
+RE_SPACED_MARK = re.compile(r"^([가-하]) \.")                        # "다 . 장비기준"
 RE_INSERTED = re.compile(r"^(\(?(?:\d{1,2}|[가-힣](?=의\d)))의\d{1,2}")   # an item put in between: "4의2"
 RE_REMARK = re.compile(r"^(?:비\s?고|참\s?고)$")
 # what a column must say before a unit declared by a caption is given to its bare numbers
@@ -1912,7 +1913,7 @@ def type_annex(blocks: list[dict]) -> dict:
                                                or RE_TABLE_TITLE.match(lines[-1].strip())
                                                or RE_SPECIFIC.search(lines[-2]) and RE_SHORT_ITEM.match(lines[-1].strip())):
                 section, from_note, noted, unsure = lines[-1].strip(), True, False, ""    # the title of what follows
-                titles_open.open(None, section)
+                titles_open.restart(_item_of(section), section)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
                 titles_open = _Titles()
@@ -2081,7 +2082,7 @@ def _head_alone(row: list[str]) -> bool:
 def _item_of(label: str) -> tuple[int, int] | None:
     """(level, number) of a list item: "7) …" -> (2, 7), "나. …" -> (1, 2). "(4의2) …" is at the level and number of
     "(4)": it ends that item and the next number ends it."""
-    s = RE_INSERTED.sub(r"\1", label.strip(), count=1)
+    s = RE_INSERTED.sub(r"\1", RE_SPACED_MARK.sub(r"\1.", label.strip()), count=1)
     level = _level(s)
     if level is None:
         return None
@@ -2116,7 +2117,7 @@ class _Titles:
 
     def chain(self) -> list[str]:
         """Every title and group label the next row stands under, outermost first."""
-        return [t[1] for t in self._open]
+        return [t[1] for t in self._open if not t[1].startswith("※") and not RE_UNIT_ONLY.fullmatch(t[1])]
 
     def _list(self, item: tuple[int, int]) -> None:
         self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
@@ -2136,6 +2137,11 @@ class _Titles:
         self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
+
+    def restart(self, item: tuple[int, int] | None, words: str) -> None:
+        """A title a note ends on: nothing above it is carried over, and its own number says when it is over."""
+        self._open = []
+        self.open(item, words)
 
     def row(self, item: tuple[int, int]) -> bool:
         """A row numbered `item`. True where it ends the title in force: it is the next of the title's own number, or
