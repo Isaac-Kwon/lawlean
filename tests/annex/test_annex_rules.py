@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).parent))
-from lawlean.annex import rules  # noqa: E402
+from lawlean.annex import rules, rules_forms  # noqa: E402
 
 
 def one(sentence):
@@ -64,7 +64,7 @@ def test_kind(kind, modality, params, sentence):
 
 
 def test_every_kind_has_a_case():
-    assert {c[0] for c in CASES} == set(rules.KINDS)
+    assert {c[0] for c in CASES} == set(rules.KINDS) - set(rules_forms.KINDS)   # those are built from lists
 
 
 def test_compound_of_several_violations():

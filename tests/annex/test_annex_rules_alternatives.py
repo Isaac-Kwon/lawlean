@@ -41,7 +41,8 @@ def test_a_mandatory_wording_under_a_may_sentence():
 
 def test_criteria_left_to_a_rule():
     tail = "그 구체적인 감경기준은 시장이 규칙으로 정할 수 있다."
-    assert read(tail)[1][0]["kind"] == "reference"
+    status, got = read(tail)
+    assert status == "full" and got == []       # read, and no rule: a power to make criteria refers to nothing
     assert read("그 구체적인 감경기준은 시장이 정하는 바에 따라 2분의 1로 한다.")[0] != "full"
 
 

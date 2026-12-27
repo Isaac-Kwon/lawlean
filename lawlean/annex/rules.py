@@ -16,7 +16,8 @@ from fractions import Fraction
 
 KINDS = ("reduction", "aggravation", "repeat_window", "repeat_count_basis", "heaviest", "sum_of_several", "cap",
          "floor", "per_unit_addition", "unit_conversion", "rounding", "proportional_formula", "replacement",
-         "exclusion", "reference", "added_sanction", "per_repetition")
+         "exclusion", "reference", "added_sanction", "per_repetition",
+         "by_ground", "application_order")       # the last two: `rules_forms`, read by no calculator yet
 
 # ---- marks and segmentation ---------------------------------------------------------------------------------------
 _HANGUL = "가나다라마바사아자차카타파하"
@@ -1579,7 +1580,7 @@ def qualify(segments: list[dict], rules: list[dict]) -> None:
 # ---- round 8: forms that were left partly read
 @clause(r"그 (?:구체적인|세부(?:적인)?) ?(?:(?:감경|가중) ?)?기준(?:은|는) [^.,]{2,40}?(?:이|가) (?P<by>규칙|고시|조례)(?:으)?로 정할 수 있다")
 def _delegated(m):
-    return _rec("reference", "may", ref=m["by"])
+    return []                                   # a power to make criteria: it states no rule and refers to no provision
 
 
 # which period a surcharge is counted from: the one of the table, as raised or lowered
