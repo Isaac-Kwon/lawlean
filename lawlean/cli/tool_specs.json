@@ -10746,6 +10746,23 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_review",
+      "flags": [
+       "--owner-approved-review"
+      ],
+      "help": "set up a review tranche of a version that has not passed its check (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_review",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      }
     ],
     "subcommands": {}
@@ -10944,6 +10961,23 @@
       "metavar": null,
       "multiple": false,
       "name": "owner_approved_submit",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "owner_approved_review",
+      "flags": [
+       "--owner-approved-review"
+      ],
+      "help": "run a review tranche; its answers are marked unread review candidates (only on the owner's word)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "owner_approved_review",
       "positional": false,
       "required": false,
       "type": "bool"

@@ -427,6 +427,7 @@ lawlean-cli llm ir-batch-init --run-dir <RUN_DIR> --graph <GRAPH> --plan <PLAN> 
 | `--tranche1` | `path` |  | 예 | 자유 입력 (path) | article 열이 있는 TSV (1차분) |
 | `--config` | `path` |  |  | 자유 입력 (path) | 배치 계획기의 설정 파일 경로. |
 | `--alts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 프롬프트에 다른 해석 부분을 더함 |
+| `--owner-approved-review` | `boolean` | `false` |  | 켜고 끄는 스위치 | 검사를 통과하지 못한 판의 검토용 묶음을 만듭니다(소유자의 지시가 있을 때만). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -537,6 +538,7 @@ lawlean-cli llm ir-batch-run --run-dir <RUN_DIR>
 | `--tranche` | `integer` | `1` |  | 다음 중 하나 `1`, `2` | 1: 지정한 조문, 2: 나머지 |
 | `--max-usd` | `number` |  |  | 자유 입력 (number) | 실행 디렉터리 전체의 비용 상한(달러). 선택, 기본값 없음 |
 | `--owner-approved-submit` | `boolean` | `false` |  | 켜고 끄는 스위치 | 배치를 보냄 (소유자가 말한 때에만) |
+| `--owner-approved-review` | `boolean` | `false` |  | 켜고 끄는 스위치 | 검토용 묶음을 실행합니다. 답에는 아직 읽지 않은 검토 후보라는 표시가 붙습니다(소유자의 지시가 있을 때만). |
 | `--poll` | `number` | `60.0` |  | 자유 입력 (number) | 상태 확인 간격(초) |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |

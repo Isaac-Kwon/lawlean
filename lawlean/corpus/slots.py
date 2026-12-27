@@ -134,7 +134,14 @@ def split_for(ids) -> bool:
 
 
 # prompt versions whose requests had the penalty-proviso slots and the recovery hint (article_slots(provisos=True))
-PROVISO_VERSIONS = ("sym/p7",)
+PROVISO_VERSIONS = ("sym/p7", "sym/p8")
+# What code sets on an answer after it is received (`irbatch.replay`): 병과, a list lead's end date, multiples. A stored
+# sym/p7 or later answer says which replay it has had; one without is not the answer consumers may read.
+REPLAY = "replay/1"
+
+
+class NotReplayed(ValueError):
+    """A stored answer the code replay has not been applied to."""
 
 
 def segmentation(answer: dict | None) -> dict:
@@ -143,6 +150,9 @@ def segmentation(answer: dict | None) -> dict:
     hint changes no id. Earlier answers are told apart by their ids (`split_for`)."""
     answer = answer if isinstance(answer, dict) else {}
     if answer.get("prompt_version") in PROVISO_VERSIONS:
+        if answer.get("replay") != REPLAY:
+            raise NotReplayed(f"a {answer['prompt_version']} answer without {REPLAY}: apply lawlean.llmops.irbatch.replay "
+                              "with its request (irbatch.Run.answers does) before reading it")
         return {"split": True, "provisos": True}
     norms = answer.get("norms")
     return {"split": split_for(n.get("slot") for n in norms if isinstance(n, dict)) if isinstance(norms, list) else False}

@@ -427,6 +427,7 @@ lawlean-cli llm ir-batch-init --run-dir <RUN_DIR> --graph <GRAPH> --plan <PLAN> 
 | `--tranche1` | `path` |  | yes | free path | TSV with a column article |
 | `--config` | `path` |  |  | free path | Path of a configuration file for the batch planner. |
 | `--alts` | `boolean` | `false` |  | switch | add the other-readings part to the prompt |
+| `--owner-approved-review` | `boolean` | `false` |  | switch | set up a review tranche of a version that has not passed its check (only on the owner's word) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -537,6 +538,7 @@ lawlean-cli llm ir-batch-run --run-dir <RUN_DIR>
 | `--tranche` | `integer` | `1` |  | one of `1`, `2` | 1: the listed articles; 2: the rest |
 | `--max-usd` | `number` |  |  | free number | optional cap in dollars over the whole run directory (no default) |
 | `--owner-approved-submit` | `boolean` | `false` |  | switch | send batches (only on the owner's word) |
+| `--owner-approved-review` | `boolean` | `false` |  | switch | run a review tranche; its answers are marked unread review candidates (only on the owner's word) |
 | `--poll` | `number` | `60.0` |  | free number | seconds between status checks |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |

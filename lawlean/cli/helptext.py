@@ -558,6 +558,10 @@ KO: dict[str, str] = {
         "프롬프트에 다른 해석 부분을 더함",
     "optional cap in dollars over the whole run directory (no default)":
         "실행 디렉터리 전체의 비용 상한(달러). 선택, 기본값 없음",
+    "set up a review tranche of a version that has not passed its check (only on the owner's word)":
+        "검사를 통과하지 못한 판의 검토용 묶음을 만듭니다(소유자의 지시가 있을 때만).",
+    "run a review tranche; its answers are marked unread review candidates (only on the owner's word)":
+        "검토용 묶음을 실행합니다. 답에는 아직 읽지 않은 검토 후보라는 표시가 붙습니다(소유자의 지시가 있을 때만).",
     "send batches (only on the owner's word)":
         "배치를 보냄 (소유자가 말한 때에만)",
     "seconds between status checks":

@@ -188,6 +188,8 @@ def account_run(answers: dict[str, dict], articles: dict, progress=None) -> dict
     slots no longer match the answer is listed in `skipped`."""
     res: dict = {"articles": 0, "consumed": 0, "unconsumed": [], "double": [], "non_norm": Counter(), "skipped": []}
     for i, (key, row) in enumerate(sorted(answers.items()), 1):
+        if "unread" in (row.get("review_candidate"), (row.get("answer") or {}).get("review_candidate")):
+            res["unread_review_candidates"] = res.get("unread_review_candidates", 0) + 1
         norms = (row.get("answer") or {}).get("norms") or []
         answered = [n.get("slot") for n in norms if isinstance(n, dict)]
         hit = None

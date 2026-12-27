@@ -110,7 +110,32 @@ def version_problems(cfg: dict, root: Path, checked: dict) -> list[str]:
     return out
 
 
-def require_version(cfg: dict, root: Path) -> None:
+def articles_sha256(keys) -> str:
+    return sha_text("".join(k + "\n" for k in sorted(keys)))
+
+
+def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
+    """Why this review tranche may not run. A review tranche is a version that has not passed its check: it runs only when
+    its entry in `configs/ir_batch_review.json` is enabled, with the code the entry names and exactly its article list."""
+    name = cfg.get("review_tranche")
+    want = entries.get(name)
+    if not isinstance(want, dict) or want.get("enabled") is not True:
+        return [f"review tranche {name} is not enabled (configs/ir_batch_review.json)"]
+    out = version_problems(cfg, root, {cfg.get("prompt_version"): want})
+    keys = list(keys)
+    if len(keys) > want.get("max_articles", 0) or articles_sha256(keys) != want.get("articles_sha256"):
+        out.append(f"the {len(keys)} articles are not the fixed list of {name}")
+    return out
+
+
+def require_version(cfg: dict, root: Path, keys=()) -> None:
+    """A checked version, or an enabled review tranche over `keys` (the run's articles)."""
+    if cfg.get("review_tranche"):
+        entries = json.loads((root / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))
+        problems = review_problems(cfg, root, entries, keys)
+        if problems:
+            raise Stop("not run: " + "; ".join(problems))
+        return
     checked = json.loads((root / "configs" / "ir_batch_checked.json").read_text(encoding="utf-8"))
     problems = version_problems(cfg, root, checked)
     if problems:
@@ -141,13 +166,20 @@ def pass_until(ans: dict, req: dict) -> int:
     return n
 
 
+def replay(ans: dict, req: dict) -> None:
+    """What code sets on an answer, from its request: multiples written as 배, 병과 stated apart from the entry, a list
+    lead's end date. Safe to apply again."""
+    penalty_read.multiples(ans, req)
+    penalty_read.apply_joint(ans, req)
+    pass_until(ans, req)
+
+
 def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tuple[list[str], list[str], dict]:
     """(errors to ask about, penalty differences left open, result of the check) of one parsed answer. The answer is
     marked for review where it says less than the text, and a sym/p7 answer records its prompt version, which says how
     its slots were cut (`slots.segmentation`)."""
     # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
-    penalty_read.apply_joint(ans, req)                   # before anything is asked: 병과 stated apart from the entry
-    pass_until(ans, req)
+    replay(ans, req)                                     # before anything is asked
     read = penalty_read.problems(ans, req)
     penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
     v = PT.validate(trial, ans, req)
@@ -157,7 +189,7 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
     if read and not repeat:
         errors, read = errors + read, []
     if version in PROVISO_VERSIONS:
-        ans["prompt_version"] = version
+        ans["prompt_version"], ans["replay"] = version, slots_mod.REPLAY
     return errors, read, v
 
 
@@ -200,8 +232,20 @@ class Run:
         for part in self.state["parts"]:
             p = self.rd / "answers" / f"{part['id']}.jsonl"
             if part["status"] == "collected" and p.is_file():
-                out += read_lines(p)
+                out += self._replayed(part["id"], read_lines(p))
         return out
+
+    def _replayed(self, part_id: str, rows: list[dict]) -> list[dict]:
+        """Rows stored before the current replay get it here, from the part's requests."""
+        def old(r: dict) -> bool:
+            a = r.get("answer")
+            return isinstance(a, dict) and a.get("prompt_version") in PROVISO_VERSIONS and a.get("replay") != slots_mod.REPLAY
+        if any(map(old, rows)):
+            reqs = {q["custom_id"]: q for q in read_lines(self.rd / "requests" / f"{part_id}.jsonl.gz")}
+            for r in filter(old, rows):
+                replay(r["answer"], reqs[r["custom_id"]])
+                r["answer"]["replay"] = slots_mod.REPLAY
+        return rows
 
     def progress(self) -> dict[str, dict]:
         """key -> {"final": bool, "next": "repair"|"resubmit"|None, "note": str, "tries": [...]}"""
@@ -412,6 +456,8 @@ class Run:
             if errors:
                 note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12]) +
                         "\n[이전 답]\n" + json.dumps(ans, ensure_ascii=False)[:6000])
+            if self.cfg.get("review_tranche"):                  # nobody has read it, whatever the code accepts
+                ans["review_candidate"] = row["review_candidate"] = "unread"
             rows.append(dict(row, status="rejected" if errors else "accepted", kinds_ok=v["ok"], strict=v["strict"],
                              errors=errors, note=note, answer=ans, slots=[s["slot"] for s in req["slots"]]))
         write_atomic(self.rd / "answers" / f"{part['id']}.jsonl", dumps_lines(rows))
@@ -500,6 +546,7 @@ class Run:
                 "empty": len(self.state["empty"]), "extrapolation": self.extrapolate(),
                 "over_price_tier": sum(p.get("over_price_tier", 0) for p in self.state["parts"]),
                 "quality": self.quality(),
+                "unread_review_candidates": sum(r.get("review_candidate") == "unread" for r in final_rows(self).values()),
                 "tranche_done": {t: self.tranche_done(t) for t in sorted({t for _, t in self.articles.values()})}}
 
     def usage_by_part(self) -> list[dict]:
@@ -539,6 +586,9 @@ class Run:
                       ("requests", "input", "cache_read", "cache_write", "output", "thinking")) + f" | {v.get('usd', 0):.4f} |")
         md += ["", f"articles by final state: {s['articles']}; without slots (not sent): {s['empty']}; "
                    f"requests over the {self.cfg['price_tier_tokens']:,}-token price tier: {s['over_price_tier']}"]
+        if self.cfg.get("review_tranche"):
+            md += ["", f"review tranche {self.cfg['review_tranche']}: the prompt version has not passed its check; "
+                       f"{s['unread_review_candidates']:,} answers are review candidates nobody has read"]
         for t, q in s["quality"].items():
             md += ["", f"{t}: " + ", ".join(f"{k} {v:,}" for k, v in q.items())]
         e = s["extrapolation"]

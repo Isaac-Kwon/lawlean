@@ -349,6 +349,8 @@ def check_penalties(entry: dict) -> list[str]:
         r = p.get("ratio")
         if "ratio" in p and not (isinstance(r, list) and len(r) == 2 and all(num(x) for x in r) and r[1]):
             errs.append(f"{at}: ratio 는 [분자, 분모]")
+        if "ratio" in p and p.get("unit") == "배":
+            errs.append(f"{at}: 배수는 max·min 과 unit 배 로만 쓴다 (ratio 와 unit 배 를 함께 쓰지 않는다)")
         low = p.get("min_ratio")
         if "min_ratio" in p and not (isinstance(low, list) and len(low) == 2 and all(num(x) for x in low) and low[1]):
             errs.append(f"{at}: min_ratio 는 [분자, 분모]")

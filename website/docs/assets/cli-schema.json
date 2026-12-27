@@ -57561,6 +57561,27 @@
      "accepts_file": false,
      "aliases": [],
      "choices": null,
+     "default": false,
+     "flags": [
+      "--owner-approved-review"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "set up a review tranche of a version that has not passed its check (only on the owner's word)",
+     "help_ko": "검사를 통과하지 못한 판의 검토용 묶음을 만듭니다(소유자의 지시가 있을 때만).",
+     "multiple": false,
+     "name": "owner_approved_review",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
      "default": null,
      "flags": [
       "--job"
@@ -58507,6 +58528,27 @@
      "help_ko": "배치를 보냄 (소유자가 말한 때에만)",
      "multiple": false,
      "name": "owner_approved_submit",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--owner-approved-review"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "run a review tranche; its answers are marked unread review candidates (only on the owner's word)",
+     "help_ko": "검토용 묶음을 실행합니다. 답에는 아직 읽지 않은 검토 후보라는 표시가 붙습니다(소유자의 지시가 있을 때만).",
+     "multiple": false,
+     "name": "owner_approved_review",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},

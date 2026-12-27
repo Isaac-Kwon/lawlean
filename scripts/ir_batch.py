@@ -10,6 +10,8 @@
   python scripts/ir_batch.py compare --run-dir D --stored ACCEPTED.jsonl.gz
 
 PLAN.tsv is the plan.tsv of the stored sym run (article, law, group); RERUN.tsv has a column `article` (tranche 1).
+A configuration with `review_tranche` (configs/ir_batch_review.json) also needs --owner-approved-review at init and
+run, takes only its fixed article list, and marks every answer as an unread review candidate.
 Without --owner-approved-submit, `run` only writes the next request file: no key is read and nothing
 is sent. With it the key is read by the anthropic SDK from where the other batch code reads it; it is never printed
 or stored. Ctrl-C leaves a submitted batch on the server; the same command collects it without paying again.
@@ -164,7 +166,11 @@ def manifest(run: IB.Run, params: dict, status: str) -> None:
 def cmd_init(a) -> None:
     cfg = json.loads(a.config.read_text(encoding="utf-8"))
     cfg["alts"] = cfg["alts"] or a.alts
-    IB.require_version(cfg, ROOT)
+    review = cfg.get("review_tranche")
+    if review and not a.owner_approved_review:
+        raise IB.Stop(f"review tranche {review}: needs --owner-approved-review (only on the owner's word)")
+    if not review:
+        IB.require_version(cfg, ROOT)
     with a.plan.open(encoding="utf-8") as fh:
         plan = [ln.rstrip("\n").split("\t") for ln in fh][1:]
     with a.tranche1.open(encoding="utf-8", newline="") as fh:
@@ -172,6 +178,9 @@ def cmd_init(a) -> None:
     lost = first - {r[0] for r in plan}
     if lost:
         raise IB.Stop(f"{len(lost)} articles of tranche 1 are not in the plan, e.g. {sorted(lost)[:3]}")
+    if review:                                       # the fixed list only; there is no rest to send
+        plan = [r for r in plan if r[0] in first]
+        IB.require_version(cfg, ROOT, [r[0] for r in plan])
     rows = sorted(((r[0], r[1], 1 if r[0] in first else 2) for r in plan), key=lambda r: r[2])
     a.run_dir.mkdir(parents=True, exist_ok=True)
     inputs = [file_ref(a.plan), file_ref(a.tranche1)] + [file_ref(a.graph / f) for f in
@@ -190,7 +199,9 @@ def builder_of(run: IB.Run) -> Builder:
 
 def cmd_run(a) -> None:
     run = IB.Run(a.run_dir, PROMPTS)
-    IB.require_version(run.cfg, ROOT)
+    if run.cfg.get("review_tranche") and not a.owner_approved_review:
+        raise IB.Stop(f"review tranche {run.cfg['review_tranche']}: needs --owner-approved-review (only on the owner's word)")
+    IB.require_version(run.cfg, ROOT, run.articles)
     build = builder_of(run)
     trial = build.sym.trial
     client = Client(run.cfg["model"]) if a.owner_approved_submit else None
@@ -304,12 +315,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--tranche1", type=Path, required=True, help="TSV with a column article")
     p.add_argument("--config", type=Path, default=CONFIG)
     p.add_argument("--alts", action="store_true", help="add the other-readings part to the prompt")
+    p.add_argument("--owner-approved-review", action="store_true",
+                   help="set up a review tranche of a version that has not passed its check (only on the owner's word)")
     p.set_defaults(fn=cmd_init)
     sub.add_parser("measure", parents=[common]).set_defaults(fn=cmd_measure)
     p = sub.add_parser("run", parents=[common])
     p.add_argument("--tranche", type=int, choices=[1, 2], default=1, help="1: the listed articles; 2: the rest")
     p.add_argument("--max-usd", type=float, help="optional cap in dollars over the whole run directory (no default)")
     p.add_argument("--owner-approved-submit", action="store_true", help="send batches (only on the owner's word)")
+    p.add_argument("--owner-approved-review", action="store_true",
+                   help="run a review tranche; its answers are marked unread review candidates (only on the owner's word)")
     p.add_argument("--poll", type=float, default=60.0, help="seconds between status checks")
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("resolve", parents=[common])

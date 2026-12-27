@@ -19,7 +19,7 @@ from lawlean.annot import irscore
 from lawlean.corpus import slots as slots_mod
 from lawlean.extract import money
 
-VERSION = "penalty/6"
+VERSION = "penalty/7"
 _M = money.AMOUNT.pattern.removesuffix(r"\s*원").replace(rf"(?<![\d,.])", "") + r"\s*원"
 _M = r"(?<![\d.])" + _M          # never from the middle of a number
 _TERM = re.compile(r"(?:(\d+)\s*(년|개월|일)\s*이상\s*(?:의\s*)?)?(?:(\d+)\s*(년|개월|일)\s*(이하)\s*)?의?\s*(?:유기\s*)?"
@@ -621,6 +621,54 @@ def apply_joint(ans: dict | None, art: dict) -> int:
             if "벌금" in kinds and kinds & set(_CUSTODY_KINDS) and e.get("combine") in (None, "or"):
                 e["combine"] = r["combine"]
                 n += 1
+    return n
+
+
+def _multiple(ratio) -> int | float | None:
+    """n/d of a ratio as a number of at most four decimals, or None."""
+    if not (isinstance(ratio, list) and len(ratio) == 2 and all(isinstance(x, (int, float)) for x in ratio) and ratio[1]):
+        return None
+    v = round(ratio[0] / ratio[1], 4)
+    if abs(v * ratio[1] - ratio[0]) > 1e-9:
+        return None
+    return int(v) if v == int(v) else v
+
+
+def _as_multiple(item: dict) -> bool:
+    """`ratio` [n, d] (and `min_ratio`) written as `max` (and `min`) in 배, where nothing stated is lost."""
+    top, low = _multiple(item.get("ratio")), _multiple(item.get("min_ratio"))
+    if top is None or ("min_ratio" in item and low is None):
+        return False
+    if ("max" in item and item["max"] != top) or ("min_ratio" in item and "min" in item and item["min"] != low) \
+            or item.get("min_unit", "배") != "배":
+        return False
+    item.pop("ratio")
+    item.pop("min_unit", None)
+    item.update(max=top, unit="배")
+    if "min_ratio" in item:
+        item.pop("min_ratio")
+        item["min"] = low
+    return True
+
+
+def multiples(ans: dict | None, art: dict) -> int:
+    """A multiple is written `max` with unit 배, not as a `ratio`. Set by code where the meaning is certain: the item says
+    both `ratio` and 배, or it says `ratio` n/d and the code read the same number of 배 for that kind. A fraction with no
+    exact decimal keeps its `ratio` and loses the unit. Returns the number of items changed."""
+    n = 0
+    for e in (ans or {}).get("sanctions") or []:
+        for i in _items(e) if isinstance(e, dict) else []:
+            if i.get("unit") == "배" and "ratio" in i:
+                if _as_multiple(i):
+                    n += 1
+                elif _multiple(i["ratio"]) is None and not any(k in i for k in ("max", "min", "min_ratio")):
+                    del i["unit"]
+                    n += 1
+    for _, r, mine in _mine(ans, art):
+        read = {(p.get("kind"), p.get("max")) for p in r.get("penalties") or [] if p.get("unit") == "배"}
+        for i in (i for e in mine for i in _items(e)):
+            if "ratio" in i and "unit" not in i and (i.get("kind"), _multiple(i["ratio"])) in read:
+                n += _as_multiple(i)
     return n
 
 

@@ -241,6 +241,7 @@
         "run_id": { "type": "string" },
         "model": { "type": "string" },
         "method": { "enum": ["model", "file"] },
+        "review_candidate": { "const": "unread", "description": "from a review tranche: the prompt version has not passed its check and nobody has read the answer" },
         "errors": { "type": "array", "items": { "type": "string" } },
         "slots": {
           "type": "array",

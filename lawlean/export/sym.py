@@ -131,6 +131,8 @@ def record(row: dict, run_id: str, slots: list[dict], model: str = "") -> dict:
            "sanctions": list(part.get("sanctions") or []) if ok else [],
            "deemings": list(part.get("deemings") or []) if ok else [],
            "skipped": skipped if ok else []}
+    if "unread" in (row.get("review_candidate"), answer.get("review_candidate")):
+        rec["review_candidate"] = "unread"
     if not ok:
         rec["errors"] = [str(e) for e in row.get("errors") or []]
     return rec

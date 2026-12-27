@@ -19,7 +19,7 @@ BACK = {"kind": "article", "num": 2, "branch": 0, "text": "다음 각 호의 경
 def answer(art, p7=True):
     ss = slots.article_slots("L1", art, True, p7)
     ans = {"norms": [{"slot": s["slot"], "skip": "sanction"} for s in ss], "vocab": [], "sanctions": [], "deemings": []}
-    return dict(ans, prompt_version="sym/p7") if p7 else ans
+    return dict(ans, prompt_version="sym/p7", replay=slots.REPLAY) if p7 else ans
 
 
 def test_segmentation_is_said_by_a_p7_answer_and_read_from_the_ids_before():
