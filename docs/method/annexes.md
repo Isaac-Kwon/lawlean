@@ -212,7 +212,7 @@ a column of units of its own, or a ratio, coefficient or step column leaves the 
 `context_missing: unit`. Amounts in 천원, 만원 and so on are scaled to 원 once, with `scale` kept. A cell is typed only when its
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
-`aggregation`, `rounding`); it is not computed.
+`aggregation`, `rounding`); it is not computed. A declaration in a line that explains a symbol of a formula ("L: 길이 (단위: m)") is the symbol's unit and is not taken for the table. A row or column of a quantity without a unit (pH) takes none from a title or a line above the table.
 
 A suspension may stop something other than business (`정지`, `중단`, `중지`, `금지`, `배제`, `제한`, `감봉`, `정직`:
 "사용중지 1개월", "재정지원 제한 1년"). The same sanction written two or three times in one cell is two or three items run

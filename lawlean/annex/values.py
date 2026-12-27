@@ -281,9 +281,20 @@ RE_PAREN = re.compile(r"[(（]\s*((?:%s))\s*[)）]" % "|".join(sorted({re.escape
     *MONEY_SCALE, *RATE_WORDS, "일", "개월", "년", "명", "점", "개", "대", "㎡", "시간")}, key=len, reverse=True)))
 
 
+RE_LEGEND = re.compile(r"(?<![A-Za-z가-힣\d])[A-Za-z][A-Za-z\d]?\s*[:：]")
+
+
+def in_legend(text: str, at: int) -> bool:
+    """"L: 로우터의 길이 (단위: m)": the line explains a symbol of a formula, and the unit is the symbol's, not the
+    table's."""
+    return bool(RE_LEGEND.search(text[:at].rsplit("\n", 1)[-1]))
+
+
 def declared_unit(text: str) -> tuple[str, str] | None:
     """(unit, the words that declare it) of "(단위: 만원)" or "금액(원)"; None when none or several are named."""
     m = RE_DECLARED.search(text or "")
+    if m and in_legend(text, m.start()):
+        return None
     if m:
         words = [w for w in re.split(r"[,ㆍ·/\s]+", m[1].strip()) if w]
         known = {*MONEY_SCALE, *RATE_WORDS, *DURATION, *QUANTITY}

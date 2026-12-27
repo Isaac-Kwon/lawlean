@@ -2010,6 +2010,10 @@ RE_SCALE_NAME = re.compile(r"(?:\d|[십백천만억])[^()]{0,8}?(?:이상|이하
 RE_TIME_SAID = re.compile("기간|일|월|년|정지|처분|연수|수명|제한|시간|연한")
 
 
+# a quantity without a unit, whatever the table declares
+RE_NO_UNIT = re.compile(r"수소이온|(?<![A-Za-z])pH(?![A-Za-z])")
+
+
 def _unit_word(word: str) -> str | None:
     w = re.sub(r"\s|\(\$\)|\(US\$\)", "", word)
     w = UNIT_ALIASES.get(w, w)
@@ -2020,6 +2024,8 @@ def _units_said(text: str, parens: bool = False) -> dict[str, str]:
     """{unit: the words that declare it} of a text; the key "?" stands for a declaration that names no single unit."""
     out: dict[str, str] = {}
     for m in RE_UNIT_SAID.finditer(text):
+        if values.in_legend(text, m.start()):
+            continue
         depth, end = 0, m.end()
         while end < len(text) and text[end] not in "\n|]〉>":
             depth += {"(": 1, "（": 1, ")": -1, "）": -1}.get(text[end], 0)
@@ -2108,6 +2114,7 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
             kind = "money" if unit == "달러" else _kind_of(unit)
             keys = [k for k in keys if not RE_SCALE_NAME.search(k)]
             doubt = any(set(_units_said(k, parens=True)) - {unit} for k in keys) \
+                or source != "column" and any(RE_NO_UNIT.search(x) for x in (*names, *keys)) \
                 or kind == "money" and bool(re.search("[십백천만억조]", c["literal"]))
             if not doubt and source != "column":
                 told = [n for n in names if not (values.parse(n) or values.sentence_range(n))]
