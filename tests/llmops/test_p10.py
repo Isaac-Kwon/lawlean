@@ -254,4 +254,7 @@ def test_the_whole_way_with_one_reader_for_both(tmp_path, monkeypatch, capsys):
 
 def test_the_guard_file_is_closed():
     entries = json.loads((ROOT / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))
-    assert [k for k, v in entries.items() if k != "_" and v.get("enabled")] == [] and "sym/p10" not in entries
+    enabled = [k for k, v in entries.items() if k != "_" and v.get("enabled")]
+    # only the approved development comparison over its 200 fixed articles may be open
+    assert all(k.startswith(("sym/p10-dev-", "sym/p11-dev-")) and entries[k]["max_articles"] == 200 for k in enabled)
+    assert "sym/p10" not in entries

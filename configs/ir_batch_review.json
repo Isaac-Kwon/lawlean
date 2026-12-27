@@ -188,7 +188,7 @@
   "recheck_prompt": "task_sym_recheck_v1.md"
  },
  "sym/p10-dev-ctl": {
-  "enabled": false,
+  "enabled": true,
   "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
   "reader": "penalty/7",
   "prompts": [
@@ -249,7 +249,7 @@
   }
  },
  "sym/p10-dev-ctl-recheck": {
-  "enabled": false,
+  "enabled": true,
   "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
   "reader": "penalty/7",
   "prompts": [
@@ -313,7 +313,7 @@
   "recheck_prompt": "task_sym_recheck_v2.md"
  },
  "sym/p11-dev-first": {
-  "enabled": false,
+  "enabled": true,
   "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
   "reader": "penalty/7",
   "prompts": [
@@ -376,7 +376,7 @@
   }
  },
  "sym/p11-dev-reask": {
-  "enabled": false,
+  "enabled": true,
   "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
   "reader": "penalty/7",
   "prompts": [
@@ -443,7 +443,7 @@
   "stage": "reask"
  },
  "sym/p11-dev-recheck": {
-  "enabled": false,
+  "enabled": true,
   "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
   "reader": "penalty/7",
   "prompts": [

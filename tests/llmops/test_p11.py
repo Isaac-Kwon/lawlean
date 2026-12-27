@@ -268,10 +268,10 @@ def test_first_answer_targeted_request_and_recheck(tmp_path, monkeypatch):
     assert "qualifiers" not in last[KEYS[1]]["norms"][0]
 
 
-def test_entries_of_the_comparison_are_closed():
+def test_entries_of_the_comparison_are_bounded():
     entries = json.loads((ROOT / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))
     mine = {k: v for k, v in entries.items() if k.startswith(("sym/p11-dev", "sym/p10-dev"))}
-    assert len(mine) == 5 and not any(v["enabled"] for v in mine.values())
+    assert len(mine) == 5 and all(v["max_articles"] == 200 for v in mine.values())
     assert sum(v["max_usd"] for v in mine.values()) <= 3.0 + 1e-9
     assert not any(v.get("joint_runs") for v in mine.values())      # each cap holds on its own, so the sum does
 
