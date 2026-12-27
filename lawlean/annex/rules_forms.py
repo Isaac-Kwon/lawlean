@@ -932,3 +932,110 @@ def trim_conditions(annex: str, got: dict, stats: Counter, log: list[dict]) -> N
                 r["applies_to"] = found[0][1]
             r["conditions"] = [x for x in r["conditions"] if x is not c]
             note("even_then", r, words)
+
+
+# ---- what a record may stand for: bounds, scopes, conditions and exclusions ---------------------------------------
+_BOUND = r"(?:을|를)?(?:(?:이하|미만|이상|초과)(?:인|일)(?:경우|때)|(?:을|를)?초과하는(?:경우|때))"
+_ONE_ACT = re.compile(r"(?:하나의|1개의|1의|한 개의|동일한) (?:위반 ?)?(?:행위|사유|사항)(?:가|이)? ?(?:둘|2) ?(?:개 )?이상의? ?"
+                      r"(?=[^.,]{0,20}?(?:기준|대상|규정))")
+_SEVERAL_ACTS = re.compile(r"(?:위반 ?(?:행위|사항)|위반한 행위)(?:가|이) (?:둘|2|두) ?(?:가지 |개 )?이상|"
+                           r"(?:둘|2) ?이상의 위반 ?행위(?:를 한|가 있는)")
+_NO_COUNT = re.compile(r"제외한 (?:위반 ?행위의 )?횟수|횟수 산정 ?시[^.]*?고려하지 (?:않는다|아니한다)|같은 경우만 해당한다")
+_EXCLUDES = re.compile(r"부과 ?대상에서 제외|적용하지 (?:않|아니)")
+_CARRIED_OVER = re.compile(r"초과하더라도 [^.]*?전액 지급할 수 있(?:으나|되)")
+_CURE = re.compile(r"(?P<a>[^.]*?(?:(?:경고|시정 ?명령|변경 ?명령|시정 ?권고)인 경우|경고를 할 때))(?:에는)?,? "
+                   r"[^.]*?(?P<b>(?:그 기간 동안|처분권자가) [^.]*?(?:않으면|않았을 때))")
+# the words of a base-amount sentence that name its subject or the period of its basis
+_SUBJECT_ONLY = re.compile(r"위반 ?행위를 한 [^,]*의|[^,]*속(?:한|하는) (?:해|연도)의 (?:전년도|직전 ?년도)[^,]*|"
+                           r"(?:(?!에 대한|대하여|대해|부터|에게)[^,])*(?:과징금|수수료)(?:은|는)")
+_CASE_ONLY = re.compile(r"(?:다만,? )?(?P<a>[^.]*?(?:경우|때))")
+
+
+def _as_text(got: dict, r: dict, why: str) -> None:
+    """The record keeps its sentence and stands for no value: kind "other"."""
+    _without_kind = r["kind"]
+    for s in got["segments"]:
+        if s["text"] == r["source"] and s["path"] == r.get("path") and _without_kind in s.get("rules", []):
+            kinds = list(s["rules"])
+            kinds[kinds.index(_without_kind)] = "other"
+            s["rules"] = kinds
+    r.update(kind="other", params={"text": r["source"]}, limit=None, applies_to=None, unparsed=why)
+
+
+def hold_apart(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A record says no more than its sentence: a bound of a case is no ceiling, one act under several standards is
+    not several violations, a condition is what must be true, a counting scope excludes nothing."""
+    def note(check: str, r: dict) -> None:
+        stats[f"apart.{check}"] += 1
+        log.append({"annex": annex, "outcome": "held", "check": "apart", "detail": check, "text": r["source"]})
+
+    squeeze = lambda t: re.sub(r"[\s.,]", "", str(t))
+    gone = []
+    for r in got["rules"]:
+        source = r["source"]
+        if r["kind"] in ("cap", "floor"):
+            value = squeeze((r.get("limit") or {}).get("value") or r["params"].get("value") or "")
+            text = squeeze(source)
+            ends = [m.end() for m in re.finditer(re.escape(value), text)] if value else []
+            if ends and all(re.match(_BOUND, text[e:]) for e in ends) or not value and "단계별" in text:
+                note("bound_is_no_limit", r)
+                _as_text(got, r, "kept as text: the bound of a case or tier is no ceiling")
+                continue
+            if _CARRIED_OVER.search(source):
+                note("carried_over_is_no_limit", r)
+                _as_text(got, r, "kept as text: what is carried to the next year limits nothing paid now")
+                continue
+        if r["kind"] == "exclusion" and _CARRIED_OVER.search(source):
+            note("carried_over_is_no_limit", r)
+            _as_text(got, r, "kept as text: what is carried to the next year limits nothing paid now")
+            continue
+        if r["kind"] == "exclusion" and _NO_COUNT.search(source) and not _EXCLUDES.search(source) \
+                and any(x is not r and x["source"] == source and x["kind"].startswith("repeat_") for x in got["rules"]):
+            note("count_scope_is_no_exclusion", r)
+            gone.append(r)
+            continue
+        if r["kind"] == "heaviest" and (one := _ONE_ACT.search(source)) \
+                and not _SEVERAL_ACTS.search(_ONE_ACT.sub(" ", source)):
+            r["scope"] = "one violation, several criteria"
+            if not any(_ONE_ACT.search(c.get("text", "")) for c in r.get("conditions") or []):
+                end = re.search(r"(?:경우|때|하면)", source[one.end():])
+                if end:
+                    r["conditions"] = [{"mark": "", "text": source[one.start():one.end() + end.end()], "of": "inline"},
+                                       *(r.get("conditions") or [])]
+            note("one_act_is_not_several", r)
+        if r["kind"] == "base_amount":
+            said = squeeze(str(r["params"].get("of") or "") + " " + str(r["params"].get("basis") or ""))
+            keep = [c for c in r.get("conditions") or []
+                    if re.search(r"경우|때", c.get("text", "")) or c.get("of") == "items"
+                    or not (squeeze(re.sub(r"(?:은|는)$", "", c.get("text", "").strip(" ,."))) in said
+                            or _SUBJECT_ONLY.fullmatch(c.get("text", "").strip(" ,.")))]
+            if len(keep) < len(r.get("conditions") or []):
+                r["conditions"] = keep
+                note("subject_is_no_condition", r)
+        for c in list(r.get("conditions") or []):
+            if c.get("of") in ("items", "deleted") or squeeze(c.get("text", "")) != squeeze(source):
+                continue
+            if m := _CURE.match(source):
+                parts = [m["a"].removeprefix("다만, "), m["b"]]
+            elif m := _CASE_ONLY.match(source):
+                parts = [m["a"]]
+            else:
+                continue
+            if parts == [c["text"]]:
+                continue
+            at = r["conditions"].index(c)
+            r["conditions"][at:at + 1] = [{**c, "text": x} for x in parts]
+            note("condition_is_the_case", r)
+    if gone:
+        _without(got, gone)
+    # "… 그 중 무거운 처분만 적용하고 합산·가중하여 처분하지 않는다": every raise and sum of the annex has the exception
+    for alone in [r for r in got["rules"] if r["kind"] == "heaviest" and r["params"].get("alone")]:
+        for c in alone.get("conditions") or []:
+            for r in got["rules"]:
+                if r["kind"] not in ("aggravation", "sum_of_several") or r["source"] == alone["source"] \
+                        or not (str(r.get("scope") or "").startswith("several")
+                                or r["params"].get("object") == "heaviest standard"):
+                    continue
+                if not any(x.get("text") == c["text"] for x in r.get("unless") or []):
+                    r["unless"] = [*(r.get("unless") or []), {"mark": "", "text": c["text"], "of": "inline"}]
+                    note("never_added_or_raised", r)
