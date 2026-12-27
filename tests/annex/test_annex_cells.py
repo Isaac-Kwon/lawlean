@@ -721,3 +721,12 @@ def test_a_commodity_number_in_a_table_of_origin_is_no_figure():
                                         "columns": ["원산지 인정요건"]}]}
     item_codes([part])
     assert part["cells"][0]["value"] is None
+
+
+def test_an_outer_mark_inside_a_stacked_cell_ends_the_title_before_it():
+    from lawlean.annex.tables import _label_parts
+    lines = ["가. 전세버스", "1) 대형", "2) 중형", "나. 특수여객", "1) 대형승합", "2) 승용"]
+    assert _label_parts(lines, 4) == ["가. 전세버스 1) 대형", "가. 전세버스 2) 중형", "나. 특수여객 1) 대형승합",
+                                      "나. 특수여객 2) 승용"]
+    # items that count from one again with no title between cannot be told apart
+    assert _label_parts(["가. 전세버스", "1) 대형", "2) 중형", "1) 대형승합", "2) 승용"], 4) is False

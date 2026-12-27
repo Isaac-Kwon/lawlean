@@ -3468,10 +3468,35 @@ def _lines(record: dict | None, text: dict | None) -> list:
     return [x for x in out if x.strip()]
 
 
+def _places(part: str, record: dict, rules: Rules) -> tuple[list, bool]:
+    """([(what the place is under, its words)], is one of them in a drawing or a form) for every place of the annex the
+    words of a quote stand in: a typed cell under its row and column labels, a label, a line of a paragraph."""
+    edge, found, drawn = calc_expr.edged(part), {}, False
+    for tb in record.get("tables", []):
+        for c in tb.get("cells", []):
+            rows = [" ".join(str(x).split()) for x in c.get("row_key") or []]
+            columns = [" ".join(str(x).split()) for x in c.get("columns") or []]
+            here = False
+            if c.get("role") == "value" and re.search(edge, sq(c.get("literal", ""))):
+                found[("cell", *rows, *columns)] = "under " + " and ".join(
+                    f"the {n} \"{' / '.join(x)[:120]}\"" for n, x in (("row", rows), ("column", columns)) if x) \
+                    if rows or columns else "in a cell under no label"
+                here = True
+            for label in [*rows, *columns]:
+                if re.search(edge, sq(label)):
+                    found[("label", label)] = f"in the label \"{label[:120]}\""
+                    here = True
+            drawn = drawn or here and "drawing_or_form" in [*(tb.get("doubt") or []), *(c.get("doubt") or [])]
+    for line in (x for p in rules.paragraphs for x in str(p).split("\n")):
+        if re.search(edge, sq(line)):
+            found[("line", sq(line))] = f"in the line \"{' '.join(line.split())[:160]}\""
+    return list(found.values()), drawn
+
+
 def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, rules: Rules, out: dict) -> None:
-    """A quote that holds only a number, its unit and a bound does not say what the number measures. It stands alone
-    where it is a cell the query named by row or column; else the line it stands in is shown, and where every such line
-    holds no other words either, the query is refused."""
+    """A quote that holds only a number, its unit and a bound does not say what the number measures. It is refused where
+    that is really open and no cell is named: in a drawing or a form, or where the same words stand in several places
+    under different labels. Elsewhere the labels the number stands under are said in a doubt."""
     named = [(record["tables"][got["table"]], got) for (_, got), q in zip(looked, lookups)
              if q.get("row") or q.get("column")]
     for c in constants:
@@ -3480,25 +3505,30 @@ def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, ru
         lines = calc_expr.holding(c["quote"], rules.lines)
         if lines:
             c["in"] = lines[:3]
-        if c.get("row") or c.get("column"):
-            if not re.search(r"[가-힣]{2}", " ".join([*c.get("row", []), *c.get("column", [])])) or not _cell_of(c, record):
-                raise Refuse(f"the row and column given with the quote \"{c['quote']}\" show no cell that holds it, or name it in no words")
-            if all(calc_expr.bare(p) for p in re.split(r"\s+/\s+", c["quote"])):
-                out["doubts"] = sorted(set(out["doubts"]) | {
-                    f"what the quoted \"{c['quote']}\" measures is taken from the labels the query names for its cell: "
-                    f"{' / '.join([*c.get('row', []), *c.get('column', [])])}"})
+        parts = re.split(r"\s+/\s+", c["quote"])
+        alone = all(calc_expr.bare(p) for p in parts)
+        given = c.get("row") or c.get("column")
+        if given and (not re.search(r"[가-힣]{2}", " ".join([*c.get("row", []), *c.get("column", [])]))
+                      or not _cell_of(c, record)):
+            raise Refuse(f"the row and column given with the quote \"{c['quote']}\" show no cell that holds it, or name "
+                         "it in no words")
+        if not alone or any(sq(c["quote"]) in sq(x.get("literal", "")) and x.get("value") in got["matched"]
+                            and list(x.get("row_key") or []) in got["labels"] for tb, got in named for x in tb["cells"]):
             continue
-        if not all(calc_expr.bare(p) for p in re.split(r"\s+/\s+", c["quote"])):
+        places, drawn = _places(parts[0], record, rules)
+        if drawn:
+            raise Refuse(f"the quote \"{c['quote']}\" is a bare number of a drawing or a form: the annex does not say "
+                         "in words what it measures")
+        if given:
+            out["doubts"] = sorted(set(out["doubts"]) | {
+                f"what the quoted \"{c['quote']}\" measures is taken from the labels the query names for its cell: "
+                f"{' / '.join([*c.get('row', []), *c.get('column', [])])}"})
             continue
-        if any(sq(c["quote"]) in sq(x.get("literal", "")) and x.get("value") in got["matched"]
-               and list(x.get("row_key") or []) in got["labels"] for tb, got in named for x in tb["cells"]):
-            continue
-        worded = [x for x in lines if not calc_expr.bare(x)]
-        if not worded:
-            raise Refuse(f"the quote \"{c['quote']}\" is a number with its unit and stands alone in its line or cell: the "
-                         "annex does not say in words what the number measures")
-        out["doubts"] = sorted(set(out["doubts"]) | {f"the quote \"{c['quote']}\" holds only a number; what it measures is "
-                                                     f"not in the quote, which stands in: \"{worded[0][:200]}\""})
+        if len(places) > 1:
+            raise Refuse(f"the quote \"{c['quote']}\" is a bare number that stands in {len(places)} places of the annex "
+                         f"({'; '.join(places[:3])}): name its cell with \"row\" and \"column\" beside the quote")
+        where = places[0] if places else f"in: \"{lines[0][:160]}\"" if lines else "in no typed cell"
+        out["doubts"] = sorted(set(out["doubts"]) | {f"the quoted \"{c['quote']}\" is a bare number; it stands {where}"})
 
 
 def _sources(record: dict, names: list, looked: list, constants: list) -> list[dict]:

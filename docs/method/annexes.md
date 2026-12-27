@@ -288,7 +288,9 @@ hold what a row gives), so that they do not move the line between the keys and t
   each upper end after the first also gets the begin (`word: implied`).
 - "6개월 미만의 기간을 단위로 하여 총 1년 이내": a range up to the total, with `in_steps`.
 
-**Lists and bands inside one cell** (`tables.unstack`). A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
+**Lists and bands inside one cell** (`tables.unstack`). In a numbered list inside one cell an outer mark (나.) ends the title before
+it and heads the items that follow; where outer numbers skip, or items count from one again with no title between, the
+row is left whole. A list with sub-items ("가. …", "나. …", "1) …", "2) …") is
 split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
 with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
 it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
@@ -580,6 +582,8 @@ A sum over several violations says how (`params.how`): "added" where one total i
 with the excess of the other, the heaviest with a share of each other, and an average worked out from amounts are no
 plain sum, and an amount taken off is no exclusion. A limit on several reductions beside one reduction by no more than
 that share cannot bind, and is kept as text. "…에도 불구하고" is no condition of a ceiling.
+
+A record says no more than its sentence. An amount the sentence mentions only as the bound of a case or of a calculation tier is no ceiling and the record is kept as text, as is a sentence about what is carried into a later year. A sentence on one act that falls under several standards is scoped `one violation, several criteria`, apart from several violations. A condition that was the whole sentence is cut to its case (and, for a deemed repeat, the failure to correct); the subject of a base-amount sentence is no condition; words that say which violations are counted exclude nothing. Where a proviso says that connected violations take only the heaviest standard and are neither added nor raised, every raise and sum of the annex carries that case as an exception.
 
 ## Limits
 
@@ -1093,13 +1097,11 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.
 - "…의 규정에도 불구하고" alone is no condition of the rule it opens.
 - A quoted constant that holds only a number, its unit and a bound ("4mm 이상") does not say what the number measures. It
-  is used where its cell was looked up by `row` or `column`, or where the constant names its cell itself
-  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote;
-  the labels are said in `doubts`). Else the line it stands in is shown in `doubts`, and it is refused where no such
-  line holds other words. A label such as "B4" is a word, not a number.
-
-#### Rules of a numbered violation, of each part, and of shares
-
+  is refused where that is really open: the cell or its table is a drawing or a form, or the same words stand in several
+  places of the annex under different labels and the constant does not name its cell
+  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote).
+  A cell looked up by `row` or `column` is named. Elsewhere the labels it stands under are said in `doubts`. A label
+  such as "B4" is a word, not a number.
 - `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
   before it is looked up (the offence number is that of `facts.offence`, else of the "N차" word) and multiplied. It is
   not applied where that standard is not a suspension the sentence names. Another replacement of the same cancellation

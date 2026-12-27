@@ -54,16 +54,23 @@ def test_a_quote_of_a_number_alone():
     assert not any(calc_expr.bare(x) for x in ("가로 4mm 이상", "글자 2센티미터", "[10년] 1. 민사"))
 
 
-def drawing(cell_words):
-    text = {"blocks": [{"t": "tbl", "rows": [[cell_words]]}]}
-    record = {"id": "A", "title": "도장", "tables": []}
-    return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4}}, record, text=text)
+def drawing(rows, doubt=()):
+    cells = [{"r": n, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "4mm 이상", "columns": ["글자 크기"],
+              "row_key": [row], "value": {"type": "quantity", "value": "4", "unit": "mm"}} for n, row in enumerate(rows)]
+    text = {"blocks": [{"t": "tbl", "rows": [["4mm 이상"]]}]}
+    record = {"id": "A", "title": "도장", "tables": [{"cells": cells, "doubt": list(doubt)}]}
+
+    def of(**named):
+        return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4, **named}}, record, text=text)
+    return of
 
 
-def test_a_number_that_stands_alone_is_refused_and_one_in_a_line_shows_the_line():
-    assert "does not say in words" in drawing("4mm 이상")["reason"]
-    got = drawing("글자는 4mm 이상으로 한다")
-    assert got["status"] == "range" and any("글자는 4mm" in d for d in got["doubts"])
+def test_a_bare_number_is_refused_in_a_drawing_and_in_several_places_and_else_says_its_labels():
+    got = drawing(["도장"])()
+    assert got["status"] == "range" and any('the row "도장"' in d for d in got["doubts"])
+    assert "drawing or a form" in drawing(["도장"], ["drawing_or_form"])()["reason"]
+    assert "2 places" in drawing(["도장", "글자"])()["reason"]
+    assert drawing(["도장", "글자"])(row=["글자"])["status"] == "range"
 
 
 def test_a_reduction_of_named_items_says_so_where_the_row_is_not_one():
@@ -159,17 +166,9 @@ def test_a_window_counted_from_the_end_of_the_earlier_measure():
         count(years_ago=6)
 
 
-def test_a_label_is_no_number_and_a_quote_may_name_its_cell():
+def test_a_label_is_no_number_and_a_named_cell_has_to_hold_the_quote():
     assert not calc_expr.bare("B4 이하 250원")
-    cell = {"r": 1, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "4mm 이상", "columns": ["글자 크기"],
-            "row_key": ["도장"], "value": {"type": "quantity", "value": "4", "unit": "mm"}}
-    record = {"id": "A", "title": "도장", "tables": [{"cells": [cell]}]}
-    text = {"blocks": [{"t": "tbl", "rows": [["4mm 이상"]]}]}
-
-    def of(**named):
-        return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4, **named}}, record, text=text)
-    assert of()["status"] == "refused" and of(row=["도장"], column=["글자"])["status"] == "range"
-    assert "show no cell" in of(row=["기타"])["reason"]
+    assert "show no cell" in drawing(["도장"])(row=["기타"])["reason"]
 
 
 def test_a_limit_on_how_much_reductions_take():
