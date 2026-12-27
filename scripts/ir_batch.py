@@ -152,6 +152,7 @@ def manifest(run: IB.Run, params: dict, status: str) -> None:
                if p.is_file()] + sorted(p for d in ("requests", "results", "answers") for p in (rd / d).glob("*")
                                         if p.is_file())
     cfg = {k: run.cfg[k] for k in ("model", "max_tokens", "alts", "prompt_sha256", "system_sha256", "prices_usd_per_mtok")}
+    cfg.update({k: run.cfg.get(k) for k in ("prompt_version", "code_commit")})
     cfg["thinking"] = cfg["effort"] = "model default (not sent)"
     runs.write_manifest(rd, STAGE, params=dict(params, config=cfg, usage_by_part=run.usage_by_part()), inputs=run.cfg["inputs"], outputs=outputs,
                         status=status, model=run.cfg["model"])
@@ -160,6 +161,7 @@ def manifest(run: IB.Run, params: dict, status: str) -> None:
 def cmd_init(a) -> None:
     cfg = json.loads(a.config.read_text(encoding="utf-8"))
     cfg["alts"] = cfg["alts"] or a.alts
+    IB.require_version(cfg, ROOT)
     with a.plan.open(encoding="utf-8") as fh:
         plan = [ln.rstrip("\n").split("\t") for ln in fh][1:]
     with a.tranche1.open(encoding="utf-8", newline="") as fh:
@@ -185,6 +187,7 @@ def builder_of(run: IB.Run) -> Builder:
 
 def cmd_run(a) -> None:
     run = IB.Run(a.run_dir, PROMPTS)
+    IB.require_version(run.cfg, ROOT)
     build = builder_of(run)
     trial = build.sym.trial
     client = Client(run.cfg["model"]) if a.owner_approved_submit else None

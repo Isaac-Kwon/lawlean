@@ -80,6 +80,39 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
     return base.rstrip() + "\n\n" + head.rstrip() + "\n", tail
 
 
+# ── which prompt version with which code ──────────────────────────────────────────────────────────────
+def version_problems(cfg: dict, root: Path, checked: dict) -> list[str]:
+    """Why this configuration may not run with the code at `root`: the configuration names `prompt_version` and
+    `code_commit`, the pair has to be in `configs/ir_batch_checked.json`, and the settings, the reader and the files that
+    decide what is asked and accepted have to be those of that commit."""
+    name, commit = cfg.get("prompt_version"), cfg.get("code_commit")
+    if not name or not commit:
+        return ["the configuration names no prompt_version and code_commit"]
+    want = checked.get(name)
+    if not isinstance(want, dict):
+        return [f"prompt_version {name} has not been checked (configs/ir_batch_checked.json)"]
+    out = []
+    if commit != want["code_commit"]:
+        out.append(f"{name} was checked with code_commit {want['code_commit'][:8]}, not {str(commit)[:8]}")
+    out += [f"{name} needs {k} = {json.dumps(want[k])}" for k in ("prompts", "alts", "effect_marks", "penalty_read")
+            if cfg.get(k) != want[k]]
+    reader = getattr(penalty_read, "VERSION", "penalty/1")
+    if reader != want["reader"]:
+        out.append(f"{name} was checked with the reader {want['reader']}, the code has {reader}")
+    changed = [f for f, h in want["sha256"].items() if not (root / f).is_file()
+               or hashlib.sha256((root / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != h]
+    if changed:
+        out.append(f"files differ from {want['code_commit'][:8]}: {', '.join(changed)}")
+    return out
+
+
+def require_version(cfg: dict, root: Path) -> None:
+    checked = json.loads((root / "configs" / "ir_batch_checked.json").read_text(encoding="utf-8"))
+    problems = version_problems(cfg, root, checked)
+    if problems:
+        raise Stop("not run: " + "; ".join(problems))
+
+
 # ── configuration and state ──────────────────────────────────────────────────────────────────────────
 def init(rd: Path, cfg: dict, prompts_dir: Path, articles: list[tuple[str, str, int]], inputs: list[dict]) -> None:
     """Freeze the configuration of a new run. articles = (key, law, tranche)."""

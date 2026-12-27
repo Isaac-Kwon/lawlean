@@ -1,0 +1,28 @@
+{
+ "_": "The prompt versions a batch may run, each with the code it was checked with. A file is compared with LF line ends. A version that is not listed here has not been checked and is refused.",
+ "sym/p6": {
+  "code_commit": "4aa0bd1242881bb68457432e109ddf320c074ee6",
+  "reader": "penalty/1",
+  "prompts": [
+   "system_base.md",
+   "task_sym_v5.md",
+   "task_sym_effect_v3.md"
+  ],
+  "alts": false,
+  "effect_marks": true,
+  "penalty_read": true,
+  "sha256": {
+   "lawlean/llmops/penalty_read.py": "b3787db16041c2b0eac4a14f1c5a027d0900f97e2de8b49756528f8b2c8d0030",
+   "lawlean/llmops/prompt_trial.py": "2c47f77b0ea266193030769c14934b41a26a5545179890b960016abd0f843a2f",
+   "lawlean/llmops/certainty.py": "a2e5ba18c878fb921ab05eb3f6e8ace9705132bd3bf115aa67485b13876b07a4",
+   "lawlean/lean/symir.py": "5055cef89b04fc302fc650f9556ffede9f49da31e07670ac64c2766e5a2ed98d",
+   "scripts/sym_trial.py": "9476b76214878a14ed951e4270667d0fdfd8dee3397dcc70357d51e3cba5e4c8",
+   "scripts/13_sym_run.py": "89bf4d220baecfaed2ef64b329c1e1cede52d00be903c0e0a4b103679771f238",
+   "lawlean/corpus/slots.py": "b04d1bce45039a415598fbb71e3db70abf73ba0ba37dad47a868ff96ab20377c",
+   "lawlean/annot/irscore.py": "ce5708964f9079a0f4c73bbb9a03f536d2f7113217d454f31fabc3a974a7f0d4",
+   "prompts/system_base.md": "3d085d84316cf39b99ce5a7d567716528406c76a087b8f0738b59e0924039349",
+   "prompts/task_sym_v5.md": "10cc6c852df539064f22fa7a611b8a27f59cde3b7f0ce2a4aa2e7c1ac9c83898",
+   "prompts/task_sym_effect_v3.md": "fa301134a8a68ea33cb731593599d8a79f27820e7c40fdb2f3098626f2f6f0e3"
+  }
+ }
+}
