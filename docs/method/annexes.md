@@ -643,6 +643,10 @@ lead's exception: its records carry the same `unless` and `items.except`. An exc
 direction (감경) stays with that direction. One written on a measure the later sentence does not speak of is not carried;
 where the words leave the reach open, the record is marked and not applied.
 
+An exception written on one of two measures (지급제한, 등록제한) excepts no row: it is kept in `except_of_measure` and the
+record is marked. A bracket after "가중하거나 감경" marks the raise as open. A mark of a 목 without its 호 ("가목 및 나목에 따른
+처분") names the general rules beside the sentence (`names` "paragraph").
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)

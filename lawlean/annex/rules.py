@@ -2010,6 +2010,9 @@ RE_CASE_LEAD = re.compile(r"^(?P<case>(?:(?!다만|다\. |수 있)[^.])*?(?:판�
 RE_LEAD = re.compile(r"^(?P<lead>(?:(?!다만|다\. |수 있)[^.])*?(?:인정되는 경우(?:에는)?|(?:판단|인정)되는 경우로서)) (?=그 (?:행정 ?)?처분(?: ?기준)?이 )")
 
 
+RE_BY_NOTICE = re.compile(r"(?:[가-힣ㆍ]+의 )?고시로 정하는 바에 따라 (?=그 처분을 가중)")
+
+
 def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
     """(status full|partial|none, records, unparsed text) of one sentence."""
     status, got, rest = _sentence(sentence)
@@ -2022,6 +2025,13 @@ def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
         if again[0] == "full":
             for r in again[1]:
                 r["conditions"].insert(0, {"mark": "", "text": re.sub(r"(경우)(?:에는|로서)$", r"\1", m["lead"]), "of": "inline"})
+                r["source"] = sentence
+            return again
+    if status != "full" and RE_BY_NOTICE.search(sentence):
+        # "…고시로 정하는 바에 따라 그 처분을 가중하거나 감경할 수 있다": the powers stand; a notice says how
+        again = parse_sentence(RE_BY_NOTICE.sub("", sentence, count=1))
+        if again[0] == "full":
+            for r in again[1]:
                 r["source"] = sentence
             return again
     _beside_warnings(got)

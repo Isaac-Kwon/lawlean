@@ -222,6 +222,107 @@ def bare_item_exception(annex: str, got: dict, stats: Counter, log: list[dict]) 
             _held(log, stats, annex, "bare_item_exception", r)
 
 
+# ---- what the sentences under a lead take from it ---------------------------------------------------------------------
+_NOT_FOUND = "다음의 기준에 따라 / the listed grounds were not found"
+
+
+def carry_lead_case(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…특별한 사유가 있다고 인정될 때는 처분을 다음의 기준에 따라 낮출 수 있다. 1) …": the items say how much in the
+    lead's case. The lead's record was marked for a list of grounds it does not have where every item under it is read."""
+    segments = got["segments"]
+    for s in segments:
+        if not _BY_THE_FOLLOWING.search(s["text"]):
+            continue
+        leads = [r for r in _of(got, s) if r["kind"] in ("reduction", "aggravation")]
+        under = [x for x in segments if len(x["path"]) > len(s["path"]) and x["path"][:len(s["path"])] == s["path"]]
+        below = [r for x in under for r in _of(got, x) if r["kind"] in ("reduction", "aggravation", "replacement")]
+        for r in below:
+            lead = next((d for d in leads if _raises(d) == _raises(r)), None)
+            if lead is None:
+                continue
+            have = {_sq(c["text"]) for c in r.get("conditions") or []}
+            gained = [{**c, "of": "carried"} for c in lead.get("conditions") or []
+                      if c.get("of") == "inline" and _sq(c["text"]) not in have]
+            if gained:
+                r["conditions"] = [*(r.get("conditions") or []), *gained]
+                _held(log, stats, annex, "case_of_the_lead", r)
+        if below and all(x.get("status") == "full" for x in under):
+            for r in leads:
+                if r.get("unparsed") == _NOT_FOUND:
+                    r["unparsed"] = ""
+                    r["params"].setdefault("mode", "unstated")
+                    _held(log, stats, annex, "the_items_say_how_much", r)
+
+
+# ---- a bracket after "가중하거나 감경" --------------------------------------------------------------------------------
+_RAISE_OR_LOWER = re.compile(r"가중하거나 (?:감경|경감)[(\[](?P<x>[^()\[\]]*?)(?:은|는)? ?제외")
+
+
+def raise_left_open(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"가중하거나 감경(…은 제외한다)할 수 있다": the bracket may cover the raise too. The raise is not applied
+    silently."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        leads = [s, *_lead_of(segments, at)[0]]
+        m = next((m for x in leads if (m := _RAISE_OR_LOWER.search(x["text"]))), None)
+        if not m:
+            continue
+        for r in _of(got, s):
+            if r["kind"] == "aggravation":
+                _mark(got, r, "whether the bracket covers the raise too is open: " + m["x"])
+                _held(log, stats, annex, "raise_left_open", r)
+
+
+# ---- a proviso under a lead that bars those in arrears ----------------------------------------------------------------
+_NOT_IN_ARREARS = re.compile(r"(?:체납|미납)하고 있지 (?:않|아니)")
+
+
+def arrears_left_open(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…체납하고 있지 않은 경우에는 …줄일 수 있다. 다만, 7)에 해당하는 경우에는 …줄여야 한다.": the proviso does not
+    say whether it too is only for those not in arrears."""
+    segments = got["segments"]
+    for before, s in zip(segments, segments[1:]):
+        if not (s["text"].startswith("다만") and before["path"] == s["path"] and _NOT_IN_ARREARS.search(before["text"])):
+            continue
+        for r in _of(got, s):
+            if r["kind"] == "reduction":
+                _mark(got, r, "whether the lead's arrears bar reaches this proviso is open")
+                _held(log, stats, annex, "arrears_left_open", r)
+
+
+# ---- an exception of one of two measures ------------------------------------------------------------------------------
+def one_measure(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"지급제한 기준(제2호가목은 제외한다) 또는 등록제한 기간의 2분의 1 범위에서": the named items are excepted from the
+    first measure only, so the record does not except them. A record holds one measure's exception nowhere else: it is
+    kept in `except_of_measure` and the record is marked."""
+    for r in got["rules"]:
+        for c in r.get("unless") or []:
+            m = _OF_A_MEASURE.search(c["text"])
+            if not m or not re.search(re.escape(c["text"]) + r"[^)\]]{0,6}[)\]] ?또는 [가-힣]+제한", r["source"]):
+                continue
+            items = r.pop("items", None) or {}
+            r["except_of_measure"] = {"measure": m["m"], "words": c["text"],
+                                      **({"items": items["except"], "list": items.get("list") or []}
+                                         if items.get("except") else {})}
+            r["unless"] = [x for x in r["unless"] if x is not c]
+            r["unparsed"] = f"not held: the exception holds for the {m['m']} measure only: {c['text']}"
+            rules_forms._partly(got, r, r["kind"])
+            _held(log, stats, annex, "exception_of_one_measure", r)
+            break
+
+
+# ---- a reference takes no grounds -------------------------------------------------------------------------------------
+def reference_without_grounds(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """The grounds listed under a sentence belong to its raise or reduction, not to the record of what it refers to."""
+    for r in got["rules"]:
+        if r["kind"] != "reference" or not any(c.get("of") == "listed" for c in r.get("conditions") or []):
+            continue
+        r["conditions"] = [c for c in r["conditions"] if c.get("of") not in ("listed", "unread")]
+        if not any(x["kind"] in ("reduction", "aggravation") and x["source"] == r["source"] for x in got["rules"]):
+            _mark(got, r, "the listed grounds under the sentence belong to no rule")
+        _held(log, stats, annex, "reference_without_grounds", r)
+
+
 # ---- the case a sentence opens with -----------------------------------------------------------------------------------
 _OPENS_ONE = re.compile(r"^(?:다만,? )?(?:[가-힣]목 (?:외에 )?)?(?P<c>(?:하나의|1개의|1의|한 개의) [^.]{0,80}?(?:경우|때|하면))")
 
@@ -464,7 +565,8 @@ def say_why_may(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                          "over it says that raising or reducing is a power (수 있다)")
 
 
-STEPS = (bar_waivers, bare_item_exception, inherit_exception, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
+STEPS = (bar_waivers, bare_item_exception, inherit_exception, carry_lead_case, raise_left_open,
+         arrears_left_open, one_measure, reference_without_grounds, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
          deducted_period, both_referred, say_why_may)
 
 
@@ -479,6 +581,13 @@ _ROW_MARK = re.compile(r"\s*(?:제 ?(\d+)호|([가-힣])(?=[.)])|(\d+)(?=[.)]))"
 def _row_marks(record: dict) -> set[str]:
     return {next(x for x in m.groups() if x) for t in record.get("tables") or [] for c in t.get("cells") or []
             for key in c.get("row_key") or [] if (m := _ROW_MARK.match(str(key)))}
+
+
+def _general_rule(segments: list[dict], path: list, mok: str) -> bool:
+    """Does a general rule with this mark stand beside the sentence's own item?"""
+    n = len(path)
+    return bool(path) and any(len(x["path"]) >= n and x["path"][:n - 1] == path[:n - 1]
+                              and x["path"][n - 1].rstrip(".)") == mok for x in segments)
 
 
 def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
@@ -503,7 +612,12 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
         for e in items["list"]:
             mark = e.get("mark") or e.get("from") or ""
             bare = re.sub(r"^제 ?(\d+)호.*", r"\1", mark)
-            if e["under"] in ("제2호",) or e["under"].startswith("위 표") or before.endswith(("위 표의", "위 표", "개별기준")):
+            # "가목 및 나목에 따른 처분" without a 호 is the general rules 가 and 나 beside the sentence
+            if not e["under"] and mark and _general_rule(got["segments"], r.get("path") or [], mark[0]) \
+                    and re.search(r"[가-힣]목", words) and not re.search(r"제\d+호(?:의)?(?: ?개별 ?기준)?(?:의)? ?$", before) \
+                    and not _ROW_WORDS.search(after):
+                e["names"] = "paragraph"
+            elif e["under"] in ("제2호",) or e["under"].startswith("위 표") or before.endswith(("위 표의", "위 표", "개별기준")):
                 e["names"] = "row"
             elif _ROW_WORDS.search(after):
                 e["names"] = "row"
