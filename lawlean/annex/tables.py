@@ -2447,7 +2447,8 @@ def _same_names_again(row: list[str], above: list[str]) -> bool:
     mine, theirs = [_distinct(r[1:]) for r in (row, above)]
     shape = lambda c: re.sub(r"\d[\d,.]*", "#", " ".join(c.split()))
     return len(mine) >= 2 and len(mine) == len(theirs) and mine != theirs \
-        and all("#" in shape(c) and shape(c) == shape(d) and len(shape(c)) > 6 and values.parse(c) is None
+        and all("#" in shape(c) and shape(c) == shape(d) and len(shape(c)) > 6 and values.parse(c) is None \
+        and " " in shape(c) and not re.search(r"#\s?[십백천만억]*원", shape(c))    # names, not prices of another row
                 for c, d in zip(mine, theirs))
 
 

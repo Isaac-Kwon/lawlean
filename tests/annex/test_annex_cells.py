@@ -981,6 +981,7 @@ def test_an_order_then_a_cancellation_is_two_actions_and_names_again_are_a_new_b
     assert _same_names_again(["6급", "66개월 이내의 환산", "66개월을 초과하는 환산"],
                              ["5급", "72개월 이내의 환산", "72개월을 초과하는 환산"])
     assert _scores(["구 분", "3점", "2점", "1점", "0점"])
+    assert not _same_names_again(["14의3", "9,000원(매품목당)", "7,200원(매품목당)"], ["14의2", "13,000원(매품목당)", "11,700원(매품목당)"])
 
 
 def test_rows_of_one_key_take_the_band_that_tells_them_apart():
