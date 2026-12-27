@@ -703,7 +703,9 @@ raise it asks for, the kind of suspension the looked-up cells state) and what th
 under `facts.reduce` / `facts.aggravate`. Any other condition may be answered in `facts.holds` / `facts.not_holds`, by
 the whole phrase, the id the answer prints, or words that fit one condition only. If it is left open the answer is
 `conditional`: `cases` gives the result under each outcome, none as a default, and a query with an outcome that cannot
-be answered is refused. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
+be answered is refused, with "not stated by the query" and the case. A condition the query does not state is unknown,
+not false: where a rule is read for one side of it and none for the other ("the heaviest standard, where one act falls
+under several"), the answer is `conditional` and the other case carries `not_read`. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
 (or 64 computed) refuse. When all outcomes agree the value is given and the conditions are listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
 without conditions takes those of the other records of its sentence.
 
@@ -858,6 +860,16 @@ supposes, and no case is a default. Where one outcome cannot be computed the que
 "if <condition> = true: …", so the condition is still named. A missing number (of grounds, of repetitions, an amount)
 cannot be branched on and is refused by name. Where a second power to replace the same cancellation allows a period
 that lies within what a multiple of the earlier standard allows, the range is given and `doubts` names the second rule.
+
+**A power to exempt.** A reduction or exclusion with `params.waiver` `allowed`, applying to the case, takes the lower
+end of a reduced amount or period down to 0; a doubt quotes the sentence and gives how far a reduction short of an
+exemption goes. A sanction in words is given with the same doubt: the exemption is another possible outcome.
+
+**Listed items.** A record with `items.list` holds for the looked-up rows the list names (`only`) or for all others
+(`except`). Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
+
+**Rounding half up.** `round: true` also applies a `rounding` record of mode `half_up`: a remainder of `half` or more
+goes up to the next `below`; the record's note is given as a doubt.
 
 **Scopes that name items.** A reduction, raise or replacement stated for some items ("제2호의 개별기준에 따른 …",
 "제2호나목 및 다목", "제2호다목부터 사목까지") is applied only to a looked-up row under them. The 호 of a row is that of the
