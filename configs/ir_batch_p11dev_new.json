@@ -1,0 +1,39 @@
+{
+ "model": "claude-haiku-5-5",
+ "max_tokens": 64000,
+ "alts": false,
+ "effect_marks": true,
+ "penalty_read": true,
+ "prompts": [
+  "system_base.md",
+  "task_sym_v8.md",
+  "task_sym_effect_v4.md",
+  "task_sym_phrases_v1.md"
+ ],
+ "alts_prompt": "task_sym_alts.md",
+ "cache_ttl": "1h",
+ "canary_requests": 10,
+ "part_requests": 50,
+ "margin": 1.2,
+ "resubmits": 2,
+ "price_tier_tokens": 100000,
+ "prices_usd_per_mtok": {
+  "as_of": "2026-12-27",
+  "batch_factor": 0.5,
+  "cache_read": 0.1,
+  "cache_write_5m": 1.25,
+  "cache_write_1h": 2.0,
+  "claude-haiku-5-5": {
+   "input": 0.1,
+   "output": 0.5,
+   "long_input": 0.5,
+   "long_output": 2.5
+  }
+ },
+ "prompt_version": "sym/p11",
+ "answer_schema": false,
+ "fresh_resends": 1,
+ "review_tranche": "sym/p11-dev-first",
+ "code_commit": "c2716e9669dc0f28cb4a30490382e7a9be617e76",
+ "max_usd": 1.05
+}
