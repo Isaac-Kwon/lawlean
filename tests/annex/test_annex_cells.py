@@ -1133,7 +1133,7 @@ def test_a_unit_that_speaks_of_something_else_is_not_taken():
              "value": {"type": "number", "value": "280", "unit": None}}
     _outer_units([{"block": 0, "cells": [point]}], [{"t": "table"}])
     assert point["value"]["unit"] is None
-    drawing = _units_of([["5", "10", "24.5"]], "(단위: 밀리미터)")
+    drawing = _units_of([["5", "M B", "0"]], "(단위: 밀리미터)")
     assert all(u is None for _, u, _, _ in drawing)
 
 
@@ -1180,3 +1180,35 @@ def test_lines_under_one_key_take_the_name_that_parts_them():
              for p, line in enumerate([("1. 민법", "1. 상법"), ("2. 형법", "2. 세법")]) for c, x in enumerate(line, 1)]
     names_beside([{"cells": cells}])
     assert all(c["row_key"] == ["과목"] for c in cells)
+
+
+def test_a_half_whose_left_half_is_merged_from_above_keeps_its_own_key():
+    from lawlean.annex.context import side_halves
+
+    def cell(r, c, literal, role, key, part=None):
+        return {"r": r, "c": c, "role": role, "literal": literal, "value": None, "row_key": key, "part": part,
+                "columns": [["관서", "번호"][c % 2]]}
+
+    cells = [cell(1, 0, "가 등기소", "key", ["가 등기소"]), cell(1, 1, "1101", "value", ["가 등기소"]),
+             cell(1, 2, "나 등기소", "key", ["나 등기소"]), cell(1, 3, "2001", "value", ["나 등기소"]),
+             cell(2, 2, "다 등기소", "value", ["가 등기소"]), cell(2, 3, "2046", "value", ["가 등기소"])]
+    side_halves([{"cells": cells}])
+    assert cells[4]["role"] == "key" and cells[5]["row_key"] == ["다 등기소"]
+
+
+def test_a_header_under_its_own_unit_line_replaces_the_one_before():
+    from lawlean.annex.tables import _declared_head
+
+    rows = [["(금액단위: 원)"] * 4, ["구분", "부과금액", "지역별 계수", "지역별 계수"], ["구분", "부과금액", "Ⅰ 지역", "Ⅱ 지역"],
+            ["먼지", "770", "2", "1"]]
+    anchor = [[True, False, False, False], [True, True, True, False], [False, False, True, True], [True] * 4]
+    assert _declared_head({"rows": rows, "anchor": anchor}, [1, 2, 3]) == 2
+    assert _declared_head({"rows": rows[1:], "anchor": anchor[1:]}, [0, 1, 2]) == 0
+
+
+def test_a_line_of_figures_alone_is_a_line_of_dimensions():
+    from lawlean.annex.tables import _figures_only
+
+    block = {"rows": [["5", "10", "24.5", ""], ["50", "M B", "-", "0"], ["", "3.5㎝", "4.5", "8.3㎝"]]}
+    assert [_figures_only(block, r) for r in range(3)] == [True, False, True]
+

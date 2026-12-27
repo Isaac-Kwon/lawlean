@@ -324,6 +324,8 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     if len(idx) < 2 or tbl.get("continued") and idx[0] == 0:
         return 0
     first = rows[idx[0]]
+    if header and (n := _declared_head(tbl, idx)):
+        return n
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
         return 1                                    # the next strip of names over values
     if not header and _asked_pair(first) and (_asked_pair(rows[idx[1]]) or max(map(len, rows[idx[1]][1:]), default=0) > 20):
@@ -2096,6 +2098,44 @@ def _lead_units(part: dict, blocks: list[dict]) -> dict[str, str]:
     return _units_said("\n".join(texts))
 
 
+# a figure, or a figure with its own length unit: what a line of dimensions holds
+RE_DIMENSION = re.compile(r"[\d,.\s]*(?:㎜|㎝|mm|cm)?")
+
+
+def _figures_only(block: dict, r: int) -> bool:
+    """A drawing set in a grid: a line that holds nothing but figures is a line of its dimensions; one that also holds
+    letters or signs ("M B | - | 0") spells what is drawn, and its figures measure nothing."""
+    rows = block.get("rows") or []
+    return r < len(rows) and all(RE_DIMENSION.fullmatch(str(x).strip()) for x in rows[r])
+
+
+def _declared_head(tbl: dict, idx: list[int]) -> int:
+    """The header of a table that starts right under its own unit declaration ("(금액단위: 원)"), whatever header stood
+    before: a line of names, or two where a second line of names and bounds divides names of the first and the rest is
+    the first merged down."""
+    rows, anchor = tbl["rows"], tbl["anchor"]
+    if len(idx) < 2 or not idx[0]:
+        return 0
+    above = _distinct(x.strip() for x in rows[idx[0] - 1])
+    if len(above) != 1 or len(above[0]) > 40 or not RE_UNIT_SAID.search(above[0]):
+        return 0
+    first = rows[idx[0]]
+    names = _distinct(x.strip() for x in first)
+    if len(names) < 2 or any(_typed(x) or len(x) > MAX_HEAD_CELL for x in names):
+        return 0
+    i = idx[1]
+    own = [j for j in range(len(rows[i])) if anchor[i][j] and rows[i][j].strip()]
+    rest = [j for j in range(len(rows[i])) if j not in own]
+    spanned = all(0 < j and (first[j] == first[j - 1] or j + 1 < len(first) and first[j] == first[j + 1]) for j in own)
+    held = all(not rows[i][j].strip() or rows[i][j] == first[j] or rows[i][j] == rows[i][j - 1] for j in rest)
+    merged = any(first[j].strip() and not anchor[i][j] and rows[i][j] == first[j] for j in rest)
+    if len(own) >= 2 and spanned and held and merged \
+            and all((v := values.parse(rows[i][j])) is None or v["type"] == "range" for j in own):
+        return 2
+    below = [values.parse(x) for k in idx[1:] for x in rows[k]]
+    return 1 if any(below) else 0
+
+
 def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
     for part in parts:
         cells = part["cells"]
@@ -2148,6 +2188,7 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
                 and not any(UNIT_WORDS["money"].search(x) for x in (*names, *keys)) \
                 or source != "column" and not c.get("columns") \
                 and not any(re.search("[가-힣A-Za-z]", str(x)) for x in c.get("row_key") or []) \
+                and not _figures_only(blocks[part["block"]], c["r"]) \
                 or kind == "money" and bool(re.search("[십백천만억조]", c["literal"]))
             if not doubt and source != "column":
                 told = [n for n in names if not (values.parse(n) or values.sentence_range(n))]
