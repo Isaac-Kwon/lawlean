@@ -38,6 +38,7 @@ from lawlean.annot import irscore              # noqa: E402
 from lawlean.llmops import certainty as CT      # noqa: E402
 from lawlean.llmops import penalty_read
 from lawlean.llmops import irbatch as IB        # noqa: E402
+from lawlean.llmops import carried               # noqa: E402
 from lawlean.llmops import irsheet as SH         # noqa: E402
 from lawlean.llmops import second_ask           # noqa: E402
 from lawlean.llmops import ranges              # noqa: E402
@@ -226,6 +227,7 @@ class RecheckBuilder:
         if not (first / "config.json").is_file():
             raise IB.Stop(f"{first}: the first run is not there")
         self.first = IB.Run(first, PROMPTS)
+        self.version = run.cfg.get("prompt_version")
         self.instructions = (PROMPTS / run.cfg["recheck_prompt"]).read_text(encoding="utf-8")
         if hashlib.sha256((PROMPTS / run.cfg["recheck_prompt"]).read_bytes()).hexdigest() \
                 != run.cfg["prompt_sha256"][run.cfg["recheck_prompt"]]:
@@ -245,8 +247,9 @@ class RecheckBuilder:
         if self.frozen and IB.body_sha256(self.first.params(req)) != self.frozen.get(key):
             raise IB.Stop(f"{key}: the first request is not the frozen one; nothing sent")
         first = rows[-1]["answer"]
+        look = carried.places(first, req) if self.version in IB.P10_VERSIONS else []
         return {"law": req["law"], "slots": req["slots"], "lex": req["lex"], "text": req["text"],
-                "user": second_ask.user_message(req["user"], self.instructions, first), "first": first,
+                "user": second_ask.user_message(req["user"], self.instructions, first, look), "first": first,
                 **{k: req[k] for k in IB.BUILT_KEYS if k in req}}
 
     def __call__(self, keys: list[str]) -> dict:

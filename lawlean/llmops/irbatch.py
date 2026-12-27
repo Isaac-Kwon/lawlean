@@ -37,7 +37,7 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
-from lawlean.llmops import answer_schema, penalty_read, ranges as ranges_mod, second_ask
+from lawlean.llmops import answer_schema, carried, penalty_read, ranges as ranges_mod, second_ask
 from lawlean.corpus import slots as slots_mod
 
 OPEN_STATES = ("submitting", "submitted")
@@ -83,6 +83,7 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
 
 PROVISO_VERSIONS = slots_mod.PROVISO_VERSIONS      # whose slots include penalty provisos (slots.article_slots)
 P9_VERSIONS = slots_mod.OWN_PROVISO_VERSIONS       # ranges, deeming `when`/`to`, certain slot notes
+P10_VERSIONS = ("sym/p10",)                         # quoted qualifiers, places in the recheck, both versions read by one
 BUILT_KEYS = ("marked", "cannot", "penalties", "ranges", "named", "set_up", "effort")    # what a request keeps to check
 
 
@@ -219,6 +220,8 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
     shape = PT.shape_problems(ans)                       # a value of the wrong type: said, and nothing else is read
     if shape:
         return ["wrong type: " + e for e in shape[:12]], [], {"ok": False, "strict": False}
+    if version in P10_VERSIONS:
+        carried.strip(ans)                               # set by code only, after the check below
     # sym/p9: a proviso's own slot is asked for once; one still unanswered then does not lose the article, it is
     # recorded and counted as a faulty row. Every other slot stays required.
     unanswered: list[str] = []
@@ -242,6 +245,8 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
         read = read + PT.soft_problems(ans, req)
     if read and not repeat:
         errors, read = errors + read, []
+    if version in P10_VERSIONS:
+        carried.attach(ans, req)                         # quotes beside the formula, never part of it
     if version in PROVISO_VERSIONS:
         ans["prompt_version"], ans["replay"] = version, slots_mod.REPLAY
     return errors, read, v
@@ -699,7 +704,8 @@ class Run:
             if r["status"] == "accepted":
                 for name, field in (("proviso_unanswered", "unanswered"), ("proviso_skipped", "proviso_skipped"),
                                     ("findings", "findings"), ("findings_dropped", "dropped"),
-                                    ("changes_ignored", "ignored_changes"), ("slots_changed", "changed")):
+                                    ("changes_ignored", "ignored_changes"), ("slots_changed", "changed"),
+                                    ("slots_guarded", "guarded")):
                     if r.get(field):
                         c[name] += len(r[field])
         for k, s in self.progress().items():

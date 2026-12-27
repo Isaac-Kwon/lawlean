@@ -228,8 +228,14 @@
         "obj_class": { "type": "string" },
         "axes": { "type": "object" },
         "note": { "type": "string" },
-        "reading_ko": { "type": "string" }
+        "reading_ko": { "type": "string" },
+        "qualifiers": { "$ref": "#/$defs/qualifiers" }
       }
+    },
+    "qualifiers": {
+      "type": "array",
+      "description": "quotes of the text that the formulas of the item do not carry, attached by code; the item is openly incomplete and no consumer may read them as conditions",
+      "items": { "type": "object", "additionalProperties": false, "required": ["type", "quote", "formalised"], "properties": { "type": { "enum": ["limit", "exclusion", "inclusion", "manner"] }, "quote": { "type": "string" }, "formalised": { "const": false } } }
     },
     "sym": {
       "type": "object",
@@ -260,7 +266,8 @@
         "norms": { "type": "array", "items": { "$ref": "#/$defs/norm" } },
         "sanctions": { "type": "array", "items": { "type": "object", "required": ["id", "src", "sort"] } },
         "deemings": { "type": "array", "items": { "type": "object", "required": ["id", "src", "as", "who"] } },
-        "skipped": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["slot", "reason"], "properties": { "slot": { "type": "string" }, "reason": { "type": "string" } } } },
+        "skipped": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["slot", "reason"], "properties": { "slot": { "type": "string" }, "reason": { "type": "string" }, "qualifiers": { "$ref": "#/$defs/qualifiers" } } } },
+        "openly_incomplete": { "type": "array", "items": { "type": "string" }, "description": "slots whose text has a qualifier no formula carries (see qualifiers)" },
         "align": {
           "type": "array",
           "description": "[unit, start, end, symbol name, how it was found, uses] (export.md section 5)",

@@ -191,3 +191,13 @@ def test_the_p9_bar_for_wrong_amounts_is_a_count_of_three():
     assert SH.decide(run, read, 10, True)["outcome"] == "for"
     assert SH.decide(run, dict(read, sanction_wrong=4), 10, True)["outcome"] == "between"
     assert SH.decide(run, dict(read, sanction_wrong=5), 10, True)["outcome"] == "against"
+
+
+def test_the_rest_with_a_recheck_costs_both_passes_per_article_and_does_not_gate():
+    run = {"articles_sent": 1000, "articles_of_run": 1000, "spent_usd": 2.0, "failed_after_repair": 0, "first_rejected": 0}
+    again = {"articles_sent": 200, "spent_usd": 0.6}           # the recheck asked a fifth of the articles
+    read = {"rows": 100, "faulty_row_share": 0.0, "severe_rows": 0, "sanction_rows": 10, "sanction_wrong": 9,
+            "reversed_rows": 0, "condition_rows": 1, "condition_lost_or_reversed": 0}
+    got = SH.decide(run, read, 101000, True, again)
+    assert got["bars"]["F_rest_usd"] == {"value": 500.0, "bar": 250, "holds": False, "against": True, "gates": False}
+    assert got["bars"]["D_wrong_amount_or_kind"]["gates"] is False and got["outcome"] == "for"
