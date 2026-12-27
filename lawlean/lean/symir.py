@@ -329,10 +329,21 @@ def check_penalties(entry: dict) -> list[str]:
             miss.append("levy 항목에는 penalties·cap 을 쓰지 않음")
         return [f"{where}: {', '.join(miss)}"] if miss else []
     items = entry.get("penalties")
-    if not isinstance(items, list) or not items:
-        return [f"{where}: penalties 가 없거나 비었다 (제재 종류마다 한 항목)"]
     errs = []
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0
+    if "aggravate" in entry:                     # sym/p9: "형의 2분의 1까지 가중" is not a penalty item of its own
+        a = entry["aggravate"]
+        by = a.get("ratio") if isinstance(a, dict) else None
+        ok = isinstance(a, dict) and set(a) <= {"ratio", "times", "upto", "of"} and ("ratio" in a) != ("times" in a) \
+            and (("ratio" not in a) or isinstance(by, list) and len(by) == 2 and all(num(x) for x in by) and by[1] != 0) \
+            and (("times" not in a) or num(a["times"])) and isinstance(a.get("upto"), bool) \
+            and isinstance(a.get("of"), str) and bool(a["of"].strip())
+        if not ok:
+            errs.append(f'{where}: aggravate 는 {{"ratio":[1,2] 또는 "times":2, "upto":true|false, "of":"원문"}}')
+        if not items:
+            return errs
+    if not isinstance(items, list) or not items:
+        return errs + [f"{where}: penalties 가 없거나 비었다 (제재 종류마다 한 항목)"]
     for i, p in enumerate(items, 1):
         at = f"{where} penalties {i}"
         if not isinstance(p, dict) or p.get("kind") not in PENALTY_KINDS:
@@ -449,6 +460,10 @@ def penalty_notes(entry: dict, vocab: dict | None = None) -> list[str]:
     for p in items:
         if "higher_of" in p and vocab is not None and not _higher_bounds(p, vocab):
             out.append(f"상한에서 뺌: {p.get('kind')} 중 높은 금액 — 한쪽을 식으로 쓸 수 없음")
+    a = entry.get("aggravate")
+    if isinstance(a, dict):
+        by = f"{a['ratio'][0]}/{a['ratio'][1]}" if isinstance(a.get("ratio"), list) else f"{a.get('times')}배"
+        out.append(f"가중: {a.get('of', '')} 의 {by}{'까지' if a.get('upto') else ''} (상한에 넣지 않음)")
     if entry.get("review"):
         out.append(f"검토 필요: {entry['review']}")
     return [line.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for line in out]
@@ -1066,7 +1081,11 @@ class Emitter:
         for d in self.doc.get("deemings", []):
             name = self.own(d)
             sc = d.get("scope", {})
-            out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{name}.extend ctx penal «{d['as']}»` -/")
+            said = [f"{label}: {d[k]}" for k, label in (("when", "요건"), ("to", "대상"))
+                    if isinstance(d.get(k), str) and d[k].strip() not in ("", "none")]
+            said += [f"풀지 못한 범위: {r}" for r in sc.get("ranges") or []]
+            out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{name}.extend ctx penal «{d['as']}»`"
+                       + "".join("\n    " + x.replace("-/", "- /").replace("/-", "/ -").replace("\n", " ") for x in said) + " -/")
             out.append(f"def {name} : Deeming :=")
             fields = [f"src := {q(d['src'])}", f"who := {self.lam(d['who'], ['x'])}"]
             if sc.get("uids"):

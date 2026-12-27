@@ -128,13 +128,13 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
            "deemings": list(accepted["deemings"]) + [dict(d, src=d.get("src") or art_uid) for d in ans.get("deemings") or [] if isinstance(d, dict)]}
     declared = {v["name"]: v for v in vocab + new_vocab}
     levies = []
-    for s in [s for s in doc["sanctions"] if "levy" in s or "penalties" in s]:          # sym/p6
+    for s in [s for s in doc["sanctions"] if any(k in s for k in ("levy", "penalties", "aggravate"))]:    # sym/p6, p9
         errs += check_penalties(s)
         if "levy" in s:                              # how a fine named elsewhere is levied: not a sanction for Lean
             doc["sanctions"].remove(s)
             levies.append(s)
         else:
-            s["cap"] = cap_of_penalties(s, declared) if isinstance(s["penalties"], list) else []
+            s["cap"] = cap_of_penalties(s, declared) if isinstance(s.get("penalties"), list) else []
     if levies:
         doc["levies"] = levies
     for coll, req in (("sanctions", ("id", "sort", "imposer", "subject", "trigger", "cap")), ("deemings", ("id", "as", "who", "scope"))):

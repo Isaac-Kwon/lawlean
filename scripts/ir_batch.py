@@ -11,7 +11,8 @@
 
 PLAN.tsv is the plan.tsv of the stored sym run (article, law, group); RERUN.tsv has a column `article` (tranche 1).
 A configuration with `review_tranche` (configs/ir_batch_review.json) also needs --owner-approved-review at init and
-run, takes only its fixed article list, and marks every answer as an unread review candidate.
+run, takes only its fixed article list, and marks every answer as an unread review candidate. A configuration with
+`recheck_of` asks about the accepted answers of that run directory (a sibling of --run-dir): lawlean/llmops/second_ask.py.
 Without --owner-approved-submit, `run` only writes the next request file: no key is read and nothing
 is sent. With it the key is read by the anthropic SDK from where the other batch code reads it; it is never printed
 or stored. Ctrl-C leaves a submitted batch on the server; the same command collects it without paying again.
@@ -23,6 +24,7 @@ import argparse
 import contextlib
 import csv
 import gzip
+import hashlib
 import importlib.util
 import json
 import sys
@@ -36,6 +38,9 @@ from lawlean.annot import irscore              # noqa: E402
 from lawlean.llmops import certainty as CT      # noqa: E402
 from lawlean.llmops import penalty_read
 from lawlean.llmops import irbatch as IB        # noqa: E402
+from lawlean.llmops import irsheet as SH         # noqa: E402
+from lawlean.llmops import second_ask           # noqa: E402
+from lawlean.llmops import ranges              # noqa: E402
 from lawlean.llmops import prompt_trial as PT   # noqa: E402
 from lawlean.llmops import runs                 # noqa: E402
 from lawlean.platform import progress           # noqa: E402
@@ -52,11 +57,17 @@ def load(name: str, file: str):
     return mod
 
 
+def _walk(n):
+    yield n.get("text") or ""
+    for c in n.get("children") or []:
+        yield from _walk(c)
+
+
 class Builder:
     """Article -> request parts, built as the packets of the held-out test were (repaired slots, base terms only)."""
 
     def __init__(self, graph: Path, articles: dict[str, tuple[str, int]], alts: bool, marks: bool = False,
-                 penalties: bool = False, provisos: bool = False) -> None:
+                 penalties: bool = False, provisos: int = 0) -> None:
         from lawlean.llm.store import Store
         self.sym = load("sym_run", "13_sym_run.py")
         self.store = Store(graph)
@@ -78,6 +89,9 @@ class Builder:
         if not slots:
             return None
         notes = {}
+        found = ranges.find(self.store, key, "\n".join(_walk(art))) if self.provisos >= 2 else []      # sym/p9
+        if found:
+            packet += "\n" + ranges.block(found)
         if self.marks:                               # sym/p5: effect marks and the lead of cut slots
             hints = {s["slot"]: s["hint"] for s in slots}
             link = {s["slot"]: s["except_of"] for s in slots if s.get("except_of")}
@@ -86,6 +100,13 @@ class Builder:
             notes = PT.slot_notes(spans)
             if self.penalties:
                 notes["penalties"] = penalty_read.slot_readings(law, art, spans)
+            if self.provisos >= 2:
+                items = {}
+                for s in slots:
+                    lead = self.store_lead(law, art, s["unit"])
+                    if s.get("item") and lead:
+                        items[s["slot"]] = lead
+                notes.update(PT.p9_notes(spans, items))
             packet = PT.annotate(packet, notes)
         if self.alts:
             refs = CT.open_refs(self.store.edges_from(key))
@@ -95,13 +116,14 @@ class Builder:
         if lex:
             lines = self.sym.trial.lexicon_text(lex).split("\n")[len(PT.CORE_ROLES):]
             lexicon += "\n### 이 조문에 나오는 기본 어휘 (이미 선언됨)\n" + "\n".join(lines)
+        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(_walk(art)),
+                **({"ranges": found} if found else {}), **notes}
 
-        def walk(n):
-            yield n.get("text") or ""
-            for c in n.get("children") or []:
-                yield from walk(c)
-        return {"law": law, "slots": slots, "packet": packet, "lexicon": lexicon, "lex": lex, "text": "\n".join(walk(art)),
-                **notes}
+    @staticmethod
+    def store_lead(law: str, art: dict, unit: str) -> str:
+        """The text of the unit that holds the item `unit`."""
+        texts = dict(irscore._nodes(law, art))
+        return texts.get(unit.rsplit(".", 1)[0], "")
 
     def __call__(self, keys: list[str]) -> dict:
         return {k: self.one(k) for k in keys}
@@ -195,9 +217,47 @@ def cmd_init(a) -> None:
     print(f"{len(rows):,} articles, tranche 1: {len(first):,} → {a.run_dir}")
 
 
-def builder_of(run: IB.Run) -> Builder:
+class RecheckBuilder:
+    """The requests of a recheck run: the first request of the other run plus its accepted answer. The first request has
+    to be the frozen one; an article without an accepted first answer is not asked."""
+
+    def __init__(self, run: IB.Run) -> None:
+        first = run.rd.parent / run.cfg["recheck_of"]
+        if not (first / "config.json").is_file():
+            raise IB.Stop(f"{first}: the first run is not there")
+        self.first = IB.Run(first, PROMPTS)
+        self.instructions = (PROMPTS / run.cfg["recheck_prompt"]).read_text(encoding="utf-8")
+        if hashlib.sha256((PROMPTS / run.cfg["recheck_prompt"]).read_bytes()).hexdigest() \
+                != run.cfg["prompt_sha256"][run.cfg["recheck_prompt"]]:
+            raise IB.Stop("the recheck prompt differs from the one this run was initialised with")
+        self.reqs, self.progress = SH.first_requests(first), self.first.progress()
+        self.frozen = run.cfg.get("body_sha256") or {}
+        open_ = [k for k in run.articles if not self.progress.get(k, {}).get("final")]
+        if open_:
+            raise IB.Stop(f"the first run is not finished for {len(open_)} articles, e.g. {open_[:3]}")
+        self.sym = builder_of(self.first).sym              # the validator of the first run
+
+    def one(self, key: str) -> dict | None:
+        rows = self.progress[key]["rows"]
+        if not rows or rows[-1]["status"] != "accepted":
+            return None
+        req = self.reqs[key]
+        if self.frozen and IB.body_sha256(self.first.params(req)) != self.frozen.get(key):
+            raise IB.Stop(f"{key}: the first request is not the frozen one; nothing sent")
+        first = rows[-1]["answer"]
+        return {"law": req["law"], "slots": req["slots"], "lex": req["lex"], "text": req["text"],
+                "user": second_ask.user_message(req["user"], self.instructions, first), "first": first,
+                **{k: req[k] for k in IB.BUILT_KEYS if k in req}}
+
+    def __call__(self, keys: list[str]) -> dict:
+        return {k: self.one(k) for k in keys}
+
+
+def builder_of(run: IB.Run) -> Builder | RecheckBuilder:
+    if run.cfg.get("recheck_of"):
+        return RecheckBuilder(run)
     return Builder(Path(run.cfg["graph"]), run.articles, run.cfg["alts"], run.cfg.get("effect_marks", False),
-                   run.cfg.get("penalty_read", False), run.cfg.get("prompt_version") in IB.PROVISO_VERSIONS)
+                   run.cfg.get("penalty_read", False), IB.slots_mod.proviso_level(run.cfg.get("prompt_version")))
 
 
 def cmd_run(a) -> None:
@@ -250,7 +310,8 @@ def cmd_measure(a) -> None:
             empty.append(key)
             continue
         req = run.request(key, b, "")
-        if run.cfg.get("review_tranche") and IB.body_sha256(run.params(req)) != run.cfg["body_sha256"].get(key):
+        if run.cfg.get("review_tranche") and not run.cfg.get("recheck_of") \
+                and IB.body_sha256(run.params(req)) != run.cfg["body_sha256"].get(key):
             other.append(key)
         sizes.append(req["est_in"])
         slots.append(len(req["slots"]))

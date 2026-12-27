@@ -115,7 +115,7 @@ def _closes(span: dict, text: str, e: dict) -> bool:
             and not _PARENS.sub("", text[e["form_end"]:span["end"]]).strip(" .,·"))
 
 
-def article_slot_spans(lid: str, art: dict, split: bool = False, provisos: bool = False) -> list[dict]:
+def article_slot_spans(lid: str, art: dict, split: bool = False, provisos: int = 0) -> list[dict]:
     """irscore.slot_spans with the proviso and list-item flags of the slots."""
     flags = {s["slot"]: s for s in slots_mod.article_slots(lid, art, split, provisos)}
     return [dict(s, proviso=bool(flags[s["slot"]].get("proviso")), item=bool(flags[s["slot"]].get("item")))

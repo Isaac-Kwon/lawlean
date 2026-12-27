@@ -147,9 +147,9 @@ def wrong_delegation(answer: dict | None, spans: list[dict]) -> list[str]:
             and not DECOMPOSE_DELEGATION.search(s["clause"])]
 
 
-def user_packet(store, law: str, key: str, art: dict, hints, split: bool = False, provisos: bool = False) -> tuple[list[dict], str]:
+def user_packet(store, law: str, key: str, art: dict, hints, split: bool = False, provisos: int = 0) -> tuple[list[dict], str]:
     """(slots, packet) as scripts/13_sym_run.py builds them."""
-    sl = slots_mod.article_slots(store.base(law), art, **({"split": True} if split else {}), **({"provisos": True} if provisos else {}))
+    sl = slots_mod.article_slots(store.base(law), art, **({"split": True} if split else {}), **({"provisos": provisos} if provisos else {}))
     hint, _ = hints(art)
     return sl, (store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) +
                 "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint)
@@ -381,6 +381,118 @@ def lead_of(text: str, start: int) -> str:
     return ""
 
 
+# ── sym/p9 ──────────────────────────────────────────────────────────────────────────────────────────
+# a sentence that names the person it is about ("…한 자는", "…인 사람은"): then a bar or an incapacity has a holder
+_PERSON_SUBJECT = re.compile(r"(?:(?<=[\s)])(?:자|사람)|공무원)(?:은|는)(?![가-힣])")
+# an item of "…하기 위하여 … 둔다": what a body is set up for. Its kind is constitutive, decided here once
+_SET_UP_FOR = re.compile(r"(?:하기|하기에)\s*위하(?:여|기 위하여)[^.]*?(?:둔다|설치한다)")
+_EFFORT = re.compile(r"노력하여야\s*한다\s*\.?$")
+
+
+def _sentence_of(s: dict) -> str:
+    text = s.get("text") or ""
+    return lead_of(text, s["start"]) + " " + text[s["start"]:s["end"]] if s["start"] else text[:s["end"]]
+
+
+def p9_notes(spans: list[dict], items: dict[str, str]) -> dict:
+    """What code knows for certain about slots. `spans` as for `slot_notes`; `items`: slot -> the lead sentence of the
+    list whose item it is. {"named": [slot], "set_up": [slot], "effort": [slot], "after": {slot: the sentence before}}."""
+    named, set_up, effort, after = [], [], [], {}
+    for s in spans:
+        sentence = _sentence_of(s)
+        if _PERSON_SUBJECT.search(" " + sentence):
+            named.append(s["slot"])
+        if _SET_UP_FOR.search(items.get(s["slot"], "")):
+            set_up.append(s["slot"])
+        if _EFFORT.search(slots_mod._to_final((s.get("text") or "")[s["start"]:s["end"]].strip(" ,"))):
+            effort.append(s["slot"])
+        text = s.get("text") or ""
+        if s["start"] and sentence.lstrip().startswith("이 경우"):
+            before = slots_mod.sentences(text[:text.find("이 경우", max(0, s["start"] - 5))] if "이 경우" in text else "")
+            if before:
+                after[s["slot"]] = before[-1]
+    return {"named": named, "set_up": set_up, "effort": effort, "after": after}
+
+
+def set_kinds(ans: dict | None, set_up: list[str]) -> int:
+    """The kind of an item of "…하기 위하여 … 둔다" is constitutive, whatever the answer chose among the norm kinds."""
+    n = 0
+    for x in (ans or {}).get("norms") or []:
+        if isinstance(x, dict) and x.get("slot") in (set_up or []) and not x.get("skip") and x.get("kind") != "constitutive":
+            x["kind"] = "constitutive"
+            n += 1
+    return n
+
+
+def soft_problems(ans: dict | None, req: dict) -> list[str]:
+    """Asked once, never a reason to lose an answer, and only where certain."""
+    out = [f"{slot}: 문장에 주어가 있는데 {e.get('kind')} 효과의 holder 가 비었다 — 그 효과를 받는 이를 원문 말로 쓴다"
+           for slot in req.get("named") or [] for e in effects_of(ans, slot)
+           if isinstance(e, dict) and e.get("kind") in ("bar", "incapable") and not str(e.get("holder") or "").strip()]
+    for x in (ans or {}).get("norms") or []:
+        if isinstance(x, dict) and x.get("slot") in (req.get("effort") or []) and not x.get("skip") \
+                and "노력" not in str(x.get("act")):
+            out.append(f"{x['slot']}: \"노력하여야 한다\" 는 노력 의무다 — act 의 술어가 노력을 말해야 한다")
+    return out
+
+
+def _quoted(value, body: str) -> bool:
+    return isinstance(value, str) and bool(value.strip()) \
+        and (value.strip() == "none" or re.sub(r"\s", "", value.strip(" .…")) in body)
+
+
+def quote_problems(ans: dict | None, text: str) -> list[str]:
+    """`when` and `to` of a deeming (required: a quote or "none"), and the base of an aggravation."""
+    body = re.sub(r"\s", "", text or "")
+    out = []
+    for d in (ans or {}).get("deemings") or []:
+        if not isinstance(d, dict):
+            continue
+        for key in ("when", "to"):
+            if not _quoted(d.get(key), body):
+                out.append(f'deemings {d.get("id")}: {key} 는 원문을 그대로 자른 말 또는 "none" (반드시 쓴다)')
+    for s in (ans or {}).get("sanctions") or []:
+        a = s.get("aggravate") if isinstance(s, dict) else None
+        if isinstance(a, dict) and not (_quoted(a.get("of"), body) and a.get("of") != "none"):
+            out.append(f"sanctions {s.get('id')}: aggravate.of 는 가중의 바탕을 원문 그대로")
+    return out
+
+
+# the fields an answer is read through: a value of another type here is an error of the answer, said before any check
+def shape_problems(ans) -> list[str]:
+    if not isinstance(ans, dict):
+        return ["answer is not an object"]
+    out = []
+    text = lambda x, *keys: [k for k in keys if k in x and not isinstance(x[k], str)]
+    for coll, keys in (("vocab", ("name", "kind")), ("norms", ("slot", "kind", "skip", "subject", "cond", "act", "exempt",
+                       "alt", "tgt_class", "obj_class")), ("sanctions", ("id", "src", "sort", "subject", "trigger", "combine")),
+                       ("deemings", ("id", "src", "as", "who"))):
+        rows = ans.get(coll)
+        if rows is None:
+            continue
+        if not isinstance(rows, list) or not all(isinstance(x, dict) for x in rows):
+            out.append(f"{coll} is not a list of objects")
+            continue
+        for i, x in enumerate(rows, 1):
+            out += [f"{coll} {i}: {k} is not a string" for k in text(x, *keys) if x[k] is not None]
+            effects = x.get("effect")
+            for e in effects if isinstance(effects, list) else []:
+                if isinstance(e, dict):
+                    out += [f"{coll} {i} effect: {k} is not a string" for k in text(e, "kind", "until", "holder")]
+            items = x.get("penalties")
+            if items is not None and (not isinstance(items, list) or not all(isinstance(p, dict) for p in items)):
+                out.append(f"{coll} {i}: penalties is not a list of objects")
+                continue
+            for p in items or []:
+                out += [f"{coll} {i} penalty: {k} is not a string" for k in text(p, "kind", "unit", "per", "set_by")]
+                out += [f"{coll} {i} penalty: {k} holds something that is no number" for k in ("ratio", "min_ratio")
+                        if isinstance(p.get(k), list) and not all(isinstance(x, (int, float)) for x in p[k])]
+            scope = x.get("scope")
+            if coll == "deemings" and scope is not None and not isinstance(scope, dict):
+                out.append(f"{coll} {i}: scope is not an object")
+    return out
+
+
 def slot_notes(spans: list[dict]) -> dict:
     """{"marked": {slot: cues}, "cannot": [slot], "leads": {slot: lead}} from irscore.slot_spans(..., split=True) and the
     slot hints merged in as "hint"."""
@@ -408,6 +520,8 @@ def annotate(packet: str, notes: dict) -> str:
         out.append(line + (" ⟨효과⟩" if slot in notes["marked"] else ""))
         if slot in notes["leads"]:
             out.append(f"      (이어받음 — 같은 문장의 앞부분: {notes['leads'][slot]})")
+        if slot in notes.get("after", {}):                          # sym/p9
+            out.append(f"      (앞 문장 — 그 조건은 이 문장에도 걸린다: {notes['after'][slot]})")
         if slot in notes.get("penalties", {}):                      # sym/p6
             out.append("      " + penalty_read.note_of(notes["penalties"][slot]))
     return "\n".join(out)

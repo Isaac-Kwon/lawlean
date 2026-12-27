@@ -185,6 +185,8 @@ TOOLS: list[Tool] = [
     T("llm", "ir-batch-resolve", "scripts/ir_batch.py", "Say whether an interrupted batch submission reached the server", sub="resolve"),
     T("llm", "ir-batch-report", "scripts/ir_batch.py", "Measured tokens, cost and extrapolated total of a sym batch rerun", sub="report"),
     T("llm", "ir-batch-compare", "scripts/ir_batch.py", "Stored answers against the rerun: kinds changed per class, skips, effects and a seeded sample", sub="compare"),
+    T("llm", "ir-batch-sheet", "scripts/ir_batch_sheet.py", "Two blind reading sheets from the answers of a sym batch rerun, with some articles on both (no model call)", sub="sheet"),
+    T("llm", "ir-batch-score", "scripts/ir_batch_sheet.py", "Count the filled verdicts of the reading sheets and the run's own figures against the bars fixed before the answers (review candidates)", sub="score"),
     # --- quality
     T("quality", "verify-refs", "scripts/verify_refs.py", "Check the graph's article references (review candidates)", out_flag="to"),
     T("quality", "grounding", "module:lawlean.quality.grounding", "Check that every predicate of a sym answer is grounded in the source text",

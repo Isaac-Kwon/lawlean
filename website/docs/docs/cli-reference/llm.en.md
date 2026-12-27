@@ -20,6 +20,8 @@ Model work: per-article analysis, symbolic IR, batches, benchmarks.
 | [`ir-batch-report`](#llm-ir-batch-report) | Measured tokens, cost and extrapolated total of a sym batch rerun |
 | [`ir-batch-resolve`](#llm-ir-batch-resolve) | Say whether an interrupted batch submission reached the server |
 | [`ir-batch-run`](#llm-ir-batch-run) | Send and collect a tranche of the sym batch rerun under a hard cost cap; sends nothing without the approval flag |
+| [`ir-batch-score`](#llm-ir-batch-score) | Count the filled verdicts of the reading sheets and the run's own figures against the bars fixed before the answers (review candidates) |
+| [`ir-batch-sheet`](#llm-ir-batch-sheet) | Two blind reading sheets from the answers of a sym batch rerun, with some articles on both (no model call) |
 | [`ladder`](#llm-ladder) | Ladder runner: small local sample, then Haiku sync, then batch |
 | [`sym-axes`](#llm-sym-axes) | Backfill direct object and subject matter |
 | [`sym-compare`](#llm-sym-compare) | Compare sym runs |
@@ -542,6 +544,66 @@ lawlean-cli llm ir-batch-run --run-dir <RUN_DIR>
 | `--poll` | `number` | `60.0` |  | free number | seconds between status checks |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `llm ir-batch-score` { #llm-ir-batch-score }
+
+Count the filled verdicts of the reading sheets and the run's own figures against the bars fixed before the answers (review candidates)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#llm.ir-batch-score">Command flow</a>
+
+Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `NVIDIA_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
+**Examples**
+
+```bash
+lawlean-cli llm ir-batch-score --run-dir <RUN_DIR> --out <OUT>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run-dir` | `path` |  | yes | free path | the run directory of the batch |
+| `--out` | `path` |  | yes | free path | directory of the sheets, the verdicts and the count |
+| `--plan-articles` | `integer` | `82866` |  | free number | articles of the whole plan, for the cost of the rest |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `llm ir-batch-sheet` { #llm-ir-batch-sheet }
+
+Two blind reading sheets from the answers of a sym batch rerun, with some articles on both (no model call)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#llm.ir-batch-sheet">Command flow</a>
+
+Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `NVIDIA_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
+**Examples**
+
+```bash
+lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run-dir` | `path` |  | yes | free path | the run directory of the batch |
+| `--out` | `path` |  | yes | free path | directory of the sheets, the verdicts and the count |
+| `--recheck-dir` | `path` |  |  | free path | the recheck run of the same list: three sheets over both versions |
+| `--list` | `path` |  | yes | free path | TSV with a column article: the articles to read |
+| `--seed` | `string` | `ir-p8-tranche1` |  | free text | seed of the order, the split and the shared articles |
+| `--shared` | `integer` | `20` |  | free number | articles put on both sheets |
+| `--sanction-rows` | `integer` | `0` |  | free number | make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |

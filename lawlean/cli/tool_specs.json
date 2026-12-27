@@ -11004,6 +11004,196 @@
    }
   }
  },
+ "scripts/ir_batch_sheet.py": {
+  "description": "The blind reading of a batch run (scripts/ir_batch.py): make the two reading sheets, count the filled verdicts.",
+  "options": [],
+  "subcommands": {
+   "score": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory of the batch",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "directory of the sheets, the verdicts and the count",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 82866,
+      "dest": "plan_articles",
+      "flags": [
+       "--plan-articles"
+      ],
+      "help": "articles of the whole plan, for the cost of the rest",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "plan_articles",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "sheet": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "the run directory of the batch",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "directory of the sheets, the verdicts and the count",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "recheck_dir",
+      "flags": [
+       "--recheck-dir"
+      ],
+      "help": "the recheck run of the same list: three sheets over both versions",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "recheck_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "list",
+      "flags": [
+       "--list"
+      ],
+      "help": "TSV with a column article: the articles to read",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "list",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "ir-p8-tranche1",
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of the order, the split and the shared articles",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20,
+      "dest": "shared",
+      "flags": [
+       "--shared"
+      ],
+      "help": "articles put on both sheets",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "shared",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "sanction_rows",
+      "flags": [
+       "--sanction-rows"
+      ],
+      "help": "make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sanction_rows",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/ir_prompt_trial.py": {
   "description": "Trial of sym prompt versions on a labelled sample. No model is called: the packets are given to a runner.",
   "options": [

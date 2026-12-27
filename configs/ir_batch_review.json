@@ -1,5 +1,5 @@
 {
- "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. settings and max_usd fix what the run's configuration may say, bodies_sha256 the first requests. Enabled now: sym/p8-review, the first tranche only.",
+ "_": "Review tranches: a prompt version that has not passed its check, run over one fixed article list only, with --owner-approved-review, every answer marked as an unread review candidate. An entry runs only with enabled true, after code_commit, sha256 (the files ir_batch_checked.json names) and articles_sha256 (irbatch.articles_sha256 of the list) are filled in, on the owner's word. settings and max_usd fix what the run's configuration may say, bodies_sha256 the first requests. An entry may name joint_runs (run directories under one cap) and, for a second request, recheck_of and recheck_prompt. Enabled now: sym/p9-check (1,000 articles) and sym/p9-recheck (200 of them), $5 for both together; sym/p8-review no longer matches the files.",
  "sym/p8-review": {
   "enabled": true,
   "code_commit": "2729871e4a4086de4c728bdcab86e643916c0876",
@@ -56,5 +56,135 @@
    },
    "answer_schema": false
   }
+ },
+ "sym/p9-check": {
+  "enabled": true,
+  "code_commit": "46064cca996ed4562bd70b702683bb7e5796c290",
+  "reader": "penalty/7",
+  "prompts": [
+   "system_base.md",
+   "task_sym_v8.md",
+   "task_sym_effect_v4.md"
+  ],
+  "alts": false,
+  "effect_marks": true,
+  "penalty_read": true,
+  "sha256": {
+   "lawlean/llmops/penalty_read.py": "de52fa651bbcf1ce2972489eeb4ea97395d8f0163e54a4fd28230f0404aa0ffc",
+   "lawlean/llmops/prompt_trial.py": "f38747867dae8ee46252a040859f070ffd58669e0d32cab94fcd5566c1bec54c",
+   "lawlean/llmops/certainty.py": "a2e5ba18c878fb921ab05eb3f6e8ace9705132bd3bf115aa67485b13876b07a4",
+   "lawlean/llmops/irbatch.py": "a100fe8f75e4b055b3fa9604c3f6e19893eed58e063e294c9a1129b9846b3b47",
+   "lawlean/llm/claude.py": "b8446879cf5327dadfc3927b91c0b3cedc92ca2b4c5ff73be22ffdec70c823c3",
+   "lawlean/lean/symir.py": "b470d9720cd2291faf62b5b398056669cf36d10ba53a351abc9c4cf7a93c093b",
+   "lawlean/corpus/slots.py": "1196839bef748da1c5f5c97282905d74c00dfaaf235512ecf0ce632eef1ebb6c",
+   "lawlean/annot/irscore.py": "cc0c12eba61e2df090595814f2b619f1c63d40b3c71981cb605a5e5323baff4e",
+   "scripts/ir_batch.py": "6d6c06f9c95bafa8ba0e4b61669f6d5b9a798aa429774dafd4a601bf5a1214c1",
+   "scripts/sym_trial.py": "b1b419fd36de88046a7a2bd63f06e966b6b5e70f95a83ae5c095d0012e2be5ee",
+   "scripts/13_sym_run.py": "89bf4d220baecfaed2ef64b329c1e1cede52d00be903c0e0a4b103679771f238",
+   "prompts/system_base.md": "3d085d84316cf39b99ce5a7d567716528406c76a087b8f0738b59e0924039349",
+   "prompts/task_sym_v8.md": "07dd03f87f0a40f6b74ee797af1687415c33db1c378059db0605865c3ee97df2",
+   "prompts/task_sym_effect_v4.md": "ba6fe36f445dbe63dec2289aba1c1ce48e0b23fed4cdaed5b0902254858caa6c",
+   "lawlean/llmops/ranges.py": "a30a4176f047cd6e43699803a6d169434ba7298240dd5d83182cd1d1e5838af3",
+   "lawlean/llmops/second_ask.py": "f72b3d7c8844607a7cfbbdf60af45d4714bee17e4ec4a52219e2912d70abd9a9",
+   "prompts/task_sym_recheck_v1.md": "e5b9798bef2975558ce64a7a9c286356637a4bf2e564c510906e7a358d6a2c39"
+  },
+  "articles_sha256": "434d5a1f8f451a1a47ad185274162324c68c3f7fbb75ead1155c7abb2d1063aa",
+  "bodies_sha256": "259a9f67a4446c976a46330fc3281215ad00701968e74c83e4df9b2521185cca",
+  "max_articles": 1000,
+  "max_usd": 5,
+  "settings": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 128000,
+   "cache_ttl": "1h",
+   "canary_requests": 100,
+   "part_requests": 1000,
+   "resubmits": 2,
+   "margin": 1.5,
+   "price_tier_tokens": 100000,
+   "prices_usd_per_mtok": {
+    "as_of": "2026-12-27",
+    "batch_factor": 0.5,
+    "cache_read": 0.1,
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2.0,
+    "claude-haiku-5-5": {
+     "input": 0.1,
+     "output": 0.5,
+     "long_input": 0.5,
+     "long_output": 2.5
+    }
+   },
+   "answer_schema": false
+  },
+  "joint_runs": [
+   "20261228-030000-ir_batch_p9_check-b7e4",
+   "20261228-030100-ir_batch_p9_recheck-b7e4"
+  ]
+ },
+ "sym/p9-recheck": {
+  "enabled": true,
+  "code_commit": "46064cca996ed4562bd70b702683bb7e5796c290",
+  "reader": "penalty/7",
+  "prompts": [
+   "system_base.md",
+   "task_sym_v8.md",
+   "task_sym_effect_v4.md"
+  ],
+  "alts": false,
+  "effect_marks": true,
+  "penalty_read": true,
+  "sha256": {
+   "lawlean/llmops/penalty_read.py": "de52fa651bbcf1ce2972489eeb4ea97395d8f0163e54a4fd28230f0404aa0ffc",
+   "lawlean/llmops/prompt_trial.py": "f38747867dae8ee46252a040859f070ffd58669e0d32cab94fcd5566c1bec54c",
+   "lawlean/llmops/certainty.py": "a2e5ba18c878fb921ab05eb3f6e8ace9705132bd3bf115aa67485b13876b07a4",
+   "lawlean/llmops/irbatch.py": "a100fe8f75e4b055b3fa9604c3f6e19893eed58e063e294c9a1129b9846b3b47",
+   "lawlean/llm/claude.py": "b8446879cf5327dadfc3927b91c0b3cedc92ca2b4c5ff73be22ffdec70c823c3",
+   "lawlean/lean/symir.py": "b470d9720cd2291faf62b5b398056669cf36d10ba53a351abc9c4cf7a93c093b",
+   "lawlean/corpus/slots.py": "1196839bef748da1c5f5c97282905d74c00dfaaf235512ecf0ce632eef1ebb6c",
+   "lawlean/annot/irscore.py": "cc0c12eba61e2df090595814f2b619f1c63d40b3c71981cb605a5e5323baff4e",
+   "scripts/ir_batch.py": "6d6c06f9c95bafa8ba0e4b61669f6d5b9a798aa429774dafd4a601bf5a1214c1",
+   "scripts/sym_trial.py": "b1b419fd36de88046a7a2bd63f06e966b6b5e70f95a83ae5c095d0012e2be5ee",
+   "scripts/13_sym_run.py": "89bf4d220baecfaed2ef64b329c1e1cede52d00be903c0e0a4b103679771f238",
+   "prompts/system_base.md": "3d085d84316cf39b99ce5a7d567716528406c76a087b8f0738b59e0924039349",
+   "prompts/task_sym_v8.md": "07dd03f87f0a40f6b74ee797af1687415c33db1c378059db0605865c3ee97df2",
+   "prompts/task_sym_effect_v4.md": "ba6fe36f445dbe63dec2289aba1c1ce48e0b23fed4cdaed5b0902254858caa6c",
+   "lawlean/llmops/ranges.py": "a30a4176f047cd6e43699803a6d169434ba7298240dd5d83182cd1d1e5838af3",
+   "lawlean/llmops/second_ask.py": "f72b3d7c8844607a7cfbbdf60af45d4714bee17e4ec4a52219e2912d70abd9a9",
+   "prompts/task_sym_recheck_v1.md": "e5b9798bef2975558ce64a7a9c286356637a4bf2e564c510906e7a358d6a2c39"
+  },
+  "articles_sha256": "d3b33a3e46f67bc58c88fab42dd93d60066885fd432d791c6e0e81a81957c656",
+  "bodies_sha256": "5a323477986b48f156cb90cfc4e45d76545247d697a3f57354ecf1dfdde3b44a",
+  "max_articles": 200,
+  "max_usd": 5,
+  "settings": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 128000,
+   "cache_ttl": "1h",
+   "canary_requests": 20,
+   "part_requests": 1000,
+   "resubmits": 2,
+   "margin": 1.5,
+   "price_tier_tokens": 100000,
+   "prices_usd_per_mtok": {
+    "as_of": "2026-12-27",
+    "batch_factor": 0.5,
+    "cache_read": 0.1,
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2.0,
+    "claude-haiku-5-5": {
+     "input": 0.1,
+     "output": 0.5,
+     "long_input": 0.5,
+     "long_output": 2.5
+    }
+   },
+   "answer_schema": false
+  },
+  "joint_runs": [
+   "20261228-030000-ir_batch_p9_check-b7e4",
+   "20261228-030100-ir_batch_p9_recheck-b7e4"
+  ],
+  "recheck_of": "20261228-030000-ir_batch_p9_check-b7e4",
+  "recheck_prompt": "task_sym_recheck_v1.md"
  }
 }

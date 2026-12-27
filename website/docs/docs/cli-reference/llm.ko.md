@@ -20,6 +20,8 @@
 | [`ir-batch-report`](#llm-ir-batch-report) | sym 재실행의 실제 토큰·비용·품질과 전체 추정 |
 | [`ir-batch-resolve`](#llm-ir-batch-resolve) | 중단된 배치 제출이 서버에 닿았는지 지정 |
 | [`ir-batch-run`](#llm-ir-batch-run) | sym 재실행의 한 차례분을 보내고 받음. 승인 플래그 없이는 보내지 않음 |
+| [`ir-batch-score`](#llm-ir-batch-score) | 채운 판정과 실행 수치를 답을 보기 전에 정한 기준과 비교해 셈 (검토 후보) |
+| [`ir-batch-sheet`](#llm-ir-batch-sheet) | sym 배치의 답으로 눈가림 판독표 두 벌을 만듦. 일부 조문은 양쪽에 넣음 (모델 호출 없음) |
 | [`ladder`](#llm-ladder) | 사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치 |
 | [`sym-axes`](#llm-sym-axes) | 직접 목적어와 규율 대상 채워 넣기 |
 | [`sym-compare`](#llm-sym-compare) | sym 실행 비교 |
@@ -542,6 +544,66 @@ lawlean-cli llm ir-batch-run --run-dir <RUN_DIR>
 | `--poll` | `number` | `60.0` |  | 자유 입력 (number) | 상태 확인 간격(초) |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `llm ir-batch-score` { #llm-ir-batch-score }
+
+채운 판정과 실행 수치를 답을 보기 전에 정한 기준과 비교해 셈 (검토 후보)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#llm.ir-batch-score">명령 흐름</a>
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `NVIDIA_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
+**예시**
+
+```bash
+lawlean-cli llm ir-batch-score --run-dir <RUN_DIR> --out <OUT>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run-dir` | `path` |  | 예 | 자유 입력 (path) | 배치 실행 디렉터리 |
+| `--out` | `path` |  | 예 | 자유 입력 (path) | 판독표, 판정, 집계를 두는 디렉터리 |
+| `--plan-articles` | `integer` | `82866` |  | 자유 입력 (number) | 전체 계획의 조문 수 (남은 분의 비용 추정) |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `llm ir-batch-sheet` { #llm-ir-batch-sheet }
+
+sym 배치의 답으로 눈가림 판독표 두 벌을 만듦. 일부 조문은 양쪽에 넣음 (모델 호출 없음)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#llm.ir-batch-sheet">명령 흐름</a>
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `NVIDIA_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
+**예시**
+
+```bash
+lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run-dir` | `path` |  | 예 | 자유 입력 (path) | 배치 실행 디렉터리 |
+| `--out` | `path` |  | 예 | 자유 입력 (path) | 판독표, 판정, 집계를 두는 디렉터리 |
+| `--recheck-dir` | `path` |  |  | 자유 입력 (path) | 같은 목록의 재점검 실행: 두 판을 읽는 읽기표 세 장을 만든다 |
+| `--list` | `path` |  | 예 | 자유 입력 (path) | article 열이 있는 TSV: 읽을 조문 |
+| `--seed` | `string` | `ir-p8-tranche1` |  | 자유 입력 (text) | 순서, 나누기, 공통 조문을 정하는 시드 |
+| `--shared` | `integer` | `20` |  | 자유 입력 (number) | 두 판독표에 모두 넣는 조문 수 |
+| `--sanction-rows` | `integer` | `0` |  | 자유 입력 (number) | 제재 읽기표만 만든다(sym/p9, 기준 D): 목록에 있는 조문의 제재 행을 이 수까지 담는다 |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |

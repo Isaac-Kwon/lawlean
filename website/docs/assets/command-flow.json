@@ -1371,6 +1371,8 @@
     "llm.ir-batch-report",
     "llm.ir-batch-resolve",
     "llm.ir-batch-run",
+    "llm.ir-batch-score",
+    "llm.ir-batch-sheet",
     "llm.ladder",
     "llm.sym-trial",
     "ml.baselines",
@@ -5833,6 +5835,8 @@
    "llm.ir-batch-report",
    "llm.ir-batch-resolve",
    "llm.ir-batch-run",
+   "llm.ir-batch-score",
+   "llm.ir-batch-sheet",
    "llm.ladder",
    "llm.sym-trial",
    "quality.check-pins",
@@ -5954,6 +5958,8 @@
    "llm.ir-batch-report",
    "llm.ir-batch-resolve",
    "llm.ir-batch-run",
+   "llm.ir-batch-score",
+   "llm.ir-batch-sheet",
    "llm.ladder",
    "llm.sym-trial",
    "quality.check-pins",
@@ -21288,6 +21294,202 @@
    "summary": "Send and collect a tranche of the sym batch rerun under a hard cost cap; sends nothing without the approval flag",
    "summary_ko": "sym 재실행의 한 차례분을 보내고 받음. 승인 플래그 없이는 보내지 않음",
    "target": "tool_llm_ir_batch_run"
+  },
+  {
+   "env": [
+    "ANTHROPIC_API_KEY",
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_BACKEND",
+    "LAWLEAN_BACKENDS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_EFFORT",
+    "LAWLEAN_KEEP_ALIVE",
+    "LAWLEAN_LANG_RETRY",
+    "LAWLEAN_LOGPROBS",
+    "LAWLEAN_MAX_TOKENS",
+    "LAWLEAN_MODEL",
+    "LAWLEAN_NUM_CTX",
+    "LAWLEAN_NUM_CTX_MIN",
+    "LAWLEAN_OPENROUTER_PROVIDER",
+    "LAWLEAN_OUT",
+    "LAWLEAN_OUT_RESERVE",
+    "LAWLEAN_POOL_USAGE",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SECRETS_FILE",
+    "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TIMEOUT",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "NVIDIA_API_KEY",
+    "OLLAMA_HOST",
+    "OPENAI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_HOST",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "llm",
+   "id": "llm.ir-batch-score",
+   "inputs": [],
+   "kind": "tool",
+   "name": "ir-batch-score",
+   "options": {
+    "out": {
+     "help": "directory of the sheets, the verdicts and the count",
+     "help_ko": "판독표, 판정, 집계를 두는 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "run_dir": {
+     "help": "the run directory of the batch",
+     "help_ko": "배치 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run-dir",
+     "name": "run_dir",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Count the filled verdicts of the reading sheets and the run's own figures against the bars fixed before the answers (review candidates)",
+   "summary_ko": "채운 판정과 실행 수치를 답을 보기 전에 정한 기준과 비교해 셈 (검토 후보)",
+   "target": "tool_llm_ir_batch_score"
+  },
+  {
+   "env": [
+    "ANTHROPIC_API_KEY",
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_BACKEND",
+    "LAWLEAN_BACKENDS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_EFFORT",
+    "LAWLEAN_KEEP_ALIVE",
+    "LAWLEAN_LANG_RETRY",
+    "LAWLEAN_LOGPROBS",
+    "LAWLEAN_MAX_TOKENS",
+    "LAWLEAN_MODEL",
+    "LAWLEAN_NUM_CTX",
+    "LAWLEAN_NUM_CTX_MIN",
+    "LAWLEAN_OPENROUTER_PROVIDER",
+    "LAWLEAN_OUT",
+    "LAWLEAN_OUT_RESERVE",
+    "LAWLEAN_POOL_USAGE",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SECRETS_FILE",
+    "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TIMEOUT",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "NVIDIA_API_KEY",
+    "OLLAMA_HOST",
+    "OPENAI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "OPENROUTER_HOST",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "llm",
+   "id": "llm.ir-batch-sheet",
+   "inputs": [],
+   "kind": "tool",
+   "name": "ir-batch-sheet",
+   "options": {
+    "list": {
+     "help": "TSV with a column article: the articles to read",
+     "help_ko": "article 열이 있는 TSV: 읽을 조문",
+     "multiple": false,
+     "type": "path"
+    },
+    "out": {
+     "help": "directory of the sheets, the verdicts and the count",
+     "help_ko": "판독표, 판정, 집계를 두는 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "run_dir": {
+     "help": "the run directory of the batch",
+     "help_ko": "배치 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run-dir",
+     "name": "run_dir",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--list",
+     "name": "list",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Two blind reading sheets from the answers of a sym batch rerun, with some articles on both (no model call)",
+   "summary_ko": "sym 배치의 답으로 눈가림 판독표 두 벌을 만듦. 일부 조문은 양쪽에 넣음 (모델 호출 없음)",
+   "target": "tool_llm_ir_batch_sheet"
   },
   {
    "env": [
