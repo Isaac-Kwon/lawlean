@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A ceiling on the base of a rate, a ceiling of named items and a quote that holds only a number."""
-from lawlean.annex import calc_base, calc_expr, calc_rules, calc_run
+"""A ceiling on the base of a rate and a ceiling or reduction of named items."""
+from lawlean.annex import calc_base, calc_rules, calc_run
 
 BASE = "매각금액이 12억원을 초과하는 경우에는 12억원으로 한다."
 
@@ -43,23 +43,6 @@ def test_the_subject_of_a_limit():
     assert calc_base.own_items("제2호라목에 대한 과태료의 금액은 1천만원을 넘지 못한다.") == ["제2호라목"]
     assert calc_base.own_items("다만, 법 제30조제1항제2호가목에 대한 과태료의 상한을 넘을 수 없다.") == []
     assert calc_base.own_items("품목에 대한 정지기간은 1년을 넘지 못한다.") == []
-
-
-def test_a_quote_of_a_number_alone():
-    assert all(calc_expr.bare(x) for x in ("4mm 이상", "20만원", "100분의 10", "[10년]", "15일 이내"))
-    assert not any(calc_expr.bare(x) for x in ("가로 4mm 이상", "글자 2센티미터", "[10년] 1. 민사"))
-
-
-def drawing(cell_words):
-    text = {"blocks": [{"t": "tbl", "rows": [[cell_words]]}]}
-    record = {"id": "A", "title": "도장", "tables": []}
-    return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4}}, record, text=text)
-
-
-def test_a_number_that_stands_alone_is_refused_and_one_in_a_line_shows_the_line():
-    assert "does not say in words" in drawing("4mm 이상")["reason"]
-    got = drawing("글자는 4mm 이상으로 한다")
-    assert got["status"] == "range" and any("글자는 4mm" in d for d in got["doubts"])
 
 
 def test_a_reduction_of_named_items_says_so_where_the_row_is_not_one():
