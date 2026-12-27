@@ -409,9 +409,12 @@ def formula_layouts(parts: list[dict], blocks: list[dict]) -> None:
     look up, and no cell of it is answered."""
     for part in parts:
         rows = blocks[part["block"]].get("rows") or []
-        # the "=" stands beside both lines of a fraction: the cell is merged down over them
+        anchor = blocks[part["block"]].get("anchor") or []
+        # the "=" stands beside both lines of a fraction: the cell is merged down over them. Two cells that only read the
+        # same ("매출액=" row after row under "계산식") are lines of a real table
         lines = {k for n, (row, below) in enumerate(zip(rows, rows[1:])) for j, c in enumerate(row)
-                 if RE_FORMULA.search(c) and j < len(below) and below[j] == c for k in (n, n + 1)}
+                 if RE_FORMULA.search(c) and j < len(below) and below[j] == c and n + 1 < len(anchor) and not anchor[n + 1][j]
+                 for k in (n, n + 1)}
         for c in part["cells"]:
             if c["r"] not in lines:
                 continue
@@ -1097,6 +1100,8 @@ def _units(cells: list[dict]) -> tuple[int, list[int]] | None:
         if c["role"] != "header":
             path.setdefault(c["c"], _norm((c.get("columns") or [""])[-1]))
     cols = sorted(path)
+    while cols and path[cols[-1]] == "비고":       # one column of remarks beside both halves
+        cols.pop()
     for k in range(2, len(cols) // 2 + 1):
         names = [tuple(path[c] for c in cols[i:i + k]) for i in range(0, len(cols), k)]
         if not len(cols) % k and len(set(names)) == 1 and len(set(names[0])) >= 2 and all(names[0]):

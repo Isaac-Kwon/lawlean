@@ -768,6 +768,19 @@ def test_each_half_of_a_table_set_side_by_side_has_its_own_key():
     assert part["cells"][11]["context_missing"] == ["halves"]
 
 
+def test_a_column_of_remarks_beside_two_halves_does_not_hide_them():
+    from lawlean.annex.context import side_halves
+
+    names = ["길이 (미터)", "수치", "길이 (미터)", "수치", "비고"]
+    cells = [{"r": r, "c": c, "role": "key" if c == 0 else "value", "literal": x, "value": None,
+              "row_key": [literals[0]], "columns": [names[c]]}
+             for r, literals in enumerate((["24이하", "0.44", "330", "7.71", "주"], ["30", "0.49", "", "7.89", ""]))
+             for c, x in enumerate(literals)]
+    side_halves([{"cells": cells}])
+    assert cells[2]["role"] == "key" and cells[3]["row_key"] == ["330"] and cells[4]["row_key"] == ["24이하"]
+    assert cells[8]["row_key"] == [] and cells[8]["context_missing"] == ["halves"]
+
+
 def test_a_row_of_bare_bounds_under_its_columns_is_all_values():
     from lawlean.annex.tables import type_annex
 
@@ -1069,8 +1082,15 @@ def test_a_formula_set_as_a_table_is_not_answered():
     from lawlean.annex.context import formula_layouts
 
     part = {"block": 0, "header_rows": [0], "cells": [{"r": 0, "c": 1, "role": "header", "literal": "실적 금액"}]}
-    formula_layouts([part], [{"rows": [["2) 신고의무미이행률 =", "실적 금액"], ["2) 신고의무미이행률 =", "신고 금액"]]}])
+    rows = [["2) 신고의무미이행률 =", "실적 금액"], ["2) 신고의무미이행률 =", "신고 금액"]]
+    formula_layouts([part], [{"rows": rows, "anchor": [[True, True], [False, True]]}])
     assert part["cells"][0]["role"] == "value" and part["cells"][0]["context_missing"] == ["parent_label"]
+    # "매출액=" printed row after row under "계산식" is a real table: its rows keep their keys
+    part = {"block": 0, "header_rows": [], "cells": [{"r": 0, "c": 0, "role": "key", "literal": "가목",
+                                                     "row_key": ["가목"]}]}
+    rows = [["가목", "매출액=", "판매가격"], ["다목", "매출액=", "판매가격"]]
+    formula_layouts([part], [{"rows": rows, "anchor": [[True] * 3] * 2}])
+    assert part["cells"][0]["row_key"] == ["가목"] and "context_missing" not in part["cells"][0]
 
 
 def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_again_stays_names():
@@ -1091,3 +1111,12 @@ def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_agai
                       cell(4, 1, "115", columns=["5"]), cell(4, 2, "105", columns=["4"])]}
     names_of_strips([part], [{"rows": [[], ["등  급", "10", "9"], [], ["등  급", "5", "4"], ["비율", "115", "105"]]}])
     assert [c["role"] for c in part["cells"] if c["r"] == 3] == ["header"] * 3
+
+
+def test_a_unit_of_a_legend_line_or_beside_a_quantity_without_one_is_not_taken():
+    rows = [["가스", "수치"], ["가", "13.6"]]
+    legend = _units_of(rows, "L: 로우터의 길이(단위: m) N: 실린더 수 C: 다음 표의 수치")
+    assert [u for _, u, _, _ in legend] == [None]
+    assert [u for _, u, _, _ in _units_of([["항목", "기준"], ["알루미늄", "5"]], "(단위: ㎎/L)")] == ["㎎/L"]
+    acid = _units_of([["항목", "기준"], ["수소이온농도(pH)", "8.5"]], "(단위: ㎎/L)")
+    assert [u for _, u, _, _ in acid] == [None]
