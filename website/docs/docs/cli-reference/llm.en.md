@@ -603,6 +603,10 @@ lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
 | `--seed` | `string` | `ir-p8-tranche1` |  | free text | seed of the order, the split and the shared articles |
 | `--shared` | `integer` | `20` |  | free number | articles put on both sheets |
 | `--sanction-rows` | `integer` | `0` |  | free number | make only the sanction sheet (sym/p9, term D): sanction rows of the listed articles up to this many |
+| `--new-run` | `path` |  |  | free path | the first run of the other prompt version over the same list |
+| `--new-reask` | `path` |  |  | free path | its targeted second request (sym/p11) |
+| `--new-recheck` | `path` |  |  | free path | its recheck run |
+| `--audit` | `boolean` | `false` |  | switch | after the verdicts: the sheet of the phrases said carried |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

@@ -603,6 +603,10 @@ lawlean-cli llm ir-batch-sheet --run-dir <RUN_DIR> --out <OUT> --list <LIST>
 | `--seed` | `string` | `ir-p8-tranche1` |  | 자유 입력 (text) | 순서, 나누기, 공통 조문을 정하는 시드 |
 | `--shared` | `integer` | `20` |  | 자유 입력 (number) | 두 판독표에 모두 넣는 조문 수 |
 | `--sanction-rows` | `integer` | `0` |  | 자유 입력 (number) | 제재 읽기표만 만든다(sym/p9, 기준 D): 목록에 있는 조문의 제재 행을 이 수까지 담는다 |
+| `--new-run` | `path` |  |  | 자유 입력 (path) | 같은 목록에 대한 다른 프롬프트 판의 첫 실행 |
+| `--new-reask` | `path` |  |  | 자유 입력 (path) | 그 판에서 빠진 자리만 다시 묻는 실행 (`sym/p11`) |
+| `--new-recheck` | `path` |  |  | 자유 입력 (path) | 그 판의 재점검 실행 |
+| `--audit` | `boolean` | `false` |  | 켜고 끄는 스위치 | 판정을 채운 뒤: 옮겼다고 답한 말 조각의 읽기표 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
