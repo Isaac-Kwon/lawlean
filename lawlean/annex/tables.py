@@ -2178,7 +2178,7 @@ class _Titles:
 
     def chain(self) -> list[str]:
         """Every title and group label the next row stands under, outermost first."""
-        return [t[1] for t in self._open if not t[1].startswith("※") and not RE_UNIT_ONLY.fullmatch(t[1])]
+        return [t[1] for t in self._open if not t[1].startswith(("※", "⟦")) and not RE_UNIT_ONLY.fullmatch(t[1])]
 
     def _list(self, item: tuple[int, int]) -> None:
         self._listed = {x for x in self._listed if x[0] <= item[0]} | {item}
