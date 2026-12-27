@@ -914,8 +914,8 @@ of the reduced amount or period goes down to 0. Any other exemption is a case of
 it, with a further case of 0 (a sanction in words: "면제") where one of its own grounds holds and no exception of its
 record applies. The grounds are answered in `facts.holds` / `not_holds`; left open, the answer is `conditional`. Under
 `allowed_except` the cases of `waiver_unless` bar the exemption and not the reduction. A waiver of another value exempts
-nothing and is named in a doubt. A query for the heaviest standard of several is refused where a `longer_and_excess`
-record applies.
+nothing and is named in a doubt. Where a `longer_and_excess` record applies, a query for the heaviest standard of several is answered only for one whole
+suspension at least as long as one partial one (the whole one alone); every other case is refused.
 
 **Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
 refused where two looked-up rows are bands of one measure.

@@ -157,6 +157,9 @@ RE_GROUNDS = re.compile(r"(?:위반 ?행위의 동기[^,]{0,50}?)?다음(?:의|�
 RE_WEIGHED = re.compile(r"(?P<what>.*?)(?:을|를)? ?(?:모두 |종합적으로 )?고려(?:하여|해서)(?P<rest>.*)")
 # nothing but what is taken into account ("…등을 고려하여"): no case of its own
 RE_ONLY_WEIGHING = re.compile(r"(?:(?!경우|때|인정).)*(?:을|를) ?(?:모두 |종합적으로 )?고려(?:하여|해서)")
+# only the words over a list of grounds: no condition beside the grounds themselves
+RE_LIST_LEAD = re.compile(r"(?:[^,]{0,40}?[은는] )?(?:위반행위자가 )?다음(?:의)? ?(?:각 ?[호목]의 )?어느 ?하나에 "
+                          r"?해당(?:하는|되는) 경우(?:에는|에)?")
 RE_WEIGHED_REST = re.compile(r"(?: ?[^,]{0,30}?(?:줄일|감경할|늘릴|가중할) ?필요가 있다고 ?인정(?:되|하)는" + _END + r")?")
 _WEIGHED_WORDS = re.compile(r"[가-힣 ]{0,20}(?:권자|장관|교육감|기관|청장|지사|시장)[은는] |그 밖에|해당하는|해당|위반 ?행위|"
                             r"위반 ?상태|위반 ?사항|위반|동기|내용|정도|결과|횟수|기간|다음|아래|각 호|어느 하나|사유|사항|"
@@ -1124,8 +1127,9 @@ class Rules:
         own += [(c, {**r, "kind": "reduction"}) for c in self.carried(r) if key_of(c["text"]) not in have]
         grounds = [(c, about) for c, about in own if c.get("of") == "listed" and c.get("text")]
         for c, about in own:
-            if c.get("of") in ("deleted", "listed") or not c.get("text"):
-                continue
+            if c.get("of") in ("deleted", "listed") or not c.get("text") \
+                    or grounds and RE_LIST_LEAD.fullmatch(" ".join(c["text"].split()).rstrip(" .,")):
+                continue                             # the lead only announces the grounds, which decide
             got = self.among(c["text"]) if c.get("of") == "items" else None
             if got is None:
                 got = self.judge(c["text"], about)
@@ -2484,13 +2488,37 @@ def _band(labels: list) -> str:
     return re.sub(r"[\d,.]+|[천만억조]|이상|이하|미만|초과|\s", "", text)
 
 
-def _not_past_the_longer(rules: Rules) -> None:
-    """"The longer of the two measures, and of the other what goes beyond it" (`longer_and_excess`) is not read: the
-    heaviest standard alone would answer past it."""
-    for r in rules.of("sum_of_several"):
-        if r["params"].get("mode") == "longer_and_excess" and rules.state({**r, "unparsed": ""}) is not None:
-            raise Refuse("the annex orders the longer of two measures and the excess of the other, which is not read: "
-                         f"\"{r.get('source', '')[:220]}\"")
+def _longer_of_two(parts: list, units: list, periods: list, kinds: list, facts: dict, rules: Rules) -> int | None:
+    """"The whole suspension alone where it is at least as long as the partial one, else both, the partial one by what
+    goes beyond" (`longer_and_excess`). None where the annex has no such sentence for the case; the index of the whole
+    one where it stands alone; every other case of such a sentence is refused, never answered past it."""
+    records = [r for r in rules.of("sum_of_several") if r["params"].get("mode") == "longer_and_excess"
+               and rules.state({**r, "unparsed": ""}) is not None]
+    if not records:
+        return None
+    r = records[0]
+    refused = Refuse("the annex orders the longer of two measures and the excess of the other, which is read only for "
+                     f"a whole suspension at least as long as a partial one: \"{r.get('source', '')[:220]}\"")
+    lengths = []                             # (length, unit) of each: the number itself, or the period beside words
+    for v, unit, period in zip(parts, units, periods):
+        if not isinstance(v, str):
+            lengths.append((v[0], unit) if v[0] == v[1] else None)
+        else:
+            m = re.fullmatch(r"(\d+)(개월|일)", period or "")
+            lengths.append((Fraction(m[1]), m[2]) if m else None)
+    if len(records) != 1 or len(parts) != 2 or r.get("conditions") or r.get("unless") or None in lengths \
+            or len({unit for _, unit in lengths}) != 1 or lengths[0][1] not in ("개월", "일") \
+            or "전부" not in r["params"].get("first", "") or "일부" not in r["params"].get("second", "") \
+            or any(facts.get(k) for k in ("reduce", "aggravate", "combine_extra", "round", "repetitions")):
+        raise refused
+    whole = [i for i, k in enumerate(kinds) if "전부" in k and "일부" not in k]
+    partly = [i for i, k in enumerate(kinds) if "일부" in k and "전부" not in k]
+    if len(whole) != 1 or len(partly) != 1 or lengths[whole[0]][0] < lengths[partly[0]][0]:
+        raise refused
+    rules.use(r)
+    rules.doubts.append("only the whole suspension is ordered: it is at least as long as the partial one, each taken "
+                        "as the period of its own row")
+    return whole[0]
 
 
 def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
@@ -4177,8 +4205,6 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         every, rules.rows = rules.rows, _rows_of(record, lookups[0]) if lookups else []
         _window(offence, rules)
         rules.rows = every
-    if combining == "heaviest" and len(lookups) > 1:
-        _not_past_the_longer(rules)
     if combining:
         if len(lookups) < 2:
             raise Refuse("combining needs a second lookup \"b\"")
@@ -4194,7 +4220,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         rules.sum_said = _sum_said(parts, parts_units)
         rules.standards = _compared(parts, parts_units, periods) if len(parts) > 1 else ""
         worded = [isinstance(v, str) for v in parts]
-        if len(parts) == 1:                             # the others are only added beside it
+        longer = _longer_of_two(parts, parts_units, periods, kinds, facts, rules) if combining == "heaviest" else None
+        if longer is not None:
+            vals["a"], unit = parts[longer], parts_units[longer]
+            periods = [periods[longer]]
+        elif len(parts) == 1:                             # the others are only added beside it
             vals["a"], unit = parts[0], parts_units[0]
             for r in rules.usable("heaviest"):          # one standard: there is nothing to add to it
                 rules.use(r)

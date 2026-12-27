@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """An exemption in the sentence of the reduction, and one in a sentence of its own, with arrears unstated, true and
 false. The sentences are shortened from two annexes (L003440.T9, L012702.T0)."""
+from fractions import Fraction
+
 import pytest
 
-from lawlean.annex import calc_run
+from lawlean.annex import calc_rules, calc_run
 
 ARREARS = "과태료를 체납하고 있는 위반행위자"
 BAR = f"다만, {ARREARS}에 대해서는 그렇지 않다."
@@ -114,19 +116,22 @@ def test_a_waiver_of_an_unknown_value_exempts_nothing():
     assert value == "50000000..100000000" and any("not taken" in d for d in got["doubts"])
 
 
-def test_the_heaviest_is_not_answered_past_the_longer_of_two_measures():
-    longer = rec("sum_of_several", "긴 처분만 한다.", "라", modality="must", mode="longer_and_excess")
-    heaviest = rec("heaviest", "무거운 처분을 적용한다.", "라", modality="must", by="largest amount")
-    cell = {"c": 1, "rs": 1, "cs": 1, "role": "value", "columns": ["과태료"]}
-    cells = [{**cell, "r": n, "literal": f"{v}원", "row_key": [k],
-              "value": {"type": "money", "value": str(v), "unit": "원"}} for n, (k, v) in
-             enumerate((("가. 하나", 100), ("나. 둘", 300)), 1)]
-    for rules, status in (([heaviest], "value"), ([heaviest, longer], "refused")):
-        got = calc_run.safe_answer({"id": "t", "annex": "A", "unit": "원", "row": ["가."], "column": ["과태료"],
-                                    "b": {"row": ["나."]}, "facts": {"combine": "heaviest"}},
-                                   {"id": "A", "title": "과태료", "tables": [{"cells": cells}]},
-                                   {"rules": rules, "segments": []}, True, {}, None)
-        assert got["status"] == status, got["reason"]
+@pytest.mark.parametrize("whole, partly, alone", [(4, 1, True), (3, 3, True), (1, 4, False)])
+def test_the_whole_suspension_alone_where_it_is_not_shorter_and_else_nothing(whole, partly, alone):
+    longer = rec("sum_of_several", "긴 처분만 한다.", "라", modality="must", mode="longer_and_excess",
+                 first="영업의 전부정지", second="영업의 일부정지")
+    parts = [(Fraction(whole), Fraction(whole)), (Fraction(partly), Fraction(partly))]
+
+    def of(rules):
+        return calc_rules._longer_of_two(parts, ["개월", "개월"], ["", ""], ["영업의전부정지", "영업의일부정지"],
+                                         {"combine": "heaviest"}, calc_rules.Rules({"rules": rules, "segments": []},
+                                                                                   True, {"combine": "heaviest"}))
+    assert of([]) is None
+    if alone:
+        assert of([longer]) == 0
+    else:
+        with pytest.raises(calc_rules.Refuse, match="which is read only"):
+            of([longer])
 
 
 def test_an_exemption_for_some_of_the_grounds():

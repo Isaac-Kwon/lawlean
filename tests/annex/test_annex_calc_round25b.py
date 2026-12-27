@@ -67,3 +67,8 @@ REPLACE = {"kind": "replacement", "source": "지정취소인 경우에는 6개�
 def test_the_exceptions_of_a_replacement_keep_a_revocation_as_it_is(kept_out):
     assert sanction({**REPLACE, **kept_out})["value"] == "지정취소"
     assert sanction({**REPLACE, **kept_out}, "나.")["value"] != "지정취소"
+
+
+def test_the_words_over_a_list_are_no_condition_beside_it():
+    rules = [rule("reduction", ["사소한 부주의인 경우", "시정을 마친 경우"], ["행정청은 다음의 어느 하나에 해당하는 경우에는"])]
+    assert ask(rules, reduce=True, not_holds=["사소한 부주의인 경우"])["value"] == "500000..1000000"
