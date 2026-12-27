@@ -971,3 +971,13 @@ def test_a_second_band_of_names_ends_the_names_and_units_above_it():
     cells = [c for t in type_annex([{"t": "table", "rows": rows, "anchor": [[True] * 3 for _ in rows]}])["tables"]
              for c in t["cells"] if c["r"] >= 4 and c["role"] == "value"]
     assert cells and all((c["value"] or {}).get("unit") in ("회", "kg") for c in cells)
+
+
+def test_an_order_then_a_cancellation_is_two_actions_and_names_again_are_a_new_band():
+    from lawlean.annex import values
+    from lawlean.annex.tables import _same_names_again, _scores
+
+    assert values.parse("시정명령 승인취소") is None and values.parse("승인취소")["type"] == "action"
+    assert _same_names_again(["6급", "66개월 이내의 환산", "66개월을 초과하는 환산"],
+                             ["5급", "72개월 이내의 환산", "72개월을 초과하는 환산"])
+    assert _scores(["구 분", "3점", "2점", "1점", "0점"])

@@ -372,7 +372,8 @@ def _scores(row: list[str]) -> set[str]:
     mark = "[점급]" if row and "계급" in "".join(row[0].split()) else "점"
     got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(rf"(\d{{1,2}})\s?{mark}", c))]
     ran = [n for _, n in got]
-    if len(got) < 3 or not row[0] or _typed(row[0]) or ran != list(range(ran[0], ran[0] + len(ran))):
+    steps = {b - a for a, b in zip(ran, ran[1:])}             # "7점 | 6점 | … | 0점" counts down
+    if len(got) < 3 or not row[0] or _typed(row[0]) or steps not in ({1}, {-1}):
         return set()
     return {c for c, _ in got}
 
@@ -2436,11 +2437,24 @@ def _figures_between(rows: list, start: int, end: int) -> bool:
     return any(sum(values.parse(c) is not None for c in _distinct(rows[r][1:])) >= 2 for r in range(start, end))
 
 
+def _same_names_again(row: list[str], above: list[str]) -> bool:
+    """"6급 | 66개월 이내 | 66개월 초과" under "5급 | 72개월 이내 | 72개월 초과": the names again with other figures."""
+    mine, theirs = [_distinct(r[1:]) for r in (row, above)]
+    shape = lambda c: re.sub(r"\d[\d,.]*", "#", " ".join(c.split()))
+    return len(mine) >= 2 and len(mine) == len(theirs) and mine != theirs \
+        and all("#" in shape(c) and shape(c) == shape(d) and len(shape(c)) > 6 and values.parse(c) is None
+                for c, d in zip(mine, theirs))
+
+
 def _next_band(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
     """A second header band inside a table: names with their units again, over rows of their own. What the first band
     names and measures ends here."""
     rows = block["rows"]
-    if not run or i + 1 >= len(rows) or not _names_with_units(rows[i]) or not _figures_between(rows, run[0], i):
+    if not run or i + 1 >= len(rows) or not _figures_between(rows, run[0], i):
+        return False
+    if any(_same_names_again(rows[i], rows[k]) for k in run[:2]):
+        return True
+    if not _names_with_units(rows[i]):
         return False
     above = header or [rows[k] for k in run[:4]]
     return any(_units_said(c, parens=True) for row in above for c in row if len(c) < 40)
