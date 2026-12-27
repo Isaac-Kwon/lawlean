@@ -1099,7 +1099,7 @@ def hold_apart(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
 # ---- the items a record holds for, typed ---------------------------------------------------------------------------
 _HO = r"제 ?\d+호(?:의 ?\d+)?"
 _ITEM = r"(?:(?:" + _HO + r"|같은 ?호)(?: ?[가-힣]목)?(?:\d+\))*|[가-힣]목(?:\d+\))*|\d+\))"
-_ITEM_LIST = (r"(?:위 표 (?:중 )?|위 표의 )?" + _ITEM + r"(?:(?: ?[ㆍ·,] ?| 및 | 또는 |부터 |와 |과 )(?:위 표의? )?" + _ITEM + r")*(?:까지)?")
+_ITEM_LIST = (r"(?:위 표 (?:중 )?|위 표의 )?" + _ITEM + r"(?:(?:까지)?(?: ?[ㆍ·,] ?| 및 | 또는 |부터 |와 |과 )(?:위 표의? )?" + _ITEM + r")*(?:까지)?")
 # the grammatical places where the items are what the rule holds for; "…에 따라 감경하여" only points at them
 _HOLDS_FOR = re.compile(
     r"(?<!비고 )(?P<items>" + _ITEM_LIST + r")(?:"
@@ -1129,7 +1129,7 @@ def typed_items(words: str) -> list[dict] | None:
             continue
         if not piece or re.fullmatch(r" ?[ㆍ·,] ?| 및 | 또는 |와 |과 ", piece):
             continue
-        m = _PIECE.fullmatch(piece.removesuffix("까지").strip())
+        m = _PIECE.fullmatch(piece.strip().removesuffix("까지").strip())
         if not m or not m[0]:
             return None
         ho = m["ho"] and re.sub(r" (?=\d)", "", m["ho"])
@@ -1162,6 +1162,26 @@ def _only_item_scope(why: str) -> bool:
         p.startswith("item_scope") for p in why.removeprefix("not held: ").split("; "))
 
 
+def _named_items(source: str) -> set[tuple[str, str]]:
+    """{(words, "only" | "except")} of the items a sentence says a rule holds for. Items of another annex ("별표 4
+    제1호가목") are not rows of this one; a bracket that gives these items another value, or leaves them out, says the
+    rule around it holds for all but them."""
+    found = set()
+    for m in _HOLDS_FOR.finditer(source):
+        before, after = source[:m.start()], source[m.end():]
+        # "제2호" alone is the individual standards as a whole, no limit
+        if not re.search(r"[가-힣]목|제 ?\d+호", m["items"]) or re.fullmatch(r"제 ?2호|.*목.*(?:및|또는) 제 ?2호", m["items"]) or re.search(r"별표 ?\d*(?:의 ?\d+)? ?$", before) \
+                or after.startswith("영업정지 1일"):
+            continue
+        inside = before.count("(") > before.count(")")
+        rest = after.split(")")[0] if inside else after[:40]
+        out = inside and not re.search(r"만 ?해당|한정", rest) or re.match(r"[^,.()]{0,20}?(?:은|는) 제외", rest)
+        found.add((m["items"], "except" if out else "only"))
+    for m in re.finditer(r"(?<![가-힣])(?P<items>" + _ITEM_LIST + r")(?= 외의 위반 ?행위)", source):
+        found = {(w, k) for w, k in found if w != m["items"]} | {(m["items"], "except")}
+    return found
+
+
 def type_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """A record limited to items lists them in `items.list`. One refused only because nothing held the items is held
     to them by a condition of kind "items"."""
@@ -1174,14 +1194,13 @@ def type_items(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
             words = next((c["text"] for c in r.get("conditions") or [] if c.get("of") == "items"), None)
             key = "only"
         if not words:
-            found = {m["items"] for m in _HOLDS_FOR.finditer(r["source"])}
+            found = _named_items(r["source"])
             refused = "item_scope" in r.get("unparsed", "")
-            apart = re.search(r"에도 불구하고 " + _HO + r" 각 목에 해당하는", r["source"])
-            if len(found) != 1 or not (refused or apart):
-                if refused:
+            if len(found) != 1:
+                if refused or found:
                     stats["items.not_typed"] += 1
                 continue
-            words, key = found.pop(), "only"
+            (words, key), = found
         listed = typed_items(words)
         if listed is None:
             stats["items.not_typed"] += 1

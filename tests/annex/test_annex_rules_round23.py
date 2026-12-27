@@ -65,3 +65,17 @@ def test_a_record_read_twice_is_one():
 def test_rounding_half_up_to_a_unit():
     status, [r], _ = rules.parse_sentence("이 경우 2,500원 미만은 버리고, 2,500원 이상은 5천원으로 올린다.")
     assert status == "full" and r["params"] == {"below": "5천원", "mode": "half_up", "half": "2,500원"}
+
+
+def test_items_left_out_are_not_items_held_for():
+    named = rules_forms._named_items
+    assert named("지급제한 기준(제2호가목부터 라목까지에 따른 지급제한 기준은 제외한다)의 2분의 1") == {
+        ("제2호가목부터 라목까지", "except")}
+    assert named("최근 1년간(제2호수목의 위반행위는 최근 5년간으로 한다) 같은 위반행위") == {("제2호수목", "except")}
+    assert named("위반행위(제2호서목의 위반행위만 해당한다)의 횟수") == {("제2호서목", "only")}
+    assert named("별표 4 제1호가목에 따른 영업정지처분이 2개 이상인 경우") == set()
+    assert named("제2호라목부터 사목까지 및 자목부터 카목까지의 위반행위 횟수에 따른") == {
+        ("제2호라목부터 사목까지 및 자목부터 카목까지", "only")}
+    assert rules_forms.typed_items("제2호라목부터 사목까지 및 자목부터 카목까지") == [
+        {"under": "제2호", "from": "라", "to": "사"}, {"under": "제2호", "from": "자", "to": "카"}]
+    assert named("나목 및 제2호에 따른 처분기준의 2분의 1") == set()
