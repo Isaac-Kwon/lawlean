@@ -2185,8 +2185,11 @@ def _read_sentence(sentence: str) -> tuple[str, list[dict], str]:
 
 RE_ANNOUNCE = re.compile(r"다음(?: 각 [호목])?(?:의|에)? ?(?:(?:가중|감경)(?: ?(?:또는|및|ㆍ) ?감경)? ?)?(?:어느 ?하나|사유|사항|경우|기준|해당 ?하는)|"
                          r"다음과 같|다음(?: 각)? ?구분에 따른 규정에 해당하는 사유|"
-                         r"다음(?: 각 (?:[호목]|세목))?(?:의)? ?(?:해당 사유|구분에 따른 사유)|다음 각 세목에 해당|"
-                         r"다음 \d\)부터 \d\)까지")
+                         r"다음(?: 각 (?:[호목]|세목))?(?:의)? ?(?:해당 ?사유|구분에 따른 사유)|다음 각 세목에 해당|"
+                         r"다음 \d\)부터 \d\)까지|다음 (?:중|세목의) 어느 ?하나|"
+                         # "다음 1) 및 2)의 사유", "1)부터 3)까지에 해당하는 사유", "(가)부터 (라)까지의 규정", "아래에 해당하는 사유"
+                         r"(?:\d\)|\([가-힣]\))(?:부터| ?(?:및|과|와|ㆍ|,)) ?(?:\d\)|\([가-힣]\))(?:까지)?(?:의 규정)?(?:의|에 해당하는) ?(?:사유|사항)|"
+                         r"아래(?:의|에 해당하는) ?(?:사유|사항)")
 RE_GROUND = re.compile(r"(?:경우|때|여부|사항|사유|정도|결과|능력|상태|자)(?:\([^()]*\))?\.?$")
 
 
@@ -2376,9 +2379,11 @@ def parse(lines: list[str]) -> dict:
                 announcer[i] = len(segments)
                 # a lighter sanction said beside the reduction, in the same sentence, is under the same grounds
                 beside = any(r["kind"] == "reduction" for r in got)
-                owner[i] = listed or [r for r in got if r["kind"] in ("reduction", "aggravation")
-                                      or beside and r["kind"] == "replacement" and r["modality"] == "may"
-                                      and r["params"].get("direction") != "heavier"]
+                lighter = [r for r in got if r["kind"] == "replacement" and r["modality"] == "may"
+                           and r["params"].get("direction") != "heavier"
+                           and (beside or not any(x["kind"] == "aggravation" for x in got))]
+                owner[i] = [*listed, *(r for r in lighter if r not in listed)] if listed else \
+                    [r for r in got if r["kind"] in ("reduction", "aggravation") or r in lighter]
                 if status == "full" and not any(x["parent"] == i for x in its):
                     status, rest = "partial", "the listed grounds were not found"
                     for r in got:

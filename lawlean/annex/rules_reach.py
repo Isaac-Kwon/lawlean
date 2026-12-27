@@ -374,12 +374,15 @@ def _raises(r: dict) -> bool:
     return r["kind"] == "aggravation" or r["params"].get("direction") == "heavier"
 
 
+_OF_A_DISPOSITION = re.compile(r"(?:정지|제한|취소|폐쇄|말소|경고)(?:의|인| 처분의)? ?경우|(?:경감|감경)하는 경우")
+
+
 def carry_grounds(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """"…다음의 어느 하나에 해당하는 경우에는 감경할 수 있다. 이 경우 …": the sentence after says how much under the
     same grounds, so its records list them too."""
     segments = got["segments"]
     for at, s in enumerate(segments):
-        if not s["text"].startswith("이 경우"):
+        if not s["text"].startswith(("이 경우", "다만")):
             continue
         donors: list[dict] = []
         for x in reversed(segments[:at]):
@@ -392,6 +395,10 @@ def carry_grounds(annex: str, got: dict, stats: Counter, log: list[dict]) -> Non
         for r in _of(got, s):
             if r["kind"] not in ("reduction", "aggravation", "replacement") \
                     or any(c.get("of") == "listed" for c in r.get("conditions") or []):
+                continue
+            # a proviso goes on under the same grounds only where its case says which disposition it is about
+            if s["text"].startswith("다만") and not all(_OF_A_DISPOSITION.search(c["text"])
+                                                       for c in r.get("conditions") or [] if c.get("of") == "inline"):
                 continue
             donor = next((d for d in donors if _raises(d) == _raises(r)), None)
             if donor is None:
@@ -690,6 +697,10 @@ def _in_a_weighed_list(c: str, source: str) -> bool:
         and not re.search(r"경우|때|인정|수 ", c + tail[:m.start()])
 
 
+# "다음 1) 및 2)의 사유를 고려하여": the words point at a list of cases
+_A_LIST = re.compile(r"(?:(?<![가-힣])(?:다음|아래)|\d\)(?:부터| ?(?:및|과|와) ?\d\))|[가-힣]목의)[^,]{0,30}?(?:사유|사항|어느 ?하나)")
+
+
 def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
     """"위반행위의 동기와 그 결과 등을 고려하여" says what the authority weighs: denying it rules nothing out. It is
     kept in `params.weighed` and is no condition. A phrase that also states a case stays a condition."""
@@ -699,6 +710,13 @@ def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
         gone = [c for c in r.get("conditions") or [] if c.get("of") in ("inline", "carried")
                 and (_WEIGHED.fullmatch(" ".join(c.get("text", "").split()))
                      or _in_a_weighed_list(c.get("text", ""), " ".join(r["source"].split())))]
+        if r["kind"] in ("reduction", "aggravation", "replacement") \
+                and not any(c.get("of") == "listed" for c in r.get("conditions") or []):
+            # the list is not on the record: the words stay, and nothing is computed past them
+            if pointing := [c for c in gone if _A_LIST.search(c["text"])]:
+                gone = [c for c in gone if c not in pointing]
+                _mark(got, r, "the cases the words refer to are not listed")
+                _held(log, stats, annex, "list_referred_to_not_listed", r)
         if not gone:
             continue
         r["conditions"] = [c for c in r["conditions"] if c not in gone]
