@@ -275,9 +275,32 @@ def _two_level_names(rows: list[list[str]], anchor: list[list[bool]], prev: int,
     return spans and bool(carried) and bool(divided) and max(map(len, (*row, *sub))) <= 30
 
 
+def _carried_over(rows: list, anchor: list) -> bool:
+    """The first row of a piece that follows another table is data carried over, not a header: a single line under
+    none of the first names, the numbered items of the row below it, or the same kind of thing as that row in two
+    columns or more."""
+    if len(rows) < 2 or len(rows[0]) < 4 or rows[0][0].strip():
+        return False
+    first, second = rows[0], rows[1]
+    filled = [j for j, c in enumerate(first) if c.strip() and c != first[j - 1]]
+    if len(filled) == 1:
+        return filled[0] > 1 and len(first[filled[0]].strip()) > 12
+    alike = 0
+    for j in filled:
+        a, b = first[j].strip(), second[j].strip()
+        x, y = values.parse(a), values.parse(b)
+        m, n = _item_of(a), _item_of(b)
+        if m and n and m[0] == n[0] and n[1] - m[1] in (0, 1) and re.match(r"\d{1,2}[.)]\s", a):
+            return True
+        u, w = (re.fullmatch(r"\d[\d,.]*\s?([가-힣]{1,4})", t) for t in (a, b))
+        alike += bool(b) and anchor[1][j] and (a == b or bool(u and w and u[1] == w[1]) or bool(
+            x and y and x["type"] == y["type"] != "range" and x.get("unit") == y.get("unit")))
+    return alike >= 2
+
+
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
     rows, anchor = tbl["rows"], tbl["anchor"]
-    if len(idx) < 2:
+    if len(idx) < 2 or tbl.get("continued") and idx[0] == 0:
         return 0
     first = rows[idx[0]]
     if header and len(header) == 1 and _all_strips(rows) and _strip_names(header[0]) and _strip_names(first) and _strip_values(rows[idx[1]]):
@@ -291,7 +314,15 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         return 0
     if _page_row(first, rows[idx[1]], header[0] if header else [""]):
         return 0
+    # under a label merged down from a row of values ("원양수역" beside many engine sizes) a row is one more of its rows
+    if header and first[0] and not anchor[idx[0]][0] and first[0] != header[-1][0] and first[0] != header[0][0]:
+        return 0
     counts = _count_header(first) | _scores(first)
+    # a cell merged over several grades below would be taken for their label: such a table keeps the row as it was
+    if any(c.endswith("급") for c in _scores(first)) and any(
+            rows[i][j] and rows[i][j] == rows[i][j + 1] and first[j] != first[j + 1]
+            for i in idx[1:] for j in range(1, len(first) - 1)):
+        counts = _count_header(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
@@ -340,9 +371,12 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
 
 def _scores(row: list[str]) -> set[str]:
     """"등급구분요소 | 1점 | 2점 | 3점": the points name the columns."""
-    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(r"(\d{1,2})\s?점", c))]
+    # "계급 | 1급 | 2급 | 3급": grades name the columns too, where the first cell says they are ranks
+    mark = "[점급]" if row and "계급" in "".join(row[0].split()) else "점"
+    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(rf"(\d{{1,2}})\s?{mark}", c))]
     ran = [n for _, n in got]
-    if len(got) < 3 or not row[0] or _typed(row[0]) or ran != list(range(ran[0], ran[0] + len(ran))):
+    steps = {b - a for a, b in zip(ran, ran[1:])}             # "7점 | 6점 | … | 0점" counts down
+    if len(got) < 3 or not row[0] or _typed(row[0]) or steps not in ({1}, {-1}):
         return set()
     return {c for c, _ in got}
 
@@ -532,6 +566,28 @@ def _leaf_items(lines: list[str], n: int) -> list[str] | None:
     return out if len(out) == n else None
 
 
+def _nested_leaves(lines: list[str], n: int) -> list[str] | None:
+    """As `_leaf_items`, where the depth of a mark is told by where its count starts, not by its style: "1)" under
+    "나)" under "2)". Every line must be numbered and go on from a list in force or start one."""
+    stack: list[tuple] = []                         # (style, number, line)
+    deeper, paths = [], []
+    for line in lines:
+        m, item = RE_MARK.match(line), _item_of(line)
+        if not m or not item:
+            return None
+        style, number = _mark_of(m), item[1]
+        at = next((k for k in range(len(stack) - 1, -1, -1) if stack[k][0] == style), None)
+        if number > 1 and at is not None and number - stack[at][1] in (0, 1):
+            del stack[at:]
+        elif number != 1 and stack:
+            return None
+        deeper.append(len(stack))
+        stack.append((style, number, line))
+        paths.append(" ".join(x[2] for x in stack))
+    out = [p for i, p in enumerate(paths) if i + 1 == len(paths) or deeper[i + 1] <= deeper[i]]
+    return out if len(out) == n else None
+
+
 RE_LONG_NUMBER = re.compile(r"(\d{3,4})\.\s")                          # "118. 결절성 홍반"
 
 
@@ -591,7 +647,16 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
         if len(kept) != n:
             return _leaf_items(lines, n)
         whole = _under_titles(lines, at)
-        return [x for i, x in zip(at, whole) if i in kept] if whole else False
+        if whole:
+            return [x for i, x in zip(at, whole) if i in kept]
+        # numbers that repeat under other marks ("2)" … "가)" "1)" "2)"): the leaves of the list, if as many as values
+        joined: list[str] = []
+        for x in lines:                                 # "(Grade Ⅲ+)" closes the line before it
+            if joined and x.startswith("(") and _level(x) is None:
+                joined[-1] += " " + x
+            else:
+                joined.append(x)
+        return _nested_leaves(joined, n) or False
     letters = lines == list("가나다라마바사아자차카타파하"[:len(lines)])       # grades, not one word written downwards
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     levels = [_level(x) for x in lines]
@@ -1034,7 +1099,7 @@ def _untype_digit_strings(cells: list[dict]) -> None:
     rate written without its point, "500" beside "024")."""
     zeros = {c["c"] for c in cells if c["role"] != "header" and RE_LEADING_ZERO.fullmatch(c["literal"].strip())}
     for c in cells:
-        if c["value"] and c["value"]["type"] in ("number", "quantity", "money", "rate") \
+        if c["value"] and c["value"]["type"] in ("number", "quantity", "money", "rate", "foreign_money") \
                 and RE_DIGITS.fullmatch(c["literal"].strip()):
             names = ["".join(x.split()) for x in c.get("columns") or []]
             if c["c"] in zeros or "과목" in names and names[-1] in BUDGET_ITEMS:
@@ -1513,7 +1578,7 @@ def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
     v = values.parse(m["amount"].strip())
     if v and v["type"] == "number" and unit:
         v = values.apply_unit(v, unit, header)
-    if not v or v["type"] not in ("money", "rate", "suspension", "duration", "quantity", "action", "number") \
+    if not v or v["type"] not in ("money", "rate", "suspension", "duration", "quantity", "action", "number", "foreign_money") \
             or when and v["type"] == "number":
         return None
     if each:
@@ -1524,7 +1589,7 @@ def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
 # a heading that says its column holds a condition of the amount beside it; a period or a time of any other kind
 # (of an assessment, of a training, a time limit that is itself the value) is left as the column it is
 RE_CONDITION_HEAD = re.compile(r"(?:(?:이행|감면|지급|적용|부과)조건|(?:감면|적용|면제)기간|위반[^/]{0,12}기간(?:또는위반횟수)?)$")
-AMOUNTS = ("money", "rate", "suspension", "duration", "quantity", "action", "number")
+AMOUNTS = ("money", "rate", "suspension", "duration", "quantity", "action", "number", "foreign_money")
 
 
 def _condition_column(part: dict) -> None:
@@ -1722,7 +1787,7 @@ def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]
             rows.setdefault(c["r"], []).append(c)
         cells = [c for c in part["cells"] if c["role"] == "value"
                  and _rated(c["value"], [*c.get("row_key", []), *(x["literal"] for x in rows[c["r"]] if x is not c)]) and (
-            any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity")
+            any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity", "foreign_money")
                 or RE_BRACKET_LABEL.search(x["literal"])
                 for x in rows[c["r"]] if x is not c)
             or any(RE_BRACKET_LABEL.search(k) for k in c.get("row_key", [])))]
@@ -1922,6 +1987,153 @@ def _column_and_figure(block: dict, i: int) -> bool:
     return whole(i + 1) and bool(_bare_bound(rows[i + 1][0])) and len(rows[i][0]) <= MAX_TITLE
 
 
+# ---- a unit that stands outside the cell --------------------------------------------------------------------------
+# A column name, the title of the table or the line above it declares the unit of bare numbers that the typing left
+# without one. The unit goes onto the cell only where one unit governs it; else the cell is marked "unit".
+UNIT_ALIASES = {"월": "개월", "미터": "m", "센티미터": "cm", "밀리미터": "mm", "CM": "cm", "제곱미터": "㎡", "헥타르": "ha",
+                "100만원": "백만원", "10만원": "십만원", "1,000원": "천원", "미합중국달러": "달러", "미달러": "달러",
+                "미달러화": "달러", "미합중국화폐달러": "달러"}
+_ONE = "|".join(sorted({re.escape(u) for u in (
+    *values.MONEY_SCALE, *values.DURATION, *values.QUANTITY, *values.RATE_WORDS, "㎜", "㎝", "㎎", "cd", "ha", "g",
+    "kN", "μg", "GWh", "초", "도", "달러", "개", "명")}, key=len, reverse=True))
+RE_UNIT_NAME = re.compile(rf"^(?:{_ONE})(?:/(?:{_ONE}|h|s|sec|m2|㎡분|인·h|kWh))?(?:\(A\))?$")
+RE_UNIT_PAREN = re.compile(r"[(（]\s?([^()（）\s]{1,10}(?:\(A\))?)(?:\s?(?:이상|이하|미만|초과))?\s?[)）]")
+RE_UNIT_SAID = re.compile(r"단위\s?[:：]\s?")
+MEASURES = ((("m", "cm", "mm", "km", "㎜", "㎝", "㎞"), re.compile("면적|넓이|중량|무게|용량|부피|용적")),
+            (("㎡", "㎢", "ha"), re.compile("길이|거리|높이|중량|무게|용량|부피|용적")),
+            (("kg", "g", "mg", "㎏", "㎎", "톤", "t"), re.compile("길이|거리|높이|면적|넓이")))
+RE_SYMBOL_UNIT = re.compile("전류|전압|전원|두께|중량|무게")
+RE_PLAIN_FIGURE = re.compile(r"호봉|계수|지수|비율|율|배수|배율|번호|순위|등급|연도|년도|점수|개수|수량|횟수|대수|인원|정원|건수")
+RE_MONEY_SAID = re.compile("금|액|료|비|가격|단가|봉급|보수|급여|수당|연금|보상|자본|자산|매출|대금|예산|한도|원")
+RE_FIGURE_NAME = re.compile(r"^\d[\d,.]*\s?[^\s\d]{0,5}$")
+RE_SCALE_NAME = re.compile(r"(?:\d|[십백천만억])[^()]{0,8}?(?:이상|이하|미만|초과)|^[\d,.\s~∼～%]+$")
+RE_TIME_SAID = re.compile("기간|일|월|년|정지|처분|연수|수명|제한|시간|연한")
+
+
+def _unit_word(word: str) -> str | None:
+    w = re.sub(r"\s|\(\$\)|\(US\$\)", "", word)
+    w = UNIT_ALIASES.get(w, w)
+    return w if RE_UNIT_NAME.match(w) else None
+
+
+def _units_said(text: str, parens: bool = False) -> dict[str, str]:
+    """{unit: the words that declare it} of a text; the key "?" stands for a declaration that names no single unit."""
+    out: dict[str, str] = {}
+    for m in RE_UNIT_SAID.finditer(text):
+        depth, end = 0, m.end()
+        while end < len(text) and text[end] not in "\n|]〉>":
+            depth += {"(": 1, "（": 1, ")": -1, "）": -1}.get(text[end], 0)
+            if depth < 0:
+                break
+            end += 1
+        out[_unit_word(text[m.end():end].strip()) or "?"] = text[m.start():end].strip()
+    if parens and not out:
+        for m in RE_UNIT_PAREN.finditer(text):
+            unit = _unit_word(m[1])
+            if unit and (unit not in ("A", "V", "t") or RE_SYMBOL_UNIT.search(text)):
+                out[unit] = m[0]
+    return out
+
+
+def _kind_of(unit: str) -> str:
+    return values.unit_kind(values.RATE_WORDS.get(unit, unit))
+
+
+def _other_measure(labels: list[str], unit: str) -> bool:
+    """Whether the labels of a figure name something the unit cannot measure. Money and time go by `_names_other`; a
+    measure fits its own words ("길이" for m) and not money or another measure ("면적" for m)."""
+    if unit in values.MONEY_SCALE or unit == "달러":
+        return unit != "달러" and _names_other(labels, unit)
+    if unit in values.DURATION:
+        return _names_other(labels, unit)
+    foreign = next((words for units, words in MEASURES if unit in units), None)
+    return any(UNIT_WORDS["money"].search(x) or foreign and foreign.search(x)
+               for x in (" ".join(RE_CONDITION.sub(" ", x).split()) for x in labels) if len(x) <= MAX_LABEL)
+
+
+def _lead_units(part: dict, blocks: list[dict]) -> dict[str, str]:
+    """The units declared by the lines above the part's table: up to three paragraphs back to the table before."""
+    b = part["block"]
+    texts = [str(x) for x in blocks[b].get("lead", [])]
+    for block in reversed(blocks[max(0, b - 3):b]):
+        if block["t"] != "p":
+            break
+        texts.append(block["text"])
+        if RE_UNIT_SAID.search(block["text"]):
+            break
+    return _units_said("\n".join(texts))
+
+
+def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
+    for part in parts:
+        cells = part["cells"]
+        explicit = {_kind_of(v["unit"]) for c in cells if c["role"] == "value" and (v := c.get("value"))
+                    and v.get("type") in ("money", "rate", "duration", "quantity", "foreign_money") and v.get("unit")
+                    and not v.get("unit_from")}
+        per_row = any(re.fullmatch(r"단\s?위", str(x).strip()) for c in cells for x in c.get("columns") or []) \
+            or any(_unit_word(str(x).strip(" ()（）")) not in (None, "개", "명") for c in cells for x in c.get("row_key") or []
+                   if not str(x).strip().isdigit() and len(str(x)) < 9)
+        above = None
+        for c in cells:
+            v = c.get("value")
+            if c["role"] != "value" or not v or v.get("unit") \
+                    or not (v["type"] == "number" or v["type"] == "range" and v.get("of_kind") == "number"):
+                continue
+            names = [" ".join(str(x).split()) for x in c.get("columns") or []]
+            said: dict[str, str] = {}
+            for name in names:
+                said.update(_units_said(name, parens=True))
+            source = "column"
+            # under "총매출액(억원)" the names "20 미만" cut a scale: the unit is the scale's, not the figure's
+            if said and any(not _units_said(n, parens=True) and (values.parse(n) or values.sentence_range(n))
+                            for n in names):
+                said = {}
+            # over figures the innermost name may only cut a scale: the names then say nothing about the figure
+            scale = bool(names) and bool(RE_SCALE_NAME.search(names[-1]) or RE_FIGURE_NAME.match(names[-1]))
+            if scale:
+                names = []
+            if not said:
+                source, said = "title", _units_said(part.get("section") or "")
+            if not said:
+                if above is None:
+                    above = _lead_units(part, blocks)
+                source, said = "caption", above
+            if not said:
+                continue
+            if len(said) != 1 or "?" in said:
+                context.add_missing(c, "unit")
+                continue
+            (unit, words), = said.items()
+            keys = [" ".join(str(x).split()) for x in c.get("row_key") or []]
+            kind = "money" if unit == "달러" else _kind_of(unit)
+            keys = [k for k in keys if not RE_SCALE_NAME.search(k)]
+            doubt = any(set(_units_said(k, parens=True)) - {unit} for k in keys) \
+                or kind == "money" and bool(re.search("[십백천만억조]", c["literal"]))
+            if not doubt and source != "column":
+                told = [n for n in names if not (values.parse(n) or values.sentence_range(n))]
+                around = " ".join([*names, *keys, part.get("section") or "", words])
+                doubt = per_row or bool(explicit - {kind, _kind_of(unit)}) or _other_measure(names + keys, unit) \
+                    or unit not in ("개", "명", "회", "대") and any(RE_PLAIN_FIGURE.search(n) for n in told) \
+                    or kind == "money" and not scale and not RE_MONEY_SAID.search(around.replace(words, "")) \
+                    or kind == "duration" and not scale and not RE_TIME_SAID.search(around.replace(words, ""))
+            # where one column shows the unit, the unit is that column's: the others get it only if they show it too
+            if not doubt and source != "column" and kind == "money" \
+                    and not UNIT_WORDS["money"].search(" ".join(c.get("columns") or [])):
+                doubt = any(o.get("columns") != c.get("columns") and (w := o.get("value") or {}).get("unit_from")
+                            and w["unit_from"]["source"] == "caption" and w.get("unit") == "원"
+                            and UNIT_WORDS["money"].search(" ".join(o.get("columns") or [])) for o in cells)
+            got = None
+            if not doubt:
+                if v["type"] == "number":
+                    got = values.apply_unit(v, unit, " ".join(names))
+                else:
+                    got = values.apply_to_range(v, unit)
+            if got:
+                c["value"] = dict(got, unit_from={"source": source, "text": words})
+            else:
+                context.add_missing(c, "unit")
+
+
 def type_annex(blocks: list[dict]) -> dict:
     """{"tables": [...], "general_rules": [...], "notes": [...], "other_text": [...] if any} of one annex. Text outside the
     tables' cells stands under 일반기준 or 비고; a sentence elsewhere that changes or bounds the amounts is a general rule
@@ -1954,6 +2166,7 @@ def type_annex(blocks: list[dict]) -> dict:
                     once[n, g[0], j] = [g[0], g[-1]]
                 blocks[n] = dict(blocks[n], rows=rows, anchor=anchor)
     titles = _nested_titles(blocks)
+    by_width: dict[int, list[list[str]]] = {}      # the last header of each width since the last paragraph
     earlier: list = []                             # (header, layout) of the runs of the table with headers of their own
 
     def text(block: int, row: int | None, s: str) -> None:
@@ -1988,6 +2201,7 @@ def type_annex(blocks: list[dict]) -> dict:
         if block["t"] == "p":
             if block["text"].strip():
                 carried = []
+                by_width.clear()
             text(b, None, block["text"])
             unit_age += 1
             if unit_age > 3:
@@ -1998,6 +2212,14 @@ def type_annex(blocks: list[dict]) -> dict:
         earlier.clear()
         run: list[int] = []
         header: list[list[str]] = carried if _continues(block, carried) else []
+        if not header and block["rows"]:
+            kept = by_width.get(len(first_row := block["rows"][0]), [])
+            # a table of another width stood between two pieces of this one: its first row, empty under the first
+            # two names, goes on the list above and is no header of its own
+            if kept and len(first_row) > 4 and not any(first_row[:2]) and any(kept[-1][:2]):
+                header, block = kept, dict(block, continued=True)
+        if not header and b and blocks[b - 1]["t"] != "p" and not block.get("continued") and _carried_over(block["rows"], block["anchor"]):
+            block = dict(block, continued=True)
         section: str | None = None
         title = titles.get(b)
         if title:
@@ -2079,6 +2301,10 @@ def type_annex(blocks: list[dict]) -> dict:
             if spanning is None:
                 if run and (_header_again(block, run, header, i) or _next_strip(block, run, header, i)):
                     flush()
+                elif _next_band(block, run, header, i):
+                    flush()
+                    header, layout = [], None           # nothing of the band above reaches under these names
+                    carry.clear()
                 run.append(i)
                 ended = False
                 if block["anchor"][i][0] and (item := _item_of(block["rows"][i][0])) and titles_open.row(item):
@@ -2133,9 +2359,12 @@ def type_annex(blocks: list[dict]) -> dict:
                 section, from_note, noted, tabled = first, False, False, False
                 titles_open.open(item, first)
             # "나. … 과징금을 부과하는 경우", too long for a title, over one more table with the same column names
-            elif len(segments) == 1 and last.endswith("경우") and (named := _item_of(last)) \
+            elif len(segments) <= 2 and last.endswith("경우") and (named := _item_of(last)) \
                     and _names_again(block["rows"], i + 1):
                 section, from_note, noted, tabled = last, False, False, False
+                head = " ".join(segments[0].split())        # "2. 과징금 기준" over "가. … 경우" in one cell
+                if len(segments) == 2 and len(head) <= MAX_TITLE and (first_item := _item_of(head)):
+                    titles_open.open(first_item, head)
                 titles_open.open(named, last)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
@@ -2143,6 +2372,8 @@ def type_annex(blocks: list[dict]) -> dict:
         flush()
         unit = None
         carried = header
+        if header:
+            by_width[len(header[-1])] = header
     context.continued_rows(parts, blocks)
     context.parent_labels(parts, blocks)
     context.labels_below(parts, blocks)
@@ -2156,6 +2387,19 @@ def type_annex(blocks: list[dict]) -> dict:
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)
+    context.names_of_strips(parts, blocks)
+    context.nested_strip_labels(parts, blocks)
+    context.drawing_notes(parts)
+    context.lead_in_parents(parts, blocks)
+    context.names_above_scores(parts, blocks)
+    context.ordinals_beside(parts)
+    context.bands_beside(parts)
+    context.ticks_beside(parts)
+    context.spanned_keys(parts)
+    _outer_units(parts, blocks)
+    _past_a_band(parts, blocks)
+    context.currencies(parts)
+    context.formula_layouts(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:
@@ -2185,6 +2429,75 @@ def type_annex(blocks: list[dict]) -> dict:
     beyond = cell_forms.beyond_table([x["text"] for x in general + notes + other])
     return {"tables": parts, "general_rules": general, "notes": notes, **({"other_text": other} if other else {}),
             **({"beyond_table": beyond} if beyond else {})}
+
+
+def _names_with_units(row: list[str]) -> bool:
+    """A row of names that give their units ("윗몸말아올리기 (회) | 악력 (kg)"): two or more beside the first cell, and
+    most of what stands there."""
+    cells = [" ".join(c.split()) for c in _distinct(row[1:]) if c.strip()]
+    named = [c for c in cells if len(c) < 40 and not c[0].isdigit() and c[0] not in "(（" and _units_said(c, parens=True)
+             and values.parse(c) is None]
+    return len(named) >= 2 and 3 * len(named) >= 2 * len(cells)
+
+
+def _figures_between(rows: list, start: int, end: int) -> bool:
+    """Whether rows of data stand from `start` to `end`: names that follow names are one header of several rows."""
+    return any(sum(values.parse(c) is not None for c in _distinct(rows[r][1:])) >= 2 for r in range(start, end))
+
+
+def _same_names_again(row: list[str], above: list[str]) -> bool:
+    """"6급 | 66개월 이내 | 66개월 초과" under "5급 | 72개월 이내 | 72개월 초과": the names again with other figures."""
+    mine, theirs = [_distinct(r[1:]) for r in (row, above)]
+    shape = lambda c: re.sub(r"\d[\d,.]*", "#", " ".join(c.split()))
+    kind = lambda c: re.sub(r"\s", "", shape(c))[:2]                 # "6급" and "7급 이하" are one kind
+    return len(mine) >= 2 and len(mine) == len(theirs) and mine != theirs and kind(row[0]) == kind(above[0]) \
+        and all("#" in shape(c) and shape(c) == shape(d) and len(shape(c)) > 6 and values.parse(c) is None \
+        and " " in shape(c) and not re.search(r"#\s?[십백천만억]*(?:원|달러)", shape(c))    # names, not prices of another row
+                for c, d in zip(mine, theirs))
+
+
+def _next_band(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
+    """A second header band inside a table: names with their units again, over rows of their own. What the first band
+    names and measures ends here."""
+    rows = block["rows"]
+    if not run or i + 1 >= len(rows) or not _figures_between(rows, run[0], i):
+        return False
+    if any(_same_names_again(rows[i], rows[k]) for k in run[:2]):
+        return True
+    if not _names_with_units(rows[i]):
+        return False
+    above = header or [rows[k] for k in run[:4]]
+    return any(_units_said(c, parens=True) for row in above for c in row if len(c) < 40)
+
+
+def _past_a_band(parts: list[dict], blocks: list[dict]) -> None:
+    """Where a row of names stands between the header of a part and a cell, or the column of the cell says another
+    unit further down, the names and the unit from above are not the cell's: they are taken back and the cell says so."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        top = max(part.get("header_rows") or [-1], default=-1)
+        bands = [r for r in range(top + 2, len(rows)) if _names_with_units(rows[r]) and _figures_between(rows, top + 1, r)] \
+            if top >= 0 else []
+        for c in part["cells"]:
+            v = c.get("value")
+            if c["role"] != "value" or not v or c["r"] >= len(rows):
+                continue
+            frm = v.get("unit_from") or {}          # the words that declared it, not the unit after scaling
+            own = set(_units_said(frm.get("text", ""), parens=True)) if frm.get("source") in ("column", "header") else set()
+            lost = any(top < r < c["r"] for r in bands)
+            other = own and any(
+                set(_units_said(" ".join(rows[r][c["c"]].split()), parens=True)) - own - {"?"}
+                for r in range(top + 1, c["r"]) if c["c"] < len(rows[r]) and len(rows[r][c["c"]]) < 40
+                and values.parse(rows[r][c["c"]]) is None)
+            if not (lost or other):
+                continue
+            if v.get("unit_from"):
+                bare = values.parse(c["literal"])
+                c["value"] = bare if bare and not bare.get("unit") else None
+            if lost:
+                c["columns"] = []
+                context.add_missing(c, "column")
+            context.add_missing(c, "unit")
 
 
 def _header_again(block: dict, run: list[int], header: list[list[str]], i: int) -> bool:
@@ -2363,12 +2676,21 @@ class _Titles:
 
     def open(self, item: tuple[int, int] | None, words: str, title: bool = True) -> None:
         if item is None:
-            self._open = [(None, words, frozenset(), set(), title)]  # no number says what it stands under
+            self._open = [(None, words, frozenset(self._listed), set(), title)]  # no number says what it stands under
             return
         # A group label never ends a title, and a list that counts from one is inside a title numbered further on
         # at its level ("1." under "2. 개별기준"), not after it.
         self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
                       or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
+        # "4." after "3." and a heading with no number: the list begun above that heading goes on, so it is over
+        if title:
+            self._open = [t for t in self._open if t[0] is not None or (item[0], item[1] - 1) not in t[2]]
+            # "2." where no "1." stood: the heading with no number above it was the first of this list, and is over
+            if item[1] == 2 and not any(x[0] == item[0] for x in self._listed):
+                last = next((n for n in reversed(range(len(self._open))) if self._open[n][4]), None)
+                if last is not None and self._open[last][0] is None and len(self._open[last][1]) <= 20 \
+                        and self._open[last][1][-2:] == words.rstrip()[-2:]:    # "근해어업", "2. 연안어업"
+                    del self._open[last]
         self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)

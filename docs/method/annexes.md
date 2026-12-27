@@ -172,6 +172,7 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `value.type` | From | Value |
 |---|---|---|
 | `money` | `500만원`, `1억 2천만원`, a bare number under a declared unit | won, with `scale` of the unit |
+| `foreign_money` | a figure under a declared 달러, or under a column that names a currency ("(엔)", "(파운드)") | the figure with `unit` and, where the column, the row or the declared unit names which it is, `currency` (else open, `context_missing: currency`); never `money`, so that no reader takes it for won |
 | `rate` | `5%`, `100분의 14`, `1천분의 3`, `2분의 1` | `%`, `‰` or `ratio` |
 | `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
 | `number` | a bare number with no declared unit | unit `null` |
@@ -204,7 +205,11 @@ and rates written without their point, "500" beside "024"), and in the item colu
 column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
 column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
 column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no second unit, and the cell is not a sentence. Those cells
-have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
+have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A bare number that is still without a unit takes the one that stands outside the cell: its column name
+(`unit_from.source` `column`), else the title of the table (`title`), else the lines above it (`caption`). Only where one
+unit governs it: a declaration that names two units or adds an exception, a row or a column that measures something else,
+a column of units of its own, or a ratio, coefficient or step column leaves the cell without a unit, marked
+`context_missing: unit`. Amounts in 천원, 만원 and so on are scaled to 원 once, with `scale` kept. A cell is typed only when its
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
@@ -307,6 +312,10 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 **Titles inside a table.** A "※" remark across the table is not a title and ends none. A long cell whose first line is an outer item ("나. 2016년 1월 1일부터 …까지" over "1) …") ends a deeper title in force and titles the rows below it. So is a long "… 경우" item over one more table with the same column names. A spanning name that reads as a sanction ("영업정지 및 등록취소") over "1차 | 2차 | 3차" is a column name.
 
 **Figures that name columns.** "1점 | 2점 | 3점 …" and a rising scale under one name ("가슴높이 지름" over "8 | 10 | … | 30 이상") are header rows. Values under a section title that is a picture carry `context_missing: section_title`.
+
+**Where a header stops** (`tables.py`). A second band of names inside a table (names with units in brackets, or the same names with other figures) ends the reach of the first, for names and for units. The first line of a piece carried over after another table is not read as its header, and a row under a label merged down from rows of values is data.
+
+**Keys that tell rows apart** (`context.bands_beside`, `context.ticks_beside`). Where rows of one key differ by a band to the left of a cell, the band joins the key of the cells to its right; in a table of ticks, every cell left of the ticks that covers the row joins it.
 
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
