@@ -103,18 +103,30 @@ def main() -> None:
             lines.append(f"[{n['slot']}] {unit}: {text[:300]}\n  주체식: {n.get('subject', '')}\n  행위식: {str(n.get('act', ''))[:300]}"
                          + (f"\n  규칙이 찾은 목적어 후보: {', '.join(tg)}" if tg else ""))
         try:
-            ans, _ = client.chat_json(sys_p, PROMPT + "\n".join(lines), SCHEMA, 0.0, 2, False, None)
+            think = None if "haiku" in str(getattr(client, "model", "") or "") else False      # haiku keeps its own default
+            ans, meta = client.chat_json(sys_p, PROMPT + "\n".join(lines), SCHEMA, 0.0, 2, think, None)
         except OllamaError as e:
             log.say(1, f"  {k}: 실패 {e}")
             return False
+        if meta.get("finish") in ("length", "max_tokens"):   # cut off: not written, the next run asks again
+            log.say(1, f"  {k}: 실패 cut at max_tokens")
+            return False
+        raw = json.loads(json.dumps(ans))
         want = {n["slot"] for n in ns}
         got = [x for x in ans.get("norms") or [] if isinstance(x, dict) and x.get("slot") in want]
+        for x in got:
+            x.pop("p_invalid", None)
         bad = [b for x in got for f, options in CLASSES.items() for b in ranked.take_first(x, f, options)]
-        if bad:                                       # not written: the next run asks again
+        if bad:                                       # not an answer: the next run asks again; the raw answer is kept
             log.say(1, f"  {k}: 실패 ranked: {'; '.join(bad[:3])}")
+            with lock, (od / "answers_axes_rejected.jsonl").open("a", encoding="utf-8") as rej:
+                rej.write(json.dumps({"key": k, "problems": bad, "raw": raw}, ensure_ascii=False) + "\n")
             return False
+        row = {"key": k, "norms": got, "raw": raw}
+        if any(x.get("p_invalid") for x in got):
+            row["p_invalid"] = True
         with lock:
-            fh.write(json.dumps({"key": k, "norms": got}, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
         return True
 

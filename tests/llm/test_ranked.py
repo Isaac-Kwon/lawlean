@@ -34,10 +34,41 @@ def script(name):
 @pytest.mark.parametrize("bad, say", [
     (rk(("x", 1.0)), "not in"), (rk(("a", 0.5), ("a", 0.4)), "twice"), (rk(("a", 1.2)), "not a number"),
     (rk(("a", 0.3), ("b", 0.4)), "descending"), (rk(("a", 0.7), ("b", 0.6)), "more than 1"), (rk(("a", 0.0)), "above 0"),
-    ([], "1 to 3"), (rk(("a", .3), ("b", .2), ("c", .1), (None, .1)), "1 to 3"), ([{"label": "a"}], "exactly"),
+    ([], "1 to 3"), (rk(("a", .3), ("b", .2), ("c", .1), (None, .1)), "1 to 3"), ([{"label": "a", "p": 1, "why": "x"}], "label and p"),
 ])
 def test_the_form(bad, say):
     assert any(say in p for p in ranked.check_ranked(bad, ["a", "b", "c", None]))
+
+
+@pytest.mark.parametrize("figures", [rk(("a", 0.3), ("b", 0.4)), rk(("a", 0.7), ("b", 0.6)), rk(("a", 1.2), ("b", 0.1)),
+                                     [{"label": "a"}, {"label": "b", "p": 0.2}]])
+def test_wrong_figures_alone_keep_the_order_without_p(figures):
+    obj = {"verdict": figures}
+    assert ranked.take_first(obj, "verdict", ["a", "b"]) == []
+    assert obj["verdict"] == "a" and obj["verdict_ranked"] == rk(("a", None), ("b", None)) and obj["p_invalid"]
+    assert ranked.p_group(obj, "verdict") == "p_invalid" and ranked.others(obj["verdict_ranked"]) == "b"
+    assert ranked.p_group({"verdict": "a"}, "verdict") == "no_p"
+
+
+def test_apply_marks_the_answer_and_collects_refused_targets():
+    r = {"category": rk(("scope", 1.5)), "lean_readiness": "ready"}
+    assert choices.apply("classify", r, schema("classify")) == [] and r["p_invalid"]
+    r = {"decisions": [{"target": rk(("L1.A1", 0.7)), "broken": False}]}
+    assert choices.apply("refcheck", r, schema("refcheck"), "L1.A1") == []
+    assert r["p_invalid"] and r["decisions"][0]["broken_p"] is None and r["decisions"][0]["target_ranked"][0]["p"] == 0.7
+    refused: list = []
+    r = {"decisions": [{"src": "L1.A2", "surface": "s", "target": rk(("L9.A1", 0.7)), "broken_p": 1}]}
+    assert choices.apply("refcheck", r, schema("refcheck"), "L1.A1", None, refused)
+    assert refused == [{"field": "target", "src": "L1.A2", "surface": "s", "label": "L9.A1"}]
+
+
+def test_claude_sends_no_thinking_setting_without_one():
+    from types import SimpleNamespace
+
+    from lawlean.llm.claude import Claude
+    shim = SimpleNamespace(model="claude-haiku-5-5", max_tokens=10, effort=None)
+    assert "thinking" not in Claude.build_params(shim, "s", "u")
+    assert Claude.build_params(shim, "s", "u", False)["thinking"] == {"type": "disabled"}
 
 
 def test_types_count_and_null_is_an_option():
@@ -67,7 +98,8 @@ def test_refcheck_targets_come_from_the_input_or_the_document():
     bad = choices.apply("refcheck", r, schema("refcheck"), prompt, lambda uid: uid == "L1.A9")
     assert len(bad) == 1 and "L2.A1" in bad[0]
     assert r["decisions"][0]["target"] == "L1.A1" and r["decisions"][1]["target"] == "L1.A9"
-    assert choices.apply("refcheck", {"decisions": [{"broken_p": 2}]}, schema("refcheck"))
+    again = {"decisions": [{"broken_p": 2}]}
+    assert choices.apply("refcheck", again, schema("refcheck")) == [] and again["p_invalid"]
 
 
 def test_conflict_and_holding():
@@ -103,14 +135,19 @@ def test_refcheck_review_list_sorts(tmp_path):
         return {"src": "L1.A1", "surface": surface, "target": got[0]["label"], "target_ranked": got, "broken": False}
     answers(tmp_path / "llm" / "refcheck" / "L1.jsonl",
             ("L1.A1", {"decisions": [{"src": "L1.A1", "surface": "old", "target": None, "broken": True},
+                                     dict(d("wrong", rk(("L1.A2", None))), p_invalid=True),
                                      d("close", rk(("L1.A2", 0.5), ("L1.A3", 0.45))),
                                      d("sure", rk(("L1.A2", 0.9)))]}))
     order = lambda sort: [r["surface"] for r in choices.refcheck_rows(tmp_path / "llm" / "refcheck", sort)]
-    assert order(None) == ["old", "close", "sure"]
-    assert order("p") == ["sure", "close", "old"] and order("margin") == ["close", "sure", "old"]
-    path, n = choices.write_refcheck_list(tmp_path / "llm" / "refcheck", "margin")
+    assert order(None) == ["old", "wrong", "close", "sure"]
+    assert order("p") == ["sure", "close", "wrong", "old"] and order("margin") == ["close", "sure", "wrong", "old"]
+    with (tmp_path / "llm" / "refcheck" / "L1.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"key": "L1.A5", "ok": False, "rejected_targets": [{"field": "target", "label": "L9.A1"}]}) + "\n")
+    path, n, extra = choices.write_refcheck_list(tmp_path / "llm" / "refcheck", "margin")
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
-    assert n == 3 and rows[0]["other_targets"] == "L1.A3 0.45" and rows[2]["target_p"] == ""
+    assert n == 4 and rows[0]["other_targets"] == "L1.A3 0.45" and rows[3]["target_p"] == ""
+    assert extra == {"p_invalid": 1, "rejected_targets": 1}
+    assert "L9.A1" in (tmp_path / "llm" / "refcheck" / "rejected_targets.csv").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("ranked_answers", [False, True])

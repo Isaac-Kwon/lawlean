@@ -334,12 +334,18 @@
       "type": "string"
      },
      "p": {
-      "type": "number",
+      "type": [
+       "number",
+       "null"
+      ],
       "minimum": 0,
       "maximum": 1
      }
     }
    }
+  },
+  "p_invalid": {
+   "type": "boolean"
   },
   "match": {
    "type": "object",

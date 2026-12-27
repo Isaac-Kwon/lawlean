@@ -66,6 +66,15 @@ def check_candidates(codebook: str, candidates) -> list[str]:
     return ranked.check_ranked(candidates, cb["values"], f"codebook {codebook}")
 
 
+def read_candidates(codebook: str, candidates) -> tuple[list | None, bool, list[str]]:
+    """(list to keep, p_invalid, problems) of a labeller's ranked answer: as check_candidates, but figures that alone are
+    wrong do not reject it; the labels keep their order and every p is None (lawlean/llm/ranked.py)."""
+    cb = codebooks().get(codebook)
+    if cb is None:
+        return None, False, [f"unknown codebook {codebook!r}"]
+    return ranked.accept(candidates, cb["values"], f"codebook {codebook}")
+
+
 def validate(rec: dict) -> list[str]:
     """Problems of one record; an empty list means valid."""
     out = [f"{'/'.join(map(str, e.path)) or '.'}: {e.message}" for e in _validator().iter_errors(rec)]
@@ -87,7 +96,12 @@ def validate(rec: dict) -> list[str]:
             out.append("tier consensus needs labellers of two different models")
     out += check_labels(rec["codebook"], rec["labels"])
     if "candidates" in rec:
-        bad = check_candidates(rec["codebook"], rec["candidates"])
+        if rec.get("p_invalid"):
+            got, _, bad = read_candidates(rec["codebook"], rec["candidates"])
+            if got and any(c.get("p") is not None for c in rec["candidates"]):
+                bad = ["a p_invalid record has no probabilities"]
+        else:
+            bad = check_candidates(rec["codebook"], rec["candidates"])
         out += bad
         cb = codebooks().get(rec["codebook"])
         if cb and not bad and rec["candidates"][0]["label"] != rec["labels"].get(cb["label_field"]):

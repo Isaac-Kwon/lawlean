@@ -53,8 +53,18 @@ def run_merge(rows, extra_records=()):
     return merge.merge(recs, keys, answers, "merge-test")
 
 
+def test_wrong_figures_keep_the_labels_without_p():
+    res = run_merge([cands((A, 0.5), (B, 0.6)), cands((A, 0.9))])
+    s = res["summary"]
+    assert s["rejected"] == 0 and s["ranked"]["p_invalid"] == 1 and s["ranked"]["items"] == 1
+    got = next(x for x in res["records"] if x["id"].startswith("relabel") and x.get("p_invalid"))
+    assert got["candidates"] == cands((A, None), (B, None)) and not record.validate(got)
+    assert record.validate({**got, "candidates": cands((A, 0.5), (B, None))})
+    assert "p_invalid" in merge.markdown(s)
+
+
 def test_malformed_answer_is_rejected_not_repaired():
-    res = run_merge([cands((A, 0.5), (B, 0.6))])
+    res = run_merge([cands((A, 0.5), (A, 0.4))])
     assert res["summary"]["rejected"] == 1 and res["summary"]["new_records"] == 0 and res["missing"] == ["i0"]
     keys = {"item": "i0", "kind": "sample", "codebook": BOOK, "record": "hs5:o:p0", "variant": "hinted", "answer": "ranked"}
     single = ranked_answer("i0", cands((A, 0.9)), sense=A)          # a label beside the candidates

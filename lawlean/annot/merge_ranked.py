@@ -65,13 +65,15 @@ def _calibration(rows: list[dict]) -> list[dict]:
 def report(rows: list[dict]) -> dict:
     """`rows` are the sample answers with probabilities: {codebook, model, candidates, other (the other labeller's label)}.
     Keys are "<model> <codebook>", classes "<model> <codebook> <first choice>"."""
+    invalid = sum(r["candidates"][0]["p"] is None for r in rows)      # figures not in the form: counted, not scored
+    rows = [r for r in rows if r["candidates"][0]["p"] is not None]
     groups, classes, models = defaultdict(list), defaultdict(list), defaultdict(list)
     for r in rows:
         groups[f"{r['model']} {r['codebook']}"].append(r)
         classes[f"{r['model']} {r['codebook']} {r['candidates'][0]['label']}"].append(r)
         models[f"{r['model']} (all codebooks)"].append(r)
     return {
-        "note": NOTE, "items": len(rows),
+        "note": NOTE, "items": len(rows), "p_invalid": invalid,
         "margin": {k: spread([margin(r["candidates"]) for r in v]) for k, v in sorted(groups.items())},
         "margin_by_class": {k: spread([margin(r["candidates"]) for r in v]) for k, v in sorted(classes.items())},
         "close_pairs": {k: _pairs(v) for k, v in sorted(groups.items())},
@@ -91,6 +93,8 @@ def _margins(title: str, table: dict) -> list[str]:
 
 def markdown(r: dict) -> list[str]:
     out = ["## Ranked answers (random sample lines)", ""]
+    if r.get("p_invalid"):
+        out += [f"Answers whose probabilities were not in the form (p_invalid, counted only here): {r['p_invalid']}.", ""]
     if not r["items"]:
         return out + ["None: answers with a single label have no probabilities."]
     out += [NOTE, ""]
