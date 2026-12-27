@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """A ceiling on the base of a rate, a ceiling or reduction of named items, violations disposed of one by one, a
-lookup nothing uses, and a ceiling written "notwithstanding" other items."""
+lookup nothing uses, and a ceiling written "notwithstanding" other items; a quote that holds only a number."""
 import pytest
 
-from lawlean.annex import calc_base, calc_rules, calc_run
+from lawlean.annex import calc, calc_base, calc_expr, calc_rules, calc_run
 from lawlean.annex.calc import Refuse
 
 BASE = "매각금액이 12억원을 초과하는 경우에는 12억원으로 한다."
@@ -47,6 +47,23 @@ def test_the_subject_of_a_limit():
     assert calc_base.own_items("제2호라목에 대한 과태료의 금액은 1천만원을 넘지 못한다.") == ["제2호라목"]
     assert calc_base.own_items("다만, 법 제30조제1항제2호가목에 대한 과태료의 상한을 넘을 수 없다.") == []
     assert calc_base.own_items("품목에 대한 정지기간은 1년을 넘지 못한다.") == []
+
+
+def test_a_quote_of_a_number_alone():
+    assert all(calc_expr.bare(x) for x in ("4mm 이상", "20만원", "100분의 10", "[10년]", "15일 이내"))
+    assert not any(calc_expr.bare(x) for x in ("가로 4mm 이상", "글자 2센티미터", "[10년] 1. 민사"))
+
+
+def drawing(cell_words):
+    text = {"blocks": [{"t": "tbl", "rows": [[cell_words]]}]}
+    record = {"id": "A", "title": "도장", "tables": []}
+    return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4}}, record, text=text)
+
+
+def test_a_number_that_stands_alone_is_refused_and_one_in_a_line_shows_the_line():
+    assert "does not say in words" in drawing("4mm 이상")["reason"]
+    got = drawing("글자는 4mm 이상으로 한다")
+    assert got["status"] == "range" and any("글자는 4mm" in d for d in got["doubts"])
 
 
 def test_a_reduction_of_named_items_says_so_where_the_row_is_not_one():
@@ -113,3 +130,89 @@ def test_notwithstanding_other_items_is_no_condition():
     for words in ("나목부터 라목까지의 규정에도 불구하고", "제2호 과징금의 산정방법에도 불구하고"):
         assert calc_rules.RE_NOTWITHSTANDING.fullmatch(words)
     assert not calc_rules.RE_NOTWITHSTANDING.fullmatch("조치를 하였음에도 불구하고")
+
+
+def test_the_record_says_whether_standards_are_added():
+    got = ask(two("susp", combine="sum"), periods(), [rule("둘 이상이면 합산하여 처분한다.", mode="summed", how="added")])
+    assert got["value"] == "9" and got["unit"] == "개월"
+    scoped = rule("다른 사유가 생긴 경우에는 각각 처분한다.", how="separately")
+    assert ask(two("susp", combine="sum"), periods(), [scoped])["value"] == "a: 3개월; b: 6개월"
+
+
+def test_a_computation_that_adds_periods_disposed_of_one_by_one_refuses():
+    query = {**two("susp"), "compute": ["add", "a", "b"]}
+    got = ask(query, periods(), [rule(EACH, how="separately")])
+    assert got["status"] == "refused" and "adds looked-up periods" in got["reason"]
+    assert ask(query, periods(), [rule("합산한다.", how="added", mode="summed")])["value"] == "9"
+
+
+def test_a_window_counted_from_the_end_of_the_earlier_measure():
+    window = {"kind": "repeat_window", "source": "이전의 기간이 끝난 날부터 5년 이내에 적발된 경우에 적용한다.", "conditions": [],
+              "params": {"years": "5", "counted_from": "end_of_previous_measure"}, "path": ["1."],
+              "unparsed": calc_rules.UNREAD_FROM_END}
+
+    def count(**prior):
+        rules = calc_rules.Rules({"rules": [window], "segments": []}, False, {})
+        return calc_rules._window({"count": "unknown", "priors": [{"ordinal": 1, **prior}]}, rules)
+    assert count(years_since_end=6) == 1 and count(years_since_end=4) == 2
+    with pytest.raises(Refuse, match="years_since_end"):
+        count(years_ago=6)
+
+
+def test_a_label_is_no_number_and_a_quote_may_name_its_cell():
+    assert not calc_expr.bare("B4 이하 250원")
+    cell = {"r": 1, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "4mm 이상", "columns": ["글자 크기"],
+            "row_key": ["도장"], "value": {"type": "quantity", "value": "4", "unit": "mm"}}
+    record = {"id": "A", "title": "도장", "tables": [{"cells": [cell]}]}
+    text = {"blocks": [{"t": "tbl", "rows": [["4mm 이상"]]}]}
+
+    def of(**named):
+        return ask({"unit": "num", "compute": {"quote": "4mm 이상", "value": 4, **named}}, record, text=text)
+    assert of()["status"] == "refused" and of(row=["도장"], column=["글자"])["status"] == "range"
+    assert "show no cell" in of(row=["기타"])["reason"]
+
+
+def test_a_limit_on_how_much_reductions_take():
+    limit = {"kind": "cap", "source": "감경의 범위는 2분의 1을 넘을 수 없다.", "params": {"value": "1/2"},
+             "conditions": [], "path": ["1.", "마."], "limit": {"kind": "reduction_at_most", "value": "1/2"}}
+    rules = calc_rules.Rules({"rules": [limit], "segments": []}, False, {"reduce": True})
+    rules.unreduced = (1000, 1000)
+    assert calc_rules._reduced_no_further((500, 1000), limit, limit["limit"], rules) == (500, 1000)
+    assert calc_rules._reduced_no_further((300, 1000), limit, limit["limit"], rules) == (500, 1000)
+    rules.applied_records = [{"kind": "reduction", "path": ["1.", "바."]}]
+    with pytest.raises(Refuse, match="another item"):
+        calc_rules._reduced_no_further((300, 1000), limit, limit["limit"], rules)
+
+
+def test_a_cell_of_unpaired_lines_answers_with_none_of_them():
+    record = periods()
+    record["tables"][0]["cells"][0]["unpaired_lines"] = 2
+    got = ask({"unit": "susp", "row": ["항목1"], "column": ["1차"]}, record)
+    assert got["status"] == "refused" and "not paired" in got["reason"]
+
+
+def words_table(doubt, header):
+    cells = [{"r": 1, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "별지 제1호서식", "columns": ["제출서식"],
+              "row_key": ["12"]}]
+    return {"id": "A", "title": "서식", "tables": [{"cells": cells, "doubt": doubt, "header": [header]}]}
+
+
+def test_a_cell_of_words_under_unproven_keys_is_given_with_the_doubt_but_not_from_strips():
+    query = {"unit": "action", "row": ["12"], "column": ["제출서식"]}
+    got = ask(query, words_table(["keys_unproven"], ["번호", "근거", "근거", "제출서식"]))
+    assert got["value"] == "별지 제1호서식" and "keys_unproven" in got["doubts"]
+    assert ask(query, words_table(["keys_unproven"], ["번호", "제출서식", "번호", "제출서식"]))["status"] == "refused"
+    assert ask(query, words_table(["header_mismatch"], ["번호", "제출서식"]))["status"] == "refused"
+
+
+def test_a_name_given_to_a_merged_cell_that_covers_no_position_is_found():
+    cell = {"r": 1, "c": 1, "rs": 1, "cs": 3, "role": "value", "literal": "0.87", "columns": ["50만 미만"],
+            "columns_covered": [[]], "row_key": ["계수"], "value": {"type": "number", "value": "0.87", "unit": None}}
+    record = {"id": "A", "title": "계수", "tables": [{"cells": [cell]}]}
+    assert ask({"unit": "num", "row": ["계수"], "column": ["50만 미만"]}, record)["value"] == "87/100"
+
+
+def test_a_list_under_unproven_keys_is_not_given():
+    record = words_table(["keys_unproven"], ["번호", "제출서식"])
+    record["tables"][0]["cells"][0]["literal"] = "1) 축산학 개론 2) 축산법"
+    assert ask({"unit": "action", "row": ["12"], "column": ["제출서식"]}, record)["status"] == "refused"

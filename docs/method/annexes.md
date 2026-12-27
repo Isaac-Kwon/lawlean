@@ -39,6 +39,8 @@ cells with two or more paragraphs or forced line breaks. `rows` still joins them
   (the same first label, spaces aside, or a declared unit) does not inherit the header above. A title that is the last
   line of a long note ("... 다음 각 목과 같다. / 가. 돼지") is the `section` too, until a later long row starts a later
   item. A part of a split row is never a title.
+- **Titles above a row** (`under`) end when the numbering shows they are over. A line that begins with a reference mark
+  (※) or only states the unit is not such a title.
 - **Further header levels.** A row of ranges only, each under a header cell that spans its columns, beside a column that
   continues from the header above, with mostly other cell kinds below, is a header: the column path holds both levels.
 - **Key columns** under one header cell ("구분" over two) are all row keys, unless a later one holds values, or a single
@@ -131,6 +133,16 @@ in the same columns, is read as their header when the brackets cut one scale ste
 down from a header row. It stays a row of values where the columns have names of their own, since it may say what each
 name is. A label written low in its cell (a drawn line above the cell, none between the rows above the label and the
 label) keys those rows where one of them had been keyed by the label over the line.
+
+**Section titles.** A numbered title is over at the next item of its level, also where it is named inside a longer
+title ("2. 개별기준 (1) 설치자" ends its "(1) 설치자" at "(2)") and where the next item is numbered "4의2".
+
+**Amounts at the top of a table.** Won figures in ten thousands ("2만1천") each under a bracket of the first row are a
+row of values, not a second header row. They are money where the row is labelled "금액(원)" under the name of the
+quantity; the column is then that quantity and its bracket.
+
+**A scale row that was not read as a header.** Where nothing above gives the columns names of their own, the figures
+under it say `context_hint: column`, which the calculator reports as a doubt.
 
 **A second amount for persons.** "3,000 (법인이 아닌 자의 경우 1,500)", and the same for officers and staff or an
 individual, is `by_case`: the case the brackets name and "그 밖의 경우"; neither amount is given without a case.
@@ -234,6 +246,12 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
 - **Brackets as a header row.** A row of brackets under one title over all value columns, with only figures below,
   names the columns.
 - **No header.** A row "납입자본금 | 5천만원 이상" followed by another such row or by a sentence is data.
+- **Rows that name columns.** A row of codes or angles, no two alike, under one name that spans them, with its stub
+  carried down from the header, is part of the header. Speeds in a small table inside a table ("설계속도 (㎞/h)") head
+  the row below that stands in the same columns. A row at the top of a piece whose list number goes on in the next row
+  is data carried over a page, not a header. The ends of a bracket column ("이상 | 미만") and two rows of names divided
+  under group names are header rows too. A six-figure commodity number in a table of origin or item numbers is left
+  untyped.
 - **Keys by numbering.** A text table whose first column numbers its rows (1. 2. 3. …) with a name each does not
   carry the doubt `keys_unproven`.
 - A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
@@ -305,6 +323,11 @@ Where the two halves of one scale stand side by side with different numbers of l
 one in rows of its own (cells keep their source column); this needs the right scale to begin where the left ends. A
 title in a single cell above the header row ("가. 생산업") is the `section`. An item and its count of violations in one
 label ("… 경우 1) 1차 위반행위를 한 경우") are two entries of `row_key`.
+
+**Lines paired by order.** Where neighbouring cells of one row hold the same number of lines of one kind, the lines are
+the rows of the table, paired by their order. A column of upper ends written one line short of the lower ends is
+completed when every upper end given meets the next lower one. A value cell that stays whole although another cell of its
+row has as many lines carries `unpaired_lines`.
 
 "… 요구" (a sanction asked of whoever imposes it) keeps 요구 in the action's name. A bare "취소" is an `action` only
 where a column header or the annex title names exactly one object; `object_from` says which. A sanction broken into
@@ -543,6 +566,20 @@ condition: a ceiling is put on the rule of the sentence before it qualifies (`ap
 carried, and a definition or a way of counting goes on without one. A ceiling stated "…경우에도" loses that
 condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
 only its own case.
+
+**Forms that are repaired after reading.** A rule or ceiling that names items of the schedule limits those items
+alone, and an item takes the discretion ("할 수 있다") of the sentence that announces it. The range of an extra payment is
+no ceiling. A reading that the form of its sentence shows to be wrong is repaired or refused: a share for each ground
+taken as one share, a substitute in brackets taken as a condition, an included case taken as a condition. A bar on
+reducing for arrears is an exception the query's `arrears` decides. "이 경우 각 처분기준을 합산한 …" limits the raise
+stated before it, not every value; "합산한 기간이나 1년" is two ceilings; "늘릴 때에도" is no condition. A computed amount
+over the ceiling of the Act's fine is that ceiling.
+
+A sum over several violations says how (`params.how`): "added" where one total is stated or fines are imposed each,
+"separately" where each offence is given its own disposition, which is no added period. The longer of two measures
+with the excess of the other, the heaviest with a share of each other, and an average worked out from amounts are no
+plain sum, and an amount taken off is no exclusion. A limit on several reductions beside one reduction by no more than
+that share cannot bind, and is kept as text. "…에도 불구하고" is no condition of a ceiling.
 
 ## Limits
 
@@ -966,7 +1003,7 @@ disposition was for (default 1), `years_ago` how long ago. A `count` that does n
 window of the annex refuses. When it is not known which offence this is, give `"count": "unknown"`, set
 `"years_ago": "unknown"` or `"counts": "unknown"` (same violation or not) on the prior, and name in `"of"` the lookup
 the earlier dispositions belong to (`"a"` by default). That lookup needs exactly one `"N차"` / `"N회"` word with any
-number; it is replaced by each possible count. A prior with `"counts": false` is not counted.
+number; it is replaced by each possible count. A prior with `"counts": false` is not counted. Where the annex counts its window from the end of the earlier measure ("이전의 … 기간이 끝나는 날부터 N년 이내"), each earlier disposition states `years_since_end` (the years from that end to this violation) in place of `years_ago`; a query without it is refused.
 
 A value of the query that is not known (an amount, a row word) is written
 `{"either": [x, y], "name": "turnover"}` in its place; the answer covers each.
@@ -1013,6 +1050,7 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
+| `sources` | for every `compute` answer, where each number was taken from: the cell of each lookup (text, row, column) and each quoted constant with the line or cell it stands in (the view column "Numbers taken from") |
 | `reason` | for `refused` |
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
@@ -1045,7 +1083,20 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   Where the words show neither the base nor the result, the answer is refused with the sentence.
 - A ceiling that names items of the annex while the record holds none refuses where it would cut; a reduction of named
   items that the looked-up row is not one of is said in `doubts`.
+- A cell that lists several lines left unpaired with the lines beside it (`unpaired_lines`) is answered with none of them.
+- A `reduction_at_most` limit is applied where reductions are asked: a reduction within it stands, a larger one of the
+  same item is cut back, and one of another item is refused.
+- A cell of words under unproven row keys is given with the doubt only where it is one short entry (at most 60 letters,
+  no list), and not where the header repeats a column name (tables set side by side in strips).
+- An amount cell that states a formula and its cap in words is asked with `compute`, the amounts quoted, for example
+  `["min", ["mul", {"given": 70000000000, "unit": "원"}, {"quote": "공사 금액의 100분의 1에 해당하는 금액", "value": 0.01}],
+  {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.
 - "…의 규정에도 불구하고" alone is no condition of the rule it opens.
+- A quoted constant that holds only a number, its unit and a bound ("4mm 이상") does not say what the number measures. It
+  is used where its cell was looked up by `row` or `column`, or where the constant names its cell itself
+  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote;
+  the labels are said in `doubts`). Else the line it stands in is shown in `doubts`, and it is refused where no such
+  line holds other words. A label such as "B4" is a word, not a number.
 
 #### Rules of a numbered violation, of each part, and of shares
 

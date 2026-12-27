@@ -607,3 +607,117 @@ def test_a_label_written_low_in_its_cell_keys_the_rows_above_it():
              {"r": 2, "c": 1, "role": "value", "row_key": ["3. 부문", "나. 그다음"]}]
     context.labels_below([{"block": 0, "cells": cells}], [block])
     assert cells[0]["row_key"] == ["3. 부문", "가. 다음"] and cells[0]["parent_from"] == "open_border"
+
+
+def test_the_next_item_ends_the_item_named_inside_a_title():
+    from lawlean.annex.tables import _item_of, _Titles
+    assert _item_of("(4의2) 운영자") == (4, 4) and _item_of("가의2. 검사") == (1, 1) and _item_of("12의2) 위반") == (2, 12)
+    titles = _Titles()
+    titles.open((0, 2), "2. 개별기준 (1) 설치자")
+    titles.open((4, 2), "(2) 운영자")
+    assert titles.chain() == ["2. 개별기준", "(2) 운영자"]
+    titles.open((4, 4), "(4) 건설자")
+    titles.open(_item_of("(4의2) 시설 운영자"), "(4의2) 시설 운영자")
+    assert titles.chain() == ["2. 개별기준", "(4의2) 시설 운영자"]        # put in between: the titles above stay
+    titles.open((4, 5), "(5) 사용자")
+    assert titles.chain() == ["2. 개별기준", "(5) 사용자"]
+    titles.open((0, 3), "3. 기준 (단위: 1. 원)")
+    assert titles.chain() == ["3. 기준 (단위: 1. 원)"]
+
+
+def test_amounts_under_brackets_at_the_top_of_a_table_are_values():
+    found = _cells(_grid(["길이 검사", "배의 길이(m)", "45 미만", "45 이상 70 미만"],
+                         ["길이 검사", "금액(원)", "2만1천", "3만4천"]))
+    amounts = {c["literal"]: c for c in found if c["literal"] in ("2만1천", "3만4천")}
+    assert [(c["role"], c["value"]["value"], c["columns"]) for c in amounts.values()] == [
+        ("value", "21000", ["배의 길이(m)", "45 미만"]), ("value", "34000", ["배의 길이(m)", "45 이상 70 미만"])]
+
+
+def test_figures_in_ten_thousands_are_money_only_where_the_row_says_won():
+    from lawlean.annex import context
+    block = {"rows": [["총톤수", "1만 미만"], ["대수", "2만1천"]]}
+    cells = [{"r": 1, "c": 0, "role": "value", "literal": "대수"}, {"r": 1, "c": 1, "role": "value", "literal": "2만1천"}]
+    context.priced_strips([{"block": 0, "cells": cells}], [block])
+    assert "value" not in cells[1] and "columns" not in cells[1]
+
+
+def test_figures_under_an_unread_row_of_brackets_have_their_column_in_doubt():
+    from lawlean.annex import context
+
+    def marks(over):
+        block = {"rows": [over, ["가구", "4·5", "6~8", "9~16"], ["지름", "25", "32", "40"]]}
+        cells = [{"r": r, "c": c, "role": "value", "literal": x}
+                 for r in (1, 2) for c, x in enumerate(block["rows"][r]) if c]
+        context.unread_scale_rows([{"block": 0, "cells": cells}], [block])
+        return [c.get("context_hint") for c in cells if c["r"] == 2]
+
+    assert marks(["급수관"] * 4) == [["column"]] * 3
+    assert marks(["", "가", "나", "다"]) == [None] * 3      # each column has a name of its own
+
+
+def test_an_item_too_long_to_be_a_title_ends_the_items_named_before_it():
+    from lawlean.annex.tables import _Titles
+    titles = _Titles()
+    titles.open((0, 3), "3. 배출허용기준 가. 2015년까지")
+    titles.passed((1, 2))
+    assert titles.chain() == ["3. 배출허용기준"]
+
+
+def test_upper_ends_one_line_short_are_closed_only_where_each_meets_the_next_lower_end():
+    from lawlean.annex.tables import _open_ended
+    multi = {1: ["", "50 초과", "100 초과"], 2: ["50 이하", "100 이하"]}
+    assert _open_ended(multi)[2] == ["50 이하", "100 이하", "-"]
+    assert _open_ended({1: ["", "60 초과", "100 초과"], 2: ["50 이하", "100 이하"]})[2] == ["50 이하", "100 이하"]
+
+
+def test_a_title_a_note_ends_on_is_over_at_the_next_outer_heading():
+    from lawlean.annex.tables import _item_of, _Titles
+    titles = _Titles()
+    titles.restart(_item_of("라. 2006년 이후 제작차"), "라. 2006년 이후 제작차")
+    titles.open(_item_of("2. 운행자동차"), "2. 운행자동차")
+    assert titles.chain() == ["2. 운행자동차"]
+    assert _item_of("다 . 장비기준") == _item_of("다. 장비기준")
+    titles.open(None, "※ 10장 미만은 10장으로 본다.")
+    assert titles.chain() == []
+
+
+def test_a_row_of_codes_under_one_spanning_name_is_part_of_the_header():
+    from lawlean.annex.tables import _code_heads
+    rows = [["분류번호", "2급", "2급", "2급"], ["분류번호", "1103", "1104", "2401"], ["2급", "1급", "", ""]]
+    anchor = [[True, True, False, False], [False, True, True, True], [True, True, True, True]]
+    assert _code_heads(rows, anchor, 0, 1)
+    assert not _code_heads(rows, anchor, 1, 2)
+
+
+def test_a_row_of_data_carried_over_a_page_is_no_header():
+    from lawlean.annex.tables import _page_row
+    assert _page_row(["26", "혼화공실", "15"], ["27", "해체공실", "45"], [""])
+    assert not _page_row(["1", "2", "3"], ["2", "5", "7"], ["1"])
+
+
+def test_speeds_in_a_small_table_inside_a_table_head_the_row_below():
+    from lawlean.annex.context import speed_strips
+    def cell(r, c, text, role="value"):
+        return {"r": r, "c": c, "cs": 1, "role": role, "literal": text, "value": None, "columns": ["설치기준"]}
+    part = {"cells": [cell(0, 0, "설계속도 (㎞/h)", "key"), cell(0, 1, "20"), cell(0, 2, "30"), cell(0, 3, "40"),
+                      cell(1, 0, "거리 (미터)", "key"), cell(1, 1, "20"), cell(1, 2, "40"), cell(1, 3, "60")]}
+    speed_strips([part])
+    assert [c["role"] for c in part["cells"][1:4]] == ["header"] * 3
+    assert part["cells"][6]["columns"] == ["설계속도 (㎞/h)", "30"]
+
+
+def test_names_in_two_rows_and_the_ends_of_a_bracket_column_are_headers():
+    from lawlean.annex.tables import _bound_names, _two_level_names
+    assert _bound_names(["이상", "미만", "1명", "2명"], ["월급여액", "월급여액", "가족", "가족"])
+    assert not _bound_names(["이상", "미만", "5", "5"], ["5,180", "5,200", "1", "1"])
+    rows = [["남 자", "남 자", "남 자"], ["나이", "나이", "기간"], ["연", "월", "기간"], ["0", "0", "444"]]
+    anchor = [[True, False, False], [True, False, True], [True, True, False], [True, True, True]]
+    assert _two_level_names(rows, anchor, 0, 1, 2)
+
+
+def test_a_commodity_number_in_a_table_of_origin_is_no_figure():
+    from lawlean.annex.context import item_codes
+    part = {"section": None, "cells": [{"role": "value", "literal": "6402.91", "value": {"type": "number"},
+                                        "columns": ["원산지 인정요건"]}]}
+    item_codes([part])
+    assert part["cells"][0]["value"] is None

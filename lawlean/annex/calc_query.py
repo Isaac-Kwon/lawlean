@@ -11,8 +11,8 @@ LOOKUP = frozenset({"row", "column", "section", "num", "of", "share", "year", "u
 QUERY = LOOKUP | {"id", "compute", "facts", "b"}
 MORE = "cdefgh"                                                  # further lookups written under their own names
 OFFENCE = frozenset({"count", "of", "priors"})
-PRIOR = frozenset({"ordinal", "years_ago", "counts"})
-CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value"}))
+PRIOR = frozenset({"ordinal", "years_ago", "years_since_end", "counts"})
+CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value", "row", "column"}))
 EITHER = frozenset({"either", "name"})
 
 

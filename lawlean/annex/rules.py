@@ -770,6 +770,14 @@ def _cap_of_raise(m):
                 limit={"kind": "statutory_maximum", "ref": m["ref"]})
 
 
+# a computed amount over the ceiling of the Act's fine or charge is that ceiling
+@clause(r"(?:[^.]*?에 따라 산정된 )?(?P<what>벌금상당액|과태료|과징금)(?:[이가]) (?P<ref>[^.]*?법[^.]*?"
+        r"(?:벌금액|과태료|과징금)(?: ?금액)?의 (?:상한|최고액|최고한도))(?:[을를]) 초과하는 경우에는 [^.]*?"
+        r"(?:상한|최고액|최고한도)(?:[을를]) (?P=what)(?:[으]?로) (?:본다|한다)")
+def _cap_computed(m):
+    return _rec("cap", object=m["what"], ref=m["ref"], limit={"kind": "statutory_maximum", "ref": m["ref"]})
+
+
 _N = r"(?:(?:\d[\d,]*(?:억|천|백|만)* ?){1,3}원|\d+(?:개월|년|일))"
 
 
@@ -817,6 +825,26 @@ def _add_lighter(m):
     cap = _rec("cap", scope=scope, object="period", value=value, limit={"kind": "fixed", "value": value})
     cap["of_raise"] = True
     return [raised, cap]
+
+
+@clause(_SEVERAL + r"(?:에는 )?그 ?중 (?:가장 )?(?:무거운|중한) (?:행정)?처분의 기준에 따르되, 그 (?:행정)?처분의 기준이 "
+        r"(?P<s>(?:업무|자격|영업) ?정지(?: 또는 (?:업무|자격|영업) ?정지)?)(?:인|에 해당하는) 경우에는 무거운 처분의 "
+        r"[^.]{2,30}?기간에 (?:가벼운|나머지(?: 각각)?) 처분의 [^.]{2,30}?기간별로 (?P<f>" + FRAC + r")(?:까지| 범위에서) "
+        r"합산[ㆍ·・]?가중하여 (?:행정)?처분(?:을)? ?한다")
+def _heaviest_and_each(m):
+    return [_rec("heaviest", scope="several violations", by="heaviest standard"),
+            _rec("aggravation", "must", scope=f"several violations all {m['s']}", object="heaviest standard",
+                 fraction=_frac(m["f"]), fraction_of="each other standard", mode="up_to")]
+
+
+# repeated while the proceedings run: the heaviest, and a share of each of the others
+@clause(r"(?P<when>행정처분을 하기 위한 절차가 진행(?:되는 기간| ?중)에 반복하여 같은 (?:사항|유형)[을를] 위반한 경우)에는 "
+        r"그 위반 ?횟수를 기준으로 (?:그 ?중 )?(?:무거운|중한) (?:행정)?처분 ?기준에 나머지 (?:행정)?처분 ?기준의 (?P<f>" + FRAC
+        + r")씩을? 더하여 처분한다")
+def _repeated_heaviest_and_each(m):
+    return [_rec("heaviest", scope="several violations", conditions=_quoted(m["when"]), by="heaviest standard"),
+            _rec("aggravation", "must", scope="several violations", conditions=_quoted(m["when"]), object="heaviest standard",
+                 fraction=_frac(m["f"]), fraction_of="each other standard", mode="add")]
 
 
 # one window for the violations named in square brackets, another for the rest
@@ -1008,6 +1036,17 @@ def _longest_there_is(m):
         r"(?:(?P=k)(?: ?처분)?(?:을)? ?한다|지정을 취소(?:한다|하여야 한다))")
 def _heaviest_ends(m):
     return _rec("heaviest", scope="several violations", conditions=_plain_cond(m["lead"]), by="heaviest standard")
+
+
+# a window counted from the end of the earlier measure, not from its date
+@clause(r"(?P<items>제2호[가-하]목(?:\d+\)부터 \d+\)까지)?)의 (?P<s>참여 ?제한) 횟수 누적에 따른 참여 ?제한 ?기간은 "
+        r"이전의 참여 ?제한 ?기간이 끝(?:나는|난) 날부터 (?P<n>\d+)년 이내에 같은 참여 ?제한 사유로 적발된 경우에 적용한다")
+def _window_after_end(m):
+    r = _rec("repeat_window", scope=m["s"], conditions=[{"mark": "", "text": m["items"], "of": "items"}],
+             years=m["n"], same="same violation", counted_from="end_of_previous_measure")
+    r["items"] = {"only": m["items"]}
+    r["unparsed"] = "not read by the calculator: a window counted from the end of the earlier measure"
+    return r
 
 
 # one act that is several violations; several violations otherwise
@@ -1281,6 +1320,13 @@ def _sum_up_to(m):
     return [_rec("sum_of_several", "may", scope="several violations", mode="periods summed"),
             _rec("cap", scope="several violations", object="period", value=m["v"],
                  limit={"kind": "fixed", "value": m["v"]})]
+
+
+@clause(r"(?P<from>(?:[가-힣]{2,6} )?(?:승인|허가|등록|지정) ?취소)인 경우(?:에는)? (?P<a>" + _DUR + r") ?이상 (?P<b>" + _DUR
+        + r") ?이하의 (?P<to>(?:운행|영업|업무|자격|사업) ?(?:제한|정지))(?: ?처분)?(?:으)?로 (?:감경할|줄일) 수 있다")
+def _cancel_named_to_range(m):
+    return _rec("replacement", "may", conditions=_quoted(m["from"] + "인 경우"), mode="range", min=m["a"], max=m["b"],
+                **{"from": m["from"], "to": _stops(m["to"])})
 
 
 # ---- the lighter sanction for a named one, under the reduction of the sentence before
@@ -1886,6 +1932,10 @@ def _by_ground(part: str, m) -> list | None:
     return out
 
 
+# "다음의 사유를 고려하여": the items are what is weighed, each a ground though it is no case
+RE_CONSIDERED = re.compile(r"다음의 (?:각 )?(?:사유|사항)[을를] 고려하여")
+
+
 RE_CASE_LEAD = re.compile(r"^(?P<case>(?:(?!다만|다\. |수 있)[^.])*?(?:판단|인정)되는 경우)로서 (?=그 (?:행정 ?)?처분(?: ?기준)?이 [^.]*?수 있고, )")
 
 
@@ -1956,6 +2006,8 @@ def _spread(s: str) -> str:
     if m := RE_SHARED.search(s):
         s = s[:m.start()] + "로 감경" + (m["exc"] or "") + "할 수 있고, " + s[m.end():].replace("로 각각 감경", "로 감경")
     s = re.sub(r"(정지|취소) 인 (?=경우)", r"\1인 ", s)
+    # "감경[그 처분이 … 인 경우에는 …로의 감경을 말한다]할 수 있다" is two reductions
+    s = re.sub(r"감경\[(?P<c>[^\[\]]*?)(?:으)?로의 감경을 말한다\]할 수 있다", r"감경할 수 있고, \g<c>으로 감경할 수 있다", s)
 
     s = s.replace("경감", "감경").replace("인 경우는 ", "인 경우에는 ").replace("횟수에 따라 가중", "횟수에 따른 가중")
     if "합산" in s:                                     # "the longest period" is the heaviest standard
@@ -2183,7 +2235,8 @@ def parse(lines: list[str]) -> dict:
                             and not (text.startswith("감경") and r["kind"] == "aggravation")]
             continue
         p = it["parent"]
-        if p is not None and p in announced and _is_ground(text):
+        if p is not None and p in announced and (_is_ground(text) or RE_CONSIDERED.search(its[p]["text"])
+                                                 and not text.endswith(".")):
             cond = {"mark": it["mark"], "text": text, "of": "listed"}
             for r in owner.get(p, []):
                 marks, named = r.get("of_grounds") or ([], None)
@@ -2194,6 +2247,9 @@ def parse(lines: list[str]) -> dict:
                              "unparsed": "" if status == "ground" else text})
             announced[i], owner[i] = announced[p], owner.get(p, [])          # sub-items of a ground
             announcer[i] = announcer.get(p)
+            continue
+        if p is not None and p in announced and re.search(r"위반행위를 동시에 한 경우에는 각 [^.]*병과할 수 있다", text):
+            segments.append({"path": it["path"], "text": text, "status": "none", "rules": [], "unparsed": text})
             continue
         first = len(segments)
         for s in sentences(text):
