@@ -7,6 +7,7 @@ cell holds none of. All row and column numbers are those of the block's grid."""
 from __future__ import annotations
 
 import re
+from fractions import Fraction
 
 from . import cells as cell_forms, values
 
@@ -19,6 +20,7 @@ RE_SANCTION = re.compile(r"(?:정지|취소|폐쇄|경고|폐기|명령)\s*(?:\(
 # "3", "1급", "10점", "2 이하", "15 이상"
 RE_STEP = re.compile(r"^(\d{1,3})\s?(급|점|호|차|등급|인|명|세|년|회)?(?:\s?(?:이상|이하|미만|초과))?$")
 RE_BOUND = re.compile(r"이상|이하|미만|초과")
+RE_GRADE_NAME = re.compile(r"^\d{1,3}\s?(?:점|급|등급|호|단계)$")
 RE_RANGE_ONLY = re.compile(r"(?:[\d,.]+|이상|이하|미만|초과|부터|까지|[~∼～〜\-]|\s)+")
 RE_NUMBER_ONLY = re.compile(r"\(?\d+[).]?")
 
@@ -90,6 +92,25 @@ def name_columns(part: dict, block: dict) -> None:
 RE_WORDED_BRACKET = re.compile(r"^[\d,.]+\s?[^\s\d]{0,6}\s?(?:이상|초과|이하|미만)(?:\s?[\d,.]+\s?[^\s\d]{0,6}\s?(?:이하|미만))?$")
 
 
+def _other_step(a: dict, b: dict) -> bool:
+    """Whether two bracket cells of a row are steps of one scale, not conditions that hold together: their columns are
+    "1점" and "2점" (or one name), and no figure lies in both."""
+    x, y = a.get("value") or {}, b.get("value") or {}
+    if not (x.get("type") == y.get("type") == "range" and x.get("unit") == y.get("unit")
+            and b.get("range_as") == "condition"):
+        return False
+    names = [_clean(c["columns"][-1]) if c.get("columns") else "" for c in (a, b)]
+    if not (names[0] == names[1] or all(RE_GRADE_NAME.match(n) for n in names)):
+        return False
+    for low, high in ((x, y), (y, x)):
+        top, bottom = low.get("upper"), high.get("lower")
+        if top and bottom:
+            t, u = Fraction(top["value"]), Fraction(bottom["value"])
+            if t < u or t == u and not (top["closed"] and bottom["closed"]):
+                return True
+    return False
+
+
 def name_keys(part: dict, block: dict) -> None:
     """`row_key_of`, beside `row_key`: what a key that is only a number or a bracket counts or measures, from the
     header over its column. `row_bracket`: the brackets that stand left of the value in its row and are not in the key
@@ -147,7 +168,7 @@ def name_keys(part: dict, block: dict) -> None:
         counted = bool(keys) and all(RE_NUMBER_ONLY.fullmatch(_clean(k)) for k in keys)
         own = sorted(brackets.get(c["r"], []), key=lambda b: b["c"])
         sole = counted and len(own) == 1 and c.get("range_as") != "condition" and c["c"] not in ends
-        said = [b["literal"] for b in own if b is not c and b["literal"] not in keys
+        said = [b["literal"] for b in own if b is not c and b["literal"] not in keys and not _other_step(b, c)
                 and (b["c"] < c["c"] or sole) and (not half or c["c"] in half.get(b["c"], ()))]
         said += [x["literal"] for x in part["cells"]
                  if x["role"] == "value" and x["r"] == c["r"] and x["c"] < c["c"] and not x.get("value")

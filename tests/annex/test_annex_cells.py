@@ -889,3 +889,14 @@ def test_a_heading_without_a_number_ends_where_the_list_before_it_goes_on():
     for item, words in ((None, "별표의 제목"), ((0, 1), "1. 가"), ((0, 2), "2. 나")):
         t.open(item, words)
     assert t.chain() == ["별표의 제목", "2. 나"]
+
+
+def test_another_step_of_a_scale_is_no_row_bracket():
+    from lawlean.annex.context import _other_step
+    from lawlean.annex.values import parse
+
+    def cell(literal, column):
+        return {"value": parse(literal), "columns": [column], "range_as": "condition"}
+
+    assert _other_step(cell("1.5% 이상 2% 미만", "1점"), cell("1.0% 이상 1.5% 미만", "2점"))
+    assert not _other_step(cell("10m 이상", "배의 길이"), cell("5m 미만", "배의 폭"))
