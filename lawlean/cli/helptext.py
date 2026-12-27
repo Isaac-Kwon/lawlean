@@ -576,6 +576,14 @@ KO: dict[str, str] = {
         "순서, 나누기, 공통 조문을 정하는 시드",
     "articles put on both sheets":
         "두 판독표에 모두 넣는 조문 수",
+    "the first run of the other prompt version over the same list":
+        "같은 목록에 대한 다른 프롬프트 판의 첫 실행",
+    "its targeted second request (sym/p11)":
+        "그 판에서 빠진 자리만 다시 묻는 실행 (`sym/p11`)",
+    "its recheck run":
+        "그 판의 재점검 실행",
+    "after the verdicts: the sheet of the phrases said carried":
+        "판정을 채운 뒤: 옮겼다고 답한 말 조각의 읽기표",
     "articles of the whole plan, for the cost of the rest":
         "전체 계획의 조문 수 (남은 분의 비용 추정)",
     "send batches (only on the owner's word)":

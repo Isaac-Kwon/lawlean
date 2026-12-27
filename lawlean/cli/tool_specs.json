@@ -11188,6 +11188,74 @@
       "positional": false,
       "required": false,
       "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "new_run",
+      "flags": [
+       "--new-run"
+      ],
+      "help": "the first run of the other prompt version over the same list",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "new_run",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "new_reask",
+      "flags": [
+       "--new-reask"
+      ],
+      "help": "its targeted second request (sym/p11)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "new_reask",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "new_recheck",
+      "flags": [
+       "--new-recheck"
+      ],
+      "help": "its recheck run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "new_recheck",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "audit",
+      "flags": [
+       "--audit"
+      ],
+      "help": "after the verdicts: the sheet of the phrases said carried",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "audit",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      }
     ],
     "subcommands": {}

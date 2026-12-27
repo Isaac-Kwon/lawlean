@@ -59186,6 +59186,90 @@
      "choices": null,
      "default": null,
      "flags": [
+      "--new-run"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "the first run of the other prompt version over the same list",
+     "help_ko": "같은 목록에 대한 다른 프롬프트 판의 첫 실행",
+     "multiple": false,
+     "name": "new_run",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--new-reask"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "its targeted second request (sym/p11)",
+     "help_ko": "그 판에서 빠진 자리만 다시 묻는 실행 (`sym/p11`)",
+     "multiple": false,
+     "name": "new_reask",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--new-recheck"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "its recheck run",
+     "help_ko": "그 판의 재점검 실행",
+     "multiple": false,
+     "name": "new_recheck",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--audit"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "after the verdicts: the sheet of the phrases said carried",
+     "help_ko": "판정을 채운 뒤: 옮겼다고 답한 말 조각의 읽기표",
+     "multiple": false,
+     "name": "audit",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
       "--job"
      ],
      "free_text": false,

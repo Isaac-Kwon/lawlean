@@ -15,7 +15,7 @@ from lawlean.llmops import prompt_trial as PT
 
 TYPES = ("condition", "proviso", "limit", "exception", "time_order", "count", "verb", "holder", "to_condition",
          "alternative")
-NOT_SHOWN = ("review", "review_candidate", "prompt_version", "replay", "p", "_autoskip", "qualifiers")
+NOT_SHOWN = ("review", "review_candidate", "prompt_version", "replay", "p", "_autoskip", "qualifiers", "phrase_map", "phrase_check")
 COLLECTIONS = ("sanctions", "deemings")
 
 

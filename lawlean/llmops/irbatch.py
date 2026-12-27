@@ -37,7 +37,7 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
-from lawlean.llmops import answer_schema, carried, penalty_read, ranges as ranges_mod, second_ask
+from lawlean.llmops import answer_schema, carried, penalty_read, phrases, ranges as ranges_mod, second_ask
 from lawlean.corpus import slots as slots_mod
 
 OPEN_STATES = ("submitting", "submitted")
@@ -84,7 +84,8 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
 PROVISO_VERSIONS = slots_mod.PROVISO_VERSIONS      # whose slots include penalty provisos (slots.article_slots)
 P9_VERSIONS = slots_mod.OWN_PROVISO_VERSIONS       # ranges, deeming `when`/`to`, certain slot notes
 P10_VERSIONS = ("sym/p10",)                         # quoted qualifiers, places in the recheck, both versions read by one
-BUILT_KEYS = ("marked", "cannot", "penalties", "ranges", "named", "set_up", "effort")    # what a request keeps to check
+P11_VERSIONS = ("sym/p11",)                         # every phrase states where it went (lawlean/llmops/phrases.py)
+BUILT_KEYS = ("marked", "cannot", "penalties", "ranges", "named", "set_up", "effort", "phrases")    # what a request keeps to check
 
 
 # ── which prompt version with which code ──────────────────────────────────────────────────────────────
@@ -159,7 +160,7 @@ def review_problems(cfg: dict, root: Path, entries: dict, keys) -> list[str]:
     bodies = cfg.get("body_sha256") or {}
     if set(bodies) != set(keys) or bodies_sha256(bodies) != want.get("bodies_sha256"):
         out.append(f"the frozen request hashes are not those of {name}")
-    other = [k for k in ("recheck_of", "joint_runs", "recheck_prompt") if cfg.get(k) != want.get(k)]
+    other = [k for k in ("recheck_of", "joint_runs", "recheck_prompt", "stage", "after") if cfg.get(k) != want.get(k)]
     if other:
         out.append(f"{', '.join(other)}: not as {name} names it")
     return out
@@ -222,6 +223,9 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
         return ["wrong type: " + e for e in shape[:12]], [], {"ok": False, "strict": False}
     if version in P10_VERSIONS:
         carried.strip(ans)                               # set by code only, after the check below
+    if version in P11_VERSIONS:
+        carried.strip(ans)
+        phrases.take_map(ans)                            # checked apart: a bad entry is asked for alone, later
     # sym/p9: a proviso's own slot is asked for once; one still unanswered then does not lose the article, it is
     # recorded and counted as a faulty row. Every other slot stays required.
     unanswered: list[str] = []
@@ -247,6 +251,8 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
         errors, read = errors + read, []
     if version in P10_VERSIONS:
         carried.attach(ans, req)                         # quotes beside the formula, never part of it
+    if version in P11_VERSIONS:
+        ans["phrase_check"] = phrases.attach(ans, req)   # open phrases as quotes; the check is kept with the answer
     if version in PROVISO_VERSIONS:
         ans["prompt_version"], ans["replay"] = version, slots_mod.REPLAY
     return errors, read, v
@@ -567,7 +573,10 @@ class Run:
         def validate(merged: dict) -> list[str]:
             return judge(trial, merged, req, self.cfg.get("prompt_version"), True)[0]
         try:
-            errors, kept = second_ask.judge(validate, raw, req, repeat)
+            if self.cfg.get("prompt_version") in P11_VERSIONS:
+                errors, kept = phrases.judge(validate, raw, req, repeat, self.cfg["stage"])
+            else:
+                errors, kept = second_ask.judge(validate, raw, req, repeat)
         except (TypeError, ValueError, AttributeError, KeyError) as e:
             errors, kept = [f"check failed on the answer: {type(e).__name__}: {str(e)[:200]}"], {"raw": raw}
         note = ""

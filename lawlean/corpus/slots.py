@@ -134,10 +134,10 @@ def split_for(ids) -> bool:
 
 
 # prompt versions whose requests had the penalty-proviso slots and the recovery hint (article_slots(provisos=True))
-PROVISO_VERSIONS = ("sym/p7", "sym/p8", "sym/p9", "sym/p10")
+PROVISO_VERSIONS = ("sym/p7", "sym/p8", "sym/p9", "sym/p10", "sym/p11")
 # sym/p9 (`provisos=2`): a "다만" sentence that states a duty or a bar of its own gets a slot too ("may" made "must" for
 # some items among them)
-OWN_PROVISO_VERSIONS = ("sym/p9", "sym/p10")
+OWN_PROVISO_VERSIONS = ("sym/p9", "sym/p10", "sym/p11")
 _OWN_PROVISO = ("obligation", "prohibition", "cannot")
 # a duty or bar before the last predicate of a proviso ("...하여야 하며, ...아니한다")
 _OWN_MID = ((r"야\s*하(?:며|고|되)", "obligation"), (r"아니\s*되(?:며|고)", "prohibition"), (r"수\s?없(?:으며|고)", "cannot"))
