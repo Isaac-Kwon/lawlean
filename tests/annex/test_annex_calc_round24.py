@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """A ceiling on the base of a rate and a ceiling or reduction of named items."""
+import pytest
+
 from lawlean.annex import calc_base, calc_rules, calc_run
+from lawlean.annex.calc import Refuse
 
 BASE = "매각금액이 12억원을 초과하는 경우에는 12억원으로 한다."
 
@@ -52,3 +55,12 @@ def test_a_reduction_of_named_items_says_so_where_the_row_is_not_one():
     rules = calc_rules.Rules({"rules": [rec], "segments": []}, False, {"reduce": True})
     rules.rows = [("가",)]
     assert rules.state(rec) is None and any("only" in d for d in rules.doubts)
+
+
+def test_a_formula_may_hold_the_base_itself():
+    given = {"given": 2000000000, "unit": "원"}
+    held = ["min", given, {"quote": "12억원을 초과하는 경우에는", "value": 1200000000}]
+    rules = calc_rules.Rules({"rules": [cap(BASE, "12억원")], "segments": []}, False, {})
+    calc_rules._unheld_base(["mul", held, "a"], rules)
+    with pytest.raises(Refuse, match="limits"):
+        calc_rules._unheld_base(["mul", given, "a"], rules)

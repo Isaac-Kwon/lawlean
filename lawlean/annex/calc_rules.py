@@ -3342,18 +3342,32 @@ def _held_to_base(record: dict, q: dict, got: dict, rules: Rules) -> tuple[dict,
     return q, got
 
 
-def _unheld_base(constants: list, rules: Rules) -> None:
+def _amounts_taken(e, top: Fraction) -> list:
+    """The amounts of the query a formula takes as they are: not those it holds to `top` itself (`["min", x, top]`)."""
+    if isinstance(e, dict):
+        return [x for g in (e["given"] if isinstance(e.get("given"), list) else [e.get("given")])
+                if g is not None for x in [number(g)]] if e.get("unit", "원") in ("원", "") else []
+    if isinstance(e, (int, float)) and not isinstance(e, bool):
+        return [number(e)]
+    if not isinstance(e, list) or not e:
+        return []
+    if e[0] == "min" and any(isinstance(x, dict) and "quote" in x and number(x["value"]) == top for x in e[1:]):
+        return []
+    return [x for y in e[1:] for x in _amounts_taken(y, top)]
+
+
+def _unheld_base(compute, rules: Rules) -> None:
     """A formula of the query that carries an amount beyond a limit on the base: which of its numbers is the base is
     not known."""
     for r in [*rules.of("cap"), *rules.of("floor")]:
         limit = calc_base.limit_of(r)
         if not limit or limit[3]:
             continue
-        for c in constants:
-            if c.get("from") != "quoted from the annex" and c.get("unit") in ("원", "") and number(c["value"]) > limit[2]:
-                raise Refuse(f"the computation takes {c['value']} and the annex limits {limit[1]} to {show(limit[2])}원: "
-                             f"give the amount as the lookup's \"of\", or give it already held to that limit: "
-                             f"\"{r.get('source', '')}\"")
+        for x in _amounts_taken(compute, limit[2]):
+            if x > limit[2]:
+                raise Refuse(f"the computation takes {show(x)} and the annex limits {limit[1]} to {show(limit[2])}원: "
+                             f"give the amount as the lookup's \"of\", or hold it to that limit in the computation "
+                             f"([\"min\", amount, the quoted limit]): \"{r.get('source', '')}\"")
 
 
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
@@ -3638,7 +3652,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     compute = query.get("compute", "a")
     if "compute" in query:
         compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
-        _unheld_base(constants, rules)
+        _unheld_base(query["compute"], rules)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
     if formula:
