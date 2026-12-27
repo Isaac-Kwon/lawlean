@@ -14,7 +14,7 @@ from lawlean.official_net.article_dates import C, Scope, emit
 from lawlean.official_net.common import Board, Cache, MissingData, Result
 from lawlean.platform import atomicio
 
-from . import calc, calc_forms, calc_rules
+from . import calc, calc_forms, calc_passage, calc_rules
 from .calc import Refuse
 from .build import TABLES_FILE, TEXT_FILE, locate_input, read_records, unused
 from .ceilings_run import CEILINGS_FILE
@@ -23,6 +23,7 @@ from .rules_run import RULES_FILE
 ANSWERS_FILE = "calc_answers.jsonl"
 CLASSES = {"value": ("answered with one value", "값 하나로 답함"), "range": ("answered with a range", "범위로 답함"),
            "conditional": ("answered for each outcome of an open condition", "열린 조건의 경우별로 답함"),
+           "passage": ("answered with the words of the annex, nothing read from them", "별표의 글을 그대로 답함(값으로 읽지 않음)"),
            "refused": ("refused, with the reason", "거절(이유 기록)"),
            "all_cells": ("every typed cell can be stated", "타입 붙은 칸을 모두 진술 가능"),
            "some_cells": ("some typed cells can be stated", "일부 칸만 진술 가능"),
@@ -91,7 +92,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
                 return _refused(query, str(e))
             if got is not None:
                 return got
-        return run(query)
+        return calc_passage.apply(run(query), query, record)
     except Exception as e:      # noqa: BLE001
         return _refused(query, f"converter error {type(e).__name__}: {e}"[:200])
 
@@ -148,6 +149,8 @@ def _unread(got: dict) -> str | None:
 
 def _shown(got: dict) -> str | None:
     """The answer in one cell of the table: a conditional one lists its outcomes."""
+    if got["status"] == "passage":
+        return " / ".join(_quoted(p) for p in got["passages"])
     if got["status"] != "conditional":
         value = f"{_said(got)} (formula taken from the text)" if got.get("formula_from_text") else _said(got)
         value = f"{value} (unadjusted standard)" if got.get("unadjusted") else value
@@ -155,6 +158,15 @@ def _shown(got: dict) -> str | None:
     return " | ".join(" or ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in path)
                                   for path in (c["assume"], *c.get("or_assume", [])))
                       + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"]) + _grounds(got)
+
+
+def _quoted(p: dict) -> str:
+    """A passage with its place, its items and the notes that name it."""
+    place = p["place"]
+    where = " > ".join([*place.get("item", []), *place.get("row", []), *place.get("column", [])])
+    out = (f"[{where}] " if where else "") + f"\"{p['text']}\""
+    out += "".join(f" + \"{x}\"" for x in p["items"])
+    return out + "".join(f" (note: \"{x}\")" for x in p["notes"])
 
 
 def _taken(got: dict) -> str | None:

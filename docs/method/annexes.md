@@ -1169,7 +1169,8 @@ a conditional or refused answer, or to a standard that the case does not get.
 
 | Field | Meaning |
 |---|---|
-| `status` | `value`, `range`, `conditional` or `refused` |
+| `status` | `value`, `range`, `conditional`, `passage` or `refused` |
+| `passages` | for `passage` only: each with `text`, `place`, `items`, `notes` (below) |
 | `value` | a string: a number (`"3000000"`, `"1/2"`), a range (`"2..3"`), a range without its lower end (`">3..4"`, with `open_below`), an open upper end (`"3.."`, with `open_above`), months and days (`"3;15"`), a period, or words (a suspension cell asked as `action` keeps its period: "업무정지 3개월") |
 | `unit` | unit of the **answer**; null if it cannot be worked out (see `doubts`) or if refused or conditional |
 | `cases` | for `conditional`: one entry per outcome with `assume` (`id`, `condition`, `source`, `holds`), `value`, `unit`, `disposition`, `otherwise`. No case is a default |
@@ -1187,6 +1188,23 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
 | `sources` | for every `compute` answer, where each number was taken from: the cell of each lookup (text, row, column) and each quoted constant with the line or cell it stands in (the view column "Numbers taken from") |
 | `reason` | for `refused` |
+
+**Passages.** Where a question is answered by words, the answer is `passage`: the cell, item or sentence that fits
+`row` / `column` / `section`, word for word. It is not a value (`value` and `unit` are null), nothing is read from it,
+the calculator makes no yes or no of it, and no rule or stated fact is applied to it. Each entry of `passages` has
+
+- `text`: the cell, the item or sentence, or, where a table row is asked without a column, its cells joined with " | ";
+- `place`: for a table `table`, `section`, `row` (the labels) and `column` (the headers); for an annex without a table
+  `item`, the marks down to it (`["3.", "가."]`);
+- `items`: the items below it (in a table, the rows with no key of their own under the cell);
+- `notes`: the notes and general rules that name it by its item ("제3호", "제3호가목") or its row label.
+
+Given as a passage: a question for which no row of values fits and the words stand in cells, items or sentences (any
+`unit` for a cell; `action` for an annex without a table), and a cell asked as `action` whose text is a list or a
+sentence. One name, mark or sanction ("지정취소", "경고") stays a `value`. Up to five that fit are all listed; more are
+`refused` with their number. A query that computes (`compute`, `b` …) is never answered with a passage, and no passage
+is taken from a table with a doubt other than `keys_unproven`, from strips side by side, or where the row the words
+belong to is not shown. The `answer` column of the run view quotes each passage with its place.
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
 취소해야 한다", or for an amount "… 수수료를 무료로 한다"), or a replacement the query did not ask for. Sentences about several violations are listed only with
