@@ -216,11 +216,21 @@ def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tup
     shape = PT.shape_problems(ans)                       # a value of the wrong type: said, and nothing else is read
     if shape:
         return ["wrong type: " + e for e in shape[:12]], [], {"ok": False, "strict": False}
+    # sym/p9: a proviso's own slot is asked for once; one still unanswered then does not lose the article, it is
+    # recorded and counted as a faulty row. Every other slot stays required.
+    unanswered: list[str] = []
+    if version in P9_VERSIONS and repeat:
+        have = {n.get("slot") for n in ans.get("norms") or []}
+        unanswered = [s["slot"] for s in req["slots"] if s.get("own_proviso") and s["slot"] not in have]
+        if unanswered:
+            req = dict(req, slots=[s for s in req["slots"] if s["slot"] not in unanswered])
     # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
     replay(ans, req)                                     # before anything is asked
     read = penalty_read.problems(ans, req)
     penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
     v = PT.validate(trial, ans, req)
+    if unanswered:
+        v = dict(v, unanswered=unanswered)
     errors = ([] if v["ok"] else v["errors"]) + PT.effect_problems(ans, req["text"]) + PT.sanction_problems(ans, req)
     if req.get("marked") is not None:                    # packets of sym/p5
         errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
@@ -517,6 +527,12 @@ class Run:
                 continue
             if read:
                 row["penalty_open"] = read
+            if v.get("unanswered"):
+                row["unanswered"] = v["unanswered"]
+            own = {s["slot"] for s in req["slots"] if s.get("own_proviso")}
+            skipped = [n["slot"] for n in (ans.get("norms") or [] if own else []) if n.get("slot") in own and n.get("skip")]
+            if skipped:                                         # answered, but not as a norm: counted apart
+                row["proviso_skipped"] = skipped
             note = ""
             if errors:
                 note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errors[:12]) +
@@ -640,6 +656,10 @@ class Run:
             if r["phase"] == "fresh":                        # the one resend of a final rejection
                 c["fresh_resends"] += 1
                 c["fresh_accepted"] += r["status"] == "accepted"
+            if r["status"] == "accepted":
+                for name, field in (("proviso_unanswered", "unanswered"), ("proviso_skipped", "proviso_skipped")):
+                    if r.get(field):
+                        c[name] += len(r[field])
         for k, s in self.progress().items():
             if s["final"] and s["rows"]:
                 c = out[f"tranche{self.articles[k][1]}"]

@@ -184,7 +184,7 @@ def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = S
     if unknown or open_ or len(set(keys)) != len(keys):
         raise IB.Stop(f"not a finished list: {len(open_)} articles are not final, {len(unknown)} are not of the run, "
                       f"{len(keys) - len(set(keys))} are listed twice")
-    judged, no_rows, no_answer = {}, [], []
+    judged, no_rows, no_answer, lost = {}, [], [], []
     for k in keys:
         rows = prog[k]["rows"]
         if not rows:                                    # no slots: nothing was sent
@@ -192,10 +192,12 @@ def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = S
         elif rows[-1]["status"] != "accepted":
             no_answer.append(k)
         else:
-            what = rows_of(reqs[k], rows[-1]["answer"], full)
+            gone = rows[-1].get("unanswered") or []     # sym/p9: no reader needed, counted as faulty
+            lost += [[k, n] for n in gone]
+            what = {n: w for n, w in rows_of(reqs[k], rows[-1]["answer"], full).items() if n not in gone}
             if what:
                 judged[k] = (what, rows[-1]["answer"])
-            else:
+            elif not gone:
                 no_rows.append(k)
     order = lambda tag: (lambda k: PT.seeded(seed, tag, k))
     both = sorted(judged, key=order("both"))[:shared]
@@ -217,7 +219,7 @@ def build_sheets(run: IB.Run, keys: list[str], seed: str = SEED, shared: int = S
             rows += ["\t".join((k, n, "X", w, *[""] * (len(columns) - 4))) for n, w in what.items()]
         out[s] = {"sheet": "\n".join(sheet) + "\n", "verdicts": "\n".join(rows) + "\n"}
     sealed = {"full": full, "seed": seed, "read": keys, "shared": primary, "no_rows": no_rows, "no_accepted_answer": no_answer,
-              "rows": {s: count[s] for s in on}, "articles": {s: len(on[s]) for s in on},
+              "unanswered": lost, "rows": {s: count[s] for s in on}, "articles": {s: len(on[s]) for s in on},
               "expected": {s: sorted(f"{k}\t{n}\t{w}" for k in on[s] for n, w in judged[k][0].items()) for s in on}}
     return out, sealed
 
@@ -234,7 +236,8 @@ def sanction_sheet(run: IB.Run, keys: list[str], limit: int, seed: str = SEED) -
         if not tries or tries[-1]["status"] != "accepted":
             continue
         ans = tries[-1]["answer"]
-        mine = [n for n, w in rows_of(reqs[k], ans).items() if "sanction" in w.split("+")]
+        gone = tries[-1].get("unanswered") or []
+        mine = [n for n, w in rows_of(reqs[k], ans).items() if "sanction" in w.split("+") and n not in gone]
         if not mine:
             continue
         taken.append(k)
@@ -268,7 +271,7 @@ def verdicts(path: Path, expected: list[str]) -> dict[tuple[str, str], dict]:
         at = f"{r['key']} {r['slot']}"
         bad += [f"{at}: {c} is empty" for w in r["read"].split("+") for c in NEED.get(w, []) if not r.get(c)]
         bad += [f"{at}: {c} = {r[c]!r}" for c, ok in VALUES.items() if r.get(c) and r[c] not in ok]
-        if "severity" in r and (faulty(r) and r["severity"] not in SEVERITY or r["severity"] not in ("", *SEVERITY)):
+        if "severity" in r and (faulty(r) and r["severity"] not in SEVERITY or r["severity"] not in ("", *SEVERITY) or r["severity"] and not faulty(r)):
             bad.append(f"{at}: severity = {r['severity']!r}")
     if bad:
         raise IB.Stop(f"{path.name}: {len(bad)} problems, e.g. {bad[:5]}")
@@ -276,7 +279,7 @@ def verdicts(path: Path, expected: list[str]) -> dict[tuple[str, str], dict]:
 
 
 def faulty(row: dict) -> bool:
-    return any(row.get(c) and row[c] not in good for c, good in GOOD.items())
+    return bool(row.get("unanswered")) or any(row.get(c) and row[c] not in good for c, good in GOOD.items())
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
@@ -318,6 +321,8 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
     if sealed.get("full"):                               # either reader: the strict count
         worse = lambda r: (faulty(r), r.get("severity") == "severe")
         rows.update({k: max((a[k], b[k]), key=worse) for k in share_keys})
+    for k, n in sealed.get("unanswered") or []:          # a proviso's own slot left unanswered: faulty and severe
+        rows[(k, n)] = {"unanswered": True, "severity": "severe"}
     per: dict[str, list[int]] = {}
     for (k, _), r in rows.items():
         f = per.setdefault(k, [0, 0])
@@ -340,6 +345,7 @@ def reading_counts(sealed: dict, a: dict, b: dict) -> dict:
         "faulty_rows_by_column": {c: sum(bool(r.get(c)) and r[c] not in GOOD[c] for r in rows.values()) for c in VALUES},
         "values": values, "sanction_rows": sanction_rows,
         "severe_rows": sum(faulty(r) and r.get("severity") == "severe" for r in rows.values()),
+        "unanswered_rows": len(sealed.get("unanswered") or []),
         "sanction_wrong": values["sanction"].get("wrong", 0),
         "sanction_left_out_or_no_entry": values["sanction"].get("left_out", 0) + values["sanction"].get("no_entry", 0),
         "reversed_rows": sum(r.get("verdict") == "meaning_reversed" or r.get("condition") == "reversed" for r in rows.values()),
@@ -393,7 +399,7 @@ def decide(run: dict, read: dict, plan_articles: int, full: bool = False) -> dic
         bars.update(A_failed_after_repair=(bars["A_failed_after_repair"][0], 0.01, 0.03),
                     C_faulty_rows=(bars["C_faulty_rows"][0], 0.15, 0.25),
                     C_severe_rows=(share(read["severe_rows"], read["rows"]), 0.05, 0.10),
-                    D_wrong_amount_or_kind=(bars["D_wrong_amount_or_kind"][0], 0.01, 0.02),
+                    D_wrong_amount_or_kind=(read["sanction_wrong"], 3, 0.02 * read["sanction_rows"]),
                     D_reversed_rows=(share(read["reversed_rows"], read["rows"]), 0.005, 0.02),
                     F_rest_usd=(bars["F_rest_usd"][0], 250, 300))
     out = {k: {"value": round(v, 4), "bar": hi, "holds": v <= hi, "against": no is not None and v > no}

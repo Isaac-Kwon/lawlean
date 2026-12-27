@@ -139,6 +139,17 @@ PROVISO_VERSIONS = ("sym/p7", "sym/p8", "sym/p9")
 # some items among them)
 OWN_PROVISO_VERSIONS = ("sym/p9",)
 _OWN_PROVISO = ("obligation", "prohibition", "cannot")
+# a duty or bar before the last predicate of a proviso ("...하여야 하며, ...아니한다")
+_OWN_MID = ((r"야\s*하(?:며|고|되)", "obligation"), (r"아니\s*되(?:며|고)", "prohibition"), (r"수\s?없(?:으며|고)", "cannot"))
+
+
+def own_hint(s: str) -> str | None:
+    """The kind of the duty or bar a proviso states itself, None for an exception."""
+    h = hint(s)
+    if h in _OWN_PROVISO:
+        return h
+    bare = re.sub(r"\([^()]*(?:\([^()]*\))?[^()]*\)|\[[^\]]*\]", "", s)
+    return next((k for rx, k in _OWN_MID if re.search(rx, bare)), None)
 
 
 def proviso_level(version: str | None) -> int:
@@ -264,6 +275,13 @@ def article_slots(lid: str, art: dict, split: bool = False, provisos: int = 0) -
     out: list[dict[str, Any]] = []
     per_child_of: dict[int, str] = {}  # id() of units whose items are slots → hint
 
+    def own_slot(s: str, uid: str) -> None:
+        """sym/p9: the slot of a proviso with a duty or bar of its own, also where its unit has no slot before it (a
+        list lead whose slots are the items, a noun-phrase item)."""
+        if split and provisos >= 2 and s.startswith("다만") and _PRED_END.search(s) and own_hint(s):
+            out.append({"unit": uid, "hint": own_hint(s), "tail": s[-30:], "added": True, "from_proviso": True,
+                        "own_proviso": True})
+
     for node, parts in _walk(art, []):
         uid = make_uid(lid, parts)
         text = (node.get("text") or "").strip()
@@ -276,8 +294,12 @@ def article_slots(lid: str, art: dict, split: bool = False, provisos: int = 0) -
                 pass
             if id(_parent(art, node)) in per_child_of:
                 out.append({"unit": uid, "hint": per_child_of[id(_parent(art, node))], "tail": text[-30:], "item": True})
+                for s in ss[1:]:
+                    own_slot(s, uid)
             continue
         if not ss or not _PRED_END.search(ss[0]):
+            for s in ss[1:]:
+                own_slot(s, uid)
             continue  # condition/list item
         prev_mutatis = False
         penalised: dict | None = None          # the last slot of this unit whose sentence speaks of a penalty
@@ -287,14 +309,17 @@ def article_slots(lid: str, art: dict, split: bool = False, provisos: int = 0) -
                 if base and base["unit"].startswith(uid):
                     base["proviso"] = True
                     old = hint(s) == "permission|power" or bool(provisos) and penalty_proviso(s)
-                    own = not old and provisos >= 2 and hint(s) in _OWN_PROVISO
+                    own = not old and provisos >= 2 and own_hint(s) is not None
                     if split and _PRED_END.search(s) and (old or own):
-                        slot = {"unit": uid, "hint": hint(s), "tail": s[-30:], "added": True, "from_proviso": True}
+                        slot = {"unit": uid, "hint": own_hint(s) if own else hint(s), "tail": s[-30:], "added": True,
+                                "from_proviso": True}
                         if own:
                             slot["own_proviso"] = True
                         if provisos and (penalty_proviso(s) or _PENALTY_NOUN.search(s)):
                             slot["base_slot"] = penalised or base
                         out.append(slot)
+                else:
+                    own_slot(s, uid)
                 continue
             if s.startswith("이 경우") and prev_mutatis and re.search(r"(본다|읽는다)\.?\s*$", s):
                 next(x for x in reversed(out) if not x.get("added"))["subst"] = True

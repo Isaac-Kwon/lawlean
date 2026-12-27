@@ -24,11 +24,24 @@ def art(text):
     return {"kind": "article", "num": 1, "branch": 0, "text": text, "children": []}
 
 
+def test_a_proviso_gets_its_slot_where_the_unit_has_none_before_it():
+    a = art("영장에는 다음 각 호의 사항을 기재하여야 한다. 다만, 물건이 전기통신인 경우에는 작성기간을 기재하여야 한다.")
+    a["children"] = [{"kind": "item", "num": 1, "branch": 0, "text": "죄명", "children": []},
+                     {"kind": "item", "num": 2, "branch": 0,
+                      "text": "그 밖의 사유. 다만, 친권자인 경우에는 사유가 있어야 한다.", "children": []}]
+    old, new = (slots.article_slots("L1", a, True, level) for level in (1, 2))
+    own = [s for s in new if s.get("own_proviso")]
+    assert [s["unit"] for s in own] == ["L1.A1", "L1.A1.I2"] and len(new) == len(old) + 2
+    assert [s["slot"] for s in new if not s.get("own_proviso")] == [s["slot"] for s in old]
+
+
 def test_a_proviso_with_its_own_duty_gets_a_slot_only_in_p9():
     a = art("장관은 등록을 취소할 수 있다. 다만, 거짓으로 등록한 경우에는 등록을 취소하여야 한다.")
     old, new = (slots.article_slots("L1", a, True, level) for level in (1, 2))
     assert [s["slot"] for s in old] == ["N1"] and [s["slot"] for s in new] == ["N1", "N1b"]
     assert new[1]["own_proviso"] and new[1]["hint"] == "obligation" and "별도 의무" in slots.render(new)
+    mid = art("갑은 신고하여야 한다. 다만, 을은 허가를 받아야 하며, 병에게는 적용하지 아니한다.")
+    assert slots.article_slots("L1", mid, True, 2)[1]["hint"] == "obligation"
     none = art("갑은 신고하여야 한다. 다만, 을인 경우에는 그러하지 아니하다.")
     assert len(slots.article_slots("L1", none, True, 2)) == 1
     assert slots.segmentation({"prompt_version": "sym/p9", "replay": slots.REPLAY})["provisos"] == 2
@@ -137,6 +150,29 @@ def test_a_check_that_fails_on_an_answer_is_recorded_and_no_other_error_is_hidde
         T.go(T.new_run(tmp_path / "second", n=1), T.Mock())
 
 
+def test_an_unanswered_proviso_slot_is_asked_once_then_recorded_and_no_other_slot_is_forgiven():
+    req = {"law": "L1", "key": "L1.A1", "text": "", "lex": [], "slots": [
+        {"slot": "N1", "unit": "L1.A1", "hint": "obligation"},
+        {"slot": "N1b", "unit": "L1.A1", "hint": "obligation", "added": True, "own_proviso": True}]}
+    ans = {"norms": [dict(T.good()["norms"][0], slot="N1")], "vocab": T.good().get("vocab", [])}
+    first, _, _ = IB.judge(T.trial, json.loads(json.dumps(ans)), req, "sym/p9", False)
+    assert any("slot" in e for e in first)
+    errors, _, v = IB.judge(T.trial, json.loads(json.dumps(ans)), req, "sym/p9", True)
+    assert errors == [] and v["unanswered"] == ["N1b"]
+    errors, _, _ = IB.judge(T.trial, {"norms": []}, req, "sym/p9", True)
+    assert errors                                                    # the base slot is still required
+    errors, _, _ = IB.judge(T.trial, json.loads(json.dumps(ans)), req, "sym/p8", True)
+    assert errors
+
+
+def test_an_unanswered_slot_is_a_faulty_and_severe_row_and_severity_needs_a_fault():
+    sealed = {"full": True, "seed": "s", "read": ["L1.A1"], "shared": {}, "no_rows": [], "no_accepted_answer": [],
+              "unanswered": [["L1.A1", "N1b"]]}
+    a = {("L1.A1", "N1"): {"read": "body", "verdict": "complete"}}
+    got = SH.reading_counts(sealed, a, {})
+    assert (got["rows"], got["faulty_rows"], got["severe_rows"], got["unanswered_rows"]) == (2, 1, 1, 1)
+
+
 def test_the_sanction_sheet_and_the_strict_count_of_shared_rows():
     row = {"sanction": "right", "condition": "kept", "read": "body"}
     a = {("L1.A1", "N1"): dict(row, verdict="small_gap", severity="minor")}
@@ -146,3 +182,12 @@ def test_the_sanction_sheet_and_the_strict_count_of_shared_rows():
     assert got["faulty_rows"] == 1 and got["severe_rows"] == 1
     more = SH.add_sanction_rows(got, {("L1.A2", "N1"): {"sanction": "wrong", "condition": "lost"}})
     assert (more["sanction_rows"], more["sanction_wrong"], more["condition_lost_or_reversed"]) == (2, 1, 1)
+
+
+def test_the_p9_bar_for_wrong_amounts_is_a_count_of_three():
+    run = {"articles_sent": 10, "articles_of_run": 10, "spent_usd": 0.0, "failed_after_repair": 0, "first_rejected": 0}
+    read = {"rows": 1000, "faulty_row_share": 0.0, "severe_rows": 0, "sanction_rows": 200, "sanction_wrong": 3,
+            "reversed_rows": 0, "condition_rows": 1, "condition_lost_or_reversed": 0}
+    assert SH.decide(run, read, 10, True)["outcome"] == "for"
+    assert SH.decide(run, dict(read, sanction_wrong=4), 10, True)["outcome"] == "between"
+    assert SH.decide(run, dict(read, sanction_wrong=5), 10, True)["outcome"] == "against"
