@@ -133,6 +133,21 @@ def split_for(ids) -> bool:
     return any(is_added(str(i)) for i in ids if i)
 
 
+# prompt versions whose requests had the penalty-proviso slots and the recovery hint (article_slots(provisos=True))
+PROVISO_VERSIONS = ("sym/p7",)
+
+
+def segmentation(answer: dict | None) -> dict:
+    """The `article_slots` arguments a stored answer was made with. A sym/p7 answer says so itself (`prompt_version`, set
+    when it is collected): its slot ids alone do not, as a proviso slot shifts the letters after it and the recovery
+    hint changes no id. Earlier answers are told apart by their ids (`split_for`)."""
+    answer = answer if isinstance(answer, dict) else {}
+    if answer.get("prompt_version") in PROVISO_VERSIONS:
+        return {"split": True, "provisos": True}
+    norms = answer.get("norms")
+    return {"split": split_for(n.get("slot") for n in norms if isinstance(n, dict)) if isinstance(norms, list) else False}
+
+
 def modal_parts(clause: str) -> list[str]:
     """A clause cut at modal connectives without a comma, outside brackets; [clause] when there is none."""
     out, cur, depth, last = [], 0, 0, 0

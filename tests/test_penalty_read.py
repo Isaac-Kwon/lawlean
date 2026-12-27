@@ -3,6 +3,7 @@
 from lawlean.annot import irscore
 from lawlean.corpus import slots
 from lawlean.lean.symir import cap_of_penalties, check_penalties, penalty_notes, to_lean
+from lawlean.extract import money
 from lawlean.llmops import penalty_read as PR
 
 
@@ -21,7 +22,7 @@ def test_parenthesis_and_lower_ratio():
     r = PR.read("예제_자는 2천만원(제2호의 자는 가액의 100분의 30) 이하의 벌금에 처한다.")
     assert r["penalties"] == [{"kind": "벌금", "max": 20000000, "unit": "원"}]
     r = PR.read("예제_금액의 100분의 13 이상 100분의 20 이하에 상당하는 벌금에 처한다.")
-    assert r["penalties"] == [{"kind": "벌금", "ratio": [20, 100], "base_unread": True}]
+    assert r["penalties"] == [{"kind": "벌금", "ratio": [20, 100], "min_ratio": [13, 100], "base_unread": True}]
 
 
 def test_levy_sentence_has_no_amount():
@@ -239,3 +240,32 @@ def test_an_amount_inside_the_condition_is_not_a_ceiling():
                   "거래한 대금 총액의 3배에 상당하는 금액 이하의 벌금에 처한다.")
     fines = [p for p in got["penalties"] if p["kind"] == "벌금"]
     assert len(fines) == 1 and "초과하는 때" in fines[0]["when"]
+
+
+def test_fourth_reading_repairs():
+    fixed = PR.read("예제_이익의 2배에 상당하는 과태료를 부과한다.")["penalties"][0]
+    assert fixed["exact"] and fixed["max"] == 2
+    term = PR.read("6개월 이상 3년 이하의 징역에 처한다.")["penalties"][0]
+    assert (term["min"], term["min_unit"], term["max"], term["unit"]) == (6, "개월", 3, "년")
+    kept = PR.read("다만, 예제_매출이 없는 경우등에는 3억원 이하의 과징금을 부과할 수 있다.")["penalties"][0]
+    assert kept["when"].endswith("경우등")
+    swapped = PR.read("예제_이익(예제_이익을 산정할 수 없는 경우에는 예제_가액)의 2배 이상 5배 이하의 벌금에 처한다.")
+    assert swapped["penalties"][0]["base_unread"] and not PR.sure(swapped)
+    added = PR.read("예제_죄를 저질러 징역에 처하는 경우에는 예제_가액의 2배 이상 10배 이하의 벌금을 병과한다.")
+    assert "징역에 처하는 경우" in added["penalties"][0]["when"]
+    listed = PR.read("다음 각 호의 구분에 따른 금액 이하의 과징금을 부과할 수 있다.")["penalties"][0]
+    assert listed["formula"] and listed["base"] == "다음 각 호의 구분에 따른 금액"
+    for limit in ("이 경우 과징금의 하한액은 2억원으로 한다.", "이 경우 과징금의 금액은 500억원을 초과할 수 없다."):
+        assert PR.read(limit)["unread"] and not PR.sure(PR.read(limit))
+
+
+def test_decimal_won_amount():
+    assert money.amounts("1.5억원 이하")[0][2] == 150000000
+    assert PR.read("1.5억원 이하의 과태료를 부과한다.")["penalties"][0]["max"] == 150000000
+
+
+def test_a_term_is_not_given_for_the_whole_when_a_fine_stands_beside_it():
+    bare = PR.read("제1항의 경우에는 10년 이하의 자격정지와 벌금을 병과할 수 있다.")
+    assert bare["unread"] and not bare["penalties"]
+    both = PR.read("5년 이상의 유기징역에 처하되, 예제_수수액에 상당하는 금액 이하의 벌금을 병과할 수 있다.")
+    assert [p["kind"] for p in both["penalties"]] == ["징역", "벌금"] and both["penalties"][1]["formula"]

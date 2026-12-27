@@ -37,7 +37,8 @@ from pathlib import Path
 from lawlean.llm.claude import ClaudeError, parse_message
 from lawlean.llm.ollama import est_tokens
 from lawlean.llmops import prompt_trial as PT
-from lawlean.llmops import penalty_read
+from lawlean.llmops import answer_schema, penalty_read
+from lawlean.corpus import slots as slots_mod
 
 OPEN_STATES = ("submitting", "submitted")
 EXIT_CAP, EXIT_UNRESOLVED = 3, 4
@@ -80,7 +81,7 @@ def system_and_tail(prompts_dir: Path, cfg: dict) -> tuple[str, str]:
     return base.rstrip() + "\n\n" + head.rstrip() + "\n", tail
 
 
-PROVISO_VERSIONS = ("sym/p7",)             # whose slots include penalty provisos (slots.article_slots)
+PROVISO_VERSIONS = slots_mod.PROVISO_VERSIONS      # whose slots include penalty provisos (slots.article_slots)
 
 
 # ── which prompt version with which code ──────────────────────────────────────────────────────────────
@@ -114,6 +115,24 @@ def require_version(cfg: dict, root: Path) -> None:
     problems = version_problems(cfg, root, checked)
     if problems:
         raise Stop("not run: " + "; ".join(problems))
+
+
+def judge(trial, ans: dict, req: dict, version: str | None, repeat: bool) -> tuple[list[str], list[str], dict]:
+    """(errors to ask about, penalty differences left open, result of the check) of one parsed answer. The answer is
+    marked for review where it says less than the text, and a sym/p7 answer records its prompt version, which says how
+    its slots were cut (`slots.segmentation`)."""
+    # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
+    read = penalty_read.problems(ans, req)
+    penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
+    v = PT.validate(trial, ans, req)
+    errors = ([] if v["ok"] else v["errors"]) + PT.effect_problems(ans, req["text"]) + PT.sanction_problems(ans, req)
+    if req.get("marked") is not None:                    # packets of sym/p5
+        errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
+    if read and not repeat:
+        errors, read = errors + read, []
+    if version in PROVISO_VERSIONS:
+        ans["prompt_version"] = version
+    return errors, read, v
 
 
 # ── configuration and state ──────────────────────────────────────────────────────────────────────────
@@ -227,7 +246,9 @@ class Run:
     def params(self, req: dict) -> dict:
         cfg = self.cfg
         cc = {"type": "ephemeral", **({"ttl": cfg["cache_ttl"]} if cfg.get("cache_ttl") else {})}
-        return {"model": cfg["model"], "max_tokens": cfg["max_tokens"],
+        schema = {"output_config": {"format": {"type": "json_schema", "schema": answer_schema.schema()}}} \
+            if cfg.get("answer_schema") else {}
+        return {**schema, "model": cfg["model"], "max_tokens": cfg["max_tokens"],
                 "system": [{"type": "text", "text": self.system, "cache_control": cc}],
                 "messages": [{"role": "user", "content": req["user"]}]}
 
@@ -357,18 +378,9 @@ class Run:
                 rows.append(dict(row, status=status, errors=[str(e)[:300]],
                                  note=f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"))
                 continue
-            # sym/p6: asked once, never a reason to lose an answer; what is still open after that is marked for review
             repeat = "[이전 답의 오류" in req["user"]
-            read = penalty_read.problems(ans, req)
-            penalty_read.mark_review(ans, req, asked=repeat)     # before the caps are made from the answer
-            v = PT.validate(trial, ans, req)
-            effects = PT.effect_problems(ans, req["text"])
-            errors = ([] if v["ok"] else v["errors"]) + effects + PT.sanction_problems(ans, req)
-            if req.get("marked") is not None:                    # packets of sym/p5
-                errors += PT.mark_problems(ans, req["marked"]) + PT.negation_problems(ans, req["cannot"])
-            if read and not repeat:
-                errors += read
-            elif read:
+            errors, read, v = judge(trial, ans, req, self.cfg.get("prompt_version"), repeat)
+            if read:
                 row["penalty_open"] = read
             note = ""
             if errors:

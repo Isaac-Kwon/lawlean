@@ -313,7 +313,8 @@ COMBINE = ("or", "may_both", "both")
 PENALTY_PER = ("일", "월", "년", "회", "건", "명", "대", "개", "톤", "제곱미터", "킬로그램")
 _PENALTY_KEYS = ("kind", "max", "min", "unit", "ratio", "of", "set_by", "ref", "when",
                  "per", "times", "plus", "review",          # sym/p7: what keeps an amount from being a total cap
-                 "exact", "higher_of")                      # sym/p7: a fixed amount; "A와 B 중 높은 금액"
+                 "exact", "higher_of",                      # sym/p7: a fixed amount; "A와 B 중 높은 금액"
+                 "min_ratio", "min_unit")                    # the lower end of a range
 
 
 def check_penalties(entry: dict) -> list[str]:
@@ -348,6 +349,11 @@ def check_penalties(entry: dict) -> list[str]:
         r = p.get("ratio")
         if "ratio" in p and not (isinstance(r, list) and len(r) == 2 and all(num(x) for x in r) and r[1]):
             errs.append(f"{at}: ratio 는 [분자, 분모]")
+        low = p.get("min_ratio")
+        if "min_ratio" in p and not (isinstance(low, list) and len(low) == 2 and all(num(x) for x in low) and low[1]):
+            errs.append(f"{at}: min_ratio 는 [분자, 분모]")
+        if "min_unit" in p and p["min_unit"] not in PENALTY_UNITS:
+            errs.append(f"{at}: min_unit 은 원·배·년·개월·일")
         if "per" in p and p["per"] not in PENALTY_PER:
             errs.append(f"{at}: per 는 {'·'.join(PENALTY_PER)}")
         for k in ("times", "plus", "review"):

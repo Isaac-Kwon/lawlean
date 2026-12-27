@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from lawlean.export.serial import ExportError, uid_key
-from lawlean.corpus.slots import article_slots, clauses, modal_parts, sentences, split_for
+from lawlean.corpus.slots import article_slots, clauses, modal_parts, segmentation, sentences
 from lawlean.lean.symir import tokenize, SymError
 
 NORM_KEYS = ("id", "src", "slot", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides",
@@ -73,9 +73,9 @@ def spans(article: dict, law: str, row: dict | None = None) -> list[dict]:
     walk(article, f"{law}.A{article['num']}" + (f"_{article['branch']}" if article.get("branch") else ""))
     located: dict[str, list[tuple[str, int, int]]] = {}
     out = []
-    answered = [n.get("slot") for n in ((row or {}).get("answer") or {}).get("norms") or [] if isinstance(n, dict)]
-    split = split_for(answered)         # a stored answer is read with the segmentation it was made with
-    for s in article_slots(law, article, split):
+    seg = segmentation((row or {}).get("answer"))     # a stored answer is read with the segmentation it was made with
+    split = seg["split"]
+    for s in article_slots(law, article, **seg):
         unit = s["unit"]
         if unit not in located:
             found, pos, text = [], 0, texts.get(unit, "").strip()

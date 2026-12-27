@@ -133,9 +133,9 @@ def index_article(row: dict, instances: list[tuple[str, dict]]) -> tuple[list[di
     norms = {n.get("slot"): n for n in (row.get("part") or {}).get("norms") or []}
     out: list[dict] = []
     ok, matched = True, False
-    split = slots_mod.split_for(n.get("slot") for n in answered)
+    seg = slots_mod.segmentation(row.get("answer"))
     for lid, art in instances:
-        spans = slot_spans(lid, art, split)
+        spans = slot_spans(lid, art, **seg)
         if [s["slot"] for s in spans] != [n.get("slot") for n in answered]:
             continue
         matched = True

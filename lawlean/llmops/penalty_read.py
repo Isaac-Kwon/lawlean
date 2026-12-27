@@ -19,9 +19,9 @@ from lawlean.annot import irscore
 from lawlean.corpus import slots as slots_mod
 from lawlean.extract import money
 
-VERSION = "penalty/4"
-_M = money.AMOUNT.pattern.removesuffix(r"\s*원").replace(rf"(?<![\d,])", "") + r"\s*원"
-_M = r"(?<![\d.])" + _M          # "1.5억원" is not 5억원: a decimal amount is not read
+VERSION = "penalty/5"
+_M = money.AMOUNT.pattern.removesuffix(r"\s*원").replace(rf"(?<![\d,.])", "") + r"\s*원"
+_M = r"(?<![\d.])" + _M          # never from the middle of a number
 _TERM = re.compile(r"(?:(\d+)\s*(년|개월|일)\s*이상\s*(?:의\s*)?)?(?:(\d+)\s*(년|개월|일)\s*(이하)\s*)?의?\s*(?:유기\s*)?"
                    r"(징역|금고|구류|자격정지)")
 # "1천만원 이상 5천만원 이하의 벌금", "5억원 이하의 범위에서 …과징금", "10억원을 초과하지 아니하는 범위에서 …과징금"
@@ -30,6 +30,7 @@ _AMOUNT = re.compile(rf"({_M}){_BOUND}")
 _TIMES = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*배(?:\s*(이상|이하))?")
 _DEN = {"100분": 100, "1천분": 1000, "1000분": 1000, "1만분": 10000, "1만": 10000, "10000분": 10000}
 _RATIO = re.compile(r"(100분|1천분|1000분|1만분|10000분)의\s*(\d+(?:\.\d+)?)")
+_LOWER_RATE = re.compile(_RATIO.pattern + r"\s*이상\s*$")
 _PER = re.compile(r"(1일|하루|1건|1명|1회|1대|1개|1톤|1제곱미터|1킬로그램)\s*당")
 _PER_NAME = {"하루": "일", "1일": "일", "1건": "건", "1명": "명", "1회": "회", "1대": "대", "1개": "개", "1톤": "톤",
              "1제곱미터": "제곱미터", "1킬로그램": "킬로그램"}
@@ -42,15 +43,25 @@ _ADDED = re.compile(r"(?:을|를)\s*(?:더한|합한|합산한|가산한)\s*(?:�
 # "1천만원의 과태료를 부과한다", "100분의 20에 해당하는 금액의 이행강제금": the amount itself, not a ceiling
 _EXACT = re.compile(rf"({_M})의\s*(벌금|과태료|과징금|과료|이행강제금)(?:을|를)\s*(?:각각\s*)?(?:부과|과)(?:ㆍ징수)?(?:한다|할\s*수\s*있다)")
 _FIXED_TAIL = re.compile(r"\s*에\s*(?:해당|상당)하는\s*(?:(?:금액|액)(?:의\s*(?:벌금|과태료|과징금|과료|이행강제금)|을\s*(?:벌금|과태료|과징금|이행강제금)으로)"
-                         r"|(?:벌금|과태료)에)")
+                         r"|(?:벌금|과태료)에|(?:벌금|과태료|과징금|이행강제금)(?:을|를))")
 # patterns the reader does not understand: a sentence with one is not read at all rather than in part
 _UNSURE = (("뺀 값이 든 계산식", re.compile(r"[을를]\s*뺀")), ("더한 금액", re.compile(r"더한|합한|합산한|가산한")),
            ("중 낮은 금액", re.compile(r"중\s*(?:더\s*)?(?:낮은|적은)")), ("곱셈이 둘 이상인 계산식", re.compile(r"곱[^.]*곱")),
            ("겹친 괄호의 조건", re.compile(r"\([^()]*\([^()]*경우[^()]*\)[^()]*경우")))
 _NUMBER = re.compile(rf"{_M}|\d\s*배|분의\s*\d")
 _HIGHER = re.compile(r"중\s*(?:더\s*)?(?:높은|많은|큰)\s*(?:금액|액|가액)")
-_CONDITION = re.compile(r"(경우|때)(?:\s*등)?(?:에는|에(?![가-힣])|는(?![가-힣]))")
+_CONDITION = re.compile(r"((?:경우|때)(?:\s*등)?)(?:에는|에(?![가-힣])|는(?![가-힣]))")
 _TESTED = re.compile(r"[^,]{0,60}?(?:금액|액)이\s*[^,.]{0,30}?(?:초과|이상|이하|미만)")
+_IF_CUSTODY = re.compile(r"(?:징역|금고)(?:형)?에\s*처(?:하는|할|한)\s*(?:때|경우)")
+# "다음 각 호의 구분에 따른 금액 이하의 과징금": the ceiling is in the list, by reference
+_BY_LIST = re.compile(r"(다음\s*각\s*[호목]의\s*(?:구분에\s*따(?:른|라)\s*)?(?:정한\s*)?(?:금액|범위))(?:\s*(?:이하|이내)|\s*에서|의\s*범위)")
+# a floor or a limit on a total is not a ceiling of this sentence: named, not read
+_LIMIT = re.compile(r"(?:하한액|상한액)(?:은|는|을|를)?[^.]*(?:한다|본다)\.?\s*$|초과(?:할\s*수\s*없다|하지\s*못한다)\.?\s*$"
+                    r"|이내로\s*하되")
+# "…의 벌금을 병과할 수 있다": the slot hint takes it for a power
+_MAY_ADD = re.compile(r"(벌금|과태료|과징금)(?:형)?(?:을|를)?\s*(?:각각\s*)?병과(?:\([^)]*\))?\s*(?:한다|할\s*수\s*있다)\.?\s*$")
+# a bracket that puts another base in the place of the one before it: "그 이익(… 산정할 수 없는 경우에는 공여액)"
+_OTHER_BASE = re.compile(r"(?:경우|때)(?:\s*등)?(?:에는|에|는)\s*(?![^.]*(?:원|배|분의|제외|포함|말한다|한다))[^\s.]")
 _REFERRED = re.compile(r"해당\s*(?:조문|조)의\s*(벌금|과태료)")
 # the condition under which a proviso or fallback amount applies
 _PROVISO = re.compile(r"^다만,?\s*(.*?(?:경우|때)(?:\s*등)?)(?:에는|에|는)(?![가-힣])")
@@ -179,7 +190,7 @@ def _condition(s: str, at: int) -> str | None:
     threshold ("…을 초과하는 때에는")."""
     head = s[:at]
     if not (s.startswith(("다만", "이 경우")) or re.match(r"제\d+[항조호][^,]{0,40}?의\s*경우", s)
-            or re.search(r"초과(?:하는|할)\s*(?:때|경우)", head)):
+            or re.search(r"초과(?:하는|할)\s*(?:때|경우)", head) or _IF_CUSTODY.search(head)):
         return None
     marks = list(_CONDITION.finditer(head))
     if marks:
@@ -202,6 +213,8 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
             item.update(max=int(hi), unit=hu)
         if lo is not None and (hu is None or lu == hu):
             item.update(min=int(lo), unit=lu)
+        elif lo is not None:
+            item.update(min=int(lo), min_unit=lu)
         add(item)
     # money, multiples and ratios belong to the next money noun after them (else the last one before them)
     nouns = [(m.start(), m.group(0)) for m in _NOUN.finditer(s)]
@@ -215,17 +228,22 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
                 continue                                          # an amount of the condition, not of the penalty
             found.append((m.start(), "won", "min" if m.group(2) == "이상" else "max", _won(m.group(1))))
         fixed: set[int] = set()
+        floors: dict[int, list] = {}
         for m in _TIMES.finditer(s):
             if re.search(r"(벌금|과태료|과징금|이행강제금)|에\s*(?:상당|해당)하는", s[m.end():m.end() + 45]):
                 found.append((m.start(), "times", "min" if m.group(2) == "이상" else "max", _number(m.group(1))))
                 if not m.group(2) and _FIXED_TAIL.match(s, m.end()):
                     fixed.add(m.start())
         for m in _RATIO.finditer(s):
-            if re.match(r"\s*이상", s[m.end():]):               # a lower bound: the form has no place for it
+            if re.match(r"\s*이상", s[m.end():]):               # a lower bound: taken with the ceiling after it
                 continue
             if re.search(r"벌금|과태료|과징금|이행강제금", s[m.end():m.end() + 90]):
                 num = float(m.group(2))
                 found.append((m.start(), "ratio", "max", [int(num) if num.is_integer() else num, _DEN[m.group(1)]]))
+                low = _LOWER_RATE.search(s[:m.start()])
+                if low:
+                    n2 = float(low.group(2))
+                    floors[m.start()] = [int(n2) if n2.is_integer() else n2, _DEN[low.group(1)]]
                 if _FIXED_TAIL.match(s, m.end()):
                     fixed.add(m.start())
         per = [(m.end(), _PER_NAME[m.group(1)], 60) for m in _PER.finditer(s)]
@@ -260,7 +278,7 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
             if added:
                 extra["added"] = True
             if what == "ratio":
-                add({"kind": kind, "ratio": value, **extra})
+                add({"kind": kind, "ratio": value, **({"min_ratio": floors[at]} if at in floors else {}), **extra})
                 continue
             unit = "원" if what == "won" else "배"
             # one item for "2배 이상 5배 이하", and for a number named twice (in a condition and as the ceiling)
@@ -285,13 +303,16 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
                     and re.search(r"(?:은|는)$", part[:m.start()].strip()) and re.match(r"\s*(?:이하|이내)?\s*$", part[m.end():])):
                 add({"kind": noun_at(at), "alt": part[:m.start()].strip()[-60:], "max": _won(m.group(0)), "unit": "원"})
         # a ceiling given by a formula without a number: the base, or that it was not read
-        if not any(set(p) - {"kind"} for p in out):
+        if not any(set(p) - {"kind"} for p in out if p["kind"] not in _CUSTODY_KINDS):
             for form in _FORMULA:
                 m = form.search(s)
                 if m:
                     base = _base(m.group(1))
                     add({"kind": noun_at(m.start()), "formula": True, **({"base": base} if base else {"base_unread": True})})
                     break
+        m = _BY_LIST.search(s)
+        if m and not any(set(p) - {"kind"} for p in out):
+            add({"kind": noun_at(m.start()), "formula": True, "base": " ".join(m.group(1).split())})
         # alternatives in brackets: "(제5호의 경우에는 5억원)", "(… 3배에 해당하는 금액이 … 초과하는 경우에는 그 이익의 3배 …)"
         for at, part in parts:
             cut = list(re.finditer(r"경우(?:에는|는|에)?", part))
@@ -311,6 +332,10 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
             for m in _RATIO.finditer(rest):
                 num = float(m.group(2))
                 add({**alt, "ratio": [int(num) if num.is_integer() else num, _DEN[m.group(1)]]})
+    if any(_OTHER_BASE.search(part) and _HEAD.search(s[:at].rstrip().rsplit(" ", 1)[-1]) for at, part in parts):
+        for p in out:
+            if p.pop("base", None):
+                p["base_unread"] = True
     for m in _REFERRED.finditer(s):
         add({"kind": m.group(1), "by_ref": True})
     if re.search(r"사형(?:\s*(?:,|또는|이나)|에\s*처)", s):
@@ -325,6 +350,7 @@ def _sentence_penalties(s: str, parts: list[tuple[int, str]] = ()) -> list[dict]
 
 
 _CUSTODY_KINDS = ("징역", "금고", "구류", "자격정지")
+_FINES = ("벌금", "과태료", "과징금", "과료", "이행강제금")
 
 
 def sure(r: dict) -> bool:
@@ -347,8 +373,14 @@ def read(sentence: str) -> dict:
     if higher and not why:                             # the two sides are one ceiling, not alternatives
         items = [p for p in items if not any(k in p for k in ("max", "ratio", "formula")) or p["kind"] in _CUSTODY_KINDS]
         items.append({"kind": "벌금" if "벌금" in s else noun.group(0), **higher[0]})
+    if not why and noun and _NUMBER.search(s) and _LIMIT.search(s):
+        why = "하한액이나 총액의 한도"
+        items = []
     if not why and noun and _NUMBER.search(s) and not any(set(p) - {"kind"} for p in items) and not _LEVY.search(s):
         why = "금액이 있으나 형식을 못 읽음"
+    # "… 징역에 처하되, …에 상당하는 벌금을 병과한다": the term alone would be a part given as the whole
+    if not why and noun and items and not any(p["kind"] in _FINES for p in items) and not _LEVY.search(s):
+        why = "벌금·과태료의 액수를 못 읽음"
     if why:
         return {"unread": why, "penalties": [], "combine": None,
                 **({"per_words": True} if _PER.search(whole) or _EVERY.search(whole) else {})}
@@ -384,7 +416,9 @@ def slot_readings(law: str, art: dict, spans: list[dict]) -> dict[str, dict]:
         text = sp.get("text") or ""
         clause = text[sp["start"]:sp["end"]].strip(" ,")
         base = sp.get("except_of")                                  # sym/p7: a penalty proviso
-        if not base and sp["hint"] != "sanction" and not (sp["hint"] == "permission|power" and _MAY_IMPOSE.search(clause)):
+        if not (base or sp["hint"] == "sanction" or (sp["hint"] == "permission|power" and _MAY_IMPOSE.search(clause))
+                or _MAY_ADD.search(clause)
+                or (_NOUN.search(clause) and _LIMIT.search(_brackets(clause)[0]) and _NUMBER.search(clause))):
             continue
         lead = "" if base else _lead(sp["uid"], texts)
         r = read(lead or clause)
@@ -397,13 +431,15 @@ def slot_readings(law: str, art: dict, spans: list[dict]) -> dict[str, dict]:
 
 def _show(p: dict) -> str:
     u = p.get("unit", "")
-    bound = " ".join(f"{v}{u} {w}" for w, v in (("이상", p.get("min")), ("이하", p.get("max"))) if v is not None)
+    bound = " ".join(f"{v}{q} {w}" for w, v, q in (("이상", p.get("min"), p.get("min_unit", u)), ("이하", p.get("max"), u))
+                     if v is not None)
     if "higher_of" in p:
         bound = "[" + "] 와 [".join(_show(dict(q, kind="")) or q.get("base", "") for q in p["higher_of"]) + "] 중 높은 금액 이하"
     if p.get("by_ref"):
         bound = "다른 조문의 벌금형 (액수 없음)"
     if "ratio" in p:
-        bound = f"{p['ratio'][1]}분의 {p['ratio'][0]} 이하"
+        floor = p.get("min_ratio")
+        bound = (f"{floor[1]}분의 {floor[0]} 이상 " if floor else "") + f"{p['ratio'][1]}분의 {p['ratio'][0]} 이하"
     if p.get("formula"):
         bound = "까지 (숫자 없는 상한)" if p.get("base") else "숫자 없는 상한"
     if p.get("per"):
@@ -458,9 +494,12 @@ def _has(want: dict, got: list[dict]) -> bool:
         if "ratio" in want:
             r = p.get("ratio")
             if isinstance(r, list) and len(r) == 2 and r[1] and abs(r[0] / r[1] - want["ratio"][0] / want["ratio"][1]) < 1e-12:
-                return True
+                low, mine = want.get("min_ratio"), p.get("min_ratio")
+                if not low or (isinstance(mine, list) and len(mine) == 2 and mine[1] and abs(mine[0] / mine[1] - low[0] / low[1]) < 1e-12):
+                    return True
             continue
-        if all(k not in want or _norm(p.get(k), p.get("unit")) == _norm(want[k], want["unit"]) for k in ("min", "max")):
+        at = lambda q, k: _norm(q.get(k), q.get("min_unit", q.get("unit")) if k == "min" else q.get("unit"))
+        if all(k not in want or at(p, k) == at(want, k) for k in ("min", "max")):
             return True
     return False
 

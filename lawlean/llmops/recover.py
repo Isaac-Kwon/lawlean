@@ -422,11 +422,11 @@ class Replay:
             self.arts[law] = dict(self.store.articles(law))
         return law, self.arts[law][key]
 
-    def slots(self, key: str, got=()) -> list:
+    def slots(self, key: str, got=(), answer: dict | None = None) -> list:
         """The slots of one article; `got` = the slot ids of the answer at hand, which say how it was split."""
         law, art = self.article(key)
         mod = self.sym.slots_mod
-        kw = {"split": True} if any(str(i)[-1:].isalpha() for i in got if i) else {}
+        kw = mod.segmentation(answer if answer is not None else {"norms": [{"slot": i} for i in got]})
         return mod.article_slots(self.store.base(law), art, **kw)
 
     def round(self, items: list[Item], order: dict) -> list[str]:
@@ -463,7 +463,7 @@ class Replay:
         try:
             ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
             got = [n.get("slot") for n in ans.get("norms") or [] if isinstance(n, dict)]
-            doc, errs = self.sym.trial.check(ans, it.key, self.slots(it.key, got), st["vocab"] + plain, law,
+            doc, errs = self.sym.trial.check(ans, it.key, self.slots(it.key, got, ans), st["vocab"] + plain, law,
                                              {k: st[k] for k in ("norms", "sanctions", "deemings")})
         except Exception:  # noqa: BLE001 — a malformed answer is a failed try
             return False
