@@ -1043,6 +1043,24 @@ of the two is chosen ("또는") or both apply ("및"). A rate per unit whose row
 20원" in "100GB 이상 ～ 1TB 미만") does not say whether it is charged on the whole quantity or on the part above the
 floor: the rate itself is stated, a `compute` that uses it is refused.
 
+#### Violations disposed of one by one, lookups, and limits on a base or on named items
+
+- Where the annex says that each violation is disposed of on its own ("각 위반행위에 따라 각각 처분한다") and has no
+  sentence by which they are added up (a `sum_of_several` record with `summed`), `combine: sum` of periods or
+  dispositions adds nothing: the value is "a: …; b: …" with `unit` `each`, each lookup answered alone (its own maximum
+  and reduction), listed in `separate`, with the sentence quoted. Where another sentence about several violations sets a
+  case apart, the sum is refused and that sentence quoted; `combine: heaviest` is then what reads it. For money
+  (`unit` `원`) every amount is due, so the total is given and the doubt names the parts. A `compute` over several of the
+  lookups with `combine` is refused in such an annex.
+- A lookup `b` … `h` that neither `facts.combine` nor `compute` uses refuses: an answer on the others alone would hide a
+  rule on several violations.
+- A limit that names the base of a rate ("매각금액이 12억원을 초과하는 경우에는 12억원으로 한다") is applied to `of`
+  before the rate, not to the result; a `compute` has to hold the amount itself (`["min", amount, the quoted limit]`).
+  Where the words show neither the base nor the result, the answer is refused with the sentence.
+- A ceiling that names items of the annex while the record holds none refuses where it would cut; a reduction of named
+  items that the looked-up row is not one of is said in `doubts`.
+- "…의 규정에도 불구하고" alone is no condition of the rule it opens.
+
 #### Rules of a numbered violation, of each part, and of shares
 
 - `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
