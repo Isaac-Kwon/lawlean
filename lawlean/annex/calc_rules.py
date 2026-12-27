@@ -474,6 +474,8 @@ class Rules:
         self.rows: list = []                # the item of every looked-up row (None: not shown)
         self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
         self.item_rows: list = []           # (호, 목 path, labels) of every looked-up row, for `items_hold`
+        self.heads: list = []               # the column headers of every looked-up cell, for `except_of_measure`
+        self.weighed: list[str] = []        # what a used rule says the authority weighs: no condition
         self.texts: list = []               # the text of the annex, for quoted constants
         self.lines: list = []               # its lines and cells, to show where a quoted number stands
         self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
@@ -738,16 +740,45 @@ class Rules:
                         and not re.search(TOPICS[kind], RE_OCCASION.sub("", text)):
                     self.day_cut = text
                     continue
+                if kind in ADJUSTING and self._held_for(kind, text):
+                    continue
                 raise Refuse(f"the {kind} rule is only partly read: \"{text[:120]}\"")
 
+    def _held_for(self, kind: str, text: str) -> bool:
+        """"가중하거나 감경(… 제외한다)할 수 있다" read as a reduction and not as a raise: what the sentence lacks is of
+        another measure only, and a record holds this one whole."""
+        flat = " ".join(text.split())
+        got = [s for s in (self.record or {}).get("segments", []) if " ".join(s["text"].split()) == flat]
+        lacking = {k for s in got for k, _ in s.get("missing") or []}
+        return bool(got) and all(s.get("missing") for s in got) and kind not in lacking and lacking <= set(ADJUSTING) \
+            and any(not r.get("unparsed") and " ".join(r.get("source", "").split()) == flat for r in self.of(kind))
+
     def of(self, kind: str) -> list[dict]:
-        return [r for r in (self.record or {}).get("rules", []) if r["kind"] == kind]
+        return [self._of_measure(r) for r in (self.record or {}).get("rules", []) if r["kind"] == kind]
+
+    def _of_measure(self, r: dict) -> dict:
+        """"지급제한 기준(제2호가목은 제외한다) 또는 등록제한 기준의 2분의 1 범위에서": the named items are excepted from one
+        measure only (`except_of_measure`). Asked about that measure the record excepts them; asked about the other it
+        excepts none. The columns of the looked-up cells show which is asked."""
+        e = r.get("except_of_measure")
+        if not e or not e.get("list") or r["kind"] not in ADJUSTING or not self.heads:
+            return r
+        named = [bool(h) and all(e["measure"] in w for w in h) for h in self.heads]
+        other = [bool(h) and not any(e["measure"] in w for w in h) for h in self.heads]
+        if not (all(named) or all(other)):
+            return {**r, "unparsed": f"the exception holds for the {e['measure']} measure only, and the looked-up cells "
+                                     "do not show which measure is asked"}
+        return {**r, "items": {"except": e.get("items") or e["words"], "list": e["list"]}} if all(named) else r
 
     def use(self, r: dict) -> None:
         got = {"kind": r["kind"], "origin": r.get("origin", "pattern"), "source": r.get("source", "")}
         if got not in self.applied:
             self.applied.append(got)
             self.applied_records.append(r)
+        for words in (r.get("params") or {}).get("weighed") or []:
+            note = f"the authority weighs this in applying the {r['kind']}; it is no condition: \"{words}\""
+            if note not in self.weighed:
+                self.weighed.append(note)
 
     def _disposition(self, kind: str) -> bool | None:
         if not self.facts.get("combine") or self.money:
@@ -1759,8 +1790,12 @@ def _open_grounds(rules: Rules, words: list) -> list[dict]:
     not read, or a replacement the query did not ask for. Each is named with its text, unless the query or the looked-up
     rows show that it is not about the case; one the query says holds refuses. `words`: the looked-up sanctions."""
     record = rules.record or {}
-    used = {sq(r["source"]) for r in rules.applied + rules.ruled_out}
+    # a sentence read for its window only ("3년 이내에 다시 … 처분을 해야 한다") is still unapplied as a replacement
+    used = {sq(r["source"]) for r in rules.applied + rules.ruled_out if r["kind"] != "repeat_window"}
     found: dict = {}
+    # a replacement a case orders may name a measure none of the words below knows ("수수료 수납 중단 처분")
+    ordered = {sq(r["source"]) for r in record.get("rules", [])
+               if r["kind"] == "replacement" and r.get("source") and r["params"].get("direction") == "heavier"}
     for text in rules.unread():
         found.setdefault(sq(text), (text, []))
     for r in record.get("rules", []):
@@ -1771,7 +1806,7 @@ def _open_grounds(rules: Rules, words: list) -> list[dict]:
     for flat, (text, conditions) in found.items():
         adds = bool(RE_ADDS.search(text))
         waives = rules.money and bool(RE_WAIVES.search(text))
-        if flat in used or not (adds or waives or RE_IMPOSES.search(text) and not RE_GRANTS_LOWERING.search(text)):
+        if flat in used or not (adds or waives or flat in ordered or RE_IMPOSES.search(text) and not RE_GRANTS_LOWERING.search(text)):
             continue
         if RE_OF_SEVERAL.search(text) and not rules.facts.get("combine"):
             continue
@@ -2954,6 +2989,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
                                   | {f"a sentence applied although partly read: {x}" for x in rules.lost()})
             out["review_candidate"] = out["review_candidate"] or bool(rules.doubts or out["unadjusted"]) \
                 or any(c["differs"] for c in rules.used_ceilings)
+            out["doubts"] = sorted(set(out["doubts"]) | set(rules.weighed))
         leaves.append((asked, out))
 
     def facts_first(open_: list, asked: list, filled: dict) -> None:
@@ -3652,7 +3688,7 @@ def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
                                ("aggravate", ("aggravation",), "aggravation")):
         probe = Rules(rules.record, rules.given, {**facts, flag: True}, rules.assume)
         probe.rows, probe.words, probe.actions = rules.rows, word, rules.actions
-        probe.places, probe.item_rows = rules.places, rules.item_rows
+        probe.places, probe.item_rows, probe.heads = rules.places, rules.item_rows, rules.heads
         found = []
         may_exempt = [x for x in probe.of("exclusion") if x["params"].get("waiver") in WAIVERS] \
             if flag == "reduce" else []
@@ -3775,6 +3811,13 @@ def _heavier(x, unit: str, rules: Rules, sanction: str) -> str | None:
             rules.use({**r, "kind": "heavier_replacement"})
             return p["to"]
     return None
+
+
+def _heads(record: dict, got: dict) -> set:
+    """The column headers of the cells a lookup took its value from."""
+    labels = [list(x) for x in got["labels"]]
+    return {" / ".join(str(w) for w in c.get("columns") or []) for tb in record.get("tables", [])
+            for c in tb.get("cells", []) if c.get("value") in got["matched"] and list(c.get("row_key") or []) in labels}
 
 
 def _rows_of(record: dict, lookup: dict) -> list:
@@ -4251,6 +4294,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                          for x, n in zip(got["labels"], got["row_tables"])]
         rules.item_rows += [(*place, x) for place, x in zip(rules.places[-len(got["labels"]):], got["labels"])] \
             if got["labels"] else []
+        rules.heads.append(_heads(record, got))
         periods.append(got["period"])
         if rules.cites is not None:
             named = _cites(record, got)

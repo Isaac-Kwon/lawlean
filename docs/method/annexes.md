@@ -902,7 +902,16 @@ not a period.
   standard period is used for that period. Without `facts.grounds` the query refuses.
 - A heavier sanction put in place of a suspension (`replacement` with `direction` `heavier`): applied only where every
   condition of the record is stated to hold; otherwise it stays an entry of `open_grounds`. It is never treated as a
-  reduction.
+  reduction. The word "heavier" is the reader's label for such a note and not the text's: the calculator does not
+  compare or rank the two measures, it applies the replacement because the sentence orders it. An answer that did not
+  apply it names it in `open_grounds`, also where the same sentence was read for its counting window.
+- What the authority weighs (`params.weighed`) changes no value. Where a rule that has it is applied, the phrase is
+  named in `doubts`.
+- An exception of one of two measures (`except_of_measure`): the columns of the looked-up cells show which measure is
+  asked; the named items are excepted for that measure only, and the other stays adjustable. A record marked
+  `unparsed` is still refused.
+- A sentence that is partly read only for the raise ("가중하거나 감경(…)할 수 있다", the bracket open for the raise)
+  does not refuse a reduction that a record of that sentence holds whole, and the same the other way round.
 - A warning imposed beside the rest (`added_sanction`): it is set aside before the standards are combined and named in
   `added_sanctions` with its `modality`. An addition limited to standards of one kind (`params.among`) applies when at
   least two combined standards are of that kind and there is no other kind; a mix refuses.
