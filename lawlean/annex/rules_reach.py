@@ -323,6 +323,36 @@ def reference_without_grounds(annex: str, got: dict, stats: Counter, log: list[d
         _held(log, stats, annex, "reference_without_grounds", r)
 
 
+# ---- a sentence that only exempts -------------------------------------------------------------------------------------
+_LOWERS = re.compile(r"감경|감면|경감|줄이|줄여|줄일|낮|가볍|감액|감하")
+
+
+def exemption_alone(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"수수료를 면제할 수 있다" lowers nothing by part: its record is an exemption, not a reduction."""
+    for r in got["rules"]:
+        if r["kind"] == "reduction" and r["params"].get("waiver") and not _LOWERS.search(r["source"]):
+            r["kind"] = "exclusion"
+            r["params"]["what"] = "excluded"
+            _held(log, stats, annex, "exemption_alone", r)
+
+
+# ---- the case of the clause before is not the sum's --------------------------------------------------------------------
+_HEAVIEST_CLAUSE = re.compile(r"(?:중한|무거운)[^.]{0,60}?(?:부과하고|따르고|하며),")
+
+
+def sum_case(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…하나의 행위가 …에는 가장 중한 과태료를 부과하고, …경합하는 경우에는 …각각 부과한다": the case of the
+    first clause is the heaviest rule's."""
+    for r in got["rules"]:
+        if r["kind"] != "sum_of_several" or not (m := _HEAVIEST_CLAUSE.search(r["source"])):
+            continue
+        where = [(r["source"].find(c["text"]), c) for c in r.get("conditions") or [] if c.get("of") == "inline"]
+        before = [c for at, c in where if 0 <= at < m.start()]
+        if before and any(at >= m.end() for at, _ in where):
+            r["conditions"] = [c for c in r["conditions"] if c not in before]
+            _held(log, stats, annex, "case_of_the_clause_before", r)
+
+
 # ---- the case a sentence opens with -----------------------------------------------------------------------------------
 _OPENS_ONE = re.compile(r"^(?:다만,? )?(?:[가-힣]목 (?:외에 )?)?(?P<c>(?:하나의|1개의|1의|한 개의) [^.]{0,80}?(?:경우|때|하면))")
 
@@ -565,8 +595,8 @@ def say_why_may(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                          "over it says that raising or reducing is a power (수 있다)")
 
 
-STEPS = (bar_waivers, bare_item_exception, inherit_exception, carry_lead_case, raise_left_open,
-         arrears_left_open, one_measure, reference_without_grounds, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
+STEPS = (bar_waivers, exemption_alone, bare_item_exception, inherit_exception, carry_lead_case, raise_left_open,
+         arrears_left_open, one_measure, reference_without_grounds, mark_waivers, carry_case, sum_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
          deducted_period, both_referred, say_why_may)
 
 
@@ -588,6 +618,9 @@ def _general_rule(segments: list[dict], path: list, mok: str) -> bool:
     n = len(path)
     return bool(path) and any(len(x["path"]) >= n and x["path"][:n - 1] == path[:n - 1]
                               and x["path"][n - 1].rstrip(".)") == mok for x in segments)
+
+
+_A_SECTION = re.compile(r"(?:의)? ?(?:개별 ?기준|과태료 ?부과 ?기준)")
 
 
 def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
@@ -612,6 +645,10 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
         for e in items["list"]:
             mark = e.get("mark") or e.get("from") or ""
             bare = re.sub(r"^제 ?(\d+)호.*", r"\1", mark)
+            # "제3호의 개별기준", "제3호의 과태료 부과기준": a 호 of the annex that holds the standards, not a row
+            if not e["under"] and mark.startswith("제") and _A_SECTION.match(after):
+                e["names"] = "paragraph"
+                continue
             # "가목 및 나목에 따른 처분" without a 호 is the general rules 가 and 나 beside the sentence
             if not e["under"] and mark and _general_rule(got["segments"], r.get("path") or [], mark[0]) \
                     and re.search(r"[가-힣]목", words) and not re.search(r"제\d+호(?:의)?(?: ?개별 ?기준)?(?:의)? ?$", before) \
