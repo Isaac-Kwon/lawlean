@@ -304,6 +304,8 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 
 **Names of columns.** A row under the header that splits every name above it into narrower names is a further header level ("운반 용기" over "내장 용기 | 외장 용기", `tables._subdivides`). Columns called "배점비율", "점수" or "의미" that repeat are named after the column to their left (`context.neighbour_columns`).
 
+**Titles inside a table.** A "※" remark across the table is not a title and ends none. A long cell whose first line is an outer item ("나. 2016년 1월 1일부터 …까지" over "1) …") ends a deeper title in force and titles the rows below it.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 

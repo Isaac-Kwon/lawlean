@@ -798,3 +798,19 @@ def test_a_row_that_splits_every_name_above_it_is_a_further_level_of_names():
     assert _subdivides(rows, anchor, 0, 1)
     assert not _subdivides([rows[0], ["내장", "내장", "10ℓ", "10ℓ", "1류", "1류", "2류", "2류"]], anchor, 0, 1)
     assert not _subdivides([["품명"] + ["종류"] * 7, rows[1]], anchor, 0, 1)
+
+
+def test_a_remark_across_the_table_leaves_the_titles_around_it():
+    from lawlean.annex.tables import _Titles, type_annex
+
+    wide = [True, False]
+    rows = [["2. 성과심사 기준"] * 2, ["구분", "수수료"], ["가", "100원"], ["※ 10장 미만은 10장으로 본다."] * 2,
+            ["라. 영상지도"] * 2, ["나", "200원"]]
+    anchor = [wide, [True, True], [True, True], wide, wide, [True, True]]
+    cells = [c for t in type_annex([{"t": "table", "rows": rows, "anchor": anchor}])["tables"] for c in t["cells"]]
+    last = next(c for c in cells if c["literal"] == "200원")
+    assert last["under"] == ["2. 성과심사 기준"]
+    titles = _Titles()
+    titles.open((0, 3), "3. 기준")
+    titles.open((3, 2), "나) 협정 이후")
+    assert titles.below((1, 2)) and not titles.below((3, 3))

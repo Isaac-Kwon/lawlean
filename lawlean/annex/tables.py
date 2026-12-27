@@ -2085,7 +2085,7 @@ def type_annex(blocks: list[dict]) -> dict:
             if len(segments) == 1 and (passed := _item_of(last)):
                 titles_open.passed(passed)      # also an item too long to be a title ends the items named before it
             if len(last) <= MAX_TITLE and not RE_NOTE.match(last) and not last.startswith("■") \
-                    and not RE_DELETED.match(last):
+                    and not RE_DELETED.match(last) and not last.startswith("※"):       # a remark is no title
                 section, from_note, noted, tabled = last, False, False, False
                 titles_open.open(_item_of(last), last)
             elif len(segments) == 1 and len(last) <= MAX_HEADING and (opened := _item_of(last)) \
@@ -2100,6 +2100,11 @@ def type_annex(blocks: list[dict]) -> dict:
                                                or RE_SPECIFIC.search(lines[-2]) and RE_SHORT_ITEM.match(lines[-1].strip())):
                 section, from_note, noted, unsure = lines[-1].strip(), True, False, ""    # the title of what follows
                 titles_open.restart(_item_of(section), section)
+            # "나. 2016년 1월 1일부터 …까지" over the sentences of its rule: the first line is the title of the rows below
+            elif lines and len(lines) > 1 and len(first := lines[0].strip()) <= MAX_TITLE and not first.endswith(".") \
+                    and (item := _item_of(first)) and item[0] <= 1 and titles_open.below(item) and _item_of(lines[1].strip()):
+                section, from_note, noted, tabled = first, False, False, False
+                titles_open.open(item, first)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
                 titles_open = _Titles()
@@ -2299,6 +2304,11 @@ class _Titles:
         # (item, words, items listed before it, levels counted anew under it, a title of its own or a group label)
         self._open: list[tuple] = []
         self._listed: set[tuple[int, int]] = set()
+
+    def below(self, item: tuple[int, int]) -> bool:
+        """The title in force is numbered under an earlier item of the level of `item`: that item ends it."""
+        top = self._open[-1][0] if self._open else None
+        return bool(top) and top[0] >= item[0] + 2 and any(t[0] and t[0][0] < item[0] for t in self._open)
 
     def clear(self) -> None:
         self._open, self._listed = [], set()
