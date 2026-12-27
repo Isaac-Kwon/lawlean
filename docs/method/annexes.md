@@ -1097,13 +1097,11 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.
 - "…의 규정에도 불구하고" alone is no condition of the rule it opens.
 - A quoted constant that holds only a number, its unit and a bound ("4mm 이상") does not say what the number measures. It
-  is used where its cell was looked up by `row` or `column`, or where the constant names its cell itself
-  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote;
-  the labels are said in `doubts`). Else the line it stands in is shown in `doubts`, and it is refused where no such
-  line holds other words. A label such as "B4" is a word, not a number.
-
-#### Rules of a numbered violation, of each part, and of shares
-
+  is refused where that is really open: the cell or its table is a drawing or a form, or the same words stand in several
+  places of the annex under different labels and the constant does not name its cell
+  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote).
+  A cell looked up by `row` or `column` is named. Elsewhere the labels it stands under are said in `doubts`. A label
+  such as "B4" is a word, not a number.
 - `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
   before it is looked up (the offence number is that of `facts.offence`, else of the "N차" word) and multiplied. It is
   not applied where that standard is not a suspension the sentence names. Another replacement of the same cancellation

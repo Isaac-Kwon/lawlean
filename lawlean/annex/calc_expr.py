@@ -104,11 +104,16 @@ def bare(words: str) -> bool:
     return bool(re.search(r"\d", words)) and not re.search(r"[가-힣A-Za-z]", rest)
 
 
+def edged(words: str) -> str:
+    """A pattern for the words in squeezed text that does not take them out of a longer number."""
+    flat = sq(words)
+    return (r"(?<!\d)(?<!\d[,.])" if flat[:1].isdigit() else "") + re.escape(flat) \
+        + (r"(?![\d,]|\.\d)" if flat[-1:].isdigit() else "")
+
+
 def holding(quote: str, lines: list) -> list:
     """The lines and cells of the annex that the words of a quote stand in, each once."""
-    flat = sq(re.split(r"\s+/\s+", quote)[0])
-    edge = (r"(?<!\d)(?<!\d[,.])" if flat[:1].isdigit() else "") + re.escape(flat) \
-        + (r"(?![\d,]|\.\d)" if flat[-1:].isdigit() else "")
+    edge = edged(re.split(r"\s+/\s+", quote)[0])
     return sorted(dict.fromkeys(" ".join(x.split()) for x in lines if re.search(edge, sq(x))), key=len)
 
 
