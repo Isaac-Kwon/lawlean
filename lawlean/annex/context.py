@@ -1343,6 +1343,11 @@ def side_halves(parts: list[dict]) -> None:
                     for field in ("row_bracket", "row_key_of", "row_key_from"):
                         c.pop(field, None)
                     c["row_key"] = list(lits) if sure else []
+                    # a key that is only a number or a bracket is again named by the header over its own column
+                    of = [((x.get("columns") or [None])[-1] if bare_range(t) or RE_NUMBER_ONLY.fullmatch(_clean(t))
+                           else None) for x, t in zip(own, lits)] if u and sure else []
+                    if any(of):
+                        c["row_key_of"] = of
                 for c in filter(None, own):
                     c["role"] = "key"
                     c.pop("context_hint", None)
