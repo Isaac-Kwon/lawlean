@@ -820,6 +820,10 @@ class Rules:
             return True                                    # the query says a ground of this rule holds
         if (m := RE_IS_DISPOSITION.fullmatch(text)) and self._cancels(sq(m["from"])):
             return True
+        # an exception for "지정취소의 경우" of a row whose every sanction is a suspension: the row is not in it
+        if exception and m and self.actions and all(a and all("정지" in x and not re.search("취소|말소|폐쇄", x) for x in a)
+                                      for a in self.actions):
+            return False
         if r["kind"] == "replacement" and self.words and (m := RE_IS_DISPOSITION.fullmatch(text)):
             word, named = sq(self.words), sq(m["from"])
             if word.endswith(named):

@@ -72,3 +72,17 @@ def test_the_exceptions_of_a_replacement_keep_a_revocation_as_it_is(kept_out):
 def test_the_words_over_a_list_are_no_condition_beside_it():
     rules = [rule("reduction", ["사소한 부주의인 경우", "시정을 마친 경우"], ["행정청은 다음의 어느 하나에 해당하는 경우에는"])]
     assert ask(rules, reduce=True, not_holds=["사소한 부주의인 경우"])["value"] == "500000..1000000"
+
+
+def test_an_exception_about_a_revocation_is_decided_by_a_row_that_suspends():
+    cell = {"r": 1, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "업무정지 2개월", "columns": ["1차"],
+            "row_key": ["나. 기준에 미달한 경우"],
+            "value": {"type": "suspension", "action": "업무정지", "period": [{"value": "2", "unit": "개월"}]}}
+    reduction = {"kind": "reduction", "source": "이 경우 업무정지는 2분의 1 범위에서 감경할 수 있다.", "modality": "may",
+                 "path": ["1.", "다."], "params": {"fraction": "1/2", "mode": "up_to"}, "conditions": [],
+                 "unless": [{"mark": "", "text": "지정취소의 경우", "of": "inline"}]}
+    got = calc_run.safe_answer({"id": "t", "annex": "A", "unit": "susp", "row": ["나."], "column": ["1차"],
+                                "facts": {"reduce": True}},
+                               {"id": "A", "title": "행정처분의 기준", "tables": [{"cells": [cell]}]},
+                               {"rules": [reduction], "segments": []}, True, {}, None)
+    assert got["value"] == "1..2", got
