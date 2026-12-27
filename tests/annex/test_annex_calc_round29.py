@@ -15,8 +15,8 @@ def ask(rec, unit="원", row=("가.",), column=("2차",), **more):
     return calc_rules.answer(q, rec, None, False)
 
 
-def headed(*blocks, section="", title="과태료의 부과기준"):
-    return {**record(table(FINES, section)), "title": title,
+def headed(*blocks, section="", title="과태료의 부과기준", since="1990-01-01"):
+    return {**record(table(FINES, section)), "title": title, "in_force": {"date": since, "source": "laws.jsonl"},
             "other_text": [{"block": i, "text": t} for i, t in enumerate(blocks)]}
 
 
@@ -65,7 +65,7 @@ def test_a_period_over_a_part_that_is_not_identified(head):
 
 def test_a_date_about_the_case_is_no_period():
     rec = headed(section="2017년 1월 1일 이후 출고되거나 수입된 빈용기에 적용되는 기준")
-    got = ask(rec, as_of="1990-01-01")
+    got = ask(rec, as_of="1990-01-02")
     assert got["status"] == "value" and "valid_from" not in got
 
 
@@ -114,3 +114,41 @@ def test_a_unit_taken_over(source, said):
     v = {**won(5), "unit_from": {"source": source, "text": "단위: 원"}}
     got = ask(record({"section": "", "cells": [cell(0, 1, v, ["가."], ["2차"])]}))
     assert got["value"] == "5" and any("taken over" in d and "단위: 원" in d for d in got["doubts"]) == said
+
+
+def test_as_of_before_the_text():
+    rec = headed(since="2026-10-02")
+    got = ask(rec, as_of="2026-10-01")
+    assert got["status"] == "refused" and "2026-10-02" in got["reason"] and "2026-10-01" in got["reason"]
+    got = ask(rec, as_of="2026-10-02")
+    assert (got["status"], got["in_force_from"], got["in_force_source"]) == ("value", "2026-10-02", "laws.jsonl")
+    assert not any("not yet in force" in d for d in ask(rec)["doubts"])
+
+
+@pytest.mark.parametrize("head", ["[별표 1] <개정 2019. 1. 1., 2026. 4. 21.>", "[별표 1] <신설 2026. 4. 21.>",
+                                  "삭제 <2026. 4. 21.>"])
+def test_as_of_before_an_amendment_of_the_annex(head):
+    rec = headed(head)
+    got = ask(rec, as_of="2026-04-20")
+    assert got["status"] == "refused" and "2026-04-21" in got["reason"]
+    assert ask(rec, as_of="2026-04-21")["status"] == "value"
+
+
+def test_a_text_not_yet_in_force():
+    got = ask(headed(since="2027-01-01"))
+    assert got["status"] == "value" and got["doubts"][0].startswith("the text is not yet in force on 2026-12-09")
+
+
+def test_as_of_where_the_date_of_the_text_is_not_known():
+    rec = {**headed(), "in_force": None}
+    assert "cannot be checked" in ask(rec, as_of="2026-12-27")["reason"]
+    assert ask(rec)["status"] == "value"
+
+
+def test_the_date_of_the_instrument_is_put_on_its_records(tmp_path):
+    from lawlean.annex.calc_run import in_force
+    (tmp_path / "laws.jsonl").write_text(
+        '{"uid": "L000001", "mst": 5, "effective": "2027-01-01", "file": "kr/a.md"}\n', encoding="utf-8")
+    tables = {"a": {"law_uid": "L000001", "mst": "5"}, "b": {"law_uid": "L000001", "mst": "4"}}
+    in_force(tables, tmp_path)
+    assert tables["a"]["in_force"]["date"] == "2027-01-01" and "in_force" not in tables["b"]

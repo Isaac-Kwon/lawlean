@@ -4,7 +4,8 @@ table, a row or a column that says "… 까지 적용" or "… 부터 적용". T
 the clock of the machine.
 
 Read: a statement over the whole annex and one over the cells of the answer are `valid_from` / `valid_until` of the
-answer, a first-place warning without `as_of` and a refusal outside the period with it. A statement over a part that
+answer, a first-place warning without `as_of` and a refusal outside the period with it. The instrument's 시행일자 (`in_force` of the record) and the amendment marks of the annex ("<개정 …>") are the
+earliest date the pinned text speaks for: an `as_of` before either is refused. A statement over a part that
 is not identified ("[시행일: …] 제2호카목", a 부칙 expiry of one item) is warned of, and refused where `as_of` is outside
 it. A sentence of the notes that states a period is warned of only."""
 from __future__ import annotations
@@ -13,6 +14,13 @@ import calendar
 import datetime as dt
 import re
 from contextvars import ContextVar
+
+# the day the corpus was pinned: a text in force from a later day is not yet in force
+CORPUS_DATE = dt.date(2026, 12, 9)
+RE_MARK = re.compile(
+    r"[<〈＜]\s*(?:(?:전문|일부)?\s*(?:개정|게정|신설|삭제)|(?=\d{4}\s*\.))([^<>〈〉＜＞]{0,200})[>〉＞]"
+    r"|\[\s*(?:전문개정|개정|신설)([^\[\]]{0,200})\]")
+RE_DAY = re.compile(r"((?:19|20)\d\d)\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})")
 
 _SEEN: ContextVar[list | None] = ContextVar("calc_valid_seen", default=None)
 
@@ -116,6 +124,50 @@ def annex(record: dict) -> list[dict]:
     return list(kept.values())
 
 
+def amended(record: dict) -> tuple:
+    """(the latest day an amendment mark of the annex names, the mark), or (None, "")."""
+    latest, mark = None, ""
+
+    def walk(x) -> None:
+        nonlocal latest, mark
+        if isinstance(x, str):
+            if "20" not in x and "19" not in x:
+                return
+            for m in RE_MARK.finditer(x):
+                for y, mo, d in RE_DAY.findall(m[0]):
+                    try:
+                        day = dt.date(int(y), int(mo), int(d))
+                    except ValueError:
+                        continue
+                    if latest is None or day > latest:
+                        latest, mark = day, " ".join(m[0].split())[:80]
+        elif isinstance(x, dict):
+            for y in x.values():
+                walk(y)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y)
+
+    walk({k: record.get(k) for k in ("title", "other_text", "tables", "notes", "general_rules")})
+    return latest, mark
+
+
+def _older_than_the_text(record: dict, day: dt.date) -> str:
+    """Why the pinned text does not speak for `day`; "" where it does."""
+    stated = record.get("in_force") or {}
+    if not stated.get("date"):
+        return (f"the day the pinned text of this instrument is in force from (시행일자) is not in the records of the "
+                f"run: \"as_of\" {day} cannot be checked")
+    if day < dt.date.fromisoformat(stated["date"]):
+        return (f"the pinned text of this instrument is in force from {stated['date']} and the query asks as of {day}: "
+                "the text of that date is not in the corpus")
+    latest, mark = amended(record)
+    if latest and day < latest:
+        return (f"the annex was amended on {latest} (\"{mark}\"), after {day} the query asks as of: the text of that "
+                "date is not in the corpus")
+    return ""
+
+
 def of_cell(table: dict, cell: dict | None) -> list[dict]:
     """The statements in the heading of the table and in the row and column labels of a cell."""
     words = [table.get("section")]
@@ -162,6 +214,9 @@ def apply(query: dict, record: dict | None, out: dict) -> dict:
         return _refuse(out, f"\"as_of\" is a date written YYYY-MM-DD, not {query.get('as_of')!r}")
     if record is None:
         return out
+    pinned = record.get("in_force") or {}
+    if pinned.get("date"):
+        out = {**out, "in_force_from": pinned["date"], "in_force_source": pinned.get("source")}
     cells = list({(s["from"], s["until"], s["quote"]): s for s in _SEEN.get() or []}.values())
     stated = annex(record)
     whole = [s for s in stated if not s["part"]] + cells
@@ -175,15 +230,21 @@ def apply(query: dict, record: dict | None, out: dict) -> dict:
     if out.get("status") == "refused":
         return out
     if day:
+        if why := _older_than_the_text(record, day):
+            return _refuse(out, why)
         if s := next((s for s in whole if _outside(s, day)), None):
             return _refuse(out, f"what is asked holds only {_named(s)} (\"{s['quote']}\"), and the query asks as of {day}")
         if s := next((s for s in parts if not s.get("warn_only") and _outside(s, day)), None):
             return _refuse(out, f"a part of the annex holds only {_named(s)} (\"{s['quote']}\"), outside {day}: which "
                                 "rows that part is is not read")
+    early = []
+    if not day and pinned.get("date") and dt.date.fromisoformat(pinned["date"]) > CORPUS_DATE:
+        early = [f"the text is not yet in force on {CORPUS_DATE}, the date of the corpus: it is in force from "
+                 f"{pinned['date']}"]
     warned = [] if day else [f"holds only {_named(s)}: \"{s['quote']}\"" for s in whole]
     warned += [f"a part of the annex, which is not identified, holds only {_named(s)}: \"{s['quote']}\""
                for s in parts if not day or s.get("warn_only")][:3]
-    if warned:
+    if warned := early + warned:
         out["doubts"] = [*dict.fromkeys(warned), *(d for d in out.get("doubts") or [] if d not in warned)]
     return out
 

@@ -1131,10 +1131,15 @@ row and column labels of the answering cell ("… 까지 적용", "… 부터 �
 query is refused and the period named. The date is the query's: the clock of the machine is not read. A statement over
 a part that is not identified ("[시행일: …] 제2호카목", the expiry of one item) is warned of, and refused where `as_of` is
 outside it, since which rows that part is is not read. A period stated in a sentence of the notes is warned of only.
+**The date of the text.** The corpus holds one version of an instrument. Its 시행일자 (the front matter of the pinned
+file, taken from `laws.jsonl` of the enumerate run for the same MST) is carried as `in_force_from`, with
+`in_force_source`. An `as_of` before it, or before an amendment mark of the annex ("<개정 …>", "<신설 …>",
+"삭제 <…>"), is refused: the text of that date is not in the corpus. Where the date is not in the records, a query with
+`as_of` is refused. Without `as_of`, a text in force only after the date of the corpus (2026-12-09) is warned of first.
+
 Not read: periods written without "적용", "시행" or "유효" in a label ("2012. 1. 1.부터 2012. 12. 31.까지", "2026년",
 "2030년 이후"), relative periods ("공포 후 1년", "영 시행일부터", "해당 연도"), and periods that a note states in other words
-("… 까지 인증을 받고 … 기준을 적용한다"). The amendment date of an annex ("<개정 …>") is not a period: an `as_of` before
-it is not refused.
+("… 까지 인증을 받고 … 기준을 적용한다").
 
 **A foreign currency.** An amount in a foreign currency is looked up only: no general rule, no ceiling, no `facts`,
 `compute` or second lookup, and no conversion. A currency the table does not establish, or another one than asked,
