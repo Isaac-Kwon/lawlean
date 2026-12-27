@@ -1922,6 +1922,153 @@ def _column_and_figure(block: dict, i: int) -> bool:
     return whole(i + 1) and bool(_bare_bound(rows[i + 1][0])) and len(rows[i][0]) <= MAX_TITLE
 
 
+# ---- a unit that stands outside the cell --------------------------------------------------------------------------
+# A column name, the title of the table or the line above it declares the unit of bare numbers that the typing left
+# without one. The unit goes onto the cell only where one unit governs it; else the cell is marked "unit".
+UNIT_ALIASES = {"월": "개월", "미터": "m", "센티미터": "cm", "밀리미터": "mm", "CM": "cm", "제곱미터": "㎡", "헥타르": "ha",
+                "100만원": "백만원", "10만원": "십만원", "1,000원": "천원", "미합중국달러": "달러", "미달러": "달러",
+                "미달러화": "달러", "미합중국화폐달러": "달러"}
+_ONE = "|".join(sorted({re.escape(u) for u in (
+    *values.MONEY_SCALE, *values.DURATION, *values.QUANTITY, *values.RATE_WORDS, "㎜", "㎝", "㎎", "cd", "ha", "g",
+    "kN", "μg", "GWh", "초", "도", "달러", "개", "명")}, key=len, reverse=True))
+RE_UNIT_NAME = re.compile(rf"^(?:{_ONE})(?:/(?:{_ONE}|h|s|sec|m2|㎡분|인·h|kWh))?(?:\(A\))?$")
+RE_UNIT_PAREN = re.compile(r"[(（]\s?([^()（）\s]{1,10}(?:\(A\))?)(?:\s?(?:이상|이하|미만|초과))?\s?[)）]")
+RE_UNIT_SAID = re.compile(r"단위\s?[:：]\s?")
+MEASURES = ((("m", "cm", "mm", "km", "㎜", "㎝", "㎞"), re.compile("면적|넓이|중량|무게|용량|부피|용적")),
+            (("㎡", "㎢", "ha"), re.compile("길이|거리|높이|중량|무게|용량|부피|용적")),
+            (("kg", "g", "mg", "㎏", "㎎", "톤", "t"), re.compile("길이|거리|높이|면적|넓이")))
+RE_SYMBOL_UNIT = re.compile("전류|전압|전원|두께|중량|무게")
+RE_PLAIN_FIGURE = re.compile(r"호봉|계수|지수|비율|율|배수|배율|번호|순위|등급|연도|년도|점수|개수|수량|횟수|대수|인원|정원|건수")
+RE_MONEY_SAID = re.compile("금|액|료|비|가격|단가|봉급|보수|급여|수당|연금|보상|자본|자산|매출|대금|예산|한도|원")
+RE_FIGURE_NAME = re.compile(r"^\d[\d,.]*\s?[^\s\d]{0,5}$")
+RE_SCALE_NAME = re.compile(r"(?:\d|[십백천만억])[^()]{0,8}?(?:이상|이하|미만|초과)|^[\d,.\s~∼～%]+$")
+RE_TIME_SAID = re.compile("기간|일|월|년|정지|처분|연수|수명|제한|시간|연한")
+
+
+def _unit_word(word: str) -> str | None:
+    w = re.sub(r"\s|\(\$\)|\(US\$\)", "", word)
+    w = UNIT_ALIASES.get(w, w)
+    return w if RE_UNIT_NAME.match(w) else None
+
+
+def _units_said(text: str, parens: bool = False) -> dict[str, str]:
+    """{unit: the words that declare it} of a text; the key "?" stands for a declaration that names no single unit."""
+    out: dict[str, str] = {}
+    for m in RE_UNIT_SAID.finditer(text):
+        depth, end = 0, m.end()
+        while end < len(text) and text[end] not in "\n|]〉>":
+            depth += {"(": 1, "（": 1, ")": -1, "）": -1}.get(text[end], 0)
+            if depth < 0:
+                break
+            end += 1
+        out[_unit_word(text[m.end():end].strip()) or "?"] = text[m.start():end].strip()
+    if parens and not out:
+        for m in RE_UNIT_PAREN.finditer(text):
+            unit = _unit_word(m[1])
+            if unit and (unit not in ("A", "V", "t") or RE_SYMBOL_UNIT.search(text)):
+                out[unit] = m[0]
+    return out
+
+
+def _kind_of(unit: str) -> str:
+    return values.unit_kind(values.RATE_WORDS.get(unit, unit))
+
+
+def _other_measure(labels: list[str], unit: str) -> bool:
+    """Whether the labels of a figure name something the unit cannot measure. Money and time go by `_names_other`; a
+    measure fits its own words ("길이" for m) and not money or another measure ("면적" for m)."""
+    if unit in values.MONEY_SCALE or unit == "달러":
+        return unit != "달러" and _names_other(labels, unit)
+    if unit in values.DURATION:
+        return _names_other(labels, unit)
+    foreign = next((words for units, words in MEASURES if unit in units), None)
+    return any(UNIT_WORDS["money"].search(x) or foreign and foreign.search(x)
+               for x in (" ".join(RE_CONDITION.sub(" ", x).split()) for x in labels) if len(x) <= MAX_LABEL)
+
+
+def _lead_units(part: dict, blocks: list[dict]) -> dict[str, str]:
+    """The units declared by the lines above the part's table: up to three paragraphs back to the table before."""
+    b = part["block"]
+    texts = [str(x) for x in blocks[b].get("lead", [])]
+    for block in reversed(blocks[max(0, b - 3):b]):
+        if block["t"] != "p":
+            break
+        texts.append(block["text"])
+        if RE_UNIT_SAID.search(block["text"]):
+            break
+    return _units_said("\n".join(texts))
+
+
+def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
+    for part in parts:
+        cells = part["cells"]
+        explicit = {_kind_of(v["unit"]) for c in cells if c["role"] == "value" and (v := c.get("value"))
+                    and v.get("type") in ("money", "rate", "duration", "quantity") and v.get("unit")
+                    and not v.get("unit_from")}
+        per_row = any(re.fullmatch(r"단\s?위", str(x).strip()) for c in cells for x in c.get("columns") or []) \
+            or any(_unit_word(str(x).strip(" ()（）")) not in (None, "개", "명") for c in cells for x in c.get("row_key") or []
+                   if not str(x).strip().isdigit() and len(str(x)) < 9)
+        above = None
+        for c in cells:
+            v = c.get("value")
+            if c["role"] != "value" or not v or v.get("unit") \
+                    or not (v["type"] == "number" or v["type"] == "range" and v.get("of_kind") == "number"):
+                continue
+            names = [" ".join(str(x).split()) for x in c.get("columns") or []]
+            said: dict[str, str] = {}
+            for name in names:
+                said.update(_units_said(name, parens=True))
+            source = "column"
+            # under "총매출액(억원)" the names "20 미만" cut a scale: the unit is the scale's, not the figure's
+            if said and any(not _units_said(n, parens=True) and (values.parse(n) or values.sentence_range(n))
+                            for n in names):
+                said = {}
+            # over figures the innermost name may only cut a scale: the names then say nothing about the figure
+            scale = bool(names) and bool(RE_SCALE_NAME.search(names[-1]) or RE_FIGURE_NAME.match(names[-1]))
+            if scale:
+                names = []
+            if not said:
+                source, said = "title", _units_said(part.get("section") or "")
+            if not said:
+                if above is None:
+                    above = _lead_units(part, blocks)
+                source, said = "caption", above
+            if not said:
+                continue
+            if len(said) != 1 or "?" in said:
+                context.add_missing(c, "unit")
+                continue
+            (unit, words), = said.items()
+            keys = [" ".join(str(x).split()) for x in c.get("row_key") or []]
+            kind = "money" if unit == "달러" else _kind_of(unit)
+            keys = [k for k in keys if not RE_SCALE_NAME.search(k)]
+            doubt = any(set(_units_said(k, parens=True)) - {unit} for k in keys) \
+                or kind == "money" and bool(re.search("[십백천만억조]", c["literal"]))
+            if not doubt and source != "column":
+                told = [n for n in names if not (values.parse(n) or values.sentence_range(n))]
+                around = " ".join([*names, *keys, part.get("section") or "", words])
+                doubt = per_row or bool(explicit - {kind, _kind_of(unit)}) or _other_measure(names + keys, unit) \
+                    or unit not in ("개", "명", "회", "대") and any(RE_PLAIN_FIGURE.search(n) for n in told) \
+                    or kind == "money" and not scale and not RE_MONEY_SAID.search(around.replace(words, "")) \
+                    or kind == "duration" and not scale and not RE_TIME_SAID.search(around.replace(words, ""))
+            # where one column shows the unit, the unit is that column's: the others get it only if they show it too
+            if not doubt and source != "column" and kind == "money" \
+                    and not UNIT_WORDS["money"].search(" ".join(c.get("columns") or [])):
+                doubt = any(o.get("columns") != c.get("columns") and (w := o.get("value") or {}).get("unit_from")
+                            and w["unit_from"]["source"] == "caption" and w.get("unit") == "원"
+                            and UNIT_WORDS["money"].search(" ".join(o.get("columns") or [])) for o in cells)
+            got = None
+            if not doubt:
+                if v["type"] == "number":
+                    got = values.apply_unit(v, unit, " ".join(names))
+                else:
+                    got = values.apply_to_range(v, unit)
+            if got:
+                c["value"] = dict(got, unit_from={"source": source, "text": words})
+            else:
+                context.add_missing(c, "unit")
+
+
 def type_annex(blocks: list[dict]) -> dict:
     """{"tables": [...], "general_rules": [...], "notes": [...], "other_text": [...] if any} of one annex. Text outside the
     tables' cells stands under 일반기준 or 비고; a sentence elsewhere that changes or bounds the amounts is a general rule
@@ -2156,6 +2303,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)
+    _outer_units(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:

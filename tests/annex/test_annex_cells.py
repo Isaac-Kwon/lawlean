@@ -853,3 +853,26 @@ def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
     names_of_one_group([part])
     assert part["cells"][1]["columns"] == ["점수", "1", "퇴적암"]
     assert part["cells"][3]["columns"] == ["점수", "1"]
+
+
+def _units_of(rows, caption=None):
+    from lawlean.annex.tables import type_annex
+
+    blocks = ([{"t": "p", "text": caption}] if caption else []) + [
+        {"t": "table", "rows": rows, "anchor": [[True] * len(r) for r in rows]}]
+    cells = [c for t in type_annex(blocks)["tables"] for c in t["cells"] if c["role"] == "value"]
+    return [((c["value"] or {}).get("value"), (c["value"] or {}).get("unit"), (c["value"] or {}).get("unit_from", {}).get("source"),
+             "unit" in c.get("context_missing", [])) for c in cells]
+
+
+def test_a_unit_outside_the_cell_goes_onto_it():
+    assert _units_of([["구분", "내용연수 (단위: 월)"], ["가형", "60"]]) == [("60", "개월", "column", False)]
+    assert _units_of([["구분", "크기 (㎜)"], ["가형", "12"]])[0][1:3] == ("㎜", "column")
+    assert _units_of([["위반행위", "1차 위반", "2차 위반"], ["가", "5", "10"]], "과태료 금액 (단위: 만원)")[1][:2] == ("100000", "원")
+
+
+def test_a_unit_that_does_not_govern_the_cell_is_only_marked():
+    two = _units_of([["구분", "기준 (단위: mg/kg. 다이옥신은 pg-TEQ/g)"], ["가", "4"]])
+    assert two == [("4", None, None, True)]
+    ratio = _units_of([["등급", "지급률", "호프만계수"], ["1", "5", "0.9958"]], "(단위: 만원)")
+    assert all(unit != "원" for _, unit, _, _ in ratio)

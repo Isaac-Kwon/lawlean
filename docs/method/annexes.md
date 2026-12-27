@@ -204,7 +204,11 @@ and rates written without their point, "500" beside "024"), and in the item colu
 column when its header names the unit or a word of its kind (an amount or a rate), or when it is the only value
 column. When no value column of a part shows it, the caption is read as speaking for all its values, except where the
 column header or a short row key names another unit or kind of quantity (count, points, area, years, ...), and only when a paragraph or spanning row declares the caption (not the header cell of one column), the table declares no second unit, and the cell is not a sentence. Those cells
-have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A cell is typed only when its
+have `unit_from.source` `caption_uniform`: weaker evidence than `caption`, which a calculation can tell apart. A bare number that is still without a unit takes the one that stands outside the cell: its column name
+(`unit_from.source` `column`), else the title of the table (`title`), else the lines above it (`caption`). Only where one
+unit governs it: a declaration that names two units or adds an exception, a row or a column that measures something else,
+a column of units of its own, or a ratio, coefficient or step column leaves the cell without a unit, marked
+`context_missing: unit`. Amounts in 천원, 만원 and so on are scaled to 원 once, with `scale` kept. A cell is typed only when its
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
 `aggregation`, `rounding`); it is not computed.
