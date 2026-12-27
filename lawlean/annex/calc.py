@@ -350,7 +350,8 @@ def table_rows(tb: dict, untyped: bool = False, nums: dict | None = None) -> lis
                 continue
             c = {**c, "value": {"type": "untyped", "value": c["literal"]}}
         rps = c.get("row_keys_covered") or [c["row_key"]]
-        cps = c.get("columns_covered") or [c["columns"]]
+        # a merged cell that covers no named position keeps the name it was given (`column_from`)
+        cps = [x for x in c.get("columns_covered") or [] if x] or [c["columns"]]
         for n, rp in enumerate(rps):
             r = c["r"] + (n if c["rs"] > 1 else 0)
             for cp in cps:
@@ -1086,7 +1087,8 @@ def _in_words(record: dict, query: dict) -> str:
     words = query.get("row", [])
     found = []
     for tb in record.get("tables", []):
-        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])):
+        if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])) \
+                or tb.get("doubt") and _in_strips(tb):
             continue
         for c in tb.get("cells", []):
             if c["role"] != "value" or c.get("value"):
@@ -1120,6 +1122,17 @@ def _runs_on(tb: dict, c: dict) -> bool:
     return bool(below) and not any(str(k).strip() for x in below[min(below)] for k in x.get("row_key") or [])
 
 
+def _in_strips(tb: dict) -> bool:
+    """Does a column name come back further on in the header? Then strips may stand side by side, and a row key of the
+    first strip says nothing about the cells of the others."""
+    for row in tb.get("header") or []:
+        names = [sq(str(x)) for x in row]
+        runs = [x for n, x in enumerate(names) if x and (not n or names[n - 1] != x)]
+        if len(runs) != len(set(runs)):
+            return True
+    return False
+
+
 def _text_cell(record: dict, query: dict) -> dict | None:
     """A cell of words nothing typed, given as it stands: asked for as words ("action"), with a row and a column named,
     where exactly one cell of the annex fits both. A mark (○), a cell that only repeats the label of its row, or a cell
@@ -1142,8 +1155,11 @@ def _text_cell(record: dict, query: dict) -> dict | None:
     ti, tb, c = found[0]
     text = " ".join(str(c.get("literal", "")).split())
     labels = [str(x) for x in c.get("row_key") or []]
-    if not RE_LETTERS.search(text) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
-            or tb.get("doubt") or c.get("section_unsure"):
+    # one capital under a column of grades is the grade; elsewhere it may be a mark
+    grade = re.fullmatch("[A-Z]", text) and any("등급" in str(x) for x in c.get("columns") or [])
+    if not (RE_LETTERS.search(text) or grade) or "⟦" in text or any(sq(text) in sq(x) or sq(x) in sq(text) for x in labels) \
+            or set(tb.get("doubt") or []) - {"keys_unproven"} or c.get("section_unsure") \
+            or tb.get("doubt") and (not tb.get("header") or _in_strips(tb)):
         return None
     if why := _unproven_row(record, tb, c):
         raise Refuse(why)

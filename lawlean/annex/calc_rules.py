@@ -2907,7 +2907,7 @@ def _empty(query: dict) -> dict:
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ceilings": [],
             "checked_ceilings": [],
             "disposition": None, "otherwise": None, "unadjusted": [], "open_above": False, "constants": [],
-            "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": [],
+            "sources": [], "formula_from_text": False, "open_grounds": [], "open_below": False, "unused_facts": [], "added_sanctions": [],
             "at_most": False, "unread": [], "parts": None}
 
 
@@ -2950,7 +2950,7 @@ def _together(leaves: list[tuple]) -> dict:
             why = "; ".join(f"{c['condition'][:60]} = {str(c['holds']).lower()}" for c in conditions)
             return {**leaf, "reason": f"if {why}: {leaf['reason']}", "applied": []}
     gather = {k: [] for k in ("applied", "open_caps", "ruled_out", "doubts", "ceilings", "unadjusted",
-                              "constants", "open_grounds", "added_sanctions", "unread", "row_conditions")}
+                              "constants", "open_grounds", "added_sanctions", "unread", "row_conditions", "sources")}
     out["formula_from_text"] = any(leaf["formula_from_text"] for _, leaf in leaves)
     for _, leaf in leaves:
         for k, seen in gather.items():
@@ -3501,6 +3501,21 @@ def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, ru
                                                      f"not in the quote, which stands in: \"{worded[0][:200]}\""})
 
 
+def _sources(record: dict, names: list, looked: list, constants: list) -> list[dict]:
+    """Where each number of a computation was taken from: the cell of each lookup it uses, and the line or cell of each
+    quote."""
+    out = []
+    for name, got in looked:
+        cells = record["tables"][got["table"]]["cells"]
+        found = [c for c in cells if c.get("value") in got["matched"] and list(c.get("row_key") or []) in got["labels"]]
+        out += [{"name": name, "from": "a cell", "text": " ".join(str(c.get("literal", "")).split())[:300],
+                 "row": [str(x) for x in c.get("row_key") or []], "column": [str(x) for x in c.get("columns") or []]}
+                for c in found[:3]]
+    out += [{"name": c["value"], "from": "a quote", "quote": c["quote"], "text": " / ".join(x[:300] for x in c.get("in") or [])}
+            for c in constants if c.get("quote")]
+    return out
+
+
 def _cell_of(constant: dict, record: dict) -> bool:
     """Is there a typed cell, of the row and column words given with a quoted constant, that holds the quoted words in
     itself or in one of its labels?"""
@@ -3998,7 +4013,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                               for r in rules.of("aggravation")):
             f = rules.fraction("aggravation", fitting, ground)
             x, raised = (x[0], x[1] * (1 + f)), True
-            if f and fitting and all(map(mandatory, fitting)):
+            # one ordered raise is enough where the query states its case in its own words: a raise that is only
+            # permitted beside it does not bring the bare standard back
+            stated = any(mandatory(r) and r.get("conditions")
+                         and all(rules.said(c["text"]) for c in r["conditions"] if c.get("text")) for r in fitting)
+            if f and fitting and (all(map(mandatory, fitting)) or stated):
                 rules.open_below = True
     if facts.get("grounds") is not None and not any(r["params"].get("mode") == "per_ground" for r in rules.applied_records):
         raise Refuse("the case states a number of grounds and no amount per ground was applied")
@@ -4076,6 +4095,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
                review_candidate=spread or formula or bool(rules.applied or rules.ruled_out or grounds)
                or any(u["topic"] in ("maximum", "exclusion", "floor") for u in out["unread"]))
     _bounded_quote(query.get("compute"), out)
+    if "compute" in query:
+        out["sources"] = _sources(record, names, looked, constants)
     if len(looked) == 1 and not combining and query.get("compute", "a") == "a" \
             and not any(facts.get(k) for k in ("reduce", "aggravate")) \
             and len(rules.row_open) == 1 and rules.row_open[0]["holds"] is True:

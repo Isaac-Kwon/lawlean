@@ -3,7 +3,7 @@
 lookup nothing uses, and a ceiling written "notwithstanding" other items; a quote that holds only a number."""
 import pytest
 
-from lawlean.annex import calc_base, calc_expr, calc_rules, calc_run
+from lawlean.annex import calc, calc_base, calc_expr, calc_rules, calc_run
 from lawlean.annex.calc import Refuse
 
 BASE = "매각금액이 12억원을 초과하는 경우에는 12억원으로 한다."
@@ -189,3 +189,24 @@ def test_a_cell_of_unpaired_lines_answers_with_none_of_them():
     record["tables"][0]["cells"][0]["unpaired_lines"] = 2
     got = ask({"unit": "susp", "row": ["항목1"], "column": ["1차"]}, record)
     assert got["status"] == "refused" and "not paired" in got["reason"]
+
+
+def words_table(doubt, header):
+    cells = [{"r": 1, "c": 1, "rs": 1, "cs": 1, "role": "value", "literal": "별지 제1호서식", "columns": ["제출서식"],
+              "row_key": ["12"]}]
+    return {"id": "A", "title": "서식", "tables": [{"cells": cells, "doubt": doubt, "header": [header]}]}
+
+
+def test_a_cell_of_words_under_unproven_keys_is_given_with_the_doubt_but_not_from_strips():
+    query = {"unit": "action", "row": ["12"], "column": ["제출서식"]}
+    got = ask(query, words_table(["keys_unproven"], ["번호", "근거", "근거", "제출서식"]))
+    assert got["value"] == "별지 제1호서식" and "keys_unproven" in got["doubts"]
+    assert ask(query, words_table(["keys_unproven"], ["번호", "제출서식", "번호", "제출서식"]))["status"] == "refused"
+    assert ask(query, words_table(["header_mismatch"], ["번호", "제출서식"]))["status"] == "refused"
+
+
+def test_a_name_given_to_a_merged_cell_that_covers_no_position_is_found():
+    cell = {"r": 1, "c": 1, "rs": 1, "cs": 3, "role": "value", "literal": "0.87", "columns": ["50만 미만"],
+            "columns_covered": [[]], "row_key": ["계수"], "value": {"type": "number", "value": "0.87", "unit": None}}
+    record = {"id": "A", "title": "계수", "tables": [{"cells": [cell]}]}
+    assert ask({"unit": "num", "row": ["계수"], "column": ["50만 미만"]}, record)["value"] == "87/100"

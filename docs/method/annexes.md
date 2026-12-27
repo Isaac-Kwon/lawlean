@@ -1050,6 +1050,7 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
+| `sources` | for every `compute` answer, where each number was taken from: the cell of each lookup (text, row, column) and each quoted constant with the line or cell it stands in (the view column "Numbers taken from") |
 | `reason` | for `refused` |
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
@@ -1082,6 +1083,14 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   Where the words show neither the base nor the result, the answer is refused with the sentence.
 - A ceiling that names items of the annex while the record holds none refuses where it would cut; a reduction of named
   items that the looked-up row is not one of is said in `doubts`.
+- A cell that lists several lines left unpaired with the lines beside it (`unpaired_lines`) is answered with none of them.
+- A `reduction_at_most` limit is applied where reductions are asked: a reduction within it stands, a larger one of the
+  same item is cut back, and one of another item is refused.
+- A cell of words under unproven row keys is given with the doubt, but not where the header repeats a column name
+  (tables set side by side in strips).
+- An amount cell that states a formula and its cap in words is asked with `compute`, the amounts quoted, for example
+  `["min", ["mul", {"given": 70000000000, "unit": "원"}, {"quote": "공사 금액의 100분의 1에 해당하는 금액", "value": 0.01}],
+  {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.
 - "…의 규정에도 불구하고" alone is no condition of the rule it opens.
 - A quoted constant that holds only a number, its unit and a bound ("4mm 이상") does not say what the number measures. It
   is used where its cell was looked up by `row` or `column`, or where the constant names its cell itself
