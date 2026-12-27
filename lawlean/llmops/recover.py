@@ -338,12 +338,13 @@ def anchors(items: list[Item], pos: dict) -> dict[int, int]:
     return out
 
 
-def align(items: list[Item], cand: list, run: str, slots_of) -> None:
+def align(items: list[Item], cand: list, run: str, slots_of, split_slots_of=None) -> None:
     """Assign an article to every item of one submitted list (all its batches). cand = the plan keys; custom_id
     indexes point into a subsequence of them. An item between anchors with different offsets stays unmapped
     unless exactly one article it names lies in between. Then the slots: if the article at the position does not
     have the answer's norm slots and exactly one named article does, that one is taken; if both have them and the
-    answer does not name the position's article, the item stays unmapped. slots_of(key) → the article's slot ids."""
+    answer does not name the position's article, the item stays unmapped. slots_of(key) → the article's slot ids;
+    split_slots_of(key) → the same with the lettered slots, used for an answer that has such an id."""
     pos = {k: i for i, k in enumerate(cand)}
     anc = anchors(items, pos)
     at = sorted(anc)
@@ -369,9 +370,10 @@ def align(items: list[Item], cand: list, run: str, slots_of) -> None:
             continue
         norms = it.parsed.get("norms") if it.parsed is not None else None
         got = [n.get("slot") for n in norms if isinstance(n, dict)] if isinstance(norms, list) else []
+        want = split_slots_of if split_slots_of and any(str(i)[-1:].isalpha() for i in got if i) else slots_of
         if it.parsed is not None:
-            fits = [k for k in full if k in pos and k != it.key and slots_of(k) == got]
-            if slots_of(it.key) != got:
+            fits = [k for k in full if k in pos and k != it.key and want(k) == got]
+            if want(it.key) != got:
                 if len(fits) == 1:
                     it.key, it.how = fits[0], "evidence"
             elif fits and check_evidence(it.key, it.parsed) == "conflict":
@@ -380,8 +382,8 @@ def align(items: list[Item], cand: list, run: str, slots_of) -> None:
                 continue
         if check_evidence(it.key, it.parsed) == "conflict":
             it.mismatch = f"index says {it.key}, answer names {', '.join(full) or ', '.join(sorted(short))}"
-        elif it.how == "index" and it.parsed is not None and slots_of(it.key) != got:
-            it.mismatch = f"slots: answer {len(got)}, article {len(slots_of(it.key))}"
+        elif it.how == "index" and it.parsed is not None and want(it.key) != got:
+            it.mismatch = f"slots: answer {len(got)}, article {len(want(it.key))}"
 
 
 def submitted_lists(batches: list[list[Item]]) -> list[list[Item]]:
@@ -420,9 +422,12 @@ class Replay:
             self.arts[law] = dict(self.store.articles(law))
         return law, self.arts[law][key]
 
-    def slots(self, key: str) -> list:
+    def slots(self, key: str, got=()) -> list:
+        """The slots of one article; `got` = the slot ids of the answer at hand, which say how it was split."""
         law, art = self.article(key)
-        return self.sym.slots_mod.article_slots(self.store.base(law), art)
+        mod = self.sym.slots_mod
+        kw = {"split": True} if any(str(i)[-1:].isalpha() for i in got if i) else {}
+        return mod.article_slots(self.store.base(law), art, **kw)
 
     def round(self, items: list[Item], order: dict) -> list[str]:
         """Validate one round's mapped answers in plan order; return the keys 13 would submit next."""
@@ -457,7 +462,8 @@ class Replay:
         plain = [{k: v for k, v in b.items() if not k.startswith("_")} for b in used]
         try:
             ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
-            doc, errs = self.sym.trial.check(ans, it.key, self.slots(it.key), st["vocab"] + plain, law,
+            got = [n.get("slot") for n in ans.get("norms") or [] if isinstance(n, dict)]
+            doc, errs = self.sym.trial.check(ans, it.key, self.slots(it.key, got), st["vocab"] + plain, law,
                                              {k: st[k] for k in ("norms", "sanctions", "deemings")})
         except Exception:  # noqa: BLE001 — a malformed answer is a failed try
             return False
@@ -489,7 +495,8 @@ def assign(batches: dict[str, list[Item]], configs: list[Config], plans: dict, m
         r = make_replay(c.name)
         groups = submitted_lists(mine.get(c.name, []))
         for g in groups:
-            align(g, lists[c.name], c.name, lambda k: [s["slot"] for s in r.slots(k)])
+            align(g, lists[c.name], c.name, lambda k: [s["slot"] for s in r.slots(k)],
+                  lambda k: [s["slot"] for s in r.slots(k, ["N1b"])])
         done = [it for g in groups for it in g]
         last = max((it.rnd for it in done if not it.key), default=0)
         if not last or len(done) > REPLAY_MAX:

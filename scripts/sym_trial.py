@@ -33,7 +33,7 @@ from lawlean.corpus import slots as slots_mod  # noqa: E402
 from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens  # noqa: E402
 from lawlean.llm.pool import make_client  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
-from lawlean.lean.symir import CORE_ROLES, Parser, SymError, to_lean  # noqa: E402
+from lawlean.lean.symir import check_alts, CORE_ROLES, Parser, SymError, to_lean  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
 batch = importlib.util.module_from_spec(_spec)
@@ -114,6 +114,13 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
             continue
         unit = next((s.get("unit") for s in slots if s.get("slot") == n["slot"]), art_uid)
         doc_norms.append(dict(n, id=f"{short}.{n['slot']}", src=unit or art_uid))
+    for n in norms:                        # other readings: a bad one is dropped, it never rejects the answer
+        if "alts" in n:
+            unit = next((s.get("unit") for s in slots if s.get("slot") == n.get("slot")), art_uid)
+            n["alts"], n["_alt_problems"] = check_alts(dict(n, id=f"{short}.{n.get('slot')}", src=unit or art_uid),
+                                                       vocab + new_vocab, law)
+    doc_norms = [dict(d, **{k: n[k] for k in ("alts", "_alt_problems") if k in n}) if "alts" in n else d
+                 for d, n in ((d, next((n for n in norms if n.get("slot") == d.get("slot")), {})) for d in doc_norms)]
     doc = {"law": law, "vocab": vocab + new_vocab,
            "norms": list(accepted["norms"]) + doc_norms,
            "sanctions": list(accepted["sanctions"]) + [dict(s, src=s.get("src") or art_uid) for s in ans.get("sanctions") or [] if isinstance(s, dict)],

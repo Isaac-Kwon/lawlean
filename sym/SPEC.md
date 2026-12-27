@@ -193,3 +193,18 @@ A norm entry, or a skip entry, may carry `"effect": [{"kind", "what", "span", "v
   articles, doctrinal attributes, counterparties.
 - Trial of 2026-12-27 (28 articles, small model): 52 items, kind, span and value right in all; holder often missing;
   no item on `skip:deeming` entries; no kind for "does not lapse" or "is not suspended".
+
+## 7. Slots added by splitting (`corpus.slots.article_slots(..., split=True)`)
+
+A predicate joined by a modal connective without a comma, and a "may" in a proviso, get slots of their own with a letter
+after the number (`N3b`). Every other id is that of the unsplit segmentation, so an old `N3` is the new `N3`; where a
+clause was cut, the old answer for `N3` covered what is now `N3` and `N3b`. Readers of stored answers choose the
+segmentation from the ids the answer uses. New sym runs split; stored runs are read unsplit.
+
+## 8. Other readings and certainty (`prompts/task_sym_alts.md`, optional)
+
+Per entry `p` and up to two `alts`; `choices` (scope, items, holder, term) where the text leaves a point open; per norm
+`fit` and `weak`; per article `refs` for references the rules did not settle. The first reading is the answer: an alt is
+checked as a norm (`symir.check_alts`) and dropped when it fails; other bad figures are dropped and counted
+(`llmops/certainty.py`). The export and the Lean output use the first reading only. `p` and `fit` are a model's ordering,
+not calibrated probabilities until measured.

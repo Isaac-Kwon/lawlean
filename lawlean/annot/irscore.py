@@ -54,11 +54,11 @@ def _nodes(lid: str, art: dict):
     yield from walk(art, [])
 
 
-def slot_spans(lid: str, art: dict) -> list[dict]:
+def slot_spans(lid: str, art: dict, split: bool = False) -> list[dict]:
     """The norm slots of one article, each with its unit uid, unit text and clause span [start, end) in that text."""
     nodes = list(_nodes(lid, art))
     out, at, cursor = [], 0, 0
-    for s in slots_mod.article_slots(lid, art):
+    for s in slots_mod.article_slots(lid, art, split):
         found = None
         for i in range(at, len(nodes)):
             uid, text = nodes[i]
@@ -133,8 +133,9 @@ def index_article(row: dict, instances: list[tuple[str, dict]]) -> tuple[list[di
     norms = {n.get("slot"): n for n in (row.get("part") or {}).get("norms") or []}
     out: list[dict] = []
     ok, matched = True, False
+    split = slots_mod.split_for(n.get("slot") for n in answered)
     for lid, art in instances:
-        spans = slot_spans(lid, art)
+        spans = slot_spans(lid, art, split)
         if [s["slot"] for s in spans] != [n.get("slot") for n in answered]:
             continue
         matched = True

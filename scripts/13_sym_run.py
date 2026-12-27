@@ -1019,7 +1019,7 @@ def main() -> None:
 
     def prep(key, law):
         art = arts_of(law)[key]
-        sl = slots_mod.article_slots(store.base(law), art)
+        sl = slots_mod.article_slots(store.base(law), art, split=True)    # new requests: every predicate has a slot
         hint, _ = hints(art)
         packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
@@ -1027,7 +1027,7 @@ def main() -> None:
         if ctx_:
             packet += "\n" + ctx_.block()
         if label_hints:
-            block, shown[key] = label_hints.block(store.base(law), art)
+            block, shown[key] = label_hints.block(store.base(law), art, split=True)
             if block:
                 packet += "\n" + block
         return art, sl, packet

@@ -16,7 +16,10 @@ import re
 from collections import Counter, defaultdict
 
 from lawlean.corpus import slots as slots_mod
-from lawlean.lean.symir import CORE_ROLES, SymError, check_effects, to_lean
+from lawlean.lean.symir import CORE_ROLES, SymError, check_alts, check_effects, to_lean
+from lawlean.nlp.decompose import _RX as _DECOMPOSE_RX
+
+DECOMPOSE_DELEGATION = _DECOMPOSE_RX["delegation"]
 
 MAIN_READINGS = ("no_power", "no_right", "power")
 GUARD_READINGS = ("duty", "prohibition")
@@ -114,9 +117,38 @@ def pick_effect(seed: str, keys: list[str], cues: dict[str, list[str]], n: int) 
 
 
 # ── packets ─────────────────────────────────────────────────────────────────────────────────────────
-def user_packet(store, law: str, key: str, art: dict, hints) -> tuple[list[dict], str]:
+is_added = slots_mod.is_added
+
+
+def remap(spans: list[dict], uid: str, start: int, end: int) -> str | None:
+    """The slot of a split segmentation that holds a labelled clause: the one whose span in that unit overlaps it
+    most (the first on a tie), None when none does."""
+    best = max((s for s in spans if s["uid"] == uid), key=lambda s: min(s["end"], end) - max(s["start"], start), default=None)
+    return best["slot"] if best and min(best["end"], end) > max(best["start"], start) else None
+
+
+def unsplit_spans(spans: list[dict]) -> list[dict]:
+    """The unsplit segmentation from split spans: a cut clause gets its parts back; a proviso's own slot is dropped."""
+    out: list[dict] = []
+    for s in spans:
+        if not s.get("added"):
+            out.append(dict(s))
+        elif not s.get("from_proviso") and out:
+            out[-1]["end"] = max(out[-1]["end"], s["end"])
+            out[-1]["clause"] = out[-1]["clause"] + " " + s["clause"]
+    return out
+
+
+def wrong_delegation(answer: dict | None, spans: list[dict]) -> list[str]:
+    """Slots skipped as delegation whose own clause does not end in "…으로 정한다" (decided by the rule of
+    nlp.decompose, before any answer; a proviso or parenthesis after the predicate is allowed)."""
+    return [s["slot"] for s in spans if outcome(answer, s["slot"]) == "skip:delegation"
+            and not DECOMPOSE_DELEGATION.search(s["clause"])]
+
+
+def user_packet(store, law: str, key: str, art: dict, hints, split: bool = False) -> tuple[list[dict], str]:
     """(slots, packet) as scripts/13_sym_run.py builds them."""
-    sl = slots_mod.article_slots(store.base(law), art)
+    sl = slots_mod.article_slots(store.base(law), art, **({"split": True} if split else {}))
     hint, _ = hints(art)
     return sl, (store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) +
                 "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint)
@@ -232,6 +264,58 @@ def rng(seed: str, *parts) -> random.Random:
 
 def core_lexicon_names() -> set[str]:
     return set(CORE_ROLES)
+
+
+def readings_of(ans: dict | None, art: dict) -> dict[str, dict]:
+    """{slot: {"p": the probability of the first reading or None, "alts": [(kind or skip:x, p)] that hold,
+    "problems": n}} of one answer with the alts part."""
+    if not ans:
+        return {}
+    lex = art["lex"]
+    known = {v["name"] for v in lex}
+    vocab = [{k: v for k, v in b.items() if not k.startswith("_")} for b in lex] + \
+        [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known
+         and isinstance(v.get("arity"), int)]
+    units = {s["slot"]: s["unit"] for s in art["slots"]}
+    out = {}
+    for n in ans.get("norms") or []:
+        if not isinstance(n, dict) or n.get("slot") not in units:
+            continue
+        entry = dict(n, id=f"{art['key'].split('.', 1)[1]}.{n['slot']}", src=units[n["slot"]])
+        try:
+            kept, problems = check_alts(entry, vocab, art["law"])
+        except Exception as e:  # noqa: BLE001 — a malformed entry has no usable alt
+            kept, problems = [], [f"{type(e).__name__}: {e}"]
+        p = n.get("p")
+        out[n["slot"]] = {"p": p if isinstance(p, (int, float)) and not isinstance(p, bool) and 0 <= p <= 1 else None,
+                          "alts": [(f"skip:{a['skip']}" if a.get("skip") else a.get("kind") or
+                                    (n.get("kind") or "missing"), a["p"]) for a in kept], "problems": len(problems)}
+    return out
+
+
+P_BANDS = ((0.0, 0.5), (0.5, 0.7), (0.7, 0.9), (0.9, 0.95), (0.95, 1.01))
+GAP_BANDS = ((-1.0, 0.2), (0.2, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.01))
+
+
+def alt_report(readings: dict[str, dict], clauses: list[dict]) -> dict:
+    """readings: {article: readings_of}; clauses: labelled main clauses {key, slot, ok, reading, allowed}."""
+    slots = [r for a in readings.values() for r in a.values()]
+    with_alt = [r for r in slots if r["alts"]]
+    gaps = [r["p"] - r["alts"][0][1] for r in with_alt if r["p"] is not None]
+    wrong = [c for c in clauses if not c["ok"]]
+    found = [c for c in wrong if any(correct(k, c["reading"], c["allowed"])
+                                     for k, _ in readings.get(c["key"], {}).get(c["slot"], {}).get("alts", []))]
+    band = lambda xs, lo, hi: [x for x in xs if lo <= x < hi]
+    by_p = {}
+    for lo, hi in P_BANDS:
+        sel = [c for c in clauses if (p := readings.get(c["key"], {}).get(c["slot"], {}).get("p")) is not None and lo <= p < hi]
+        if sel:
+            by_p[f"{lo:.2f}-{min(hi, 1):.2f}"] = {"right": sum(c["ok"] for c in sel), "n": len(sel)}
+    return {"slots": len(slots), "slots_without_p": sum(r["p"] is None for r in slots), "slots_with_alt": len(with_alt),
+            "alts_kept": sum(len(r["alts"]) for r in slots), "problems_or_dropped": sum(r["problems"] for r in slots),
+            "p1_minus_p2": {f"{max(lo, 0):.1f}-{min(hi, 1):.1f}": len(band(gaps, lo, hi)) for lo, hi in GAP_BANDS},
+            "clauses": len(clauses), "first_wrong": len(wrong), "right_kind_among_alts_when_wrong": len(found),
+            "right_share_by_p": by_p}
 
 
 def effects_of(ans: dict | None, slot: str) -> list:

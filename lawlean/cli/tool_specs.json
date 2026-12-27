@@ -10603,6 +10603,8 @@
     "choices": [
      "targets",
      "sample",
+     "confirm",
+     "repair",
      "packets",
      "score"
     ],
@@ -10661,11 +10663,28 @@
     "flags": [
      "--graph"
     ],
-    "help": "sample: graph run directory (laws.jsonl, parsed/, edges)",
+    "help": "sample/confirm/repair: graph run directory (laws.jsonl, parsed/, edges)",
     "many": false,
     "metavar": null,
     "multiple": false,
     "name": "graph",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "prior",
+    "flags": [
+     "--prior"
+    ],
+    "help": "confirm: the trial run whose DEV and TEST laws are left out",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "prior",
     "positional": false,
     "required": false,
     "type": "path"

@@ -18,7 +18,7 @@ Quantities (N1.1, lawlean/lean/quantity.py): a symbol whose name carries a numbe
 임기3년, 제28조적용제외) is emitted with the number as a typed value (lean/Lawlean/Quantity.lean) instead of as
 part of an opaque name; sym/v2 writes values directly as {…} literals in Korean wording.
 """
-import json, re
+import copy, json, re
 from collections import Counter, defaultdict
 
 from lawlean.lean import quantity as QT
@@ -245,7 +245,7 @@ EFFECT_KINDS = ("create", "end", "transfer", "change", "void", "voidable", "vali
                 "period", "amount", "exclude")
 EFFECT_UNITS = ("일", "주", "개월", "년", "시간", "원", "%", "비율", "배", "세", "명", "회", "개")
 EFFECT_BOUNDS = ("이내", "이전", "이후", "이상", "이하", "초과", "미만", "같음")
-_EFFECT_KEYS = ("kind", "what", "span", "value", "anchor", "holder", "unless")
+_EFFECT_KEYS = ("kind", "what", "span", "value", "anchor", "holder", "unless", "p")
 _EFFECT_NUM = re.compile(r"\d+(\.\d+)?(/\d+)?")
 
 
@@ -279,6 +279,8 @@ def check_effects(entry: dict, text: str | None = None) -> list[str]:
         for k in ("span", "unless"):
             if body is not None and isinstance(e.get(k), str) and squash(e[k].strip(" .…")) not in body:
                 errs.append(f"{at}: {k} is not quoted from the text")
+        if "p" in e and not _probability(e["p"]):
+            errs.append(f"{at}: p is not a number from 0 to 1")
         if "value" in e:
             v = e["value"]
             if not isinstance(v, dict) or set(v) - {"num", "unit", "bound"}:
@@ -291,6 +293,69 @@ def check_effects(entry: dict, text: str | None = None) -> list[str]:
             if v.get("bound") not in EFFECT_BOUNDS:
                 errs.append(f"{at}: value.bound {v.get('bound')!r} is not in the list")
     return errs
+
+
+# Other readings of a slot (prompts/task_sym_alts.md): `p` on the entry, `alts` beside it. The first reading is the
+# answer; an alt is checked as a norm of its own and dropped when it fails, so it never rejects the answer.
+ALT_KINDS = ("obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive",
+             "declaration")
+ALT_SKIPS = ("delegation", "sanction", "deeming", "definition", "mutatis")
+ALT_FIELDS = ("vars", "subject", "cond", "act", "exempt")
+
+
+def _probability(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1
+
+
+def check_alts(entry: dict, vocab: list[dict], law: str) -> tuple[list[dict], list[str]]:
+    """(the alts of one norm or skip entry that hold, the problems of the others and of `p`). `entry` as in a sym doc
+    (`id`, `src`); an alt of a norm takes over every field it does not give."""
+    where, alts = entry.get("slot") or entry.get("id") or "?", entry.get("alts")
+    errs = [] if _probability(entry.get("p")) else [f"{where}: p is missing or not a number from 0 to 1"]
+    if alts is None:
+        return [], errs
+    if not isinstance(alts, list):
+        return [], errs + [f"{where}: alts is not a list"]
+    kept: list[dict] = []
+    total = entry["p"] if _probability(entry.get("p")) else 0.0
+    for i, a in enumerate(alts, 1):
+        at = f"{where} alt {i}"
+        if not isinstance(a, dict) or not _probability(a.get("p")):
+            errs.append(f"{at}: not an object with p from 0 to 1")
+            continue
+        if len(kept) == 2:
+            errs.append(f"{at}: more than two")
+            continue
+        if total + a["p"] > 1 + 1e-6:
+            errs.append(f"{at}: the p of the readings add to more than 1")
+            continue
+        if a.get("skip"):
+            if a["skip"] not in ALT_SKIPS or a["skip"] == entry.get("skip"):
+                errs.append(f"{at}: skip {a['skip']!r} is not another reading")
+                continue
+        else:
+            base = {} if entry.get("skip") else {k: entry[k] for k in ("kind", *ALT_FIELDS) if k in entry}
+            merged = base | {k: a[k] for k in ("kind", *ALT_FIELDS) if k in a}
+            if merged.get("kind") not in ALT_KINDS:
+                errs.append(f"{at}: kind {merged.get('kind')!r} is not in the list")
+                continue
+            if not entry.get("skip") and merged == base:
+                errs.append(f"{at}: does not differ from the first reading")
+                continue
+            if not all(merged.get(f) for f in ("subject", "cond", "act")):
+                errs.append(f"{at}: subject, cond and act are needed")
+                continue
+            merged.setdefault("vars", [])
+            norm = merged | {"id": entry.get("id") or "A0.N0", "src": entry.get("src") or law, "slot": entry.get("slot")}
+            try:
+                to_lean({"law": law, "vocab": copy.deepcopy(vocab), "norms": [norm], "sanctions": [], "deemings": []},
+                        allow_dangling=True, autofix=True)
+            except (SymError, KeyError, TypeError, ValueError, AttributeError) as e:
+                errs.append(f"{at}: {str(e)[:120]}")
+                continue
+        total += a["p"]
+        kept.append(a)
+    return kept, errs
 
 
 class Emitter:

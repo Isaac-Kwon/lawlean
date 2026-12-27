@@ -42,7 +42,9 @@ _HINTS = [
     ("presumption", re.compile(r"추정한다\.?\s*$")),
     ("deeming", re.compile(r"본다\.?\s*$")),
     ("definition", re.compile(r"말한다\.?\s*$")),
-    ("prohibition", re.compile(r"(아니\s?된다|안\s?된다|할 수 없다|못한다)\.?\s*$")),
+    ("prohibition", re.compile(r"(아니\s?된다|안\s?된다)\.?\s*$")),
+    # "수 없다 / 못한다" says only how the sentence ends: it may be a prohibition, no power, no right or no status
+    ("cannot", re.compile(r"(수\s?없다|못한다)\.?\s*$")),
     ("obligation", re.compile(r"(야|어야|여야)\s*한다\.?\s*$")),  # 하여야/빼야/포함되어야/받아야 한다
     ("right", re.compile(r"권리를 가진다\.?\s*$")),
     ("permission|power", re.compile(r"수 있다\.?\s*$")),
@@ -105,12 +107,48 @@ def _to_final(clause: str) -> str:
     """Rewrite a connective ending into a sentence ending so the hint regexes apply: 대행하고 → 대행한다."""
     c = clause.rstrip(" ,")
     for a, b in (("수 있으며", "수 있다"), ("있으며", "있다"), ("있고", "있다"), ("아니하며", "아니한다"),
-                 ("아니하고", "아니한다"), ("하며", "한다"), ("하고", "한다"), ("되며", "된다"), ("되고", "된다")):
+                 ("아니하고", "아니한다"), ("없으며", "없다"), ("하며", "한다"), ("하고", "한다"), ("되며", "된다"), ("되고", "된다")):
         if c.endswith(a):
             return c[: -len(a)] + b + "."
     if c.endswith(("며", "고")):
         return c[:-1] + "다."
     return c
+
+
+# Split points of `split=True` only: a modal connective without a comma ("부과할 수 있고 구인할 수 있다"). The unsplit
+# segmentation, which stored answers and labels refer to by slot id, does not change.
+_MODAL_JOIN = re.compile(r"(?:(?<=수 있)고|(?<=수 없)고|(?<=수 없으)며|(?<=야 하)(?:고|며)|(?<=아니 되)(?:고|며))(?=\s)")
+# the next predicate is a modifier ("… 수 있고 … 수 있는 시설")
+_ADNOMINAL = re.compile(r"수\s?(있|없)는|(야|아니) (하는|되는)")
+_MODAL_FINAL = re.compile(r"(수\s?(있다|없다)|(야|여야)\s*한다|(아니|안)\s?(된다|한다)|못한다)\.?\s*$")
+
+
+def is_added(slot: str) -> bool:
+    """Whether a slot id was added by `split` ("N3b"); "N3" is a slot the unsplit segmentation has too."""
+    return slot[-1:].isalpha()
+
+
+def split_for(ids) -> bool:
+    """The `split` to read a stored answer with, from the slot ids it uses."""
+    return any(is_added(str(i)) for i in ids if i)
+
+
+def modal_parts(clause: str) -> list[str]:
+    """A clause cut at modal connectives without a comma, outside brackets; [clause] when there is none."""
+    out, cur, depth, last = [], 0, 0, 0
+    for m in _MODAL_JOIN.finditer(clause):
+        for ch in clause[last:m.end()]:
+            if ch in "(「“":
+                depth += 1
+            elif ch in ")」”":
+                depth = max(0, depth - 1)
+        last = m.end()
+        rest = clause[m.end():]
+        if depth == 0 and _MODAL_FINAL.search(rest) and not _ADNOMINAL.search(rest):
+            out.append(clause[cur:m.end()].strip())
+            cur = m.end()
+    out.append(clause[cur:].strip())
+    return [c for c in out if c]
 
 
 def clauses(sentence: str) -> list[str]:
@@ -144,9 +182,13 @@ def clauses(sentence: str) -> list[str]:
     return [c for c in out if c]
 
 
-def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
+def article_slots(lid: str, art: dict, split: bool = False) -> list[dict[str, Any]]:
     """[{slot: "N1", unit: uid, hint, tail (last ~30 chars of the clause), part: "1/3" for coordinated clauses,
-    proviso: bool, subst: bool, item_of: parent slot sentence for per-item slots}]"""
+    proviso: bool, subst: bool, item_of: parent slot sentence for per-item slots}]
+
+    `split`: a second predicate joined without a comma and a "may" in a proviso get slots of their own. Their ids carry
+    a letter ("N3b", after "N3") and `added`; every slot of the unsplit segmentation keeps its id, and where a clause
+    was cut its id stays with the first predicate (the "tail" and "hint" are then that part's)."""
     out: list[dict[str, Any]] = []
     per_child_of: dict[int, str] = {}  # id() of units whose items are slots → hint
 
@@ -168,11 +210,14 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
         prev_mutatis = False
         for s in ss:
             if s.startswith("다만"):
-                if out and out[-1]["unit"].startswith(uid):
-                    out[-1]["proviso"] = True
+                base = next((x for x in reversed(out) if not x.get("added")), None)
+                if base and base["unit"].startswith(uid):
+                    base["proviso"] = True
+                    if split and _PRED_END.search(s) and hint(s) == "permission|power":
+                        out.append({"unit": uid, "hint": hint(s), "tail": s[-30:], "added": True, "from_proviso": True})
                 continue
             if s.startswith("이 경우") and prev_mutatis and re.search(r"(본다|읽는다)\.?\s*$", s):
-                out[-1]["subst"] = True
+                next(x for x in reversed(out) if not x.get("added"))["subst"] = True
                 continue
             if _HEADER.search(s):
                 continue
@@ -193,13 +238,22 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
                 continue
             cl = [s] if _PURPOSE.search(s) else clauses(s)  # a purpose clause stays one slot
             for j, c in enumerate(cl, 1):
-                slot = {"unit": uid, "hint": hint(_to_final(c)), "tail": c[-30:]}
-                if len(cl) > 1:
-                    slot["part"] = f"{j}/{len(cl)}"
-                out.append(slot)
+                for k, piece in enumerate(modal_parts(c) if split else [c]):
+                    slot = {"unit": uid, "hint": hint(_to_final(piece)), "tail": piece[-30:]}
+                    if len(cl) > 1:
+                        slot["part"] = f"{j}/{len(cl)}"
+                    if k:
+                        slot["added"] = True
+                    out.append(slot)
             prev_mutatis = hint(_to_final(cl[-1])) == "mutatis"
-    for i, s in enumerate(out, 1):
-        s["slot"] = f"N{i}"
+    n, extra = 0, 0
+    for s in out:
+        if s.get("added"):
+            extra += 1
+            s["slot"] = f"N{n}" + "bcdefghijklmnopqrstuvwxyz"[min(extra, 25) - 1]
+        else:
+            n, extra = n + 1, 0
+            s["slot"] = f"N{n}"
     return out
 
 
@@ -230,8 +284,11 @@ def render(slots: list[dict]) -> str:
         return "[규범 슬롯] 없음 → norms 는 빈 배열 (정의·목록만 있는 조문이면 defs 등만 채운다)"
     lines = ["[규범 슬롯] 코드가 문장 단위로 나눈 것. norms 는 슬롯마다 정확히 하나, 이 순서로. "
              "slot 값은 맨 앞의 \"N1\", \"N2\" … 그대로 (조문 ID 를 쓰지 않는다)."]
+    if any(x.get("added") for x in slots):
+        lines.append("  \"N3b\" 처럼 글자가 붙은 슬롯은 같은 문장·단서의 다른 술어다: 그 술어만 담은 norm 을 따로 쓴다.")
     for s in slots:
         extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "") \
-            + (f" [병렬 {s['part']}]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "")
+            + (f" [병렬 {s['part']}]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "") \
+            + (" [단서의 술어]" if s.get("from_proviso") else "")
         lines.append(f"  {s['slot']} {s['unit']} ({s['hint']}){extra} …{s['tail']}")
     return "\n".join(lines)

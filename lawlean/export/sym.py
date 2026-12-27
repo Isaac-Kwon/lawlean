@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from lawlean.export.serial import ExportError, uid_key
-from lawlean.corpus.slots import article_slots, clauses, sentences
+from lawlean.corpus.slots import article_slots, clauses, modal_parts, sentences, split_for
 from lawlean.lean.symir import tokenize, SymError
 
 NORM_KEYS = ("id", "src", "slot", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides",
@@ -60,7 +60,7 @@ def read_docs(paths: list[Path], laws: set[str]) -> tuple[dict[str, dict[str, di
     return dict(rows), docs
 
 
-def spans(article: dict, law: str) -> list[dict]:
+def spans(article: dict, law: str, row: dict | None = None) -> list[dict]:
     """slot records: unit and [start, end) in code points of the unit text, null when not locatable."""
     texts = {}
 
@@ -73,13 +73,16 @@ def spans(article: dict, law: str) -> list[dict]:
     walk(article, f"{law}.A{article['num']}" + (f"_{article['branch']}" if article.get("branch") else ""))
     located: dict[str, list[tuple[str, int, int]]] = {}
     out = []
-    for s in article_slots(law, article):
+    answered = [n.get("slot") for n in ((row or {}).get("answer") or {}).get("norms") or [] if isinstance(n, dict)]
+    split = split_for(answered)         # a stored answer is read with the segmentation it was made with
+    for s in article_slots(law, article, split):
         unit = s["unit"]
         if unit not in located:
             found, pos, text = [], 0, texts.get(unit, "").strip()
             lead = len(texts.get(unit, "")) - len(texts.get(unit, "").lstrip())
             for sent in sentences(text):
-                for c in clauses(sent) + [sent]:
+                cut = clauses(sent)
+                for c in ([p for x in cut for p in modal_parts(x)] if split else []) + cut + [sent]:
                     at = text.find(c, pos)
                     if at >= 0:
                         found.append((c, at + lead, at + lead + len(c)))
