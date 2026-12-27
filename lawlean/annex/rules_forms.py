@@ -656,6 +656,7 @@ _SUM_BESIDE = r"합산한 (?:기간|금액)(?:이나|이거나| 또는|과) ?"
 _WITH_THIS = re.compile(r"(?:다만, ?)?이 경우")
 _ONLY_RAISING = re.compile(r"(?:다만,? ?)?(?:이 경우,? )?(?:[^ ]+(?:을|를) )?(?:늘릴 때|늘리는 경우|가중하는 경우|가중 ?처분하는 경우"
                            r"|늘리더라도|가중하더라도)(?:에도|에는|라도)?")
+_DEDUCTED = re.compile(r"(?:뺀|차감한|공제한) (?:나머지 )?(?:금액|기간)")
 _SUBJECT_IN_FACTOR = re.compile(r"^.*(?:금액|부과액)은 ")
 _CASE_AND_BASIS = re.compile(r"(?P<a>다음의 어느 하나에 해당하는 경우로서),? (?P<b>[^,]*?처분 ?기준이 [^,]*?인 경우(?:에는|에)?)")
 
@@ -676,6 +677,14 @@ def link_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> Non
                 at = r["conditions"].index(c)
                 r["conditions"][at:at + 1] = [{**c, "text": m["a"]}, {**c, "text": m["b"]}]
                 note("case_and_basis", r)
+        if r["kind"] == "exclusion" and _DEDUCTED.search(r["source"]) and not r.get("unparsed"):
+            r["unparsed"] = "not held: an amount taken off is no exclusion"
+            _partly(got, r, "exclusion")
+            note("deduction_is_no_exclusion", r)
+        to = str(r["params"].get("to") or "")
+        if r["kind"] == "replacement" and to.startswith("업무정지") and "검사" + to.split()[0] in r["source"]:
+            r["params"]["to"] = "검사" + to.split()[0]
+            note("measure_named_in_full", r)
         if r["kind"] == "proportional_formula":
             for k in ("factor_a", "factor_b"):
                 if _SUBJECT_IN_FACTOR.match(str(r["params"].get(k) or "")):

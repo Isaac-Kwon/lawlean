@@ -298,3 +298,10 @@ def test_repeated_while_proceedings_run_is_heaviest_and_a_share_of_each_other():
     text = ("행정처분을 하기 위한 절차가 진행되는 기간에 반복하여 같은 사항을 위반한 경우에는 그 위반횟수를 기준으로 그 중 "
             "무거운 처분기준에 나머지 행정처분기준의 2분의 1씩을 더하여 처분한다.")
     assert [r["kind"] for r in read(text)] == ["heaviest", "aggravation"]
+
+
+def test_amount_taken_off_is_no_exclusion():
+    record = rules._rec("exclusion", "must", what="excluded")
+    record.update(source="벌금을 부과받은 경우에는 과징금 금액에서 벌금에 해당하는 금액을 뺀 금액을 부과한다.", path=["1."], origin="model")
+    rules_forms.link_ceilings("A", {"segments": [], "rules": [record]}, Counter(), [])
+    assert record["unparsed"].startswith("not held")

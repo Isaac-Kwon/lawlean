@@ -552,6 +552,12 @@ reducing for arrears is an exception the query's `arrears` decides. "이 경우 
 stated before it, not every value; "합산한 기간이나 1년" is two ceilings; "늘릴 때에도" is no condition. A computed amount
 over the ceiling of the Act's fine is that ceiling.
 
+A sum over several violations says how (`params.how`): "added" where one total is stated or fines are imposed each,
+"separately" where each offence is given its own disposition, which is no added period. The longer of two measures
+with the excess of the other, the heaviest with a share of each other, and an average worked out from amounts are no
+plain sum, and an amount taken off is no exclusion. A limit on several reductions beside one reduction by no more than
+that share cannot bind, and is kept as text. "…에도 불구하고" is no condition of a ceiling.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
