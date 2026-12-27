@@ -6,7 +6,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from . import rules_forms
+from . import rules, rules_forms
 
 _sq = lambda t: re.sub(r"\s", "", str(t))
 
@@ -121,6 +121,105 @@ def mark_waivers(annex: str, got: dict, stats: Counter, log: list[dict]) -> None
                     for x in got["rules"])
         r["params"].update(waiver_shares="sentence" if same or _BOTH.search(r["source"]) else "alone",
                            own_grounds=other)
+
+
+# ---- the exception of a lead reaches the sentences that go on from it --------------------------------------------------
+_GOES_ON = re.compile(r"^(?:이 경우|이때|이 때|그 경우)")
+_BY_THE_FOLLOWING = re.compile(r"다음의? ?(?:각 (?:목|호)의 )?(?:기준|방법|구분)(?:에 (?:따라|따른))")
+_ITEMS_TAIL = re.compile(r"(?:은|는)? ?제외(?:한다|하며|하고|함)?$")
+_OF_A_MEASURE = re.compile(r"(?P<m>[가-힣]+제한) ?(?:기준|기간)(?:은|는)?(?: 제외한다)?$")
+
+
+def _lead_of(segments: list[dict], at: int) -> tuple[list[dict], dict | None]:
+    """(the leads the sentence goes on from, the sentence before a proviso that stands between)."""
+    s = segments[at]
+    if _GOES_ON.match(s["text"]):
+        for n in range(at - 1, -1, -1):
+            x = segments[n]
+            if x["path"] != s["path"]:
+                break
+            if _GOES_ON.match(x["text"]):
+                continue
+            earlier = segments[n - 1] if n and segments[n - 1]["path"] == s["path"] else None
+            return [x], earlier if x["text"].startswith("다만") else None
+        return [], None
+    return [x for x in segments[:at] if len(s["path"]) > len(x["path"]) and s["path"][:len(x["path"])] == x["path"]
+            and _BY_THE_FOLLOWING.search(x["text"])], None
+
+
+def _excepted(got: dict, lead: dict, up: bool) -> tuple[list[str], dict | None]:
+    """(what the lead excepts from a raise (`up`) or a reduction, its `items` with an exception)."""
+    same = [r for r in _of(got, lead) if r["kind"] in ("reduction", "aggravation") and _raises(r) == up]
+    if same:
+        words = [c["text"] for r in same for c in r.get("unless") or []]
+        items = next((r["items"] for r in same if (r.get("items") or {}).get("except")), None)
+        return list(dict.fromkeys(words)), items
+    words = []                                       # no record of the lead: the brackets of its sentence
+    for m in rules.RE_EXCEPT.finditer(lead["text"]):
+        before = lead["text"][:m.start()].rstrip()
+        if before.endswith("가중") and not up or re.search(r"(?:감경|경감|감면)$", before) and up:
+            continue
+        words.append(re.sub(r"(경우)에는$", r"\1", m["x"].strip()))
+    return words, None
+
+
+def inherit_exception(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…처분(제2호가목은 제외한다)을 감경할 수 있다. 이 경우 …": the sentence that goes on says how much, under the
+    lead's exception. An exception of one measure does not reach a sentence about another; where the words leave
+    that open the record is marked."""
+    segments = got["segments"]
+    for at, s in enumerate(segments):
+        here = [r for r in _of(got, s) if r["kind"] in ("reduction", "aggravation", "replacement")]
+        if not here:
+            continue
+        leads, earlier = _lead_of(segments, at)
+        for r in here:
+            up = _raises(r)
+            if earlier is not None and _excepted(got, earlier, up) != ([], None):
+                _mark(got, r, "whether the exception of the sentence before the proviso reaches this one is open")
+                _held(log, stats, annex, "exception_of_the_lead_open", r)
+            for lead in leads:
+                words, items = _excepted(got, lead, up)
+                have = {_sq(c["text"]) for c in r.get("unless") or []}
+                gained = []
+                for w in words:
+                    measure = _OF_A_MEASURE.search(w)
+                    if measure and measure["m"] not in s["text"]:
+                        if re.search(r"그 (?:처분|기준|기간)", s["text"]):
+                            _mark(got, r, "whether the lead's exception reaches this sentence is open: " + w)
+                            _held(log, stats, annex, "exception_of_the_lead_open", r)
+                        continue
+                    if _sq(w) not in have:
+                        gained.append(w)
+                if gained:
+                    r["unless"] = [*(r.get("unless") or []), *({"mark": "", "text": w, "of": "inline"} for w in gained)]
+                mine = r.get("items") or {}
+                took = bool(gained)
+                if items and not any(_OF_A_MEASURE.search(w) for w in words) and mine.get("except") != items["except"]:
+                    if mine.get("only") or mine.get("except"):
+                        _mark(got, r, "the items of this sentence and the lead's exception " + items["except"])
+                        _held(log, stats, annex, "exception_of_the_lead_open", r)
+                    else:
+                        r["items"] = {k: ([dict(e) for e in v] if k == "list" else v) for k, v in items.items()}
+                        took = True
+                if took:
+                    _held(log, stats, annex, "exception_of_the_lead", r)
+
+
+def bare_item_exception(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"제2호(가목 및 라목은 제외한다)": an exception that was kept with its closing words names the items alone."""
+    for r in got["rules"]:
+        if r["kind"] not in ("reduction", "aggravation", "replacement"):
+            continue
+        for c in r.get("unless") or []:
+            words = _ITEMS_TAIL.sub("", c["text"]).strip()
+            if words == c["text"] or not re.fullmatch(rules.ITEMS, words) or not rules.RE_NAMES_ITEM.search(words):
+                continue
+            m = re.search(r"(제\d+호)(?:의)?(?: ?개별 ?기준)? ?[(\[]\s*" + re.escape(words), r["source"])
+            c["text"] = (m[1] if m and not words.startswith("제") else "") + words
+            if c["text"].startswith("제") and not r.get("items"):
+                r["items"] = {"except": c["text"]}
+            _held(log, stats, annex, "bare_item_exception", r)
 
 
 # ---- the case a sentence opens with -----------------------------------------------------------------------------------
@@ -365,7 +464,7 @@ def say_why_may(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                          "over it says that raising or reducing is a power (수 있다)")
 
 
-STEPS = (bar_waivers, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
+STEPS = (bar_waivers, bare_item_exception, inherit_exception, mark_waivers, carry_case, carry_grounds, off_other_rule, up_to, mend_items, bracket_minimum, no_reduction,
          deducted_period, both_referred, say_why_may)
 
 
