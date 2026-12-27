@@ -590,6 +590,8 @@ class Rules:
                         return False
                 elif not path or (path[0], f"{mark}.") not in have:
                     return False
+                elif re.search(rf"(?:제 ?\d+호|표의?) ?{mark}목", r.get("source", "")):   # the sentence says of what
+                    return False
         return True
 
     def carried(self, r: dict) -> list[dict]:
@@ -3314,12 +3316,32 @@ def _currency(constants: list) -> str | None:
     return "미화 달러" if any("미화" in q for q in quotes) else "달러"
 
 
-def _exemptions(x, unit: str, rules: Rules):
-    """A reduction rule under which the authority may also exempt altogether (`params.waiver`): the range reaches
-    down to nothing, and a sanction in words is said to have the exemption as another outcome."""
-    for r in (rules.record or {}).get("rules", []):
-        if r["params"].get("waiver") != "allowed" or r["kind"] not in ("reduction", "exclusion"):
-            continue
+def _exemptions(x, unit: str, rules: Rules, reduced: bool):
+    """The exemptions of the reduction rules (`params.waiver`). Where one sentence permits reducing and exempting and
+    the annex states no reduction elsewhere, the grounds are the same and the range reaches down to nothing. An
+    exemption in a sentence of its own, with grounds of its own, is a case of its own: nothing is charged where one of
+    its grounds holds and no bar on it applies, and the answer is otherwise the one without it."""
+    every = (rules.record or {}).get("rules", [])
+    sentences: dict = {}
+    for r in every:
+        if r["params"].get("waiver") == "allowed" and r["kind"] in ("reduction", "exclusion"):
+            sentences.setdefault(sq(r.get("source", "")), []).append(r)
+    reductions = {sq(r.get("source", "")) for r in every if r["kind"] == "reduction" and _states_fraction(r)}
+    exempt = False
+    for source, records in sentences.items():
+        if any(r["kind"] == "reduction" for r in records) and reductions <= {source}:
+            if reduced:                      # else: the reduction is barred, and the exemption of the sentence with it
+                x = _within_exemption(x, unit, records, rules)
+        else:
+            exempt = _exempt_apart(records, rules) or exempt
+    if not exempt:
+        return x
+    return "면제" if isinstance(x, str) else (Fraction(0), Fraction(0))
+
+
+def _within_exemption(x, unit: str, records: list, rules: Rules):
+    """One sentence permits a reduction and an exemption on the same grounds: down to nothing."""
+    for r in records:
         open_ = rules.state(r)
         if open_ is None:
             continue
@@ -3331,10 +3353,74 @@ def _exemptions(x, unit: str, rules: Rules):
             said = "the authority may exempt altogether, so the answer reaches down to nothing" \
                    + (f" (a reduction short of that goes down to {show(x[0])}{unit})" if x[0] else "")
             x = (Fraction(0), x[1])
-        note = f"{said}{where}: \"{r.get('source', '')}\""
-        if note not in rules.doubts:
-            rules.doubts.append(note)
+        rules.doubts.append(f"{said}{where}: \"{r.get('source', '')}\"")
+        break
+    rules.doubts = list(dict.fromkeys(rules.doubts))
     return x
+
+
+def _exempt_apart(records: list, rules: Rules) -> bool:
+    """Whether the case is the one of an exemption that stands in a sentence of its own. Its grounds are no grounds of
+    a reduction: each is taken from `facts.holds` / `not_holds`, else the answer is conditional on them; and so for a
+    bar that stands under the same item as the sentence."""
+    r = next((x for x in records if x["kind"] == "exclusion"), records[0])
+    source, every = r.get("source", ""), (rules.record or {}).get("rules", [])
+    conditions = [c for c in rules.clauses(r, "conditions") if c.get("text") and c.get("of") != "deleted"]
+    open_ = rules.state({**r, "conditions": [c for c in conditions if c.get("of") == "items"], "unless": [],
+                         "unparsed": "", "applies_to": None})
+    if open_ is None:
+        return False                                     # its items or its scope leave the row out
+    grounds = [c["text"] for c in conditions if c.get("of") == "listed"]
+    lead = [c["text"] for c in conditions if c.get("of") not in ("listed", "items")]
+    words = "the exemption's own ground holds: " + " / ".join([*lead, *grounds] or [source])
+    said = [rules.said(g) for g in grounds]
+    got = True if True in said else False if grounds and all(s is False for s in said) else None
+    if got is None and any(rules.said(x) is False for x in lead):
+        got = False
+    if got is None:
+        got = rules.said(words)
+    stated = got is True
+    if got is None:
+        got = rules.assume.get(key_of(words))
+    if got is None:
+        raise Branch(key_of(words), words, source)
+    if not got:
+        return False
+    for key, item_words, _ in open_:
+        held = rules.assume.get(key)
+        if held is None:
+            raise Branch(key, item_words, source)
+        if not held:
+            return False
+    under = list(r.get("path") or [])
+    bars = [x for x in every if x["kind"] == "exclusion" and x["params"].get("what") == "no reduction"
+            and list(x.get("path") or []) == under and x.get("where") == r.get("where")
+            and x.get("source", "").startswith("다만")]
+    for bar in bars:
+        held = rules.state({**bar, "applies_to": None})          # its own item's words, not another reduction's
+        if held is None:
+            continue
+        if held:
+            raise Branch(*held[0])
+        rules.use(bar)
+        return False
+    for c in rules.clauses(r, "unless"):
+        if c.get("text") and c.get("of") != "deleted":
+            held = rules.judge(c["text"], r, exception=True)
+            if held is None:
+                raise Branch(key_of(c["text"]), c["text"], source)
+            if held:
+                return False
+    rules.use(r)
+    if rules.facts.get("arrears") and not bars:
+        rules.doubts.append("arrears are stated and no bar on them is read for this exemption sentence: whether they "
+                            f"bar it is not known: \"{source}\"")
+    if r.get("unparsed"):
+        rules.doubts.append(f"the exemption sentence is only partly read ({r['unparsed'][:60]}): \"{source}\"")
+    rules.doubts.append(("the case states a ground of this exemption: " if stated else "where its own ground holds, ")
+                        + f"the authority may exempt altogether: \"{source}\"")
+    rules.doubts = list(dict.fromkeys(rules.doubts))
+    return True
 
 
 def _unadjusted(rules: Rules, facts: dict, word: str) -> list[dict]:
@@ -4248,8 +4334,12 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         else:
             x = ((x[0] // step) * step, (x[1] // step) * step)
         rules.doubts += [f"rounding: {r['note']}" for r in fitting if r.get("note")]
-    if reduce:
-        x = _exemptions(x, unit, rules)
+    if facts.get("reduce"):
+        before, x = x, _exemptions(x, unit, rules, reduce)
+        if x != before:
+            open_above = not isinstance(x, str) and x[1] is None
+            if not isinstance(x, str) and x[1] == 0 or x == "면제":
+                out["otherwise"] = out["disposition"] = None
     below = rules.open_below and not isinstance(x, str)
     if below and not open_above and x[1] <= x[0]:       # a cap leaves nothing above the standard
         rules.doubts.append("the aggravation is mandatory and a cap leaves no period above the standard")

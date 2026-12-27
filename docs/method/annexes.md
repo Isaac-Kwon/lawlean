@@ -861,9 +861,13 @@ supposes, and no case is a default. Where one outcome cannot be computed the que
 cannot be branched on and is refused by name. Where a second power to replace the same cancellation allows a period
 that lies within what a multiple of the earlier standard allows, the range is given and `doubts` names the second rule.
 
-**A power to exempt.** A reduction or exclusion with `params.waiver` `allowed`, applying to the case, takes the lower
-end of a reduced amount or period down to 0; a doubt quotes the sentence and gives how far a reduction short of an
-exemption goes. A sanction in words is given with the same doubt: the exemption is another possible outcome.
+**A power to exempt.** A reduction or exclusion with `params.waiver` `allowed` is read with `facts.reduce`. Where one
+sentence permits reducing and exempting and the annex states no reduction in another sentence, the grounds are the same:
+the lower end of the reduced amount or period goes down to 0, and a doubt quotes the sentence. Any other exemption
+sentence is a case of its own: the answer is the one without it, with a further case of 0 (a sanction in words:
+"면제") where one of the sentence's own grounds holds and no bar under the same item applies. The grounds are answered
+in `facts.holds` / `not_holds`; left open, the answer is `conditional`. Where arrears are stated and no bar is read
+under the item of the exemption, a doubt says so.
 
 **Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
 refused where two looked-up rows are bands of one measure.
