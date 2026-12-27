@@ -314,6 +314,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         return 0
     if _page_row(first, rows[idx[1]], header[0] if header else [""]):
         return 0
+    # under a label merged down from a row of values ("원양수역" beside many engine sizes) a row is one more of its rows
+    if header and first[0] and not anchor[idx[0]][0] and first[0] != header[-1][0] and first[0] != header[0][0]:
+        return 0
     counts = _count_header(first) | _scores(first)
     # a cell merged over several grades below would be taken for their label: such a table keeps the row as it was
     if any(c.endswith("급") for c in _scores(first)) and any(
@@ -1096,7 +1099,7 @@ def _untype_digit_strings(cells: list[dict]) -> None:
     rate written without its point, "500" beside "024")."""
     zeros = {c["c"] for c in cells if c["role"] != "header" and RE_LEADING_ZERO.fullmatch(c["literal"].strip())}
     for c in cells:
-        if c["value"] and c["value"]["type"] in ("number", "quantity", "money", "rate") \
+        if c["value"] and c["value"]["type"] in ("number", "quantity", "money", "rate", "foreign_money") \
                 and RE_DIGITS.fullmatch(c["literal"].strip()):
             names = ["".join(x.split()) for x in c.get("columns") or []]
             if c["c"] in zeros or "과목" in names and names[-1] in BUDGET_ITEMS:
@@ -1575,7 +1578,7 @@ def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
     v = values.parse(m["amount"].strip())
     if v and v["type"] == "number" and unit:
         v = values.apply_unit(v, unit, header)
-    if not v or v["type"] not in ("money", "rate", "suspension", "duration", "quantity", "action", "number") \
+    if not v or v["type"] not in ("money", "rate", "suspension", "duration", "quantity", "action", "number", "foreign_money") \
             or when and v["type"] == "number":
         return None
     if each:
@@ -1586,7 +1589,7 @@ def _conditioned(flat: str, unit: str | None, header: str) -> dict | None:
 # a heading that says its column holds a condition of the amount beside it; a period or a time of any other kind
 # (of an assessment, of a training, a time limit that is itself the value) is left as the column it is
 RE_CONDITION_HEAD = re.compile(r"(?:(?:이행|감면|지급|적용|부과)조건|(?:감면|적용|면제)기간|위반[^/]{0,12}기간(?:또는위반횟수)?)$")
-AMOUNTS = ("money", "rate", "suspension", "duration", "quantity", "action", "number")
+AMOUNTS = ("money", "rate", "suspension", "duration", "quantity", "action", "number", "foreign_money")
 
 
 def _condition_column(part: dict) -> None:
@@ -1784,7 +1787,7 @@ def _mark_bands(parts: list[dict], after: dict[int, list[str]], rules: list[str]
             rows.setdefault(c["r"], []).append(c)
         cells = [c for c in part["cells"] if c["role"] == "value"
                  and _rated(c["value"], [*c.get("row_key", []), *(x["literal"] for x in rows[c["r"]] if x is not c)]) and (
-            any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity")
+            any((v := x["value"] or {}).get("type") == "range" and v.get("of_kind") in ("money", "quantity", "foreign_money")
                 or RE_BRACKET_LABEL.search(x["literal"])
                 for x in rows[c["r"]] if x is not c)
             or any(RE_BRACKET_LABEL.search(k) for k in c.get("row_key", [])))]
@@ -2065,7 +2068,7 @@ def _outer_units(parts: list[dict], blocks: list[dict]) -> None:
     for part in parts:
         cells = part["cells"]
         explicit = {_kind_of(v["unit"]) for c in cells if c["role"] == "value" and (v := c.get("value"))
-                    and v.get("type") in ("money", "rate", "duration", "quantity") and v.get("unit")
+                    and v.get("type") in ("money", "rate", "duration", "quantity", "foreign_money") and v.get("unit")
                     and not v.get("unit_from")}
         per_row = any(re.fullmatch(r"단\s?위", str(x).strip()) for c in cells for x in c.get("columns") or []) \
             or any(_unit_word(str(x).strip(" ()（）")) not in (None, "개", "명") for c in cells for x in c.get("row_key") or []
@@ -2391,6 +2394,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.names_above_scores(parts, blocks)
     context.ordinals_beside(parts)
     context.bands_beside(parts)
+    context.ticks_beside(parts)
     _outer_units(parts, blocks)
     _past_a_band(parts, blocks)
     _mark_unpaired(parts, blocks)

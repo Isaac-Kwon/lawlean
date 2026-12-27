@@ -277,6 +277,29 @@ def bands_beside(parts: list[dict]) -> None:
                         c["row_key"] = [*c["row_key"], said]
 
 
+RE_TICK = re.compile(r"^[○●◎△×✕]$")
+
+
+def ticks_beside(parts: list[dict]) -> None:
+    """In a table of ticks, the rows of one key differ by what stands left of the ticks (an inner size, an outer
+    container, its weight): the cells that cover the row, merged ones included, are keys of the ticks."""
+    for part in parts:
+        ticks = [c for c in part["cells"] if c["role"] == "value" and c.get("row_key") and RE_TICK.match(c["literal"].strip())]
+        if not ticks:
+            continue
+        first = min(c["c"] for c in ticks)
+        rows: dict[tuple, set[int]] = {}
+        for c in ticks:
+            rows.setdefault(tuple(map(str, c["row_key"])), set()).add(c["r"])
+        left = sorted((c for c in part["cells"] if c["role"] != "header" and c["c"] < first), key=lambda c: c["c"])
+        for c in ticks:
+            if len(rows.get(tuple(map(str, c["row_key"])), ())) < 2:
+                continue
+            said = [_clean(x["literal"]) for x in left
+                    if x["r"] <= c["r"] < x["r"] + x.get("rs", 1) and x.get("part") == c.get("part")]
+            c["row_key"] = [*c["row_key"], *(x for x in dict.fromkeys(said) if x and x not in c["row_key"])]
+
+
 def nested_strip_labels(parts: list[dict], blocks: list[dict]) -> None:
     """A small table inside a cell, "설계속도 | 20 | 30" over "거리 | 20 | 40": a figure named "설계속도, 20" stands in
     the row that starts with its own label, and that label is a key of it."""

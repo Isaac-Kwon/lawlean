@@ -93,6 +93,9 @@ def _number(s: str) -> Fraction | None:
     return got[0] if got else None
 
 
+FOREIGN = {"달러": "USD"}
+
+
 def unit_kind(unit: str) -> str:
     return "money" if unit in MONEY_SCALE else "rate" if unit in RATE_WORDS.values() else \
         "duration" if unit in DURATION else "quantity"
@@ -301,6 +304,9 @@ def apply_unit(value: dict, unit: str, header: str) -> dict | None:
             return None
         return {"type": "money", "value": fmt(Fraction(value["value"]) * MONEY_SCALE[unit]), "unit": "원",
                 "scale": MONEY_SCALE[unit]}
+    if unit in FOREIGN:
+        # money, but not won: a type of its own, so that no reader of "money" answers it as won
+        return {"type": "foreign_money", "value": value["value"], "currency": FOREIGN[unit], "unit": unit}
     unit = RATE_WORDS.get(unit, unit)
     return {"type": unit_kind(unit), "value": value["value"], "unit": unit}
 
@@ -310,6 +316,8 @@ def apply_to_range(value: dict, unit: str) -> dict:
     scale = MONEY_SCALE.get(unit)
     out = dict(value, unit="원" if scale else RATE_WORDS.get(unit, unit))
     out["of_kind"] = unit_kind(out["unit"])
+    if unit in FOREIGN:
+        out["of_kind"], out["currency"] = "foreign_money", FOREIGN[unit]
     if scale:
         out["scale"] = scale
         for side in ("lower", "upper"):

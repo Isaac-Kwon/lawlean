@@ -837,7 +837,7 @@ def test_names_of_points_and_of_a_scale_are_headers_and_a_picture_title_is_marke
     assert not _scale_below(rows, [[True] * 4, [True] * 4], 0, 1)
     part = {"section": "⟦picture⟧", "cells": [{"role": "value"}]}
     picture_titles([part])
-    assert part["cells"][0]["context_missing"] == ["section_title"]
+    assert part["cells"][0]["context_missing"] == ["parent_label", "section_title"]
 
 
 def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
@@ -995,3 +995,23 @@ def test_rows_of_one_key_take_the_band_that_tells_them_apart():
     assert [c["row_key"][-1] for c in part["cells"] if c["c"] == 2] == [
         "상시근로자 50명 이상 500명 미만", "상시근로자 500명 이상"]
     assert part["cells"][0]["row_key"] == ["제조업"]
+
+
+def test_ticks_of_one_key_take_the_cells_left_of_them():
+    from lawlean.annex.context import ticks_beside
+
+    def cell(r, c, literal, rs=1, role="value"):
+        return {"r": r, "c": c, "rs": rs, "role": role, "literal": literal, "row_key": ["유리용기"]}
+
+    part = {"cells": [cell(1, 1, "10ℓ", rs=2), cell(1, 2, "125㎏"), cell(1, 3, "○"),
+                      cell(2, 2, "225㎏"), cell(2, 3, "○")]}
+    ticks_beside([part])
+    assert [c["row_key"] for c in part["cells"] if c["literal"] == "○"] == [
+        ["유리용기", "10ℓ", "125㎏"], ["유리용기", "10ℓ", "225㎏"]]
+
+
+def test_a_dollar_amount_keeps_its_currency_and_is_not_won():
+    from lawlean.annex import values
+
+    got = values.apply_unit({"type": "number", "value": "500"}, "달러", "과태료")
+    assert got == {"type": "foreign_money", "value": "500", "currency": "USD", "unit": "달러"}

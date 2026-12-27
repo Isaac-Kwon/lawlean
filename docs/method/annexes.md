@@ -172,6 +172,7 @@ rows, key columns and value cells; every cell keeps its literal text and positio
 | `value.type` | From | Value |
 |---|---|---|
 | `money` | `500만원`, `1억 2천만원`, a bare number under a declared unit | won, with `scale` of the unit |
+| `foreign_money` | a figure under a declared 달러 | the figure with `currency` (`USD`) and `unit`; never `money`, so that no reader takes it for won |
 | `rate` | `5%`, `100분의 14`, `1천분의 3`, `2분의 1` | `%`, `‰` or `ratio` |
 | `duration`, `quantity` | `6개월`, `10점`, `150 V` | number and unit |
 | `number` | a bare number with no declared unit | unit `null` |
