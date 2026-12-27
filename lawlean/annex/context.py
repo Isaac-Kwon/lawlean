@@ -178,6 +178,75 @@ def name_keys(part: dict, block: dict) -> None:
             c["row_bracket"] = said
 
 
+RE_LEAD_IN = re.compile(r"다음(?:의|\s?각\s?[목호]의)?\s?어느\s?하나에\s?해당")
+RE_FIRST_SUB = re.compile(r"^(\d{1,2})\)")
+RE_ORDINAL_CELL = re.compile(r"^\d{1,2}\s?(?:회|차)(?:\s?위반)?$")
+
+
+def _values_by_row(part: dict) -> dict[int, list[dict]]:
+    out: dict[int, list[dict]] = {}
+    for c in part["cells"]:
+        if c["role"] == "value":
+            out.setdefault(c["r"], []).append(c)
+    return out
+
+
+def lead_in_parents(parts: list[dict], blocks: list[dict]) -> None:
+    """A row that only introduces cases ("… 다음의 어느 하나에 해당하는 경우", no value in it) is the parent of the
+    "1)", "2)" rows under it: their row key starts with it."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        by_row = _values_by_row(part)
+        lead: tuple[str, int] | None = None                 # (the words of the row, the number due)
+        for r in range(min(by_row, default=0) - 1 if by_row else 0, len(rows)):
+            if r < 0:
+                continue
+            first = _one_line(rows[r][0])
+            typed = [c for c in by_row.get(r, []) if c.get("value")]
+            if m := RE_FIRST_SUB.match(first):
+                if lead and int(m[1]) == lead[1]:
+                    for c in by_row.get(r, []):
+                        keys = c.get("row_key") or []
+                        if keys and not any(_norm(lead[0]) in _norm(str(k)) for k in [*keys, *(c.get("under") or [])]):
+                            c["row_key"] = [lead[0], *keys]
+                    lead = (lead[0], lead[1] + 1)
+                else:
+                    lead = None
+            elif first:
+                lead = (first, 1) if RE_LEAD_IN.search(first) and not typed else None
+
+
+def names_above_scores(parts: list[dict], blocks: list[dict]) -> None:
+    """In a table of strips, "점수 | 0 | 5 | 12" under "사면형 | 상승사면 | 평형사면 | …": each figure also stands
+    under the word of its column in the row above."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        for r, cells in _values_by_row(part).items():
+            if not 0 < r < len(rows) or not all(c.get("row_key") for c in cells) \
+                    or _norm(str(cells[0]["row_key"][-1])) != "점수":
+                continue
+            for c in cells:
+                name = _clean(rows[r - 1][c["c"]]) if c["c"] < len(rows[r - 1]) else ""
+                if name and RE_WORD.search(name) and values.parse(name) is None and c.get("value") \
+                        and c["value"]["type"] == "number" \
+                        and not any(_norm(name) in _norm(str(x)) for x in [*(c.get("columns") or []), *c["row_key"]]):
+                    c["columns"] = [*(c.get("columns") or []), name]
+
+
+def ordinals_beside(parts: list[dict]) -> None:
+    """"1회" left of a sanction and "2회" in the next row are keys of the sanction beside them, not only cells."""
+    for part in parts:
+        for cells in _values_by_row(part).values():
+            marks = [c for c in cells if RE_ORDINAL_CELL.match(_clean(c["literal"]))]
+            if len(marks) != 1:
+                continue
+            said = _clean(marks[0]["literal"])
+            for c in cells:
+                if c["c"] > marks[0]["c"] and c.get("value") and c["value"]["type"] in ("action", "suspension") \
+                        and c.get("row_key") is not None and said not in c["row_key"]:
+                    c["row_key"] = [*c["row_key"], said]
+
+
 def names_of_strips(parts: list[dict]) -> None:
     """A row of figures that the typing gave no column, every one of which names the column of the cells below it
     ("W(톤) | 2이하 | 3 | 4" over "Cs | 2.64 | 2.52 | 2.46"), is a header row, not a row of values."""

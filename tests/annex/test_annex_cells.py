@@ -921,3 +921,18 @@ def test_a_row_of_figures_that_names_the_columns_below_is_a_header():
                       cell(1, 2, "2.52", ["3"])]}
     names_of_strips([part])
     assert [c["role"] for c in part["cells"]] == ["header", "header", "value", "value"]
+
+
+def test_a_row_that_introduces_cases_and_a_count_beside_a_sanction_are_keys():
+    from lawlean.annex.context import lead_in_parents, ordinals_beside
+
+    def cell(r, c, literal, key, kind):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "row_key": key, "value": {"type": kind}}
+
+    rows = [["다음의 어느 하나에 해당하는 경우", ""], ["1) 가", "300"], ["2) 나", "500"]]
+    part = {"block": 0, "cells": [cell(1, 1, "300", ["1) 가"], "money"), cell(2, 1, "500", ["2) 나"], "money")]}
+    lead_in_parents([part], [{"rows": rows}])
+    assert [c["row_key"][0] for c in part["cells"]] == ["다음의 어느 하나에 해당하는 경우"] * 2
+    part = {"cells": [cell(3, 1, "2회", ["거부"], "quantity"), cell(3, 2, "지정취소", ["거부"], "action")]}
+    ordinals_beside([part])
+    assert part["cells"][1]["row_key"] == ["거부", "2회"]
