@@ -1129,8 +1129,10 @@ def test_a_unit_that_speaks_of_something_else_is_not_taken():
             "value": {"type": "number", "value": "4.2", "unit": None}}
     _outer_units([{"block": 0, "section": "(금액단위: 원)", "cells": [cell]}], [{"t": "table"}])
     assert cell["value"]["unit"] is None and cell["context_missing"] == ["unit"]
-    axis = _units_of([["구분", "입사각(도)", "입사각(도)"], ["구분", "0", "10U"], ["0.2", "420 이상", "280 이상"]])
-    assert all(u != "도" for _, u, _, _ in axis)
+    point = {"r": 1, "c": 1, "role": "value", "literal": "280 이상", "row_key": ["0.2"], "columns": ["입사각(도)", "10U"],
+             "value": {"type": "number", "value": "280", "unit": None}}
+    _outer_units([{"block": 0, "cells": [point]}], [{"t": "table"}])
+    assert point["value"]["unit"] is None
     drawing = _units_of([["5", "10", "24.5"]], "(단위: 밀리미터)")
     assert all(u is None for _, u, _, _ in drawing)
 
