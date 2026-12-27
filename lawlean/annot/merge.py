@@ -65,7 +65,7 @@ def parse_ranked(book: str, line: dict) -> tuple[dict, list, list[str]]:
     if not isinstance(line.get("cue"), str) or not line["cue"].strip():
         bad.append("cue is missing or empty")
     cands = line.get("candidates")
-    wrong = record.check_candidates(book, cands)
+    cands, _, wrong = record.read_candidates(book, cands)     # wrong figures alone: p is null, the line counts
     if wrong:
         return {}, [], bad + wrong
     labels = {cb["label_field"]: cands[0]["label"], **{k: v for k, v in line.items() if k != "candidates"}}
@@ -87,8 +87,11 @@ def _new_record(orig: dict, rid: str, source: str, labels: dict, labellers: list
     out = {**orig, "id": rid, "tier": tier, "facets": facets, "unset": unset,
            "labels": {**labels, "pid": orig["lineage"]["pid"]}}
     out.pop("candidates", None)                 # probabilities belong to the labelling whose line is taken
+    out.pop("p_invalid", None)
     if candidates:
         out["candidates"] = candidates
+        if any(c["p"] is None for c in candidates):
+            out["p_invalid"] = True
     out["lineage"] = {**orig["lineage"], "source": source, "source_run": run, "file": file, "line": line,
                       "labellers": labellers, "prompts": prompts}
     return out

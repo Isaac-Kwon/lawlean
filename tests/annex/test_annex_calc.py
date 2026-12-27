@@ -275,12 +275,17 @@ def test_a_kind_of_suspension_is_read_from_the_cells():
 
 
 # ---- outcomes, names, floors, replacements ------------------------------------------------------------------------
+def paths(got):
+    """The sets of conditions of a conditional answer: equal outcomes are joined into one case."""
+    return [path for c in got["cases"] for path in (c["assume"], *c.get("or_assume", []))]
+
+
 def test_outcomes_that_agree_are_one_value_and_more_than_four_refuse():
     def cap(word, value="500000"):
         return rec("cap", f"{word} 상한 문장.", params={"value": f"{value}원"}, limit={"kind": "fixed", "value": f"{value}원"},
                    conditions=[cond(f"{word}의 경우")])
     got = with_rules([cap("네온"), cap("옥상")])
-    assert got["status"] == "conditional" and len(got["cases"]) == 3
+    assert got["status"] == "conditional" and len(paths(got)) == 3
     less = rec("reduction", params=HALF)
     bar = rec("exclusion", "지역 문장.", params={"what": "no reduction"}, conditions=[cond("특정지역의 경우")])
     got = with_rules([less, bar, cap("네온", "3000000")], facts={"reduce": True, "not_holds": ["특정지역"]})
@@ -299,7 +304,7 @@ def test_a_condition_is_named_by_phrase_id_or_unique_words():
     assert "fits 2 conditions" in with_rules(two, facts={"reduce": True, "holds": ["소상공인"]})["reason"]
     got = with_rules(two, facts={"reduce": True, "holds": ["소상공인인 경우"], "not_holds": ["대상인"]})
     assert got["value"] == "1000000..2000000"
-    ids = {x["condition"]: x["id"] for c in with_rules(two, facts={"reduce": True})["cases"] for x in c["assume"]}
+    ids = {x["condition"]: x["id"] for path in paths(with_rules(two, facts={"reduce": True})) for x in path}
     got = with_rules(two, facts={"reduce": True, "holds": [ids["소상공인인 경우"]],
                                  "not_holds": [ids["대상인 소상공인인 경우"]]})
     assert got["value"] == "1000000..2000000"

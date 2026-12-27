@@ -178,26 +178,94 @@ inductive Verdict where
   | yes | no | undetermined
   deriving Repr, DecidableEq
 
-/-- 출처가 붙은 해석 묶음. `holds` 는 묶음에 든 해석 명제들의 연언. -/
+/-- 출처가 붙은 해석 묶음. -/
 structure InterpSet where
-  name    : String
-  sources : List Uid          -- 판례 판시사항 ID 들 ("J219891.H1" …)
-  holds   : Prop
+  name  : String
+  items : List Interpretation
+
+namespace InterpSet
+
+/-- 묶음에 든 판례 판시사항 ID 들 ("J219891.H1" …) -/
+def sources (I : InterpSet) : List Uid := I.items.map (·.src)
+
+/-- 묶음에 든 해석 명제들의 연언. 정리는 이것을 가정으로 받는다. -/
+def holds (I : InterpSet) : Prop := ∀ i ∈ I.items, i.statement
 
 /-- 해석 묶음 합치기 -/
-def InterpSet.and (a b : InterpSet) : InterpSet :=
-  { name := a.name ++ "+" ++ b.name, sources := a.sources ++ b.sources, holds := a.holds ∧ b.holds }
+def and (a b : InterpSet) : InterpSet :=
+  { name := a.name ++ "+" ++ b.name, items := a.items ++ b.items }
 
 /-- 해석 목록을 묶음으로 -/
-def InterpSet.ofList (name : String) (is : List Interpretation) : InterpSet :=
-  { name := name, sources := is.map (·.src), holds := ∀ i ∈ is, i.statement }
+def ofList (name : String) (is : List Interpretation) : InterpSet := { name := name, items := is }
+
+/-- 개념 c 를 `r` 로 읽어도 묶음의 해석에 어긋나지 않는다. c 에 관한 해석만 `r` 을 제약한다. -/
+def Admits (I : InterpSet) (c r : Pred) : Prop :=
+  ∀ i ∈ I.items, i.concept = c → ({ i with concept := r } : Interpretation).statement
+
+/-- 해석 명제가 모두 성립하면 개념 자신도 허용되는 읽기이다. -/
+theorem admits_self {I : InterpSet} (h : I.holds) (c : Pred) : I.Admits c c := by
+  intro i hi hc
+  subst hc
+  exact h i hi
+
+end InterpSet
 
 /-- 해석 묶음 I 아래에서 개념 c 가 상황 (w, x) 에서 성립/불성립/미정인지의 판정 명세.
-    `.undetermined` 는 I 가 어느 쪽도 함의하지 않는다는 뜻 (재량·사법 판단 지점). -/
+
+개념의 뜻은 열려 있으므로 I 가 허용하는 모든 읽기 `r` 을 본다. 모든 읽기에서 성립하면 `.yes`, 모든 읽기에서
+성립하지 않으면 `.no`, 성립하는 읽기와 성립하지 않는 읽기가 모두 있으면 `.undetermined` (재량·사법 판단 지점).
+
+`c w x` 하나만으로는 "미정" 을 쓸 수 없다: `¬ (I.holds → c w x) ∧ ¬ (I.holds → ¬ c w x)` 는 모순이다.
+한계: 읽기를 바꾸는 것은 해석의 `concept` 자리뿐이다. `facts` 안에 같은 개념이 들어 있으면 그대로 둔다. -/
 def Judged (I : InterpSet) (c : Pred) (w : World) (x : Entity) : Verdict → Prop
-  | .yes          => I.holds → c w x
-  | .no           => I.holds → ¬ c w x
-  | .undetermined => ¬ (I.holds → c w x) ∧ ¬ (I.holds → ¬ c w x)
+  | .yes          => ∀ r, I.Admits c r → r w x
+  | .no           => ∀ r, I.Admits c r → ¬ r w x
+  | .undetermined => (∃ r, I.Admits c r ∧ r w x) ∧ (∃ r, I.Admits c r ∧ ¬ r w x)
+
+namespace Judged
+variable {I : InterpSet} {c : Pred} {w : World} {x : Entity}
+
+/-- `.yes` 판정은 해석을 가정하면 개념이 성립함을 뜻한다. -/
+theorem yes_sound (h : Judged I c w x .yes) (hI : I.holds) : c w x := h c (InterpSet.admits_self hI c)
+
+/-- `.no` 판정은 해석을 가정하면 개념이 성립하지 않음을 뜻한다. -/
+theorem no_sound (h : Judged I c w x .no) (hI : I.holds) : ¬ c w x := h c (InterpSet.admits_self hI c)
+
+/-- 미정은 `.yes` 도 `.no` 도 아닌 경우와 같다. -/
+theorem undetermined_iff : Judged I c w x .undetermined ↔ ¬ Judged I c w x .yes ∧ ¬ Judged I c w x .no := by
+  constructor
+  · rintro ⟨⟨r, hr, hy⟩, ⟨s, hs, hn⟩⟩
+    exact ⟨fun h => hn (h s hs), fun h => h r hr hy⟩
+  · rintro ⟨hy, hn⟩
+    refine ⟨Classical.byContradiction fun h => hn fun r hr hrw => h ⟨r, hr, hrw⟩,
+      Classical.byContradiction fun h => hy fun r hr => Classical.byContradiction fun hrw => h ⟨r, hr, hrw⟩⟩
+
+/-- 해석 명제가 성립하면 `.yes` 와 `.no` 가 함께 나올 수 없다. -/
+theorem not_yes_and_no (hI : I.holds) : ¬ (Judged I c w x .yes ∧ Judged I c w x .no) :=
+  fun ⟨hy, hn⟩ => no_sound hn hI (yes_sound hy hI)
+
+/-- 해석이 하나도 없으면 모든 상황이 미정이다. -/
+theorem undetermined_of_empty (name : String) : Judged (.ofList name []) c w x .undetermined :=
+  ⟨⟨fun _ _ => True, nofun, trivial⟩, ⟨fun _ _ => False, nofun, id⟩⟩
+
+/-- "사실이면 개념이 성립한다" 는 해석 하나: 그 사실이 있으면 `.yes`. -/
+theorem yes_of_sufficient {i : Interpretation} (hi : i ∈ I.items) (hk : i.ruleType = .sufficient)
+    (hf : i.facts w x) : Judged I i.concept w x .yes := by
+  intro r hr
+  have h := hr i hi rfl
+  simp only [Interpretation.statement, hk] at h
+  exact h w x hf
+
+/-- 그 해석만 있고 그 사실이 없으면 미정이다: 충분조건은 사실이 없는 경우를 정하지 않는다. -/
+theorem undetermined_of_sufficient {i : Interpretation} (name : String) (hk : i.ruleType = .sufficient)
+    (hf : ¬ i.facts w x) : Judged (.ofList name [i]) i.concept w x .undetermined := by
+  refine ⟨⟨fun _ _ => True, ?_, trivial⟩, ⟨i.facts, ?_, hf⟩⟩ <;>
+  · intro j hj _
+    obtain rfl : j = i := by simpa [InterpSet.ofList] using hj
+    simp only [Interpretation.statement, hk]
+    first | exact fun _ _ _ => trivial | exact fun _ _ h => h
+
+end Judged
 
 /-- 임계값에 대한 판례의 제약 (예: "7일 경과는 지체" → threshold < 7). -/
 structure ThresholdBound where

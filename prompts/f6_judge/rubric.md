@@ -21,6 +21,16 @@ the writer: legal discretion and interpretation may make a flagged reading valid
 Scores: 2 = faithful; 1 = minor deviation or imprecision that does not change who must, may or must not do what;
 0 = the record says something different from the text, or leaves out something that changes the outcome.
 
+## Ranked scores
+Give each score as up to three choices with your probability for each, `[{"label": 2, "p": 0.8}, {"label": 1, "p": 0.15}]`:
+- `label` is 0, 1 or 2, never twice; `p` is between 0 and 1, the largest first, the first above 0, the sum at most 1.
+- Add a second or third choice only when the text and the record allow that score too. Do not invent one; if only one
+  score is defensible, give one.
+- An item that does not occur in the unit is `null`, not a list.
+
+An error `type` is one string, or the same kind of list over the error types when a second type is defensible.
+"The score" below means the first choice.
+
 ## Error types (list each review candidate once; `item` is one of the items above)
 - `polarity`: obligation vs prohibition vs permission flipped; a negation added or lost.
 - `binding`: a condition, proviso or number attached to the wrong clause, actor or object.
@@ -40,8 +50,10 @@ from the record, or for `lean`). `item` stays the rubric item above. Point at th
 ## Output
 One JSON object per packet, one per line, no other text:
 ```
-{"schema": "lawlean.judge-verdict/v2", "packet_id": "J1a2b3c4d", "judge": "<your label>",
- "scores": {"conditions": 2, "exception": null, "modality": 2, "actors": 2, "numbers": 2, "references": 1, "over_claim": 2},
+{"schema": "lawlean.judge-verdict/v3", "packet_id": "J1a2b3c4d", "judge": "<your label>",
+ "scores": {"conditions": [{"label": 2, "p": 0.95}], "exception": null, "modality": [{"label": 2, "p": 0.9}],
+            "actors": [{"label": 2, "p": 0.9}], "numbers": [{"label": 2, "p": 1.0}],
+            "references": [{"label": 1, "p": 0.6}, {"label": 0, "p": 0.3}], "over_claim": [{"label": 2, "p": 0.9}]},
  "errors": [{"type": "missing", "item": "references", "field": "reading", "index": null, "note": "review candidate: 제5항 not cited"}],
  "review_candidate": true|false, "comment": "one or two sentences"}
 ```

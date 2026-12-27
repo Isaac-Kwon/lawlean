@@ -211,7 +211,8 @@ def test_a_name_given_to_a_merged_cell_that_covers_no_position_is_found():
     assert ask({"unit": "num", "row": ["계수"], "column": ["50만 미만"]}, record)["value"] == "87/100"
 
 
-def test_a_list_under_unproven_keys_is_not_given():
+def test_a_list_under_unproven_keys_is_no_value():
     record = words_table(["keys_unproven"], ["번호", "제출서식"])
     record["tables"][0]["cells"][0]["literal"] = "1) 축산학 개론 2) 축산법"
-    assert ask({"unit": "action", "row": ["12"], "column": ["제출서식"]}, record)["status"] == "refused"
+    got = ask({"unit": "action", "row": ["12"], "column": ["제출서식"]}, record)    # shown, never as a value
+    assert got["status"] == "passage" and got["value"] is None and any("keys_unproven" in d for d in got["doubts"])

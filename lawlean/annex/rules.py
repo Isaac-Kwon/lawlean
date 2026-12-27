@@ -579,6 +579,20 @@ def _cut_below(m):
     return _rec("rounding", below=m["v"], mode="down")
 
 
+# remainders of a unit, rounded half up: both sides of the half are stated
+@clause(r"(?:이 경우 )?(?P<h>[\d,]+원) 미만은 버리고,? (?P=h) 이상은 (?P<v>[\d,]*[천만]원)으로 올린다")
+def _half_up_unit(m):
+    half = int(m["h"].removesuffix("원").replace(",", ""))
+    unit = int(m["v"].removesuffix("원").removesuffix("천").removesuffix("만").replace(",", "") or 1) \
+        * (1000 if "천" in m["v"] else 10000)
+    if unit != 2 * half:
+        return None
+    r = _rec("rounding", below=m["v"], mode="half_up", half=m["h"])
+    if "단수" not in m.string:
+        r["note"] = "the sentence does not say 단수 (the remainder of a unit) of what is below the half"
+    return r
+
+
 # a ceiling of a statute, with the other provisions it is borrowed by named in brackets
 @clause(r"(?:다만,? )?(?P<ref>" + REF + r")에 ?따른 (?P<what>(?:과태료|과징금)? ?금액)\((?:[^()]|\([^()]*\))*?말한다\)의 상한을 (?:넘을|초과할) 수 없다")
 def _cap_ref_borrowed(m):
@@ -1432,6 +1446,8 @@ def _items_out(m):
 
 # ---- floors and ceilings that were not read: they are on record as partial, so that nothing is computed past them
 RE_FLOOR_WORD = re.compile(r"(?<![투지이인저강])하한|최저 ?(?:한도|금액|액)|최소 ?(?:금액|한도)|(?:원|금액) 미만으로 (?:할|줄|감경|낮|부과)|미만으로 (?:할|줄일|감경할|낮출) 수 없")
+# words that name a maximum or a minimum and set none: the delegation bracket, and an amount below the actual-cost ceiling
+RE_NO_LIMIT = re.compile(r"[(][^()]{0,20}상한ㆍ하한을 정하[^()]*[)]|(?:실비 )?상한액(?:에도 불구하고|보다)")
 RE_CAP_WORD = re.compile(r"(?<![배보부수입계이예인감변손담대])상한(?!일수|연령|제|액기준|기준|압력| ?대수)|최고 ?(?:한도|금액|액)|원(?:을|를)? ?(?:초과할|넘을) 수 없|원(?:을|를)? ?(?:초과하지|넘지) 못")
 
 
@@ -1446,7 +1462,7 @@ def mark_limits(segments: list[dict], rules: list[dict]) -> int:
                 and r["source"] == s["text"]]
         new = []
         for kind, words in (("floor", RE_FLOOR_WORD), ("cap", RE_CAP_WORD)):
-            if words.search(s["text"]) and not any(r["kind"] == kind for r in here):
+            if words.search(RE_NO_LIMIT.sub("", s["text"])) and not any(r["kind"] == kind for r in here):
                 r = _rec(kind)
                 r.update(source=s["text"], unparsed=s["text"], path=s["path"], where=s.get("where"), origin="mark")
                 new.append(r)
@@ -1996,6 +2012,9 @@ RE_CASE_LEAD = re.compile(r"^(?P<case>(?:(?!다만|다\. |수 있)[^.])*?(?:판�
 RE_LEAD = re.compile(r"^(?P<lead>(?:(?!다만|다\. |수 있)[^.])*?(?:인정되는 경우(?:에는)?|(?:판단|인정)되는 경우로서)) (?=그 (?:행정 ?)?처분(?: ?기준)?이 )")
 
 
+RE_BY_NOTICE = re.compile(r"(?:[가-힣ㆍ]+의 )?고시로 정하는 바에 따라 (?=그 처분을 가중)")
+
+
 def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
     """(status full|partial|none, records, unparsed text) of one sentence."""
     status, got, rest = _sentence(sentence)
@@ -2008,6 +2027,13 @@ def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
         if again[0] == "full":
             for r in again[1]:
                 r["conditions"].insert(0, {"mark": "", "text": re.sub(r"(경우)(?:에는|로서)$", r"\1", m["lead"]), "of": "inline"})
+                r["source"] = sentence
+            return again
+    if status != "full" and RE_BY_NOTICE.search(sentence):
+        # "…고시로 정하는 바에 따라 그 처분을 가중하거나 감경할 수 있다": the powers stand; a notice says how
+        again = parse_sentence(RE_BY_NOTICE.sub("", sentence, count=1))
+        if again[0] == "full":
+            for r in again[1]:
                 r["source"] = sentence
             return again
     _beside_warnings(got)
@@ -2097,13 +2123,18 @@ def _is_raise(r: dict) -> bool:
     return r["kind"] == "aggravation" and r["params"].get("object") == "heaviest standard"
 
 
+# "둘 이상의 처분기준이 모두 조종면허의 효력정지인 경우": standards of one kind, so not the case of those that differ
+_ALL_OF_A_KIND = re.compile(r"(?:기준|처분)이 (?:모두|같은|동일한) [가-힣 ]*?(?:인|일) ?(?:경우|때)")
+
+
 def _share_condition(got: list[dict]) -> None:
     """"각각의 처분기준이 다른 경우에는 … 따르고, … 2분의 1까지 늘릴 수 있다": the case named first is the case of the raise
     too, unless the raise names standards that are equal."""
     differ = _differ_cases(got)
     for r in got:
         if differ and _is_raise(r) and re.search(r"따르(?:고|며|되)", r["source"]) \
-                and not any(_EQUAL.search(c["text"]) or _DIFFER.search(c["text"]) for c in r["conditions"]):
+                and not any(_EQUAL.search(c["text"]) or _DIFFER.search(c["text"]) or _ALL_OF_A_KIND.search(c["text"])
+                            for c in r["conditions"]):
             r["conditions"] = [dict(differ[0]), *r["conditions"]]
 
 
@@ -2159,8 +2190,11 @@ def _read_sentence(sentence: str) -> tuple[str, list[dict], str]:
 
 RE_ANNOUNCE = re.compile(r"다음(?: 각 [호목])?(?:의|에)? ?(?:(?:가중|감경)(?: ?(?:또는|및|ㆍ) ?감경)? ?)?(?:어느 ?하나|사유|사항|경우|기준|해당 ?하는)|"
                          r"다음과 같|다음(?: 각)? ?구분에 따른 규정에 해당하는 사유|"
-                         r"다음(?: 각 (?:[호목]|세목))?(?:의)? ?(?:해당 사유|구분에 따른 사유)|다음 각 세목에 해당|"
-                         r"다음 \d\)부터 \d\)까지")
+                         r"다음(?: 각 (?:[호목]|세목))?(?:의)? ?(?:해당 ?사유|구분에 따른 사유)|다음 각 세목에 해당|"
+                         r"다음 \d\)부터 \d\)까지|다음 (?:중|세목의) 어느 ?하나|"
+                         # "다음 1) 및 2)의 사유", "1)부터 3)까지에 해당하는 사유", "(가)부터 (라)까지의 규정", "아래에 해당하는 사유"
+                         r"(?:\d\)|\([가-힣]\))(?:부터| ?(?:및|과|와|ㆍ|,)) ?(?:\d\)|\([가-힣]\))(?:까지)?(?:의 규정)?(?:의|에 해당하는) ?(?:사유|사항)|"
+                         r"아래(?:의|에 해당하는) ?(?:사유|사항)")
 RE_GROUND = re.compile(r"(?:경우|때|여부|사항|사유|정도|결과|능력|상태|자)(?:\([^()]*\))?\.?$")
 
 
@@ -2350,9 +2384,11 @@ def parse(lines: list[str]) -> dict:
                 announcer[i] = len(segments)
                 # a lighter sanction said beside the reduction, in the same sentence, is under the same grounds
                 beside = any(r["kind"] == "reduction" for r in got)
-                owner[i] = listed or [r for r in got if r["kind"] in ("reduction", "aggravation")
-                                      or beside and r["kind"] == "replacement" and r["modality"] == "may"
-                                      and r["params"].get("direction") != "heavier"]
+                lighter = [r for r in got if r["kind"] == "replacement" and r["modality"] == "may"
+                           and r["params"].get("direction") != "heavier"
+                           and (beside or not any(x["kind"] == "aggravation" for x in got))]
+                owner[i] = [*listed, *(r for r in lighter if r not in listed)] if listed else \
+                    [r for r in got if r["kind"] in ("reduction", "aggravation") or r in lighter]
                 if status == "full" and not any(x["parent"] == i for x in its):
                     status, rest = "partial", "the listed grounds were not found"
                     for r in got:

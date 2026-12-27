@@ -20110,6 +20110,30 @@
     {
      "accepts_file": false,
      "aliases": [],
+     "choices": [
+      "p",
+      "margin"
+     ],
+     "default": null,
+     "flags": [
+      "--sort"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "`report`: order by the model's probability of the verdict: `p` = highest first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.",
+     "help_ko": "`report`: 판정에 대해 모델이 적은 확률로 정렬합니다. `p`: 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다.",
+     "multiple": false,
+     "name": "sort",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
      "choices": null,
      "default": null,
      "flags": [
@@ -53269,6 +53293,51 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--review-list"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "`refcheck`: write the review list of the stored answers (llm/refcheck/review_list.csv), then stop; no model, no key.",
+     "help_ko": "`refcheck`: 저장된 답의 검토 후보 목록(llm/refcheck/review_list.csv)을 쓰고 끝냅니다. 모델과 키가 필요 없습니다.",
+     "multiple": false,
+     "name": "review_list",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": [
+      "p",
+      "margin"
+     ],
+     "default": null,
+     "flags": [
+      "--sort"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Order of the review list: `p` = highest probability of the first choice first, `margin` = smallest p1 - p2 first. The probabilities are an ordering, not calibrated figures.",
+     "help_ko": "검토 후보 목록의 순서. `p`: 첫째 선택의 확률이 높은 것부터, `margin`: p1 - p2 가 작은 것부터. 확률은 순서일 뿐 보정된 값이 아닙니다.",
+     "multiple": false,
+     "name": "sort",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
     },
     {
      "accepts_file": false,
