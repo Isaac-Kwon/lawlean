@@ -1446,6 +1446,8 @@ def _items_out(m):
 
 # ---- floors and ceilings that were not read: they are on record as partial, so that nothing is computed past them
 RE_FLOOR_WORD = re.compile(r"(?<![투지이인저강])하한|최저 ?(?:한도|금액|액)|최소 ?(?:금액|한도)|(?:원|금액) 미만으로 (?:할|줄|감경|낮|부과)|미만으로 (?:할|줄일|감경할|낮출) 수 없")
+# words that name a maximum or a minimum and set none: the delegation bracket, and an amount below the actual-cost ceiling
+RE_NO_LIMIT = re.compile(r"[(][^()]{0,20}상한ㆍ하한을 정하[^()]*[)]|(?:실비 )?상한액(?:에도 불구하고|보다)")
 RE_CAP_WORD = re.compile(r"(?<![배보부수입계이예인감변손담대])상한(?!일수|연령|제|액기준|기준|압력| ?대수)|최고 ?(?:한도|금액|액)|원(?:을|를)? ?(?:초과할|넘을) 수 없|원(?:을|를)? ?(?:초과하지|넘지) 못")
 
 
@@ -1460,7 +1462,7 @@ def mark_limits(segments: list[dict], rules: list[dict]) -> int:
                 and r["source"] == s["text"]]
         new = []
         for kind, words in (("floor", RE_FLOOR_WORD), ("cap", RE_CAP_WORD)):
-            if words.search(s["text"]) and not any(r["kind"] == kind for r in here):
+            if words.search(RE_NO_LIMIT.sub("", s["text"])) and not any(r["kind"] == kind for r in here):
                 r = _rec(kind)
                 r.update(source=s["text"], unparsed=s["text"], path=s["path"], where=s.get("where"), origin="mark")
                 new.append(r)
@@ -2010,6 +2012,9 @@ RE_CASE_LEAD = re.compile(r"^(?P<case>(?:(?!다만|다\. |수 있)[^.])*?(?:판�
 RE_LEAD = re.compile(r"^(?P<lead>(?:(?!다만|다\. |수 있)[^.])*?(?:인정되는 경우(?:에는)?|(?:판단|인정)되는 경우로서)) (?=그 (?:행정 ?)?처분(?: ?기준)?이 )")
 
 
+RE_BY_NOTICE = re.compile(r"(?:[가-힣ㆍ]+의 )?고시로 정하는 바에 따라 (?=그 처분을 가중)")
+
+
 def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
     """(status full|partial|none, records, unparsed text) of one sentence."""
     status, got, rest = _sentence(sentence)
@@ -2022,6 +2027,13 @@ def parse_sentence(sentence: str) -> tuple[str, list[dict], str]:
         if again[0] == "full":
             for r in again[1]:
                 r["conditions"].insert(0, {"mark": "", "text": re.sub(r"(경우)(?:에는|로서)$", r"\1", m["lead"]), "of": "inline"})
+                r["source"] = sentence
+            return again
+    if status != "full" and RE_BY_NOTICE.search(sentence):
+        # "…고시로 정하는 바에 따라 그 처분을 가중하거나 감경할 수 있다": the powers stand; a notice says how
+        again = parse_sentence(RE_BY_NOTICE.sub("", sentence, count=1))
+        if again[0] == "full":
+            for r in again[1]:
                 r["source"] = sentence
             return again
     _beside_warnings(got)
