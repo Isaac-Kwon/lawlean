@@ -141,9 +141,13 @@ RE_IN_STEPS = re.compile(r"^(?P<step>\d+\s?(?:년|개월|일))\s?(?P<w>미만|�
                          r"총 ?(?P<total>\d+\s?(?:년|개월|일)) ?이내$")
 
 
+# "000,000.0", "0000원", "0 0 0": zeros that stand where a form's figure is to be written. "0" and "0.00" are figures.
+RE_PLACEHOLDER = re.compile(r"(?:0(?:[,\s]?0)+(?:\.0+)?|[○〇◯](?:[,\s.]?[○〇◯])*)\s?(?:천원|만원|원|%|명|점|개|건|㎡|㎥|m|㎞|kg|㎏)?")
+
+
 def parse(text: str) -> dict | None:
     s = " ".join((text or "").split())
-    if not s or len(s) > 80:
+    if not s or len(s) > 80 or RE_PLACEHOLDER.fullmatch(s):
         return None
     a = atom(s)
     if a:

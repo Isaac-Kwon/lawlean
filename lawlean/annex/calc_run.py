@@ -116,6 +116,8 @@ def _said(got: dict) -> str | None:
     value = got["value"]
     if got.get("not_settled"):
         return "not settled by the annex"
+    if got.get("not_read"):
+        return "not read (the query does not state the case)"
     if parts := got.get("parts"):
         value = f"{value} ({PARTS[parts['relation']]})"
     if got.get("at_most"):

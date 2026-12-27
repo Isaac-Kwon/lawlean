@@ -730,3 +730,12 @@ def test_an_outer_mark_inside_a_stacked_cell_ends_the_title_before_it():
                                       "나. 특수여객 2) 승용"]
     # items that count from one again with no title between cannot be told apart
     assert _label_parts(["가. 전세버스", "1) 대형", "2) 중형", "1) 대형승합", "2) 승용"], 4) is False
+
+
+def test_zeros_standing_for_a_figure_are_not_a_value():
+    from lawlean.annex import values
+
+    for blank in ("000,000.0", "0,000", "0000원", "0 0 0", "00", "○○", "○○○원"):
+        assert values.parse(blank) is None, blank
+    for figure in ("0", "0.0", "0.00", "0원", "100,000", "1,000.0"):
+        assert values.parse(figure) is not None, figure

@@ -579,6 +579,20 @@ def _cut_below(m):
     return _rec("rounding", below=m["v"], mode="down")
 
 
+# remainders of a unit, rounded half up: both sides of the half are stated
+@clause(r"(?:이 경우 )?(?P<h>[\d,]+원) 미만은 버리고,? (?P=h) 이상은 (?P<v>[\d,]*[천만]원)으로 올린다")
+def _half_up_unit(m):
+    half = int(m["h"].removesuffix("원").replace(",", ""))
+    unit = int(m["v"].removesuffix("원").removesuffix("천").removesuffix("만").replace(",", "") or 1) \
+        * (1000 if "천" in m["v"] else 10000)
+    if unit != 2 * half:
+        return None
+    r = _rec("rounding", below=m["v"], mode="half_up", half=m["h"])
+    if "단수" not in m.string:
+        r["note"] = "the sentence does not say 단수 (the remainder of a unit) of what is below the half"
+    return r
+
+
 # a ceiling of a statute, with the other provisions it is borrowed by named in brackets
 @clause(r"(?:다만,? )?(?P<ref>" + REF + r")에 ?따른 (?P<what>(?:과태료|과징금)? ?금액)\((?:[^()]|\([^()]*\))*?말한다\)의 상한을 (?:넘을|초과할) 수 없다")
 def _cap_ref_borrowed(m):

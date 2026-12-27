@@ -194,6 +194,8 @@ reader must skip a type it does not handle. `까지` closes a range of money onl
 Two measures that only stand side by side ("경고 영업정지 10일", two lines of a cell run together) are not one suspension
 and stay untyped. Under a declared won, a bracket that leaves "원" out ("1억 초과 ~ 2억 이하") is a range of money.
 
+A figure written as zeros only ("000,000.0", "0000원", "00") or as circles ("○○") is a specimen's blank and stays untyped; "0" and "0.00" are values.
+
 Digits that write a code are not typed: in a column that writes some runs of digits with a leading zero ("06", "051",
 and rates written without their point, "500" beside "024"), and in the item columns of a budget classification
 ("과목" over 관, 항, 목).
@@ -585,6 +587,68 @@ that share cannot bind, and is kept as text. "…에도 불구하고" is no cond
 
 A record says no more than its sentence. An amount the sentence mentions only as the bound of a case or of a calculation tier is no ceiling and the record is kept as text, as is a sentence about what is carried into a later year. A sentence on one act that falls under several standards is scoped `one violation, several criteria`, apart from several violations. A condition that was the whole sentence is cut to its case (and, for a deemed repeat, the failure to correct); the subject of a base-amount sentence is no condition; words that say which violations are counted exclude nothing. Where a proviso says that connected violations take only the heaviest standard and are neither added nor raised, every raise and sum of the annex carries that case as an exception.
 
+### The items a record holds for
+
+A rule limited to some items of the table carries `items`:
+
+```json
+"items": {"only": "제2호가목부터 다목까지 및 마목1)", "list": [{"under": "제2호", "from": "가", "to": "다"}, {"under": "제2호", "mark": "마", "sub": ["1)"]}]}
+```
+
+- `only` or `except` holds the words of the sentence; which of the two is present says whether the record holds for
+  the listed items or for all but them.
+- `list` is the same, typed. An entry is one mark (`mark`, with `sub` for named sub-items, or `sub_from`/`sub_to`) or a
+  range of marks (`from`, `to`, both ends included). A mark is a 목 letter or, where the rows are numbered, a 호
+  ("제5호의2").
+- `under` is the heading the marks stand under as the sentence states it ("제2호", "제3호", "위 표"), "" where it states
+  none.
+
+A record that was refused only because nothing held its items also gets a condition with `"of": "items"`, which the
+calculator decides from the looked-up row. A mention that only points at an item ("라목에 따라 감경하여") limits nothing.
+
+`params.waiver = "allowed"` on a reduction means the authority may also exempt altogether; a reader that takes the
+stated fraction as the floor of the reduction is wrong there. A `rounding` with `"mode": "half_up"` and `half` rounds
+remainders of the unit `below`.
+
+### The longer of two measures and the excess of the other
+
+Sentences of the form "if the suspension of A is at least as long as that of B, order A only; if shorter, order A and
+B for the period by which B is longer" are recorded as one `sum_of_several` per pair of measures:
+
+```json
+{"kind": "sum_of_several", "scope": "several violations",
+ "params": {"mode": "longer_and_excess", "first": "업무정지", "second": "품목 업무정지",
+            "at_least_as_long": "first_only", "shorter": "first_and_excess_of_second", "each_by": "가목"},
+ "unparsed": "not read by the calculator: the longer of two measures and the excess of the other"}
+```
+
+`first` is the measure ordered alone on a tie. `shorter` is `first_and_excess_of_second`, or `both_whole` where the
+sentence does not limit the second to the excess (L007119.T3, L008741.T7, L011794.T8). `each_by` names the rule that
+first computes the period of each measure, where the sentence names one. A chain of three measures (품목류 and 품목
+after 영업정지) is one record per pair. Where the two halves stand in two sentences, the record's `source` is the
+second and `with_sentence` holds the first. The records carry `unparsed` until the calculator reads the form, so a sum
+is refused. A query for the heaviest standard does not consult `sum_of_several` records: a reader of the form has to
+hold such a query to these records as well. Fifteen annexes have the form.
+
+### Two readings, ordered reductions, a note
+
+Where a model reading gives a `replacement` whose `to` is only the end of the word in the sentence, and the pattern
+reading of the same sentence has the whole word, the whole word is taken. Other pairs of readings of one sentence that
+agree in every parameter both state are left as two records. A reduction the sentence itself orders ("감경한다",
+"감경하고", "줄인다") is `must`, also where the model read `may`; one of a pair ("가중 또는 감경한다") under a lead that
+gives the power stays `may`. A `rounding` of mode `half_up` from a sentence that does not name the remainder (단수)
+says so in `note`.
+
+### Provisos of an exemption, and what an exemption shares
+
+A proviso belongs to the sentence before it, or to the item it names ("다목에도 불구하고 … 면제하지 않는다"). The arrears
+bar is an exception (`unless`) of every record of that sentence that reduces or exempts. A proviso that bars only the
+exemption is an exception of the exemption record; on a record that both reduces and exempts, `params.waiver` is then
+`allowed_except` and `params.waiver_unless` holds the barred cases, so that only a reader that knows the value exempts.
+Every record with `params.waiver` also says `waiver_shares` ("sentence" where the same sentence reduces on the same
+grounds, else "alone") and `own_grounds` (true where another sentence of the annex reduces on grounds that this one does
+not list, so that a ground of that sentence does not open this exemption).
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -661,7 +725,9 @@ raise it asks for, the kind of suspension the looked-up cells state) and what th
 under `facts.reduce` / `facts.aggravate`. Any other condition may be answered in `facts.holds` / `facts.not_holds`, by
 the whole phrase, the id the answer prints, or words that fit one condition only. If it is left open the answer is
 `conditional`: `cases` gives the result under each outcome, none as a default, and a query with an outcome that cannot
-be answered is refused. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
+be answered is refused, with "not stated by the query" and the case. A condition the query does not state is unknown,
+not false: where a rule is read for one side of it and none for the other ("the heaviest standard, where one act falls
+under several"), the answer is `conditional` and the other case carries `not_read`. Outcomes that differ in one condition only and agree are merged; more than 16 remaining cases
 (or 64 computed) refuse. When all outcomes agree the value is given and the conditions are listed in `not_material`. A rule whose condition is false is listed in `ruled_out` and changes nothing. A model record
 without conditions takes those of the other records of its sentence.
 
@@ -816,6 +882,25 @@ supposes, and no case is a default. Where one outcome cannot be computed the que
 "if <condition> = true: …", so the condition is still named. A missing number (of grounds, of repetitions, an amount)
 cannot be branched on and is refused by name. Where a second power to replace the same cancellation allows a period
 that lies within what a multiple of the earlier standard allows, the range is given and `doubts` names the second rule.
+
+**A power to exempt.** A record with `params.waiver` is read with `facts.reduce`. Where its sentence also reduces and
+no other reduction of the annex has grounds of its own (`waiver_shares` "sentence", `own_grounds` false), the lower end
+of the reduced amount or period goes down to 0. Any other exemption is a case of its own: the answer is the one without
+it, with a further case of 0 (a sanction in words: "면제") where one of its own grounds holds and no exception of its
+record applies. The grounds are answered in `facts.holds` / `not_holds`; left open, the answer is `conditional`. Under
+`allowed_except` the cases of `waiver_unless` bar the exemption and not the reduction. A waiver of another value exempts
+nothing and is named in a doubt. A query for the heaviest standard of several is refused where a `longer_and_excess`
+record applies.
+
+**Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
+refused where two looked-up rows are bands of one measure.
+
+**Listed items.** A record with `items.list` holds for the looked-up rows the list names (`only`) or for all others
+(`except`). A bare "나목" or "제3호" in a sentence of the general rules that have a paragraph of that mark names the
+paragraph, not a row, and limits no row. Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
+
+**Rounding half up.** `round: true` also applies a `rounding` record of mode `half_up`: a remainder of `half` or more
+goes up to the next `below`; the record's note is given as a doubt.
 
 **Scopes that name items.** A reduction, raise or replacement stated for some items ("제2호의 개별기준에 따른 …",
 "제2호나목 및 다목", "제2호다목부터 사목까지") is applied only to a looked-up row under them. The 호 of a row is that of the
