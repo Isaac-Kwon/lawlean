@@ -546,7 +546,26 @@ def _label_parts(lines: list[str], n: int) -> list[str] | None:
     wrapped = not letters and all(len(x) <= 2 for x in lines) or any(re.match(r"\(|제\s?\d", x) for x in lines[1:])
     levels = [_level(x) for x in lines]
     chain = None not in levels and len(levels) > 1 and all(a < b for a, b in zip(levels, levels[1:]))
-    return lines if len(lines) == n and not wrapped and not chain else None
+    return lines if len(lines) == n and not wrapped and not chain and not _one_name(lines) else None
+
+
+# a line that stops in the middle of a phrase ("무기성분 및" / "유해물질"), and a last line that names no item by itself
+RE_UNFINISHED = re.compile(r"(?:(?:^|\s)(?:및|또는|혹은)|장애물의|성과)$")
+RE_HEAD_NOUN = re.compile(r"형태|면허|표지|거리|규모")
+
+
+def _one_name(lines: list[str]) -> bool:
+    """The lines of one name wrapped in a narrow cell, not as many names."""
+    return any(RE_UNFINISHED.search(x) for x in lines[:-1]) or bool(RE_HEAD_NOUN.fullmatch(lines[-1]))
+
+
+def _name_beside_lists(same: dict, by_lines: list[int]) -> list[int]:
+    """Unmarked words cut by their lines where every other cut column is a numbered list of words: the requirements
+    "가. … 나. …" of one business do not prove that "전문 소방시설" / "설계업" are two businesses."""
+    others = [parts for j, parts in same.items() if j not in by_lines and len(set(parts)) > 1]
+    if not others or not all(RE_ITEM_MARK.match(x) for parts in others for x in parts if x):
+        return []
+    return [j for j in by_lines if len(set(same[j])) > 1 and not all(re.search(r"\d", x) for x in same[j])]
 
 
 def _shared_by_items(row: list[str], multi: dict, same: dict, whole: list[int]) -> bool:
@@ -606,6 +625,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         n = counts.pop() if len(counts) == 1 else 0
         same = {}                                   # column -> its n parts
         unsure = False                              # a list whose items cannot be told apart
+        by_lines = []                               # columns of words cut at their lines, no marks to go by
+        named = 0                                   # cells whose lines proved to be one name, not parts
         for j, ls in multi.items() if n else []:
             if _alike(ls):                          # the shorter half stands on rows of its own below
                 got = ls if len(ls) == n or halves and j in dict((r, l) for l, r in halves) else None
@@ -613,7 +634,10 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                 got = ls                            # values with words among them: refused below
             else:
                 got = _label_parts(ls, n)
+                named += got is None and len(ls) == n and _one_name(ls)
                 unsure = unsure or got is False
+                if got is ls:
+                    by_lines.append(j)
             if got:
                 same[j] = got
                 if got is not ls:
@@ -623,6 +647,9 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
                             if at else 0
                         if first:
                             split[f"split {len(split)}"] = [*ls[:first], ls[at[0]]]
+        for j in _name_beside_lists(same, by_lines):
+            del same[j]
+            named += 1
         # a column is values of one type or labels; values with labels among them are not parallel lines
         mixed = any(not _alike(parts) and any(values.parse(x) for x in parts) for parts in same.values())
         # beside empty lines, a cell left whole that lists more lines of figures says there are more brackets than n
@@ -631,7 +658,8 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         whole = [j for j in cells if j not in same and values.parse(row[j]) is not None]
         if whole and _shared_by_items(row, multi, same, whole):
             whole = []
-        if len(same) < 2 or mixed or short or whole or unsure:
+        # a name set aside still counts towards the two cells that show the row to be several
+        if not same or len(same) + named < 2 or mixed or short or whole or unsure:
             out_rows.append(row)
             out_anchor.append(anchor[i])
             origin.append((i, None))

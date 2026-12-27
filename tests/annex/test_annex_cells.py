@@ -739,3 +739,13 @@ def test_zeros_standing_for_a_figure_are_not_a_value():
         assert values.parse(blank) is None, blank
     for figure in ("0", "0.0", "0.00", "0원", "100,000", "1,000.0"):
         assert values.parse(figure) is not None, figure
+
+
+def test_one_name_wrapped_over_two_lines_is_not_two_keys():
+    from lawlean.annex.tables import _label_parts, _name_beside_lists
+
+    assert _label_parts(["무기성분 및", "유해물질"], 2) is None
+    assert _label_parts(["오르막", "차로", "표지"], 3) is None
+    assert _label_parts(["관리관", "이사관"], 2) == ["관리관", "이사관"]
+    lists = {0: ["전문 소방시설", "설계업"], 7: ["가. 주된 기술인력", "나. 보조기술인력"]}
+    assert _name_beside_lists(lists, [0]) == [0]

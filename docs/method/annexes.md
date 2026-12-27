@@ -296,6 +296,7 @@ row is left whole. A list with sub-items ("가. …", "나. …", "1) …", "2) 
 split at its leaves when the values are as many as the leaves, each with the items above it. A column of lower ends
 with fewer lines than the column of upper ends beside it is aligned where every lower end meets the upper end before
 it; the other lines get "-". A parent item in a row key is read without the sisters of the item under it.
+One name wrapped over two lines is not cut into two keys: a line that stops mid-phrase ("… 및"), a last line that names nothing by itself ("표지", "형태"), or words without numbers beside cells that are numbered lists ("전문 소방시설" / "설계업" beside "가. … 나. …").
 
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
