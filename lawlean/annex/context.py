@@ -96,11 +96,11 @@ def _other_step(a: dict, b: dict) -> bool:
     """Whether two bracket cells of a row are steps of one scale, not conditions that hold together: their columns are
     "1점" and "2점" (or one name), and no figure lies in both."""
     x, y = a.get("value") or {}, b.get("value") or {}
-    if not (x.get("type") == y.get("type") == "range" and x.get("unit") == y.get("unit")
-            and b.get("range_as") == "condition"):
+    if not (x.get("type") == y.get("type") == "range" and x.get("unit") == y.get("unit")):
         return False
     names = [_clean(c["columns"][-1]) if c.get("columns") else "" for c in (a, b)]
-    if not (names[0] == names[1] or all(RE_GRADE_NAME.match(n) for n in names)):
+    graded = all(RE_GRADE_NAME.match(n) for n in names)     # "1점" and "0점": the cells are what earns each score
+    if not (graded or names[0] == names[1] and b.get("range_as") == "condition"):
         return False
     for low, high in ((x, y), (y, x)):
         top, bottom = low.get("upper"), high.get("lower")
@@ -247,7 +247,40 @@ def ordinals_beside(parts: list[dict]) -> None:
                     c["row_key"] = [*c["row_key"], said]
 
 
-RE_BAND = re.compile(r"\d[\d,.]*\s*[^\d\s|]{0,6}\s?(?:이상|이하|미만|초과)")
+
+
+RE_END = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*([십백천만억]*)\s*([^\d\s|]{0,6}?)\s?(이상|초과|이하|미만)")
+SCALES = {"십": 10, "백": 100, "천": 1000, "만": 10 ** 4, "억": 10 ** 8}
+
+
+def _band(text: str) -> tuple | None:
+    """(unit, lower, lower closed, upper, upper closed) of the first band a cell words; None for none."""
+    unit, lower, upper = None, None, None
+    for m in RE_END.finditer(text):
+        number = float(m[1].replace(",", ""))
+        for x in m[2]:
+            number *= SCALES[x]
+        if unit is None:
+            unit = m[3]
+        if m[3] and m[3] != unit:
+            break
+        if m[4] in ("이상", "초과") and lower is None:
+            lower = (number, m[4] == "이상")
+        elif m[4] in ("이하", "미만") and upper is None:
+            upper = (number, m[4] == "이하")
+    if lower is None and upper is None:
+        return None
+    return (unit, *(lower or (float("-inf"), False)), *(upper or (float("inf"), False)))
+
+
+def _bands_apart(texts: list[str]) -> bool:
+    """Bands of one unit no two of which overlap: each row is its own case. "1명 이상" and "2명 이상" overlap — they
+    are what the rows require, not which row applies."""
+    bands = [_band(t) for t in texts]
+    if None in bands or len({b[0] for b in bands}) > 1:
+        return False
+    bands.sort(key=lambda b: (b[1], b[3]))
+    return all(a[3] < b[1] or a[3] == b[1] and not (a[4] and b[2]) for a, b in zip(bands, bands[1:]))
 
 
 def bands_beside(parts: list[dict]) -> None:
@@ -265,7 +298,7 @@ def bands_beside(parts: list[dict]) -> None:
             differ = (j for j in sorted(set.intersection(*map(set, at))) if len({_norm(row[j]["literal"]) for row in at}) > 1)
             band = next(differ, None)                        # the first column beside them that differs
             if band is not None and not (len({_norm(row[band]["literal"]) for row in at}) == len(at)
-                                         and all(RE_BAND.search(row[band]["literal"]) for row in at)):
+                                         and _bands_apart([row[band]["literal"] for row in at])):
                 band = None
             if band is None:
                 continue
@@ -292,12 +325,106 @@ def ticks_beside(parts: list[dict]) -> None:
         for c in ticks:
             rows.setdefault(tuple(map(str, c["row_key"])), set()).add(c["r"])
         left = sorted((c for c in part["cells"] if c["role"] != "header" and c["c"] < first), key=lambda c: c["c"])
-        for c in ticks:
+        beside = [x for x in left if x["role"] == "value" and x.get("row_key")]
+        for c in [*ticks, *beside]:
             if len(rows.get(tuple(map(str, c["row_key"])), ())) < 2:
                 continue
-            said = [_clean(x["literal"]) for x in left
-                    if x["r"] <= c["r"] < x["r"] + x.get("rs", 1) and x.get("part") == c.get("part")]
+            said = [_clean(x["literal"]) for x in left if x["c"] < c["c"]
+                    and x["r"] <= c["r"] < x["r"] + x.get("rs", 1) and x.get("part") == c.get("part")]
             c["row_key"] = [*c["row_key"], *(x for x in dict.fromkeys(said) if x and x not in c["row_key"])]
+
+
+CURRENCIES = {"엔": "JPY", "유로": "EUR", "파운드": "GBP", "런민비": "CNY", "위안": "CNY", "크로나": "SEK"}
+DOLLARS = {"미국": "USD", "미합중국": "USD", "캐나다": "CAD", "호주": "AUD", "뉴질랜드": "NZD", "대만": "TWD",
+           "싱가포르": "SGD", "홍콩": "HKD"}
+BY_COUNTRY = {"크로네": {"덴마크": "DKK", "노르웨이": "NOK"}, "프랑": {"스위스": "CHF"}, "달러": DOLLARS}
+RE_CURRENCY_OF = re.compile(r"\(\s?([가-힣]*?)\s?(달러|유로|엔|파운드|런민비|위안|크로네|크로나|프랑)\s?\)")
+RE_US_DOLLAR = re.compile(r"미합중국|미국|미\s?달러|미화")
+
+
+def _named_currency(labels: list[str]) -> tuple[str, str | None] | None:
+    """(the word, the code) of the currency a label gives in brackets ("영국 (파운드)", "대만 (달러)"); the code is None
+    where neither the word nor a country of the label says which it is. None where no label names a currency."""
+    for label in labels:
+        found = RE_CURRENCY_OF.search(label)
+        if not found:
+            continue
+        qualifier, word = found[1], found[2]
+        if word in CURRENCIES:
+            return word, CURRENCIES[word]
+        named = qualifier + label[:found.start()]
+        codes = {code for country, code in BY_COUNTRY[word].items() if country in named}
+        return word, next(iter(codes)) if len(codes) == 1 else None
+    return None
+
+
+def currencies(parts: list[dict]) -> None:
+    """Money that is not won: its currency is the one the column or the row names, else the one the declared unit
+    names ("미합중국달러"). Where neither establishes it the currency stays open and the cell says so."""
+    for part in parts:
+        for c in part["cells"]:
+            v = c.get("value")
+            if c["role"] != "value" or not v:
+                continue
+            named = _named_currency([*map(str, c.get("columns") or [])][::-1]) \
+                or _named_currency([*map(str, c.get("row_key") or [])][::-1])
+            foreign = "foreign_money" in (v.get("type"), v.get("of_kind"))
+            if not foreign and not (named and v.get("type") in ("number", "range")
+                                    and v.get("of_kind") in (None, "number") and not v.get("unit")):
+                continue
+            word, code = named or ("달러", "USD" if RE_US_DOLLAR.search((v.get("unit_from") or {}).get("text", "")) else None)
+            out = dict(v, unit=word)
+            out["of_kind" if v.get("type") == "range" else "type"] = "foreign_money"
+            out.pop("currency", None)
+            if code:
+                out["currency"] = code
+            else:
+                add_missing(c, "currency")
+            c["value"] = out
+
+
+RE_FORMULA = re.compile(r"=\s*\(?\s*$")
+RE_PLAIN = re.compile(r"\d{1,3}(?:,\d{3})*(?:\.\d+)?")
+
+
+def formula_layouts(parts: list[dict], blocks: list[dict]) -> None:
+    """A formula set out as a table ("2) 미이행률 = | 실적 금액 - … | …"): its lines are neither names nor figures to
+    look up, and no cell of it is answered."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        # the "=" stands beside both lines of a fraction: the cell is merged down over them
+        if len(rows) > 10 or not any(RE_FORMULA.search(c) and j < len(below) and below[j] == c
+                                     for row, below in zip(rows, rows[1:]) for j, c in enumerate(row)):
+            continue
+        for c in part["cells"]:
+            c["role"], c["value"] = "value", None
+            for field in ("columns", "row_key", "columns_covered", "row_keys_covered", "range_as"):
+                c.pop(field, None)
+            add_missing(c, "parent_label")
+        part["header_rows"] = []
+
+
+def spanned_keys(parts: list[dict]) -> None:
+    """A heading over the first column and the one beside it ("주파수[Hz]" over "1/3옥타브 대역 | 2,500"): the second
+    one tells the rows apart as well, and is a key of what stands right of it."""
+    for part in parts:
+        keys = [c for c in part["cells"] if c["role"] == "key" and c.get("columns")]
+        beside: dict[tuple, list] = {}
+        for c in part["cells"]:
+            if c["role"] == "value" and c.get("columns") and any(
+                    k["c"] < c["c"] and k["columns"] == c["columns"] and k["r"] <= c["r"] < k["r"] + k.get("rs", 1)
+                    for k in keys):
+                beside.setdefault((c["c"], tuple(map(str, c.get("row_key") or []))), []).append(c)
+        for (j, _), cells in beside.items():
+            said = [_norm(c["literal"]) for c in cells]
+            if len(cells) < 2 or len(set(said)) != len(said) or not all(RE_PLAIN.fullmatch(x) for x in said):
+                continue
+            for c in cells:
+                c["role"] = "key"
+                for other in part["cells"]:
+                    if other["r"] == c["r"] and other["c"] > j and other["role"] == "value" \
+                            and other.get("part") == c.get("part"):
+                        other["row_key"] = [*(other.get("row_key") or []), _clean(c["literal"])]
 
 
 def nested_strip_labels(parts: list[dict], blocks: list[dict]) -> None:
@@ -365,7 +492,10 @@ def names_of_strips(parts: list[dict]) -> None:
             # took its figures as column names below is taken back
             figures = {c["c"]: _norm(c["literal"]) for c in own}
             above = [rows[k, p] for k, p in sorted(rows, key=str) if p is None and r - 4 <= k < r]
-            if all(f.isdigit() for f in figures.values()) and any(
+            label = next((_norm(c["literal"]) for c in cells if c["c"] == 0), None)
+            again = label and any(_norm(c["literal"]) == label for (k, _p), other in rows.items() if k < r
+                                  for c in other if c["c"] == 0)        # "등 급 | 10 | 9" … "등 급 | 5 | 4"
+            if not again and all(f.isdigit() for f in figures.values()) and any(
                     set(figures) <= (held := {c["c"] for c in other if RE_COUNT.fullmatch(c["literal"].strip())})
                     for other in above):
                 for c in part["cells"]:

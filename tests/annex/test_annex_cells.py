@@ -1017,7 +1017,7 @@ def test_a_dollar_amount_keeps_its_currency_and_is_not_won():
     from lawlean.annex import values
 
     got = values.apply_unit({"type": "number", "value": "500"}, "달러", "과태료")
-    assert got == {"type": "foreign_money", "value": "500", "currency": "USD", "unit": "달러"}
+    assert got == {"type": "foreign_money", "value": "500", "unit": "달러"}
 
 
 def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
@@ -1031,3 +1031,60 @@ def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
     names_of_strips([part])
     assert [c["role"] for c in part["cells"]] == ["value"] * 6
     assert part["cells"][-1]["columns"] == [] and "parent_label" in part["cells"][-1]["context_missing"]
+
+
+def test_bands_are_keys_only_where_no_two_of_them_overlap():
+    from lawlean.annex.context import _bands_apart, bands_beside
+
+    assert _bands_apart(["50명 이상 500명 미만", "500명 이상 2천명 미만", "2천명 이상"])
+    assert not _bands_apart(["1명 이상", "2명 이상"]) and not _bands_apart(["PBT 530점 이상", "PBT 490점 이상"])
+    part = {"cells": [{"r": r, "c": c, "role": "value", "literal": x, "row_key": ["토플"]}
+                      for r, c, x in ((1, 1, "PBT 530점 이상"), (1, 2, "PBT 490점 이상"),
+                                      (2, 1, "IBT 71점 이상"), (2, 2, "IBT 58점 이상"))]}
+    bands_beside([part])
+    assert all(c["row_key"] == ["토플"] for c in part["cells"])
+
+
+def test_the_currency_is_the_one_named_and_is_left_open_where_none_is():
+    from lawlean.annex.context import currencies
+
+    def cell(columns, unit_from=""):
+        return {"r": 1, "c": 1, "role": "value", "literal": "500", "columns": columns,
+                "value": {"type": "foreign_money", "value": "500", "unit": "달러", "unit_from": {"text": unit_from}}}
+
+    said = "(단위: 미합중국달러)"
+    cells = [cell(["대만 (달러)"], said), cell(["영국 (파운드)"], said), cell(["싱가포르 (싱가포르 달러)"]),
+             cell(["1급"], said), cell(["호놀룰루 (달러)"], said)]
+    currencies([{"cells": cells}])
+    assert [c["value"].get("currency") for c in cells] == ["TWD", "GBP", "SGD", "USD", None]
+    assert cells[-1]["context_missing"] == ["currency"]
+    number = {"r": 1, "c": 1, "role": "value", "literal": "900", "columns": ["일본 (엔)"],
+              "value": {"type": "number", "value": "900"}}
+    currencies([{"cells": [number]}])
+    assert number["value"] == {"type": "foreign_money", "value": "900", "unit": "엔", "currency": "JPY"}
+
+
+def test_a_formula_set_as_a_table_is_not_answered():
+    from lawlean.annex.context import formula_layouts
+
+    part = {"block": 0, "header_rows": [0], "cells": [{"r": 0, "c": 1, "role": "header", "literal": "실적 금액"}]}
+    formula_layouts([part], [{"rows": [["2) 신고의무미이행률 =", "실적 금액"], ["2) 신고의무미이행률 =", "신고 금액"]]}])
+    assert part["cells"][0]["role"] == "value" and part["cells"][0]["context_missing"] == ["parent_label"]
+
+
+def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_again_stays_names():
+    from lawlean.annex.context import names_of_strips, spanned_keys
+
+    def cell(r, c, literal, role="value", columns=(), **kw):
+        return {"r": r, "c": c, "role": role, "literal": literal, "columns": list(columns), **kw}
+
+    part = {"cells": [cell(1, 0, "1/3옥타브", "key", ["주파수"], rs=2), cell(1, 1, "160", columns=["주파수"]),
+                      cell(1, 2, "45", columns=["전진"]), cell(2, 1, "200", columns=["주파수"]),
+                      cell(2, 2, "44", columns=["전진"])]}
+    spanned_keys([part])
+    assert [c.get("row_key") for c in part["cells"] if c["literal"] in ("45", "44")] == [["160"], ["200"]]
+    part = {"cells": [cell(1, 0, "등  급", "header"), cell(1, 1, "10"), cell(1, 2, "9"),
+                      cell(3, 0, "등  급", "header"), cell(3, 1, "5"), cell(3, 2, "4"),
+                      cell(4, 1, "115", columns=["5"]), cell(4, 2, "105", columns=["4"])]}
+    names_of_strips([part])
+    assert [c["role"] for c in part["cells"] if c["r"] == 3] == ["header"] * 3

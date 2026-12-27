@@ -2395,8 +2395,11 @@ def type_annex(blocks: list[dict]) -> dict:
     context.ordinals_beside(parts)
     context.bands_beside(parts)
     context.ticks_beside(parts)
+    context.spanned_keys(parts)
     _outer_units(parts, blocks)
     _past_a_band(parts, blocks)
+    context.currencies(parts)
+    context.formula_layouts(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:
