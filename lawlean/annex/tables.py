@@ -2152,6 +2152,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.item_codes(parts)
     context.neighbour_columns(parts)
     context.picture_titles(parts)
+    context.names_of_one_group(parts)
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)

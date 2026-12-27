@@ -838,3 +838,18 @@ def test_names_of_points_and_of_a_scale_are_headers_and_a_picture_title_is_marke
     part = {"section": "⟦picture⟧", "cells": [{"role": "value"}]}
     picture_titles([part])
     assert part["cells"][0]["context_missing"] == ["section_title"]
+
+
+def test_names_that_one_group_gives_its_columns_do_not_reach_the_next_group():
+    from lawlean.annex.context import names_of_one_group
+
+    def cell(r, literal, columns, key):
+        return {"r": r, "c": 2, "role": "value", "literal": literal, "value": None, "columns": columns, "row_key": key}
+
+    part = {"cells": [cell(5, "퇴적암", ["점수", "1"], ["모암"]), cell(6, "가", ["점수", "1", "퇴적암"], ["모암", "점수"]),
+                      cell(7, "0-1/10", ["점수", "1"], ["경사위치"]),
+                      cell(8, "나", ["점수", "1", "퇴적암"], ["경사위치", "점수"]), cell(9, "다", ["x"], ["임상"]),
+                      cell(10, "라", ["x"], ["사면형"])]}
+    names_of_one_group([part])
+    assert part["cells"][1]["columns"] == ["점수", "1", "퇴적암"]
+    assert part["cells"][3]["columns"] == ["점수", "1"]

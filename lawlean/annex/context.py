@@ -797,6 +797,25 @@ def picture_titles(parts: list[dict]) -> None:
                     add_missing(c, "section_title")
 
 
+def names_of_one_group(parts: list[dict]) -> None:
+    """"모암 | 퇴적암 | 화성암 …" names the columns of the rows of 모암 only: under "경사위치" the same columns are not
+    those rocks. A column name taken from a row of the table is dropped where the first row key is another."""
+    for part in parts:
+        named: dict[tuple[int, str], tuple[str, int]] = {}      # (column, words) -> (first row key, row) of the names
+        for c in part["cells"]:
+            if c["role"] == "value" and len(c.get("row_key") or []) == 1 and c.get("value") is None:
+                named.setdefault((c["c"], _norm(c["literal"])), (c["row_key"][0], c["r"]))
+        # a group with names of its own: its label stands alone on a row
+        own = {c["row_key"][0] for c in part["cells"] if c["role"] == "value" and len(c.get("row_key") or []) == 1}
+        for c in part["cells"]:
+            if c["role"] != "value" or len(c.get("row_key") or []) < 1 or len(c.get("columns") or []) < 3:
+                continue
+            got = named.get((c["c"], _norm(c["columns"][-1])))
+            if got and c["r"] > got[1] and c["row_key"][0] != got[0] and c["row_key"][0] in own \
+                    and len(own) >= 3:
+                c["columns"] = c["columns"][:-1]
+
+
 def side_halves(parts: list[dict]) -> None:
     """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
     columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
