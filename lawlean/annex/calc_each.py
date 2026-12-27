@@ -16,23 +16,32 @@ RE_EACH = re.compile(
 SENTENCE = re.compile(r"(?<=[다것함]\.)\s+")
 
 
-def sentence(rule_record: dict | None, paragraphs: list) -> str:
-    """The sentence by which the annex disposes of several violations one by one, "" where it has none or also has
-    one by which they are added up."""
-    records = (rule_record or {}).get("rules", [])
-    found = ""
-    for r in records:
-        if r["kind"] != "sum_of_several":
-            continue
-        how = r.get("params", {}).get("how") or r.get("params", {}).get("mode") or ""
-        if "summed" in how or how == "added":
-            return ""
-        if how in ("separately", "imposed separately"):
-            found = found or r.get("source", "")
-    if found:
-        return found
-    texts = [s.get("text", "") for s in (rule_record or {}).get("segments", [])] + list(paragraphs)
+def sentence(rule_record: dict | None, paragraphs: list, money: bool = False) -> str:
+    """The sentence by which the annex disposes of several violations one by one, "" where it has none. A record
+    says it in `params.how` ("separately" or "added"); the words of the sentence are read only where no record says
+    either. For money a sentence of "each" counts although its total is the sum: the parts are then named."""
+    records = [r for r in (rule_record or {}).get("rules", []) if r["kind"] == "sum_of_several"]
+    by_record = next((r.get("source", "") for r in records if r.get("params", {}).get("how") == "separately"
+                      and (not r.get("unparsed") or RE_EACH.search(r.get("source", "")))), "")
+    if by_record:
+        return by_record
+    if not money and any(r.get("params", {}).get("how") == "added"
+                         or "summed" in (r.get("params", {}).get("mode") or "") for r in records):
+        return ""
+    texts = [r.get("source", "") for r in records]
+    texts += [s.get("text", "") for s in (rule_record or {}).get("segments", [])] + list(paragraphs)
     return next((s for t in texts for s in SENTENCE.split(" ".join(str(t).split())) if RE_EACH.search(s)), "")
+
+
+def adds_periods(compute, periods: set, under: bool = False) -> bool:
+    """Does the computation add the looked-up periods of two or more lookups (`periods`: their names)?"""
+    def names(e) -> set:
+        if isinstance(e, str):
+            return {e.split(".")[0]} & periods
+        return set().union(set(), *(names(x) for x in e[1:])) if isinstance(e, list) else set()
+    if not isinstance(compute, list) or not compute:
+        return False
+    return compute[0] == "add" and len(names(compute)) > 1 or any(adds_periods(x, periods) for x in compute[1:])
 
 
 def other_rule(rule_record: dict | None, said: str) -> str:

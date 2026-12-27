@@ -113,3 +113,17 @@ def test_notwithstanding_other_items_is_no_condition():
     for words in ("나목부터 라목까지의 규정에도 불구하고", "제2호 과징금의 산정방법에도 불구하고"):
         assert calc_rules.RE_NOTWITHSTANDING.fullmatch(words)
     assert not calc_rules.RE_NOTWITHSTANDING.fullmatch("조치를 하였음에도 불구하고")
+
+
+def test_the_record_says_whether_standards_are_added():
+    got = ask(two("susp", combine="sum"), periods(), [rule("둘 이상이면 합산하여 처분한다.", mode="summed", how="added")])
+    assert got["value"] == "9" and got["unit"] == "개월"
+    scoped = rule("다른 사유가 생긴 경우에는 각각 처분한다.", how="separately")
+    assert ask(two("susp", combine="sum"), periods(), [scoped])["value"] == "a: 3개월; b: 6개월"
+
+
+def test_a_computation_that_adds_periods_disposed_of_one_by_one_refuses():
+    query = {**two("susp"), "compute": ["add", "a", "b"]}
+    got = ask(query, periods(), [rule(EACH, how="separately")])
+    assert got["status"] == "refused" and "adds looked-up periods" in got["reason"]
+    assert ask(query, periods(), [rule("합산한다.", how="added", mode="summed")])["value"] == "9"

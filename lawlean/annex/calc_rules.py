@@ -2330,6 +2330,9 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         # "나머지 처분기준의 각 2분의 1을 합산": the others are added by a share, which the record of a sum does not hold
         if shared := next((r for r in added if RE_SHARE_SUMMED.search(r.get("source", ""))), None):
             raise Refuse(f"the sentence adds a share of the others, not their whole: \"{shared['source'][:160]}\"")
+        if apart := next((r for r in added if r["params"].get("how") == "separately" or not r["params"].get("how")
+                          and "summed" not in (r["params"].get("mode") or "summed")), None):
+            raise Refuse(f"the sentence does not say that the standards are added: \"{apart.get('source', '')[:200]}\"")
         rules.one("sum_of_several", added, lambda r: "sum")
         return total
     if how != "heaviest":
@@ -2550,6 +2553,13 @@ def _strings(x):
             yield from _strings(v)
 
 
+def _money_only(query: dict) -> bool:
+    """Every lookup of the query is an amount of money."""
+    more = query.get("b")
+    more = more if isinstance(more, list) else [more]
+    return query.get("unit") == "원" and all(isinstance(x, dict) and x.get("unit", "원") == "원" for x in more)
+
+
 def _paragraphs(text: dict | None) -> list:
     return [b["text"] for b in (text or {}).get("blocks", []) if b.get("t") == "p"]
 
@@ -2668,7 +2678,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
     said = isinstance(query.get("facts"), dict) and query["facts"].get("combine") and "b" in query \
-        and calc_each.sentence(rule_record, _paragraphs(text))
+        and calc_each.sentence(rule_record, _paragraphs(text), _money_only(query))
     got = None
     if said:
         try:
@@ -3682,6 +3692,11 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     compute = query.get("compute", "a")
     if "compute" in query:
         compute, consts, constants = calc_expr.prepare(compute, rules.texts, formula)
+        periods_of = {n for n, q in zip(names, lookups) if q.get("unit") in ("susp", "개월", "일")}
+        if calc_each.adds_periods(compute, periods_of) \
+                and (said := calc_each.sentence(rules.record, rules.paragraphs)):
+            raise Refuse("the computation adds looked-up periods and the annex disposes of each violation on its own: "
+                         f"\"{said[:300]}\"")
         _unheld_base(query["compute"], rules)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
