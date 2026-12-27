@@ -60,7 +60,7 @@ from fractions import Fraction
 
 from . import ceilings as statute
 from . import calc_bands, calc_base, calc_each, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
-from .calc import TWO, UNNUMBERED, ByCase, Refuse, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
+from .calc import TWO, UNNUMBERED, ByCase, Refuse, _has, _has_path, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -424,6 +424,7 @@ class Rules:
         self.rows: list = []                # the item of every looked-up row (None: not shown)
         self.places: list = []              # (호, 목 path) of every looked-up row (`calc_scope`)
         self.texts: list = []               # the text of the annex, for quoted constants
+        self.lines: list = []               # its lines and cells, to show where a quoted number stands
         self.paragraphs: list = []          # the paragraphs of its annex_text record, not squeezed
         self.consumed = set() if consumed is None else consumed    # the stated facts some rule read
         self.taken: set = set()             # unread sentences that were applied all the same
@@ -2599,6 +2600,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
     texts = [sq(s) for s in raw]
     texts += [t for s in raw for t in calc_expr.after_item_numbers(s)]
     texts += [_cell_run(b) for b in (text or {}).get("blocks", []) if b.get("t") == "tbl"]
+    lines = _lines(record, text)
     consumed: set = set()
 
     def room() -> None:
@@ -2615,6 +2617,7 @@ def _solve(query: dict, record: dict | None, rule_record: dict | None = None, ru
             q = _patched(query, filled) if filled else query
             rules = Rules(rule_record, rules_given, q.get("facts"), assume, ceilings, consumed)
             rules.texts, rules.paragraphs, rules.annex = texts, paragraphs, q.get("annex") or ""
+            rules.lines = lines
             rules.month = month
             out["unread_rules"] = len(rules.unread())
             if record is None:
@@ -3428,6 +3431,70 @@ def _unheld_base(compute, rules: Rules) -> None:
                              f"([\"min\", amount, the quoted limit]): \"{r.get('source', '')}\"")
 
 
+def _lines(record: dict | None, text: dict | None) -> list:
+    """The lines of the text of an annex: each line of a paragraph and of a cell; without the text, of the typed cells."""
+    out: list = []
+    for b in (text or {}).get("blocks", []):
+        if b.get("t") == "p":
+            out += str(b.get("text", "")).split("\n")
+        elif b.get("t") == "tbl":
+            paras = b.get("paras") or {}
+            for i, row in enumerate(b.get("rows") or []):
+                for j, v in enumerate(row):
+                    out += paras.get(f"{i},{j}") or str(v).split("\n")
+    if not out:
+        out = [x for t in (record or {}).get("tables", []) for c in t["cells"]
+               for x in str(c.get("literal", "")).split("\n")]
+    return [x for x in out if x.strip()]
+
+
+def _alone_quotes(constants: list, record: dict, looked: list, lookups: list, rules: Rules, out: dict) -> None:
+    """A quote that holds only a number, its unit and a bound does not say what the number measures. It stands alone
+    where it is a cell the query named by row or column; else the line it stands in is shown, and where every such line
+    holds no other words either, the query is refused."""
+    named = [(record["tables"][got["table"]], got) for (_, got), q in zip(looked, lookups)
+             if q.get("row") or q.get("column")]
+    for c in constants:
+        if not c.get("quote"):
+            continue
+        lines = calc_expr.holding(c["quote"], rules.lines)
+        if lines:
+            c["in"] = lines[:3]
+        if c.get("row") or c.get("column"):
+            if not re.search(r"[가-힣]{2}", " ".join([*c.get("row", []), *c.get("column", [])])) or not _cell_of(c, record):
+                raise Refuse(f"the row and column given with the quote \"{c['quote']}\" show no cell that holds it, or name it in no words")
+            if all(calc_expr.bare(p) for p in re.split(r"\s+/\s+", c["quote"])):
+                out["doubts"] = sorted(set(out["doubts"]) | {
+                    f"what the quoted \"{c['quote']}\" measures is taken from the labels the query names for its cell: "
+                    f"{' / '.join([*c.get('row', []), *c.get('column', [])])}"})
+            continue
+        if not all(calc_expr.bare(p) for p in re.split(r"\s+/\s+", c["quote"])):
+            continue
+        if any(sq(c["quote"]) in sq(x.get("literal", "")) and x.get("value") in got["matched"]
+               and list(x.get("row_key") or []) in got["labels"] for tb, got in named for x in tb["cells"]):
+            continue
+        worded = [x for x in lines if not calc_expr.bare(x)]
+        if not worded:
+            raise Refuse(f"the quote \"{c['quote']}\" is a number with its unit and stands alone in its line or cell: the "
+                         "annex does not say in words what the number measures")
+        out["doubts"] = sorted(set(out["doubts"]) | {f"the quote \"{c['quote']}\" holds only a number; what it measures is "
+                                                     f"not in the quote, which stands in: \"{worded[0][:200]}\""})
+
+
+def _cell_of(constant: dict, record: dict) -> bool:
+    """Is there a typed cell, of the row and column words given with a quoted constant, that holds the quoted words in
+    itself or in one of its labels?"""
+    flat, rows, columns = sq(constant["quote"]), constant.get("row", []), constant.get("column", [])
+    for tb in record.get("tables", []):
+        for x in tb.get("cells", []):
+            labels = [str(w) for w in x.get("row_key") or []]
+            heads = [p for w in x.get("columns") or [] for p in str(w).split(" / ")]
+            if x.get("role") == "value" and any(flat in sq(w) for w in [x.get("literal", ""), *labels, *heads]) \
+                    and _has_path(labels, rows) and all(_has(heads, w) for w in columns):
+                return True
+    return False
+
+
 def _looked(record: dict, q: dict, rules: Rules) -> dict:
     """`resolve`, with the case of a cell that lists one value per case decided: stated, assumed for an outcome, or
     (of several) the last one when the others are not the case. One case alone has to be stated."""
@@ -3723,6 +3790,7 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
             raise Refuse("the computation adds looked-up periods and the annex disposes of each violation on its own: "
                          f"\"{said[:300]}\"")
         _unheld_base(query["compute"], rules)
+        _alone_quotes(constants, record, looked, lookups, rules, out)
         for k, (x, u) in consts.items():
             vals[k], units[k] = (x, x), u
     if formula:

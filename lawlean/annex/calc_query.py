@@ -12,7 +12,7 @@ QUERY = LOOKUP | {"id", "compute", "facts", "b"}
 MORE = "cdefgh"                                                  # further lookups written under their own names
 OFFENCE = frozenset({"count", "of", "priors"})
 PRIOR = frozenset({"ordinal", "years_ago", "years_since_end", "counts"})
-CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value"}))
+CONSTANT = (frozenset({"given", "unit"}), frozenset({"quote", "value", "row", "column"}))
 EITHER = frozenset({"either", "name"})
 
 
