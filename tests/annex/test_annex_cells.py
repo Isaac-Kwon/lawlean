@@ -824,3 +824,17 @@ def test_names_that_read_as_a_sanction_or_stand_again_further_down():
     assert _names_column(tbl, [0, 1], 1, values.parse(head[1]) or {"type": "action"})
     rows = [["등급", "금액"], ["1", "5"], ["등급", "금액"], ["1", "8"]]
     assert _names_again(rows, 0) and not _names_again(rows, 1) and not _names_again(rows, 2)
+
+
+def test_names_of_points_and_of_a_scale_are_headers_and_a_picture_title_is_marked():
+    from lawlean.annex.context import picture_titles
+    from lawlean.annex.tables import _scale_below, _scores
+
+    assert _scores(["등급구분요소", "1점", "2점", "3점"]) == {"1점", "2점", "3점"}
+    assert not _scores(["감점", "3점", "5점", "10점"])
+    rows = [["수종"] + ["가슴높이 지름"] * 3, ["수종", "8", "10", "12 이상"]]
+    assert _scale_below(rows, [[True] * 4, [False, True, True, True]], 0, 1)
+    assert not _scale_below(rows, [[True] * 4, [True] * 4], 0, 1)
+    part = {"section": "⟦picture⟧", "cells": [{"role": "value"}]}
+    picture_titles([part])
+    assert part["cells"][0]["context_missing"] == ["section_title"]

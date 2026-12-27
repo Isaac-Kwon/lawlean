@@ -291,7 +291,7 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         return 0
     if _page_row(first, rows[idx[1]], header[0] if header else [""]):
         return 0
-    counts = _count_header(first)
+    counts = _count_header(first) | _scores(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
         return 0
     # after a label row the header above still holds, unless this row looks like a new header (short labels only,
@@ -320,6 +320,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         if n < len(idx) - 2 and _two_level_names(rows, anchor, prev, i, idx[n + 1]):
             n += 2
             continue
+        if n < len(idx) - 1 and _scale_below(rows, anchor, prev, i):
+            n += 1
+            continue
         if n < len(idx) - 1 and _subdivides(rows, anchor, prev, i):
             n += 1
             continue
@@ -333,6 +336,24 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
             break
         n += 1
     return n
+
+
+def _scores(row: list[str]) -> set[str]:
+    """"등급구분요소 | 1점 | 2점 | 3점": the points name the columns."""
+    got = [(c, int(m[1])) for c in _distinct(row[1:]) if (m := re.fullmatch(r"(\d{1,2})\s?점", c))]
+    ran = [n for _, n in got]
+    if len(got) < 3 or not row[0] or _typed(row[0]) or ran != list(range(ran[0], ran[0] + len(ran))):
+        return set()
+    return {c for c, _ in got}
+
+
+def _scale_below(rows: list, anchor: list, prev: int, i: int) -> bool:
+    """"8 | 10 | 12 | … | 30 이상" under one name across those columns, beside a first cell that runs down into the row."""
+    row, above = rows[i], rows[prev]
+    if anchor[i][0] or row[0] != above[0] or len(row) < 4 or len(set(above[1:])) != 1 or _typed(above[1]):
+        return False
+    got = [re.fullmatch(r"(\d+)(?:\s?(?:이상|이하))?", c) for c in _distinct(row[1:])]
+    return len(got) >= 3 and all(got) and all(int(a[1]) < int(b[1]) for a, b in zip(got, got[1:]))
 
 
 def _subdivides(rows: list, anchor: list, prev: int, i: int) -> bool:
@@ -2130,6 +2151,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.speed_strips(parts)
     context.item_codes(parts)
     context.neighbour_columns(parts)
+    context.picture_titles(parts)
     context.side_halves(parts)
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)

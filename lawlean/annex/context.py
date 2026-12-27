@@ -788,6 +788,15 @@ def neighbour_columns(parts: list[dict]) -> None:
                 c["columns"] = [*c["columns"][:-1], named[c["c"]], c["columns"][-1]]
 
 
+def picture_titles(parts: list[dict]) -> None:
+    """A section whose title is a picture: the values under it say that the title is not read."""
+    for part in parts:
+        if re.fullmatch(r"(\s*⟦[^⟧]*⟧)+\s*", part.get("section") or ""):
+            for c in part["cells"]:
+                if c["role"] == "value":
+                    add_missing(c, "section_title")
+
+
 def side_halves(parts: list[dict]) -> None:
     """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
     columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left
