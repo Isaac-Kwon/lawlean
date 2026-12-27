@@ -2446,9 +2446,10 @@ def _same_names_again(row: list[str], above: list[str]) -> bool:
     """"6급 | 66개월 이내 | 66개월 초과" under "5급 | 72개월 이내 | 72개월 초과": the names again with other figures."""
     mine, theirs = [_distinct(r[1:]) for r in (row, above)]
     shape = lambda c: re.sub(r"\d[\d,.]*", "#", " ".join(c.split()))
-    return len(mine) >= 2 and len(mine) == len(theirs) and mine != theirs and shape(row[0]) == shape(above[0]) \
+    kind = lambda c: re.sub(r"\s", "", shape(c))[:2]                 # "6급" and "7급 이하" are one kind
+    return len(mine) >= 2 and len(mine) == len(theirs) and mine != theirs and kind(row[0]) == kind(above[0]) \
         and all("#" in shape(c) and shape(c) == shape(d) and len(shape(c)) > 6 and values.parse(c) is None \
-        and " " in shape(c) and not re.search(r"#\s?[십백천만억]*원", shape(c))    # names, not prices of another row
+        and " " in shape(c) and not re.search(r"#\s?[십백천만억]*(?:원|달러)", shape(c))    # names, not prices of another row
                 for c, d in zip(mine, theirs))
 
 
