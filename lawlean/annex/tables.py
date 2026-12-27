@@ -1848,6 +1848,30 @@ def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
                                       "value": {"type": "not_printed"}, "row_key": list(key), "columns": list(head)})
 
 
+RE_BARE_BOUND = re.compile(r"\d[\d,.]*\s?(?:미만|이하|이상|초과)")
+
+
+def _bare_bound(text: str) -> str | None:
+    """The cell that is a number and its bound and nothing else: "30 미만"."""
+    s = " ".join(text.split())
+    return s if RE_BARE_BOUND.fullmatch(s) else None
+
+
+def _column_and_figure(block: dict, i: int) -> bool:
+    """Row i is one of two rows across the whole width, the second a bare bound: the name of a column and its value,
+    not two titles."""
+    rows = block["rows"]
+
+    def whole(k: int) -> bool:
+        return 0 <= k < len(rows) and len(rows[k]) > 1 and len(set(rows[k])) == 1
+
+    if not whole(i):
+        return False
+    if _bare_bound(rows[i][0]):
+        return whole(i - 1) and len(rows[i - 1][0]) <= MAX_TITLE
+    return whole(i + 1) and bool(_bare_bound(rows[i + 1][0])) and len(rows[i][0]) <= MAX_TITLE
+
+
 def type_annex(blocks: list[dict]) -> dict:
     """{"tables": [...], "general_rules": [...], "notes": [...], "other_text": [...] if any} of one annex. Text outside the
     tables' cells stands under 일반기준 or 비고; a sentence elsewhere that changes or bounds the amounts is a general rule
@@ -1998,6 +2022,10 @@ def type_annex(blocks: list[dict]) -> dict:
         for i, spanning in _rows(block):
             if spanning and origin[i][1] is not None:  # a part of a split row is a row, never a title
                 spanning = None
+            if spanning and _column_and_figure(block, i):  # "편도 4차로 이상" over "30 미만": a table of one column
+                if _bare_bound(block["rows"][i][0]) is None:
+                    flush()
+                spanning = None
             if spanning is None:
                 if run and (_header_again(block, run, header, i) or _next_strip(block, run, header, i)):
                     flush()
@@ -2063,6 +2091,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.speed_strips(parts)
     context.item_codes(parts)
     context.side_halves(parts)
+    context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:

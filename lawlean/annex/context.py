@@ -726,6 +726,37 @@ def _units(cells: list[dict]) -> tuple[int, list[int]] | None:
     return None
 
 
+def parallel_bounds(parts: list[dict]) -> None:
+    """One row of bare bounds ("21 미만 | 15 미만") under its column names, with no column that names the row: all are
+    values, none the key of another. Also where the names are the row above and the header of the table before them was
+    taken over."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            rows.setdefault(c["r"], []).append(c)
+        body = sorted(r for r, cs in rows.items() if any(c["role"] != "header" for c in cs))
+        if not 1 <= len(body) <= 2:
+            continue
+        last = rows[body[-1]]
+        got = [re.fullmatch(r"\d[\d,.]*\s?(미만|이하|이상|초과)", _one_line(c["literal"])) for c in last]
+        if not all(got) or len({m[1] in ("미만", "이하") for m in got}) != 1:
+            continue
+        if len(body) == 2:
+            names = {c["c"]: _one_line(c["literal"]) for c in rows[body[0]]}
+            if len(last) < 2 or len(set(names.values())) != len(last) or set(names) != {c["c"] for c in last} \
+                    or any(re.search(r"\d", x) or not x for x in names.values()):
+                continue
+            for c in rows[body[0]]:
+                c.update(role="header", row_key=None, columns=None)
+            for c in last:
+                c["columns"] = [names[c["c"]]]
+        elif not all(c.get("columns") for c in last):
+            continue
+        for c in last:
+            c.update(role="value", row_key=[])
+            c.pop("context_hint", None)
+
+
 def side_halves(parts: list[dict]) -> None:
     """A table laid out side by side ("유량 | K수치 | 유량 | K수치"): each unit of columns is keyed by its own key
     columns, not by those of the leftmost one. Where a row does not show which key a unit has, its values are left

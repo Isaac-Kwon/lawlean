@@ -300,6 +300,8 @@ One name wrapped over two lines is not cut into two keys: a line that stops mid-
 
 **Halves side by side** (`context.side_halves`). Where the column names repeat in units ("연 | 월 | 계수 | 연 | 월 | 계수"), each unit is keyed by its own leading columns, and "연" with "월" are both keys. A half that holds figures and no key of its own is left untyped with `context_missing: halves`.
 
+**A row of bounds only** (`context.parallel_bounds`, `tables._column_and_figure`). "21 미만 | 15 미만" under its column names, with no column naming the row, is two values; "편도 4차로 이상" over "30 미만", each across the whole width, is a column name and its value, not two titles.
+
 **Cells that hold more than one thing** (`lawlean/annex/cells.py`; value cells only; every part has to be read, or
 the cell stays untyped). `value` keeps the words, so a reader that does not know a type finds no number in it.
 

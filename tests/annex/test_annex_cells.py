@@ -766,3 +766,15 @@ def test_each_half_of_a_table_set_side_by_side_has_its_own_key():
     # the right half of the second row has a figure and no key of its own: no pairing is taken from the left
     assert keys[11] == [] and part["cells"][11]["value"] is None
     assert part["cells"][11]["context_missing"] == ["halves"]
+
+
+def test_a_row_of_bare_bounds_under_its_columns_is_all_values():
+    from lawlean.annex.tables import type_annex
+
+    names, figures = ["편도 4차로 이상", "편도 3차로 이하"], ["21 미만", "15 미만"]
+    block = {"t": "table", "rows": [["30분 이상"] * 2, ["30 미만"] * 2], "anchor": [[True, False]] * 2}
+    blocks = [{"t": "table", "rows": [names, figures], "anchor": [[True, True]] * 2}, block]
+    cells = [c for t in type_annex(blocks)["tables"] for c in t["cells"] if c["role"] != "header"]
+    assert [(c["role"], c["literal"], c["row_key"]) for c in cells] == [
+        ("value", "21 미만", []), ("value", "15 미만", []), ("value", "30 미만", [])]
+    assert cells[2]["columns"] == ["30분 이상"]
