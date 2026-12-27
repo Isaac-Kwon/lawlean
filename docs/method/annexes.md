@@ -622,6 +622,20 @@ Every record with `params.waiver` also says `waiver_shares` ("sentence" where th
 grounds, else "alone") and `own_grounds` (true where another sentence of the annex reduces on grounds that this one does
 not list, so that a ground of that sentence does not open this exemption).
 
+### What a record reaches
+
+`rules_reach` also settles the following. Grounds listed under a sentence are listed on the records of an "이 경우"
+sentence after it, per direction. Where the annex heads its grounds (가중 사유, 감경 사유), each record keeps those of its
+direction; an exemption keeps only grounds whose heading allows it, and a record that also reduces then has
+`params.waiver` `allowed_for_some_grounds` with `params.waiver_grounds`. A sentence that opens with its case ("하나의
+행위 …") has that case as a condition. A fraction followed by "까지" or "범위" is `up_to`, not `exact`. A bar on reducing
+is `exclusion` with `what` "no reduction"; where it bars only the reductions it names, it is left unread. A reduction by
+another period, two minimums in brackets, and a heaviest rule in brackets for one ground are left unread.
+
+Each entry of `items.list` says in `names` what it names: a `row` of the table, a `paragraph` of the annex (a general
+rule or a section, which limits no row), or `unsure` where general rules and rows carry the same number. A reader limits
+rows by `row` entries only and takes `unsure` as open. An item of an Act is no item of the annex and is not listed.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
