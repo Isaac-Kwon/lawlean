@@ -2355,6 +2355,8 @@ def type_annex(blocks: list[dict]) -> dict:
     context.parallel_bounds(parts)
     context.unread_scale_rows(parts, blocks)
     context.names_of_strips(parts)
+    context.nested_strip_labels(parts, blocks)
+    context.drawing_notes(parts)
     context.lead_in_parents(parts, blocks)
     context.names_above_scores(parts, blocks)
     context.ordinals_beside(parts)

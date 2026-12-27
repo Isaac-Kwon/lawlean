@@ -247,6 +247,48 @@ def ordinals_beside(parts: list[dict]) -> None:
                     c["row_key"] = [*c["row_key"], said]
 
 
+def nested_strip_labels(parts: list[dict], blocks: list[dict]) -> None:
+    """A small table inside a cell, "설계속도 | 20 | 30" over "거리 | 20 | 40": a figure named "설계속도, 20" stands in
+    the row that starts with its own label, and that label is a key of it."""
+    for part in parts:
+        rows = blocks[part["block"]].get("rows") or []
+        for c in part["cells"]:
+            names = c.get("columns") or []
+            if c["role"] != "value" or len(names) != 2 or not c.get("row_key") or not c.get("value") or c["r"] >= len(rows):
+                continue
+            row, head, figure = rows[c["r"]], _norm(str(names[0])), _norm(str(names[1]))
+            for r in range(c["r"] - 1, max(c["r"] - 4, -1), -1):
+                j = next((j for j in range(c["c"]) if _norm(rows[r][j]) == head), None)
+                if j is None or _norm(rows[r][c["c"]]) != figure or values.parse(rows[r][c["c"]]) is None:
+                    continue
+                label = _clean(row[j])
+                if label and RE_WORD.search(label) and _norm(label) != head \
+                        and not any(_norm(label) in _norm(str(k)) for k in c["row_key"]):
+                    c["row_key"] = [*c["row_key"], label]
+                break
+
+
+RE_DRAWING_NOTE = re.compile(r"^(?:바탕|글씨|테두리)\s?(?:색\s?)?[:：]|^\(.*(?:인장|도장)\s?[:：].*\)$")
+
+
+def drawing_notes(parts: list[dict]) -> None:
+    """A colour note or a stamp caption of a drawing read as a table names no column and titles no section."""
+    for part in parts:
+        titled = bool(part.get("section")) and bool(RE_DRAWING_NOTE.search(part["section"]))
+        if titled:
+            part["section"] = None
+        for c in part["cells"]:
+            if c["role"] != "value":
+                continue
+            names = c.get("columns") or []
+            kept = [x for x in names if not RE_DRAWING_NOTE.search(_clean(str(x)))]
+            if len(kept) != len(names):
+                c["columns"] = kept
+                add_missing(c, "column")
+            if titled:
+                add_missing(c, "section_title")
+
+
 def names_of_strips(parts: list[dict]) -> None:
     """A row of figures that the typing gave no column, every one of which names the column of the cells below it
     ("W(톤) | 2이하 | 3 | 4" over "Cs | 2.64 | 2.52 | 2.46"), is a header row, not a row of values."""

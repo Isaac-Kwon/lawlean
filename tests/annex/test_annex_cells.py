@@ -936,3 +936,17 @@ def test_a_row_that_introduces_cases_and_a_count_beside_a_sanction_are_keys():
     part = {"cells": [cell(3, 1, "2회", ["거부"], "quantity"), cell(3, 2, "지정취소", ["거부"], "action")]}
     ordinals_beside([part])
     assert part["cells"][1]["row_key"] == ["거부", "2회"]
+
+
+def test_the_label_of_a_nested_strip_is_a_key_and_a_drawing_note_is_no_name():
+    from lawlean.annex.context import drawing_notes, nested_strip_labels
+
+    rows = [["105", "설계속도", "20"], ["105", "거리", "20"]]
+    cell = {"r": 1, "c": 2, "role": "value", "value": {"type": "number"}, "columns": ["설계속도", "20"],
+            "row_key": ["105"]}
+    nested_strip_labels([{"block": 0, "cells": [cell]}], [{"rows": rows}])
+    assert cell["row_key"] == ["105", "거리"]
+    drawn = {"section": "바탕: 흰색 글씨: 검은색", "cells": [{"role": "value", "columns": ["바탕: 흰색 글씨: 검은색"]}]}
+    drawing_notes([drawn])
+    assert drawn["section"] is None and drawn["cells"][0]["columns"] == []
+    assert drawn["cells"][0]["context_missing"] == ["section_title"]
