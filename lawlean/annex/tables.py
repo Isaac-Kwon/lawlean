@@ -214,11 +214,36 @@ def _asked_pair(row: list[str]) -> bool:
 RE_BARE_AMOUNT = re.compile(r"^(?:\d[\d,]*[만억](?:\d[\d,]*[천백]?)?|\d[\d,]*천)\s?원?$")    # "2만1천"
 
 
+RE_CODE_HEAD = re.compile(r"^\d{1,4}[A-Z]?$")
+
+
 def _priced_row(row: list[str], over: list[str]) -> bool:
     """Figures of money written in words of ten thousands ("2만1천"), each under a bracket of the row above: the row of
     amounts of that scale, not a further level of names."""
     got = [j for j, c in enumerate(row) if j and RE_BARE_AMOUNT.match(c.strip())]
     return len({row[j] for j in got}) >= 2 and all((v := values.parse(over[j])) and v["type"] == "range" for j in got)
+
+
+def _code_heads(rows: list[list[str]], anchor: list[list[bool]], prev: int, i: int) -> bool:
+    """A row of codes or angles that names the columns of a matrix: its stub is carried down from the header row above,
+    one name there spans the figures, and no two of them are alike ("2급" over "1103 | 1104 | 2401")."""
+    row = rows[i]
+    stub = 0
+    while stub < len(row) and not anchor[i][stub] and row[stub] and row[stub] == rows[prev][stub]:
+        stub += 1
+    if not stub:
+        return False
+    codes = [c for j, c in enumerate(row) if j >= stub and anchor[i][j]]
+    return (len(codes) >= 3 and len(codes) == len(set(codes)) and all(RE_CODE_HEAD.match(c.strip()) for c in codes)
+            and all(anchor[i][j] or row[j] == row[j - 1] for j in range(stub, len(row)))
+            and len(set(rows[prev][stub:])) == 1 and bool(rows[prev][stub]))
+
+
+def _page_row(first: list[str], second: list[str], head: list[str]) -> bool:
+    """A row of data carried over a page, at the top of a piece: the list numbers go on ("26" over "27") under a column
+    that is not headed by a number."""
+    number = first[0].strip()
+    return number.isdigit() and second[0].strip() == str(int(number) + 1) and not head[0].strip().isdigit()
 
 
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
@@ -234,6 +259,8 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         return 1                                    # "등급 | 10 | 9 | ... | 2": the figures name the columns
     # "1) 40명 이상 | 감차명령 (10대 감차)" under a header is a row of its list, not a new header
     if header and RE_SUB_ITEM.match(first[0]) and not RE_SUB_ITEM.match(header[0][0]):
+        return 0
+    if _page_row(first, rows[idx[1]], header[0] if header else [""]):
         return 0
     counts = _count_header(first)
     if any(j and len(c) > MAX_HEAD_CELL for j, c in enumerate(first)):
@@ -255,6 +282,9 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
                    or rows[i][j - 1] != rows[i][j]) for j in range(len(rows[i])))
         words = n < len(idx) - 1 and all(HEADER_WORDS.search(c) for c in rows[i] if c)      # never the last row
         counts = _count_header(rows[i])
+        if n < len(idx) - 1 and _code_heads(rows, anchor, prev, i):
+            n += 1
+            continue
         if _priced_row(rows[i], rows[prev]):
             break
         if _upper_ends(tbl, idx, n):
@@ -1925,6 +1955,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.labels_below(parts, blocks)
     context.bracket_rows(parts, blocks)
     context.priced_strips(parts, blocks)
+    context.speed_strips(parts)
     context.unread_scale_rows(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:

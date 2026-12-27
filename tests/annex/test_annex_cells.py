@@ -679,3 +679,28 @@ def test_a_title_a_note_ends_on_is_over_at_the_next_outer_heading():
     assert _item_of("다 . 장비기준") == _item_of("다. 장비기준")
     titles.open(None, "※ 10장 미만은 10장으로 본다.")
     assert titles.chain() == []
+
+
+def test_a_row_of_codes_under_one_spanning_name_is_part_of_the_header():
+    from lawlean.annex.tables import _code_heads
+    rows = [["분류번호", "2급", "2급", "2급"], ["분류번호", "1103", "1104", "2401"], ["2급", "1급", "", ""]]
+    anchor = [[True, True, False, False], [False, True, True, True], [True, True, True, True]]
+    assert _code_heads(rows, anchor, 0, 1)
+    assert not _code_heads(rows, anchor, 1, 2)
+
+
+def test_a_row_of_data_carried_over_a_page_is_no_header():
+    from lawlean.annex.tables import _page_row
+    assert _page_row(["26", "혼화공실", "15"], ["27", "해체공실", "45"], [""])
+    assert not _page_row(["1", "2", "3"], ["2", "5", "7"], ["1"])
+
+
+def test_speeds_in_a_small_table_inside_a_table_head_the_row_below():
+    from lawlean.annex.context import speed_strips
+    def cell(r, c, text, role="value"):
+        return {"r": r, "c": c, "cs": 1, "role": role, "literal": text, "value": None, "columns": ["설치기준"]}
+    part = {"cells": [cell(0, 0, "설계속도 (㎞/h)", "key"), cell(0, 1, "20"), cell(0, 2, "30"), cell(0, 3, "40"),
+                      cell(1, 0, "거리 (미터)", "key"), cell(1, 1, "20"), cell(1, 2, "40"), cell(1, 3, "60")]}
+    speed_strips([part])
+    assert [c["role"] for c in part["cells"][1:4]] == ["header"] * 3
+    assert part["cells"][6]["columns"] == ["설계속도 (㎞/h)", "30"]

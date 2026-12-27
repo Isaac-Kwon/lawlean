@@ -666,6 +666,37 @@ def priced_strips(parts: list[dict], blocks: list[dict]) -> None:
                 label.pop(field, None)
 
 
+RE_SPEED_LABEL = re.compile(r"속도\s?\((?:㎞|km|Km)/h\)$")                        # "설계속도 (㎞/h)"
+
+
+def speed_strips(parts: list[dict]) -> None:
+    """"설계속도 (㎞/h) | 20 | 30 | 40" inside a larger table: the speeds head the row below that stands in the same
+    columns. They are conditions, not values of the table's own columns."""
+    for part in parts:
+        rows: dict[int, list[dict]] = {}
+        for c in part["cells"]:
+            if c["role"] != "header" and c.get("part") is None:
+                rows.setdefault(c["r"], []).append(c)
+        for r, cells in rows.items():
+            for label in [c for c in cells if RE_SPEED_LABEL.search(_one_line(c["literal"]))]:
+                scale = sorted((c for c in cells if c["c"] > label["c"] and c["role"] == "value"), key=lambda c: c["c"])
+                said = [_one_line(c["literal"]) for c in scale]
+                if len(said) < 3 or not all(x.isdigit() for x in said) \
+                        or any(int(a) >= int(b) for a, b in zip(said, said[1:])):
+                    continue
+                at = {(c["c"], c.get("cs", 1)): x for c, x in zip(scale, said)}
+                below = [c for c in rows.get(r + 1, []) if c["role"] == "value" and c["c"] > label["c"]]
+                for c in scale:
+                    c["role"], c["value"] = "header", None
+                    for field in ("row_key", "row_key_of", "columns", "columns_covered", "under", "context_hint",
+                                  "context_missing"):
+                        c.pop(field, None)
+                if {(c["c"], c.get("cs", 1)) for c in below} == set(at):
+                    for c in below:
+                        c["columns"] = [_one_line(label["literal"]), at[c["c"], c.get("cs", 1)]]
+                        c.pop("columns_covered", None)
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged
