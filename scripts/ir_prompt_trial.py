@@ -393,9 +393,19 @@ def cmd_packets(a, view) -> None:
     write_json(index_p, index)
 
 
-def arm_answers(run: Path, arm: str, index: dict) -> tuple[dict, list, list]:
+def score_dir(run: Path, leave_out: str) -> Path:
+    return run / ("score_without_" + "_".join(f"{int(x):02d}" for x in leave_out.split(",")) if leave_out else "score")
+
+
+def kept(index: dict, arm: str, leave_out: str) -> list[dict]:
+    """The packets of an arm that are scored: --leave-out drops the same packet numbers in every arm."""
+    gone = {f"packet_{int(x):02d}.md" for x in leave_out.split(",")} if leave_out else set()
+    return [p for p in index[arm]["packets"] if Path(p["packet"]).name not in gone]
+
+
+def arm_answers(run: Path, arm: str, index: dict, leave_out: str = "") -> tuple[dict, list, list]:
     got, bad, missing = {}, [], []
-    for p in index[arm]["packets"]:
+    for p in kept(index, arm, leave_out):
         f = Path(p["answers"])
         if not f.is_file():
             missing.append(f.name)
@@ -419,8 +429,8 @@ def cmd_score(a, view) -> None:
     valid: dict[str, dict] = {}
     problems = {}
     for arm in [x for x in a.arms.split(",") if x in index]:
-        got, bad, missing = arm_answers(a.run, arm, index)
-        keys = {k for p in index[arm]["packets"] for k in p["articles"] if Path(p["answers"]).is_file()}
+        got, bad, missing = arm_answers(a.run, arm, index, a.leave_out)
+        keys = {k for p in kept(index, arm, a.leave_out) for k in p["articles"] if Path(p["answers"]).is_file()}
         if not keys:
             continue
         answers[arm], scope[arm] = got, keys
@@ -430,7 +440,7 @@ def cmd_score(a, view) -> None:
             valid[arm][k] = PT.validate(trial, got[k], use[k]) if k in got else {"ok": False, "strict": False, "errors": ["no answer line"]}
             view.step(f"validate {arm}", i, len(keys))
         problems[arm] = {"bad_lines": bad, "missing_files": missing}
-    out = a.run / "score"
+    out = score_dir(a.run, a.leave_out)
     out.mkdir(parents=True, exist_ok=True)
 
     rows = []
@@ -506,7 +516,7 @@ def cmd_score(a, view) -> None:
         summary.setdefault("alts", {})[arm] = {"main": PT.alt_report(readings_, every), "all_labelled": PT.alt_report(readings_, allc)}
     if held and any(x in answers for x in ALTS):
         summary["certainty"] = certainty_report(a.run, {x: answers[x] for x in ALTS if x in answers}, repaired,
-                                                valid, rows)
+                                                valid, rows, out)
     for arm in [x for x in arms if x != "A0"]:       # measured answer size, for the token estimate of a full run
         sizes = [est_tokens(json.dumps(answers[arm][k], ensure_ascii=False)) for k in answers[arm]]
         summary.setdefault("output_tokens_per_article", {})[arm] = round(sum(sizes) / len(sizes)) if sizes else 0
@@ -567,14 +577,13 @@ def read_keys(run: Path, seed: str) -> list[str]:
     return sorted(keys, key=lambda k: PT.seeded(seed, "read", k))[:READ_N]
 
 
-def certainty_report(run: Path, answers: dict, arts: dict, valid: dict, rows: list[dict]) -> dict:
+def certainty_report(run: Path, answers: dict, arts: dict, valid: dict, rows: list[dict], out: Path) -> dict:
     """Per slot of the first alts arm: the model's figures and the signals (score/signals.jsonl, score/refs.jsonl);
     agreement of the two runs; and, where score/read.tsv (key, slot, verdict right|gap|wrong) is filled in, how each
     of them separates right from wrong."""
     seed = json.loads((run / "sample" / "sample.json").read_text(encoding="utf-8"))["seed"]
     arm = next(iter(answers))
     other = next((x for x in answers if x != arm), None)
-    out = run / "score"
     sig, refs, problems, agree = [], [], Counter(), defaultdict(list)
     by_slot: dict[tuple, dict] = {}
     for key in sorted(answers[arm]):
@@ -672,6 +681,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--packet-dir", type=Path, help="packets: where the request and answer files go (default DIR/arms); "
                     "the runner sees this path, so it should say nothing about the trial")
     ap.add_argument("--arms", help="packets/score: comma list of A1,A2,A3,D2,D3 (default all)")
+    ap.add_argument("--leave-out", default="", help="score: comma list of packet numbers dropped in every arm (side result)")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="targets: corpus parsing processes")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     a = ap.parse_args(argv)
