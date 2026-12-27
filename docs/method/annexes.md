@@ -212,7 +212,9 @@ a column of units of its own, or a ratio, coefficient or step column leaves the 
 `context_missing: unit`. Amounts in 천원, 만원 and so on are scaled to 원 once, with `scale` kept. A cell is typed only when its
 whole text is one value: other formulas and prose, alternatives that are not two sanctions, signed numbers, calendar years and code columns (번호, 세번) stay
 untyped. 일반기준 and 비고 text is attached to the annex with the rules it names (`aggravation`, `mitigation`,
-`aggregation`, `rounding`); it is not computed. A declaration in a line that explains a symbol of a formula ("L: 길이 (단위: m)") is the symbol's unit and is not taken for the table. A row or column of a quantity without a unit (pH) takes none from a title or a line above the table.
+`aggregation`, `rounding`); it is not computed. A declaration in a line that explains a symbol of a formula ("L: 길이 (단위: m)") is the symbol's unit and is not taken for the table. A row or column of a quantity without a unit (pH) takes none from a title or a line above the table. A declaration that speaks of amounts ("금액단위") goes only to a cell whose names say money, a unit in an upper heading over points of an axis ("24㎞/h", "10U") is not the values' unit, and a cell with no column name and no worded row key takes none from outside unless its line holds nothing but figures (the dimensions of a drawing). A line of names right under a unit declaration is a header of its own, whatever header stood before.
+
+A footnote mark glued to a figure ("1,9001") is cut where the notes list its number and the figure left can have been written; otherwise the cell is marked `footnote`. A head count with its posts ("8명 (4급 1명, …)") is typed as the count only where the posts add up to it.
 
 A suspension may stop something other than business (`정지`, `중단`, `중지`, `금지`, `배제`, `제한`, `감봉`, `정직`:
 "사용중지 1개월", "재정지원 제한 1년"). The same sanction written two or three times in one cell is two or three items run
@@ -1146,7 +1148,8 @@ Not read: periods written without "적용", "시행" or "유효" in a label ("20
 refuses with the reason.
 
 **What the table could not read.** Where the title over a value is a picture and another table of the annex has the
-same row labels or columns, the query is refused. Where the unit of a figure was taken over from the title of the
+same row labels or columns, the query is refused. A figure that carries the mark of a note is given with a doubt that
+names the mark; where the mark is stuck to the figure and not separated, the cell is neither answered nor quoted. Where the unit of a figure was taken over from the title of the
 table, the lines above it or a row label, a doubt names the place and the words.
 
 **No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in

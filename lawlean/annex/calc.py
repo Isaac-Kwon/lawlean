@@ -1007,7 +1007,8 @@ def resolve(record: dict, query: dict) -> dict:
         elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
             facts[name] = v
     doubts = sorted({*(d for _, _, dd in match for d in (dd or [])), *([longer] if longer else []),
-                     *(d for r in every if (d := _taken_over(r[1])))})
+                     *(d for r in every if (d := _taken_over(r[1]))),
+                     *(d for r in every if isinstance(r[2], Doubts) and (d := _marked(r[2].cell)))})
     for r in every:
         if isinstance(r[2], Doubts):
             calc_valid.seen(r[2].tb, r[2].cell)
@@ -1078,6 +1079,15 @@ def _taken_over(v: dict) -> str:
         return ""
     return (f"the unit is not written in the cell or its column header: it is taken over from "
             f"{UNIT_PLACES[said['source']]} (\"{str(said.get('text', ''))[:80]}\")")
+
+
+def _marked(cell: dict) -> str:
+    """The doubt of a figure that carries the mark of a note (`footnotes` of the tables)."""
+    marks = cell.get("footnotes")
+    if not marks:
+        return ""
+    return (f"the cell carries the mark of note {', '.join(map(str, marks))} (\"{str(cell.get('literal', ''))[:40]}\"): "
+            "the note may limit or change the figure and is not applied")
 
 
 def _unnamed_section(record: dict, table: dict, cell: dict) -> bool:
@@ -1192,7 +1202,7 @@ def _in_words(record: dict, query: dict) -> str:
     """What a refusal for "no row fits" adds where the annex answers in words: nothing is read from them here, and the
     cell or the sentence is named only where exactly one fits the words of the query."""
     words = query.get("row", [])
-    found = []
+    found, stuck = [], False
     for tb in record.get("tables", []):
         if not all(sq(w) in sq(tb.get("section") or "") for w in query.get("section", [])) \
                 or tb.get("doubt") and _in_strips(tb):
@@ -1203,7 +1213,13 @@ def _in_words(record: dict, query: dict) -> str:
             keys = [("is", f"r{i}", x) for i, x in enumerate(c.get("row_key") or [])]
             keys += [("is", "col", " / ".join(c.get("columns") or []))]
             if (words or query.get("column")) and _fits(keys, query):
+                if "footnote" in (c.get("context_missing") or []):   # its words are not quoted as a figure
+                    stuck = True
+                    continue
                 found.append(" ".join(str(c.get("literal", "")).split()))
+    if stuck:
+        return ("; a cell that fits carries the mark of a note stuck to its figure, which is not separated: the figure "
+                "is not given")
     head = "; the annex answers this in words, and no value or answer is read from them"
     if found:
         return (f"{head}; the one cell that fits says \"{found[0][:300]}\"" if len(found) == 1
