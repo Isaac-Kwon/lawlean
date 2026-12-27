@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The consumers of stored answers rebuild the slots a sym/p7 answer was made with."""
 import json
 

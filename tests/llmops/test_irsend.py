@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 import json
 from pathlib import Path
 
@@ -76,3 +77,21 @@ def test_nothing_is_sent_when_a_file_or_the_commit_differs(tmp_path):
     with pytest.raises(IB.Stop):
         run(d, client)
     assert client.bodies == []
+
+
+def test_one_arm_is_sent_alone_and_its_repair_keeps_thinking_off(tmp_path):
+    d = make(tmp_path)
+    (d / "FROZEN.tsv").unlink()
+    row = json.loads((d / "requests.jsonl").read_text(encoding="utf-8"))
+    (d / "requests.jsonl").unlink()
+    (d / "requests.T1.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    off = dict(row, body=dict(row["body"], thinking={"type": "disabled"}))
+    (d / "requests.T0.jsonl").write_text(json.dumps(off) + "\n", encoding="utf-8")
+    irsend.freeze(d, ROOT, STATE)
+    with pytest.raises(IB.Stop):
+        run(d, Client([]))                                   # an arm has to be named
+    client = Client([("refusal", GOOD), ("end_turn", GOOD)])
+    irsend.send_run(d, client, ROOT, STATE, Trial, workers=1, say=lambda *_: None, arm="T0")
+    assert [b.get("thinking") for b in client.bodies] == [{"type": "disabled"}] * 2
+    assert json.loads((d / "arms" / "T0" / "answers.jsonl").read_text(encoding="utf-8"))["status"] == "accepted"
+    assert not (d / "arms" / "T1").exists()
