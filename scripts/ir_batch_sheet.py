@@ -94,9 +94,8 @@ def cmd_score(a) -> None:
            "run": counts, "reading": read, "decision": SH.decide(counts, read, a.plan_articles, bool(sealed.get("full")))}
     if both:                                          # F is `reading` above; the recheck's own figures beside it
         again = SH.run_counts(IB.Run(a.run_dir.parent / sealed["recheck_dir"], PROMPTS))
-        cost = dict(counts, spent_usd=counts["spent_usd"] + again["spent_usd"])
         got.update(recheck_run=again, recheck_reading=both["R"], paired=both["paired"],
-                   recheck_decision=SH.decide(cost, both["R"], a.plan_articles, True),
+                   recheck_decision=SH.decide(counts, both["R"], a.plan_articles, True, again),
                    recheck_not_used=both["recheck_not_used"], articles_that_differ=both["articles_that_differ"])
     path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
     manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])

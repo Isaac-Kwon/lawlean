@@ -533,9 +533,14 @@ def run_counts(run: IB.Run) -> dict:
 
 
 # the bars of ACCEPTANCE.md: (value, at most for running the rest, over this it speaks against)
-def decide(run: dict, read: dict, plan_articles: int, full: bool = False) -> dict:
+def decide(run: dict, read: dict, plan_articles: int, full: bool = False, again: dict | None = None) -> dict:
+    """`again`: the recheck run, for the version after it. Its cost is per article it asked (it covers only part of the
+    first run's), and for that version D-wrong-amount and F are reported without gating (ACCEPTANCE.md of sym/p9)."""
     sent = run["articles_sent"] or 1
-    rest = run["spent_usd"] / sent * max(0, plan_articles - sent)
+    each = run["spent_usd"] / sent
+    if again:
+        each += again["spent_usd"] / (again["articles_sent"] or 1)
+    rest = each * max(0, plan_articles - sent)
     n = run["articles_of_run"] or 1
     share = lambda k, d: k / d if d else 0.0
     bars = {
@@ -556,6 +561,9 @@ def decide(run: dict, read: dict, plan_articles: int, full: bool = False) -> dic
                     F_rest_usd=(bars["F_rest_usd"][0], 250, 300))
     out = {k: {"value": round(v, 4), "bar": hi, "holds": v <= hi, "against": no is not None and v > no}
            for k, (v, hi, no) in bars.items()}
-    verdict = "against" if any(x["against"] for x in out.values()) else \
-        "for" if all(x["holds"] for x in out.values()) else "between"
+    for k in ("D_wrong_amount_or_kind", "F_rest_usd") if again else ():
+        out[k]["gates"] = False
+    gating = [x for x in out.values() if x.get("gates", True)]
+    verdict = "against" if any(x["against"] for x in gating) else \
+        "for" if all(x["holds"] for x in gating) else "between"
     return {"bars": out, "outcome": verdict, "plan_articles": plan_articles}
