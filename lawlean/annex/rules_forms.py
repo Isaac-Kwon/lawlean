@@ -945,6 +945,9 @@ _EXCLUDES = re.compile(r"부과 ?대상에서 제외|적용하지 (?:않|아니)
 _CARRIED_OVER = re.compile(r"초과하더라도 [^.]*?전액 지급할 수 있(?:으나|되)")
 _CURE = re.compile(r"(?P<a>[^.]*?(?:(?:경고|시정 ?명령|변경 ?명령|시정 ?권고)인 경우|경고를 할 때))(?:에는)?,? "
                    r"[^.]*?(?P<b>(?:그 기간 동안|처분권자가) [^.]*?(?:않으면|않았을 때))")
+# the words of a base-amount sentence that name its subject or the period of its basis
+_SUBJECT_ONLY = re.compile(r"위반 ?행위를 한 [^,]*의|[^,]*속(?:한|하는) (?:해|연도)의 (?:전년도|직전 ?년도)[^,]*|"
+                           r"(?:(?!에 대한|대하여|대해|부터|에게)[^,])*(?:과징금|수수료)(?:은|는)")
 _CASE_ONLY = re.compile(r"(?:다만,? )?(?P<a>[^.]*?(?:경우|때))")
 
 
@@ -1003,8 +1006,9 @@ def hold_apart(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
         if r["kind"] == "base_amount":
             said = squeeze(str(r["params"].get("of") or "") + " " + str(r["params"].get("basis") or ""))
             keep = [c for c in r.get("conditions") or []
-                    if re.search(r"경우|때", c.get("text", ""))
-                    or not squeeze(re.sub(r"(?:은|는)$", "", c.get("text", "").strip(" ,."))) in said]
+                    if re.search(r"경우|때", c.get("text", "")) or c.get("of") == "items"
+                    or not (squeeze(re.sub(r"(?:은|는)$", "", c.get("text", "").strip(" ,."))) in said
+                            or _SUBJECT_ONLY.fullmatch(c.get("text", "").strip(" ,.")))]
             if len(keep) < len(r.get("conditions") or []):
                 r["conditions"] = keep
                 note("subject_is_no_condition", r)

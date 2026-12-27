@@ -87,3 +87,9 @@ def test_the_sentences_now_read():
     ]:
         status, got, rest = rules.parse_sentence(sentence)
         assert (status, [r["kind"] for r in got]) == ("full", kinds), (sentence, rest)
+
+
+def test_the_period_of_the_basis_is_no_condition():
+    s = "행정처분일이 속한 연도의 전년도 1년간의 총 매출액을 기준으로 한다."
+    [r] = apart([rec("base_amount", s, conditions=["행정처분일이 속한 연도의 전년도 1년간의"])])
+    assert r["conditions"] == []
