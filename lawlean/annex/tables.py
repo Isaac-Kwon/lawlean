@@ -141,7 +141,13 @@ def _two_row_head(tbl: dict, idx: list[int]) -> bool:
 
 
 def _names_column(tbl: dict, idx: list[int], j: int, v: dict) -> bool:
-    """A first cell that reads as a suspension while everything below it is another kind of value."""
+    """A first cell that reads as a suspension while everything below it is another kind of value, or a cell of words
+    across the columns "1차 | 2차 | 3차" number ("영업정지 및 등록취소")."""
+    row = tbl["rows"][idx[0]]
+    under = _count_header(tbl["rows"][idx[1]])
+    if tbl["rows"][idx[1]][j] in under and not re.search(r"\d", row[j]) \
+            and row[j] in (row[j - 1], *row[j + 1:j + 2]):
+        return True
     below = [values.parse(tbl["rows"][i][j]) for i in idx[1:] if tbl["rows"][i][j]]
     return v["type"] == "suspension" and bool(below) and all(b and b["type"] == "money" for b in below)
 
@@ -2105,6 +2111,11 @@ def type_annex(blocks: list[dict]) -> dict:
                     and (item := _item_of(first)) and item[0] <= 1 and titles_open.below(item) and _item_of(lines[1].strip()):
                 section, from_note, noted, tabled = first, False, False, False
                 titles_open.open(item, first)
+            # "나. … 과징금을 부과하는 경우", too long for a title, over one more table with the same column names
+            elif len(segments) == 1 and last.endswith("경우") and (named := _item_of(last)) \
+                    and _names_again(block["rows"], i + 1):
+                section, from_note, noted, tabled = last, False, False, False
+                titles_open.open(named, last)
             elif from_note and RE_LATER_ITEM.match((lines or [spanning])[0]):
                 section, from_note = None, False
                 titles_open = _Titles()
@@ -2455,6 +2466,12 @@ def _group_label(block: dict, i: int) -> bool:
     label = " ".join(row[0].split())
     return len(label) <= MAX_NAME and _item_of(label) is not None and not _given(label) and "삭제" not in label \
         and any(_given(x) for x in rows[i + 1][1:] if x)
+
+
+def _names_again(rows: list, i: int) -> bool:
+    """Row i is a row of column names that stands again further down the grid."""
+    row = rows[i] if i < len(rows) else []
+    return len({c for c in row if c}) > 1 and not any(_typed(c) for c in row) and row in rows[i + 2:]
 
 
 def _spacer_in_header(spanning: str, block: dict, run: list[int]) -> bool:

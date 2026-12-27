@@ -814,3 +814,13 @@ def test_a_remark_across_the_table_leaves_the_titles_around_it():
     titles.open((0, 3), "3. 기준")
     titles.open((3, 2), "나) 협정 이후")
     assert titles.below((1, 2)) and not titles.below((3, 3))
+
+
+def test_names_that_read_as_a_sanction_or_stand_again_further_down():
+    from lawlean.annex.tables import _names_again, _names_column, values
+
+    head = ["위반사항", "영업정지 및 등록취소", "영업정지 및 등록취소", "영업정지 및 등록취소"]
+    tbl = {"rows": [head, ["위반사항", "1차", "2차", "3차"]]}
+    assert _names_column(tbl, [0, 1], 1, values.parse(head[1]) or {"type": "action"})
+    rows = [["등급", "금액"], ["1", "5"], ["등급", "금액"], ["1", "8"]]
+    assert _names_again(rows, 0) and not _names_again(rows, 1) and not _names_again(rows, 2)
