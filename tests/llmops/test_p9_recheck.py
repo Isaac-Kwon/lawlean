@@ -176,3 +176,17 @@ def test_only_listed_slots_and_new_names_are_taken():
     assert got["sanctions"] == [{"id": "A1", "x": 1}, {"id": "A2", "x": 2}]
     assert got["vocab"] == [{"name": "갑", "def": "old"}, {"name": "새", "def": "n"}]
     assert second_ask.judge(lambda m: [], {"findings": []}, req, False)[1]["answer"] == req["first"]
+
+
+def test_the_tracked_p9_entries_are_the_approved_scope():
+    entries = json.loads((ROOT / "configs" / "ir_batch_review.json").read_text(encoding="utf-8"))
+    lists = {}
+    for name, tsv, n in (("sym/p9-check", "ir_p9_check.tsv", 1000), ("sym/p9-recheck", "ir_p9_recheck.tsv", 200)):
+        entry = entries[name]
+        rows = [ln.split("\t") for ln in (ROOT / "configs" / tsv).read_text(encoding="utf-8").splitlines()[1:]]
+        lists[name] = {r[0]: r[2] for r in rows}
+        assert len(lists[name]) == entry["max_articles"] == n and entry["max_usd"] == 5
+        assert IB.articles_sha256(lists[name]) == entry["articles_sha256"]
+        assert IB.bodies_sha256(lists[name]) == entry["bodies_sha256"]
+    assert lists["sym/p9-recheck"].items() <= lists["sym/p9-check"].items()
+    assert entries["sym/p9-check"]["joint_runs"] == entries["sym/p9-recheck"]["joint_runs"]
