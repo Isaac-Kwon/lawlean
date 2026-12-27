@@ -582,6 +582,22 @@ carried, and a definition or a way of counting goes on without one. A ceiling st
 condition and is put on the rule its own figure is stated for, where that rule is to be told. A heaviest standard keeps
 only its own case.
 
+**Forms that are repaired after reading.** A rule or ceiling that names items of the schedule limits those items
+alone, and an item takes the discretion ("할 수 있다") of the sentence that announces it. The range of an extra payment is
+no ceiling. A reading that the form of its sentence shows to be wrong is repaired or refused: a share for each ground
+taken as one share, a substitute in brackets taken as a condition, an included case taken as a condition. A bar on
+reducing for arrears is an exception the query's `arrears` decides. "이 경우 각 처분기준을 합산한 …" limits the raise
+stated before it, not every value; "합산한 기간이나 1년" is two ceilings; "늘릴 때에도" is no condition. A computed amount
+over the ceiling of the Act's fine is that ceiling.
+
+A sum over several violations says how (`params.how`): "added" where one total is stated or fines are imposed each,
+"separately" where each offence is given its own disposition, which is no added period. The longer of two measures
+with the excess of the other, the heaviest with a share of each other, and an average worked out from amounts are no
+plain sum, and an amount taken off is no exclusion. A limit on several reductions beside one reduction by no more than
+that share cannot bind, and is kept as text. "…에도 불구하고" is no condition of a ceiling.
+
+A record says no more than its sentence. An amount the sentence mentions only as the bound of a case or of a calculation tier is no ceiling and the record is kept as text, as is a sentence about what is carried into a later year. A sentence on one act that falls under several standards is scoped `one violation, several criteria`, apart from several violations. A condition that was the whole sentence is cut to its case (and, for a deemed repeat, the failure to correct); the subject of a base-amount sentence is no condition; words that say which violations are counted exclude nothing. Where a proviso says that connected violations take only the heaviest standard and are neither added nor raised, every raise and sum of the annex carries that case as an exception.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
@@ -1004,7 +1020,7 @@ disposition was for (default 1), `years_ago` how long ago. A `count` that does n
 window of the annex refuses. When it is not known which offence this is, give `"count": "unknown"`, set
 `"years_ago": "unknown"` or `"counts": "unknown"` (same violation or not) on the prior, and name in `"of"` the lookup
 the earlier dispositions belong to (`"a"` by default). That lookup needs exactly one `"N차"` / `"N회"` word with any
-number; it is replaced by each possible count. A prior with `"counts": false` is not counted.
+number; it is replaced by each possible count. A prior with `"counts": false` is not counted. Where the annex counts its window from the end of the earlier measure ("이전의 … 기간이 끝나는 날부터 N년 이내"), each earlier disposition states `years_since_end` (the years from that end to this violation) in place of `years_ago`; a query without it is refused.
 
 A value of the query that is not known (an amount, a row word) is written
 `{"either": [x, y], "name": "turnover"}` in its place; the answer covers each.
@@ -1051,6 +1067,7 @@ a conditional or refused answer, or to a standard that the case does not get.
 | `added_sanctions` | sanctions imposed beside `value` (a warning): `sanction`, `modality`, `source` |
 | `doubts`, `review_candidate` | what to check by hand; whether discretion or a doubt is involved |
 | `constants`, `formula_from_text` | numbers used by `compute` and their source |
+| `sources` | for every `compute` answer, where each number was taken from: the cell of each lookup (text, row, column) and each quoted constant with the line or cell it stands in (the view column "Numbers taken from") |
 | `reason` | for `refused` |
 
 An entry of `open_grounds` is a note or rule that is not read (such as "… 2회 영업정지를 받은 자가 다시 … 등록을
@@ -1083,10 +1100,21 @@ floor: the rate itself is stated, a `compute` that uses it is refused.
   Where the words show neither the base nor the result, the answer is refused with the sentence.
 - A ceiling that names items of the annex while the record holds none refuses where it would cut; a reduction of named
   items that the looked-up row is not one of is said in `doubts`.
+- A cell that lists several lines left unpaired with the lines beside it (`unpaired_lines`) is answered with none of them.
+- A `reduction_at_most` limit is applied where reductions are asked: a reduction within it stands, a larger one of the
+  same item is cut back, and one of another item is refused.
+- A cell of words under unproven row keys is given with the doubt only where it is one short entry (at most 60 letters,
+  no list), and not where the header repeats a column name (tables set side by side in strips).
+- An amount cell that states a formula and its cap in words is asked with `compute`, the amounts quoted, for example
+  `["min", ["mul", {"given": 70000000000, "unit": "원"}, {"quote": "공사 금액의 100분의 1에 해당하는 금액", "value": 0.01}],
+  {"quote": "5억원을 초과하는 경우 5억원", "value": 500000000}]`.
 - "…의 규정에도 불구하고" alone is no condition of the rule it opens.
-
-#### Rules of a numbered violation, of each part, and of shares
-
+- A quoted constant that holds only a number, its unit and a bound ("4mm 이상") does not say what the number measures. It
+  is refused where that is really open: the cell or its table is a drawing or a form, or the same words stand in several
+  places of the annex under different labels and the constant does not name its cell
+  (`{"quote": "4mm 이상", "value": 4, "row": [...], "column": [...]}`, words that show a typed cell holding the quote).
+  A cell looked up by `row` or `column` is named. Elsewhere the labels it stands under are said in `doubts`. A label
+  such as "B4" is a word, not a number.
 - `step_replacement` is applied to one lookup of a cancellation with `facts.reduce`: the standard of the violation
   before it is looked up (the offence number is that of `facts.offence`, else of the "N차" word) and multiplied. It is
   not applied where that standard is not a suspension the sentence names. Another replacement of the same cancellation

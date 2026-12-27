@@ -101,7 +101,8 @@ def _refused(query: dict, reason: str) -> dict:
             "review_candidate": False, "reason": reason, "applied": [], "open_caps": [], "unread_rules": 0,
             "doubts": [], "cases": [], "not_material": [], "needs_ceiling": None, "ruled_out": [], "disposition": None,
             "ceilings": [], "checked_ceilings": [], "otherwise": None, "unadjusted": [], "open_above": False,
-            "constants": [], "formula_from_text": False, "open_grounds": [], "unread": [], "established": None}
+            "constants": [], "sources": [], "formula_from_text": False, "open_grounds": [], "unread": [],
+            "established": None}
 
 
 ESTABLISHED = {"looked_up": "looked up in a cell", "computed": "computed by the query's expression",
@@ -151,6 +152,17 @@ def _shown(got: dict) -> str | None:
         return None if value is None else value + _grounds(got)
     return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
                       + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"]) + _grounds(got)
+
+
+def _taken(got: dict) -> str | None:
+    """Where the numbers of a computed answer, and of its further results, were taken from."""
+    said = []
+    for a in (got, *(got.get("also") or [])):
+        for s in a.get("sources") or []:
+            where = " > ".join(x[:60] for x in s.get("row") or [])
+            where += " / " + " / ".join(s.get("column") or []) if s.get("column") else ""
+            said.append(f"{s['name']}: \"{s['text'][:200]}\"" + (f" ({where})" if where else ""))
+    return "; ".join(dict.fromkeys(said)) or None
 
 
 def coverage(record: dict) -> Counter:
@@ -240,7 +252,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
             rows.append({"class": got["status"], "id": got["id"], "annex": got["annex"], "law": got["law"],
                          "title": got["title"], "answer": shown, "unit": got["unit"], "reason": got["reason"],
                          "established": ESTABLISHED.get(got.get("established")),
-                         "maximum": _maximum(got), "unread": _unread(got), "review_candidate": got["review_candidate"]})
+                         "taken_from": _taken(got), "maximum": _maximum(got), "unread": _unread(got), "review_candidate": got["review_candidate"]})
             stats["queries"] += 1
             stats["queries.review_candidate"] += got["review_candidate"]
             stats["queries.checked_ceilings"] += bool(got.get("checked_ceilings"))
@@ -253,6 +265,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
     columns = ([C("id", "Query", "text", "질의"), C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"),
                 C("class", "Status", "text", "상태"), C("answer", "Answer", "text", "답"), C("unit", "Unit", "text", "단위"),
                 C("established", "What the calculator established", "text", "계산기가 확인한 것"),
+                C("taken_from", "Numbers taken from", "text", "수를 가져온 곳"),
                 C("maximum", "Maximum", "text", "상한"),
                 C("unread", "Unread sentences that may bear", "text", "영향을 줄 수 있는 읽지 못한 문장"), C("reason", "Reason", "text", "이유")] if queries is not None else
                [C("law", "Law", "text", "법령"), C("title", "Annex", "text", "별표"), C("class", "Class", "text", "분류"),
