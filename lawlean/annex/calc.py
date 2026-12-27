@@ -607,6 +607,30 @@ def _scalar(kind: str, x, u, unit: str):
     return number(x), u or "num"
 
 
+RE_BRACKETED = re.compile(r"[(（][^()（）]*[)）]")
+
+
+def _tables_fitting(record: dict, query: dict, hit: dict) -> list:
+    """The tables the query could mean: those with a matching row, and those that have one once the unit a column word
+    brackets ("제동초속도(㎞/h)") is left out, since another table may write the same header without it."""
+    fits = list(hit)
+    words = query.get("column") or []
+    bare = [RE_BRACKETED.sub("", w).strip() or w for w in words]
+    if bare != words and not query.get("section"):
+        fits += [n for n in find(record, {**query, "column": bare}) if n not in fits]
+    return sorted(fits)
+
+
+def _choices(record: dict, fits: list) -> str:
+    """The names of the tables a query fits, for a refusal; "" where they are one by name."""
+    names = list(dict.fromkeys(x for n in fits if (x := calc_valid.name_of(record["tables"][n]))))
+    if len(names) < 2:
+        return ""
+    titled = all(record["tables"][n].get("section") for n in fits)
+    return (("; name the table in \"section\": " if titled else "; the tables are titled or headed: ") + " | ".join(f"\"{x}\"" for x in names[:8])
+            + (f" and {len(names) - 8} more" if len(names) > 8 else ""))
+
+
 def cell_value(v: dict, unit: str):
     """(lower, upper, unit of the cell); lower == upper unless the cell is a range; None if it cannot be said."""
     t = v["type"]
@@ -898,7 +922,7 @@ def resolve(record: dict, query: dict) -> dict:
     hit = find(record, query)
     if not hit:
         if unit not in CURRENCY and (got := _carried_on(record, query) or _text_cell(record, query)):
-            if isinstance(n := got.get("table"), int):
+            if isinstance(n := got.get("table"), int) and got.get("kinds") != ["text"]:
                 calc_valid.seen(record["tables"][n], None)
             return got
         if not record.get("tables"):
@@ -922,6 +946,7 @@ def resolve(record: dict, query: dict) -> dict:
         hit = _counted(hit, unit, str(record.get("title") or ""))
     every = [r for _, m in hit.values() for r in m]
     units = ("개월", "일") if unit == "susp" else (unit,)
+    fits = _tables_fitting(record, query, hit)
     ti = next(iter(hit))
     rows, match = hit[ti]
     signatures = {_signature(r[1], unit, units) for r in every}
@@ -939,7 +964,10 @@ def resolve(record: dict, query: dict) -> dict:
     same = len(signatures) == 1
     if not same:
         raise Refuse(f"{len(signatures)} values fit" + (f" in {len(hit)} tables" if len(hit) > 1 else "")
-                     + _unread_brackets(record, query))
+                     + _choices(record, fits) + _unread_brackets(record, query))
+    # one value, but more than one table could be meant: it is not picked by how a header happens to be written
+    if len({x for n in fits if (x := calc_valid.name_of(record["tables"][n]))}) > 1:
+        raise Refuse(f"the query fits rows of {len(fits)} tables" + _choices(record, fits))
     if why := next((w for r in every if isinstance(r[2], Doubts) and (w := _unproven_row(record, r[2].tb, r[2].cell))),
                    None):
         raise Refuse(why)
@@ -1293,6 +1321,7 @@ def _text_cell(record: dict, query: dict) -> dict | None:
         raise Refuse(why)
     if c.get("context_missing") or _runs_on(tb, c):
         return None
+    calc_valid.seen(tb, c)
     notes = [str(tb.get("section") or ""), *calc_except.own(labels), *(c.get("columns") or [])]
     cells = rule_cells(tb, [labels])
     doubts = [*_cell_doubts(tb, c), "the answer is the text of one cell as it stands: nothing was read from it as a "
