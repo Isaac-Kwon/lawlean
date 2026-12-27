@@ -697,6 +697,21 @@ def speed_strips(parts: list[dict]) -> None:
                         c.pop("columns_covered", None)
 
 
+RE_HS_CODE = re.compile(r"\d{4}\.\d{2}")                                         # "6402.91"
+RE_HS_TABLE = re.compile(r"품목\s?번호|원산지")
+
+
+def item_codes(parts: list[dict]) -> None:
+    """A six-figure commodity number in a table of origin or item numbers is a code, not a figure: left untyped."""
+    for part in parts:
+        said = " ".join([str(part.get("section") or "")] + [c["literal"] for c in part["cells"] if c["role"] == "header"]
+                        + [x for c in part["cells"] for x in (c.get("columns") or []) + (c.get("under") or [])])
+        if RE_HS_TABLE.search(said):
+            for c in part["cells"]:
+                if c["role"] == "value" and RE_HS_CODE.fullmatch(c["literal"].strip()):
+                    c["value"] = None
+
+
 # ---- a label of the first column that a row has lost ---------------------------------------------------------------
 def _goes_down(block: dict, k: int, r: int, open_top: set) -> bool:
     """Do the lines of the first column show that the label in row k reaches row r: every border between them is merged

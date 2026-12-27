@@ -214,7 +214,7 @@ def _asked_pair(row: list[str]) -> bool:
 RE_BARE_AMOUNT = re.compile(r"^(?:\d[\d,]*[만억](?:\d[\d,]*[천백]?)?|\d[\d,]*천)\s?원?$")    # "2만1천"
 
 
-RE_CODE_HEAD = re.compile(r"^\d{1,4}[A-Z]?$")
+RE_CODE_HEAD = re.compile(r"^\d{1,4}(?:[A-Z]|명(?:\s?이상)?)?$")
 
 
 def _priced_row(row: list[str], over: list[str]) -> bool:
@@ -244,6 +244,29 @@ def _page_row(first: list[str], second: list[str], head: list[str]) -> bool:
     that is not headed by a number."""
     number = first[0].strip()
     return number.isdigit() and second[0].strip() == str(int(number) + 1) and not head[0].strip().isdigit()
+
+
+def _bound_names(row: list[str], over: list[str]) -> bool:
+    """"이상 | 미만" under one name that spans both, beside nothing but further column names: the two ends of a bracket
+    column, then "1명 | 2명 | …" or "단독가구 | 홑벌이 가구"."""
+    if len(row) < 2 or row[0].strip() not in ("이상", "초과") or row[1].strip() not in ("이하", "미만") \
+            or over[0] != over[1] or not over[0]:
+        return False
+    rest = [c.strip() for k, c in enumerate(row[2:], 2) if c.strip() and c != row[k - 1]]
+    return len(rest) == len(set(rest)) and all(RE_CODE_HEAD.match(c) or not any(ch.isdigit() for ch in c) for c in rest)
+
+
+def _two_level_names(rows: list[list[str]], anchor: list[list[bool]], prev: int, i: int, k: int) -> bool:
+    """Two rows of names without a figure under group names that span them ("남 자" over "나이 | 나이 | 기간" over
+    "연 | 월 | 기간"): the second carries a name of the first down and divides another."""
+    row, sub = rows[i], rows[k]
+    if any(any(ch.isdigit() for ch in c) for c in (*row, *sub)) or not all(row) or not all(sub):
+        return False
+    spans = any(not anchor[prev][j] and rows[prev][j] and rows[prev][j] == rows[prev][j - 1]
+                for j in range(1, len(rows[prev])))
+    carried = [j for j in range(len(sub)) if not anchor[k][j] and sub[j] == row[j]]
+    divided = [j for j in range(1, len(sub)) if anchor[k][j] and not anchor[i][j] and row[j] == row[j - 1]]
+    return spans and bool(carried) and bool(divided) and max(map(len, (*row, *sub))) <= 30
 
 
 def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
@@ -284,6 +307,12 @@ def _header_count(tbl: dict, idx: list[int], header: list[list[str]]) -> int:
         counts = _count_header(rows[i])
         if n < len(idx) - 1 and _code_heads(rows, anchor, prev, i):
             n += 1
+            continue
+        if n < len(idx) - 1 and _bound_names(rows[i], rows[prev]):
+            n += 1
+            continue
+        if n < len(idx) - 2 and _two_level_names(rows, anchor, prev, i, idx[n + 1]):
+            n += 2
             continue
         if _priced_row(rows[i], rows[prev]):
             break
@@ -1956,6 +1985,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.bracket_rows(parts, blocks)
     context.priced_strips(parts, blocks)
     context.speed_strips(parts)
+    context.item_codes(parts)
     context.unread_scale_rows(parts, blocks)
     _mark_unpaired(parts, blocks)
     for part in parts:

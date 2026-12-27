@@ -704,3 +704,20 @@ def test_speeds_in_a_small_table_inside_a_table_head_the_row_below():
     speed_strips([part])
     assert [c["role"] for c in part["cells"][1:4]] == ["header"] * 3
     assert part["cells"][6]["columns"] == ["설계속도 (㎞/h)", "30"]
+
+
+def test_names_in_two_rows_and_the_ends_of_a_bracket_column_are_headers():
+    from lawlean.annex.tables import _bound_names, _two_level_names
+    assert _bound_names(["이상", "미만", "1명", "2명"], ["월급여액", "월급여액", "가족", "가족"])
+    assert not _bound_names(["이상", "미만", "5", "5"], ["5,180", "5,200", "1", "1"])
+    rows = [["남 자", "남 자", "남 자"], ["나이", "나이", "기간"], ["연", "월", "기간"], ["0", "0", "444"]]
+    anchor = [[True, False, False], [True, False, True], [True, True, False], [True, True, True]]
+    assert _two_level_names(rows, anchor, 0, 1, 2)
+
+
+def test_a_commodity_number_in_a_table_of_origin_is_no_figure():
+    from lawlean.annex.context import item_codes
+    part = {"section": None, "cells": [{"role": "value", "literal": "6402.91", "value": {"type": "number"},
+                                        "columns": ["원산지 인정요건"]}]}
+    item_codes([part])
+    assert part["cells"][0]["value"] is None

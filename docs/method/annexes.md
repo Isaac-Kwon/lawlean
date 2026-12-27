@@ -249,7 +249,9 @@ together and stays untyped. A `stepped` ceiling may be worded "넘지 못한다"
 - **Rows that name columns.** A row of codes or angles, no two alike, under one name that spans them, with its stub
   carried down from the header, is part of the header. Speeds in a small table inside a table ("설계속도 (㎞/h)") head
   the row below that stands in the same columns. A row at the top of a piece whose list number goes on in the next row
-  is data carried over a page, not a header.
+  is data carried over a page, not a header. The ends of a bracket column ("이상 | 미만") and two rows of names divided
+  under group names are header rows too. A six-figure commodity number in a table of origin or item numbers is left
+  untyped.
 - **Keys by numbering.** A text table whose first column numbers its rows (1. 2. 3. …) with a name each does not
   carry the doubt `keys_unproven`.
 - A value cell that nothing names among several value columns has `context_hint: ["column"]`. An empty row key, a
