@@ -191,3 +191,5 @@ A norm entry, or a skip entry, may carry `"effect": [{"kind", "what", "span", "v
 - Not covered by the slot: powers (the kind already says it), definitions and classification, priority, the content of
   incorporated rules (준용), computation expressions (formulas, brackets, rounding, sums, table lookup), links to other
   articles, doctrinal attributes, counterparties.
+- Trial of 2026-12-27 (28 articles, small model): 52 items, kind, span and value right in all; holder often missing;
+  no item on `skip:deeming` entries; no kind for "does not lapse" or "is not suspended".
