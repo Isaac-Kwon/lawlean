@@ -876,3 +876,16 @@ def test_a_unit_that_does_not_govern_the_cell_is_only_marked():
     assert two == [("4", None, None, True)]
     ratio = _units_of([["등급", "지급률", "호프만계수"], ["1", "5", "0.9958"]], "(단위: 만원)")
     assert all(unit != "원" for _, unit, _, _ in ratio)
+
+
+def test_a_heading_without_a_number_ends_where_the_list_before_it_goes_on():
+    from lawlean.annex.tables import _Titles
+
+    t = _Titles()
+    for item, words in (((0, 3), "3. 통신급"), (None, "어선"), ((0, 4), "4. 소형선박")):
+        t.open(item, words)
+    assert t.chain() == ["4. 소형선박"]
+    t = _Titles()
+    for item, words in ((None, "별표의 제목"), ((0, 1), "1. 가"), ((0, 2), "2. 나")):
+        t.open(item, words)
+    assert t.chain() == ["별표의 제목", "2. 나"]

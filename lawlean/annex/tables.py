@@ -2511,12 +2511,15 @@ class _Titles:
 
     def open(self, item: tuple[int, int] | None, words: str, title: bool = True) -> None:
         if item is None:
-            self._open = [(None, words, frozenset(), set(), title)]  # no number says what it stands under
+            self._open = [(None, words, frozenset(self._listed), set(), title)]  # no number says what it stands under
             return
         # A group label never ends a title, and a list that counts from one is inside a title numbered further on
         # at its level ("1." under "2. 개별기준"), not after it.
         self._open = [t for t in self._open if t[0] is None or t[0][0] < item[0] or t[4] and not title
                       or item[1] == 1 and t[0][0] == item[0] and t[0][1] > 1]
+        # "4." after "3." and a heading with no number: the list begun above that heading goes on, so it is over
+        if title:
+            self._open = [t for t in self._open if t[0] is not None or (item[0], item[1] - 1) not in t[2]]
         self.passed(item)
         self._open.append((item, words, frozenset(self._listed), set(), title))
         self._list(item)
