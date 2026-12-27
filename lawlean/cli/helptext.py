@@ -562,6 +562,18 @@ KO: dict[str, str] = {
         "검사를 통과하지 못한 판의 검토용 묶음을 만듭니다(소유자의 지시가 있을 때만).",
     "run a review tranche; its answers are marked unread review candidates (only on the owner's word)":
         "검토용 묶음을 실행합니다. 답은 아직 읽지 않은 검토 후보로 표시합니다(소유자의 지시가 있을 때만).",
+    "directory of the sheets, the verdicts and the count":
+        "판독표, 판정, 집계를 두는 디렉터리",
+    "the run directory of the batch":
+        "배치 실행 디렉터리",
+    "TSV with a column article: the articles to read":
+        "article 열이 있는 TSV: 읽을 조문",
+    "seed of the order, the split and the shared articles":
+        "순서, 나누기, 공통 조문을 정하는 시드",
+    "articles put on both sheets":
+        "두 판독표에 모두 넣는 조문 수",
+    "articles of the whole plan, for the cost of the rest":
+        "전체 계획의 조문 수 (남은 분의 비용 추정)",
     "send batches (only on the owner's word)":
         "배치를 보냄 (소유자가 말한 때에만)",
     "seconds between status checks":
@@ -1360,6 +1372,8 @@ SUMMARY_KO: dict[str, str] = {
     "llm.ir-batch-run": "sym 재실행의 한 차례분을 보내고 받음. 승인 플래그 없이는 보내지 않음",
     "llm.ir-batch-resolve": "중단된 배치 제출이 서버에 닿았는지 지정",
     "llm.ir-batch-report": "sym 재실행의 실제 토큰·비용·품질과 전체 추정",
+    "llm.ir-batch-sheet": "sym 배치의 답으로 눈가림 판독표 두 벌을 만듦. 일부 조문은 양쪽에 넣음 (모델 호출 없음)",
+    "llm.ir-batch-score": "채운 판정과 실행 수치를 답을 보기 전에 정한 기준과 비교해 셈 (검토 후보)",
     "llm.ir-batch-compare": "기존 답과 재실행 답 비교: 종류별 변화, 건너뜀, 효과, 시드 표본",
     "llm.batch-list": "로컬 기록에 있는 Anthropic 배치 목록",
     "llm.batch-map": "내려받은 배치 결과를 조문에 대응시키고 재검증",

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""The blind reading of a batch run (scripts/ir_batch.py): make the two reading sheets, count the filled verdicts.
+
+  python scripts/ir_batch_sheet.py sheet --run-dir D --list READ.tsv --out DIR
+  python scripts/ir_batch_sheet.py score --run-dir D --out DIR
+
+READ.tsv has a column `article`. `sheet` writes DIR/read/sheet_{A,B}.md and verdicts_{A,B}.tsv for two readers and
+DIR/sealed/sheet_map.json, which the readers do not open; it does not write over verdicts that exist. `score` reads the
+filled verdicts and writes DIR/score/reading.json: the counts of the reading, what the run itself says (first-answer
+rejections, failures after the repair, cache reads, cost) and both against the bars fixed before the answers. The rules
+of sheets and count are in lawlean/llmops/irsheet.py. No model is called; findings are review candidates.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from lawlean.llmops import irbatch as IB        # noqa: E402
+from lawlean.llmops import irsheet as SH        # noqa: E402
+from lawlean.llmops import runs                 # noqa: E402
+from lawlean.platform import progress           # noqa: E402
+
+PROMPTS = ROOT / "prompts"
+
+
+def write(path: Path, text: str) -> Path:
+    IB.write_atomic(path, text)
+    return path
+
+
+def manifest(out: Path, stage: str, a, outputs: list[Path]) -> None:
+    inputs = [{"file": str(p), "sha256": runs.sha256(p)} for p in (a.run_dir / "config.json", a.run_dir / "state.json",
+                                                                   *sorted((a.run_dir / "answers").glob("*.jsonl")))]
+    runs.write_manifest(out, stage, params={"command": a.cmd, "run_dir": a.run_dir.name}, inputs=inputs, outputs=outputs,
+                        status="ok")
+
+
+def cmd_sheet(a) -> None:
+    if list((a.out / "read").glob("verdicts_*.tsv")):
+        raise IB.Stop(f"{a.out / 'read'} has verdicts already; they are not written over")
+    run = IB.Run(a.run_dir, PROMPTS)
+    progress.phase("sheet", total=1, unit="run")
+    sheets, sealed = SH.build_sheets(run, SH.read_list(a.list), a.seed, a.shared)
+    done = []
+    for s, got in sheets.items():
+        done += [write(a.out / "read" / f"sheet_{s}.md", got["sheet"]),
+                 write(a.out / "read" / f"verdicts_{s}.tsv", got["verdicts"])]
+    done.append(write(a.out / "sealed" / "sheet_map.json", json.dumps(sealed, ensure_ascii=False, indent=1) + "\n"))
+    manifest(a.out, "ir-batch-sheet", a, done)
+    progress.update(done=1)
+    print(f"sheets A and B: {sealed['articles']['A']} and {sealed['articles']['B']} articles, {sealed['rows']['A']} and "
+          f"{sealed['rows']['B']} rows, {len(sealed['shared'])} articles on both; on no sheet: "
+          f"{len(sealed['no_rows'])} without a row, {len(sealed['no_accepted_answer'])} without an accepted answer")
+
+
+def cmd_score(a) -> None:
+    run = IB.Run(a.run_dir, PROMPTS)
+    sealed = json.loads((a.out / "sealed" / "sheet_map.json").read_text(encoding="utf-8"))
+    files = {s: a.out / "read" / f"verdicts_{s}.tsv" for s in ("A", "B")}
+    progress.phase("score", total=1, unit="run")
+    filled = {s: SH.verdicts(p, sealed["expected"][s]) for s, p in files.items()}
+    read, counts = SH.reading_counts(sealed, filled["A"], filled["B"]), SH.run_counts(run)
+    got = {"note": "review candidates, not errors", "verdict_sha256": {s: runs.sha256(p) for s, p in files.items()},
+           "run": counts, "reading": read, "decision": SH.decide(counts, read, a.plan_articles)}
+    path = write(a.out / "score" / "reading.json", json.dumps(got, ensure_ascii=False, indent=1) + "\n")
+    manifest(a.out, "ir-batch-sheet", a, [path, *files.values()])
+    progress.update(done=1)
+    print(json.dumps(got, ensure_ascii=False, indent=1))
+
+
+def main(argv: list[str] | None = None) -> None:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--run-dir", type=Path, required=True, help="the run directory of the batch")
+    common.add_argument("--out", type=Path, required=True, help="directory of the sheets, the verdicts and the count")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("sheet", parents=[common])
+    p.add_argument("--list", type=Path, required=True, help="TSV with a column article: the articles to read")
+    p.add_argument("--seed", default=SH.SEED, help="seed of the order, the split and the shared articles")
+    p.add_argument("--shared", type=int, default=SH.SHARED, help="articles put on both sheets")
+    p.set_defaults(fn=cmd_sheet)
+    p = sub.add_parser("score", parents=[common])
+    p.add_argument("--plan-articles", type=int, default=82866, help="articles of the whole plan, for the cost of the rest")
+    p.set_defaults(fn=cmd_score)
+    a = ap.parse_args(argv)
+    try:
+        if not (a.run_dir / "config.json").is_file():
+            raise IB.Stop(f"{a.run_dir}: not a batch run directory")
+        a.out.mkdir(parents=True, exist_ok=True)
+        a.fn(a)
+    except IB.Stop as e:
+        print(str(e), file=sys.stderr)
+        raise SystemExit(e.code) from None
+
+
+if __name__ == "__main__":
+    main()
