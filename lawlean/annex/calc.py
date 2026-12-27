@@ -922,6 +922,10 @@ def resolve(record: dict, query: dict) -> dict:
     if why := next((w for r in every if isinstance(r[2], Doubts) and (w := _unproven_row(record, r[2].tb, r[2].cell))),
                    None):
         raise Refuse(why)
+    # the lines of several cells of the row were left unpaired: none of the figures of such a cell is the answer alone
+    if left := next((r[2].cell for r in every if isinstance(r[2], Doubts) and r[2].cell.get("unpaired_lines")), None):
+        raise Refuse(f"the cell lists {left['unpaired_lines']} lines that were not paired with the lines beside them "
+                     f"(\"{left.get('literal', '')[:120]}\"): none of them is stated alone")
     pool = match
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":

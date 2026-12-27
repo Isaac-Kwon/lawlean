@@ -182,3 +182,10 @@ def test_a_limit_on_how_much_reductions_take():
     rules.applied_records = [{"kind": "reduction", "path": ["1.", "바."]}]
     with pytest.raises(Refuse, match="another item"):
         calc_rules._reduced_no_further((300, 1000), limit, limit["limit"], rules)
+
+
+def test_a_cell_of_unpaired_lines_answers_with_none_of_them():
+    record = periods()
+    record["tables"][0]["cells"][0]["unpaired_lines"] = 2
+    got = ask({"unit": "susp", "row": ["항목1"], "column": ["1차"]}, record)
+    assert got["status"] == "refused" and "not paired" in got["reason"]
