@@ -160,6 +160,15 @@ RE_ONLY_WEIGHING = re.compile(r"(?:(?!경우|때|인정).)*(?:을|를) ?(?:모�
 # only the words over a list of grounds: no condition beside the grounds themselves
 RE_LIST_LEAD = re.compile(r"(?:[^,]{0,40}?[은는] )?(?:위반행위자가 )?다음(?:의)? ?(?:각 ?[호목]의 )?어느 ?하나에 "
                           r"?해당(?:하는|되는) 경우(?:에는|에)?")
+# the same words before a further condition ("… 사유가 있는 경우 행정처분기준이 업무정지에 해당하는 때에는"): the grounds meet the
+# lead, and what follows is its own condition
+RE_LEAD_OF_GROUNDS = re.compile(r"(?:위반행위[가는] )?다음(?:의)? ?(?:각 ?[호목]의 )?어느 ?하나에 ?"
+                                r"(?:해당(?:하는|되는) (?:사유가 있는 )?)?경우(?:에는|에)? (?=\S)")
+# "행정처분기준이 업무정지에 해당하는 때에는": the kind of the looked-up standard
+RE_STANDARD_IS = re.compile(r"(?:그 )?(?:행정 ?)?처분 ?기준이 (?P<kinds>[가-힣]*정지)에 해당(?:하는|할|되는) (?:때|경우)(?:에는|에)?")
+# words of a sentence that bind the reduction as well as the raise: a limit, or a further case of both
+RE_REACHES_BOTH = re.compile(r"초과|넘[지어을는]|이 경우|가중(?:하거나|ㆍ| 또는 | 및 )?(?:감경|경감)(?:하는|한) (?:경우|때)|"
+                             r"감경(?:하는|한) 경우|단위로|에도")
 # the rows a listed ground leaves out of itself, or keeps to: "(제2호가목의 경우는 제외한다)"
 RE_BRACKET = re.compile(r"\(([^()]*(?:\([^()]*\)[^()]*)*)\)|다만, ?([^.]*?제외(?:한다|함)?)")
 # an item of the annex; "제2조제1호" is an item of an Article and no row
@@ -746,15 +755,27 @@ class Rules:
 
     def _held_for(self, kind: str, text: str) -> bool:
         """"가중하거나 감경(… 제외한다)할 수 있다" read as a reduction and not as a raise: what the sentence lacks is of
-        another measure only, and a record holds this one whole."""
+        the raise only, a record holds the reduction whole, and no limit or further case in the sentence reaches it."""
+        if kind != "reduction":
+            return False
         flat = " ".join(text.split())
         got = [s for s in (self.record or {}).get("segments", []) if " ".join(s["text"].split()) == flat]
-        lacking = {k for s in got for k, _ in s.get("missing") or []}
-        return bool(got) and all(s.get("missing") for s in got) and kind not in lacking and lacking <= set(ADJUSTING) \
+        rest = re.sub(r"가중\([^()]*\)", "가중", flat.removeprefix("이 경우 "))     # a bracket of the raise alone
+        return bool(got) and all({k for k, _ in s.get("missing") or []} == {"aggravation"} for s in got) \
+            and "가중하거나 감경" in re.sub(r"가중하거나 ?", "가중하거나 ", rest) and not RE_REACHES_BOTH.search(rest) \
             and any(not r.get("unparsed") and " ".join(r.get("source", "").split()) == flat for r in self.of(kind))
 
     def of(self, kind: str) -> list[dict]:
-        return [self._of_measure(r) for r in (self.record or {}).get("rules", []) if r["kind"] == kind]
+        return [self._windowed(self._of_measure(r)) for r in (self.record or {}).get("rules", []) if r["kind"] == kind]
+
+    def _windowed(self, r: dict) -> dict:
+        """A window read from the sentence of a repeat that brings another measure: the case is the replacement's, and
+        the years are counted whether or not it holds."""
+        if r["kind"] != "repeat_window" or not r.get("conditions") or not any(
+                x["kind"] == "replacement" and x.get("source") == r.get("source")
+                for x in (self.record or {}).get("rules", [])):
+            return r
+        return {**r, "conditions": []}
 
     def _of_measure(self, r: dict) -> dict:
         """"지급제한 기준(제2호가목은 제외한다) 또는 등록제한 기준의 2분의 1 범위에서": the named items are excepted from one
@@ -950,6 +971,8 @@ class Rules:
         if flag and f.get(flag) and (listed or RE_ANNOUNCED.fullmatch(text) or RE_GROUNDS.fullmatch(text)
                                      or weighed(text) or RE_ONLY_WEIGHING.fullmatch(text)):
             return True                                    # the query says a ground of this rule holds
+        if m := RE_STANDARD_IS.fullmatch(text):
+            return self._suspends(m["kinds"])
         if (m := RE_IS_DISPOSITION.fullmatch(text)) and self._cancels(sq(m["from"])):
             return True
         # an exception for "지정취소의 경우" of a row whose every sanction is a suspension: the row is not in it
@@ -1266,6 +1289,8 @@ class Rules:
             if c.get("of") in ("deleted", "listed") or not c.get("text") \
                     or grounds and RE_LIST_LEAD.fullmatch(" ".join(c["text"].split()).rstrip(" .,")):
                 continue                             # the lead only announces the grounds, which decide
+            if grounds and c.get("of") != "items" and (m := RE_LEAD_OF_GROUNDS.match(" ".join(c["text"].split()))):
+                c = {**c, "text": " ".join(c["text"].split())[m.end():]}
             got = self.among(c["text"]) if c.get("of") == "items" else None
             if got is None:
                 got = self.judge(c["text"], about)
@@ -3798,19 +3823,86 @@ def _per_ground(x, unit: str, kind: str, facts: dict, rules: Rules) -> tuple:
     return x[0] + step, x[1] + step
 
 
-def _heavier(x, unit: str, rules: Rules, sanction: str) -> str | None:
-    """The sanction a note puts in place of a suspension after earlier dispositions, where its case holds. One left
-    open is named by `_open_grounds`."""
+# "영업정지처분에 해당하는 위반행위가 … 2회 영업정지처분을 받은 경우": the sanction such a case starts from
+RE_REPEATED_OF = re.compile(r"(?P<of>[가-힣]*정지) ?처분(?:에 해당하는 위반행위|을 (?:\d+회 )?받은)")
+
+
+def _replaced_sanction(r: dict) -> str:
+    """The sanction an ordered replacement starts from: `from`, or for one that only states a cancellation the
+    suspension its case speaks of."""
+    p = r["params"]
+    if p.get("from"):
+        return sq(p["from"])
+    if p.get("value") or not re.search(r"(?:취소|말소|폐쇄)$", p.get("to", "")):
+        return ""
+    got = [m["of"] for c in r.get("conditions") or [] if (m := RE_REPEATED_OF.search(c.get("text", "")))]
+    return got[0] if got else ""
+
+
+def _no_earlier_one(r: dict, rules: Rules) -> bool:
+    """Every case of the record needs an earlier violation of the same kind, and the number of this offence, stated by
+    the query or looked up by its column, leaves none."""
+    texts = [c.get("text", "") for c in r.get("conditions") or [] if c.get("of") != "deleted"]
+    if not texts or not all("같은 위반행위" in t for t in texts):
+        return False
+    offence = rules.facts.get("offence")
+    count = offence.get("count") if isinstance(offence, dict) else None
+    if not isinstance(count, int):
+        found = {int(m[1]) for h in rules.heads for w in h
+                 if (m := re.search(r"(\d+) ?(?:차|회)(?! ?이상)", w))}
+        count = found.pop() if len(found) == 1 else None
+    return count is not None and all(count < (3 if "2회" in t else 2) for t in texts)
+
+
+def _asked_of(rules: Rules, r: dict) -> list | None:
+    """What `state` leaves open for a record, before anything was assumed."""
+    probe = Rules(rules.record, rules.given, rules.facts, {})
+    probe.rows, probe.words, probe.actions = rules.rows, rules.words, rules.actions
+    probe.places, probe.item_rows, probe.heads = rules.places, rules.item_rows, rules.heads
+    return probe.state(r)
+
+
+def _heavier(x, unit: str, rules: Rules, sanction: str) -> tuple:
+    """(to, named): the sanction a note or rule puts in place of the looked-up one after earlier dispositions, where
+    its case holds; and the sanction replaced, where the case was asked and does not hold, so that the period is named
+    with it. An ordered replacement ("해야 한다") whose case is open makes the answer conditional; one that only may be
+    applied is left to `_open_grounds`."""
+    named = None
     for r in rules.of("replacement"):
         p = r["params"]
-        if p.get("direction") != "heavier" or sq(p.get("from", "")) != sanction:
+        must = r.get("modality") == "must" and bool(r.get("conditions"))
+        of = _replaced_sanction(r) if must else sq(p.get("from", ""))
+        cancels = not p.get("from") and bool(of)
+        if not of or p.get("direction") != "heavier" and not cancels:
             continue
-        if rules.state({**r, "kind": "heavier_replacement"}) == [] and r.get("conditions"):
-            if r.get("unparsed") or not p.get("to"):
-                raise rules.partial({**r, "unparsed": r.get("unparsed") or "no sanction"})
-            rules.use({**r, "kind": "heavier_replacement"})
-            return p["to"]
-    return None
+        # cells that state a period only: the column says what it is a period of
+        by_column = not sanction and unit in ("개월", "일") and bool(rules.heads) \
+            and all(h and all(of in sq(w) for w in h) for h in rules.heads)
+        if of != sanction and not by_column:
+            continue
+        asked = {**r, "kind": "heavier_replacement"}
+        if must:
+            if (open_ := _asked_of(rules, asked)) is None or open_ and _no_earlier_one(r, rules):
+                continue
+            state = rules.state(asked)
+            if state:
+                raise rules.undecided(asked, state)
+            if state is None:
+                rules._ruled_out(r)
+                if open_:                       # asked and not met: the period is named with its sanction
+                    named = of
+                continue
+        elif rules.state(asked) != [] or not r.get("conditions"):
+            continue
+        # a record marked only for the sentence after it (the reduction of the cancellation) states its own sanction
+        later = str(r.get("unparsed") or "")
+        other = any(" ".join(t.get("text", "").split()) == " ".join(later.split())
+                    for t in (rules.record or {}).get("segments", []) if later != r.get("source"))
+        if r.get("unparsed") and not (other and not rules.facts.get("reduce")) or not p.get("to"):
+            raise rules.partial({**r, "unparsed": r.get("unparsed") or "no sanction"})
+        rules.use(asked)
+        return p["to"], None
+    return None, named
 
 
 def _heads(record: dict, got: dict) -> set:
@@ -4619,9 +4711,12 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         value = stated if isinstance(x, str) and x == table_word else _words(x)
         value = f">{value}" if below else value
     out["open_below"] = below
-    if len({k for k in kinds if k}) == 1 and not rules.calendar_cap and (to := _heavier(x, unit, rules, sanction)):
-        value, unit, spread, below, open_above, constants = to, "action", False, False, False, []
-        out["otherwise"] = out["disposition"] = None
+    named_as = None
+    if len({k for k in kinds if k}) <= 1 and not rules.calendar_cap:
+        to, named_as = _heavier(x, unit, rules, sanction)
+        if to:
+            value, unit, spread, below, open_above, constants = to, "action", False, False, False, []
+            out["otherwise"] = out["disposition"] = None
     if not isinstance(x, str) and (worded := _calendar_words(x, unit, rules)):
         if facts.get("round") or beside:
             raise Refuse("a ceiling of months binds a number of days: nothing is cut or put beside it")
@@ -4637,6 +4732,8 @@ def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
         action = measure["action"] if len(named) <= 1 else "정지"      # several kinds are combined: none is picked
         value = " 및 ".join([*others, f"{action} {value}{unit}"])
         unit = "action"
+    elif named_as and unit in ("개월", "일") and not out["otherwise"]:
+        value, unit = f"{named_as} {value}{unit}", "action"
     out.update(status="range" if spread else "value", value=value, unit=unit, open_above=open_above,
                open_grounds=grounds,
                unadjusted=_unadjusted(rules, facts, table_word), constants=constants, formula_from_text=formula,

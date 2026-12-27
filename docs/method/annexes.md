@@ -918,8 +918,16 @@ not a period.
 - An exception of one of two measures (`except_of_measure`): the columns of the looked-up cells show which measure is
   asked; the named items are excepted for that measure only, and the other stays adjustable. A record marked
   `unparsed` is still refused.
-- A sentence that is partly read only for the raise ("가중하거나 감경(…)할 수 있다", the bracket open for the raise)
-  does not refuse a reduction that a record of that sentence holds whole, and the same the other way round.
+- A sentence that is partly read only for the raise ("가중(…)하거나 감경할 수 있다", the bracket open for the raise)
+  does not refuse a reduction that a record of that sentence holds whole. A limit or a further case of both in the
+  sentence ("초과할 수 없다" outside the raise's own bracket, "감경하는 경우에는", a second "이 경우") still refuses.
+- A replacement the text orders ("해야 한다") whose case is not stated makes the answer conditional: the other measure
+  where the case holds, and the looked-up one, named with its sanction, where it does not. A stated case gives the
+  replacement alone, and a period only where the sentence states one. It is not asked where every case needs an
+  earlier violation of the same kind and the offence number leaves none. A replacement the authority may apply stays
+  an entry of `open_grounds`.
+- A lead that only announces grounds is met by a stated ground, also where a further condition follows it; that
+  condition is judged alone ("행정처분기준이 업무정지에 해당하는 때에는" by the looked-up cells).
 - A warning imposed beside the rest (`added_sanction`): it is set aside before the standards are combined and named in
   `added_sanctions` with its `modality`. An addition limited to standards of one kind (`params.among`) applies when at
   least two combined standards are of that kind and there is no other kind; a mix refuses.

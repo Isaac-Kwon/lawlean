@@ -73,11 +73,12 @@ def heavier(to="수수료 수납 중단"):
 
 
 def test_a_replacement_marked_heavier_is_applied_only_where_its_case_is_given():
-    cells = [cell(1, "업무정지 6개월", "가. 위반", "1차", month(6))]
-    q = {"unit": "susp", "row": ["가."], "column": ["1차"]}
-    for facts in ({}, {"not_holds": ["3년 이내에 다시"]}):
-        got = ask(cells, [heavier()], **q, facts=facts)
-        assert got["value"] == "6" and not got["applied"], got
+    cells = [cell(1, "업무정지 6개월", "가. 위반", "2차", month(6))]
+    q = {"unit": "susp", "row": ["가."], "column": ["2차"]}
+    got = ask(cells, [heavier()], **q)                          # ordered and not stated: both measures
+    assert [c["value"] for c in got["cases"]] == ["수수료 수납 중단", "업무정지 6개월"], got
+    got = ask(cells, [heavier()], **q, facts={"not_holds": ["3년 이내에 다시"]})
+    assert got["value"] == "6" and not got["applied"], got
     got = ask(cells, [heavier()], **q, facts={"holds": ["3년 이내에 다시"]})
     assert got["value"] == "수수료 수납 중단" and got["applied"], got
     got = ask(cells, [heavier("경고")], **q, facts={"holds": ["3년 이내에 다시"]})      # applied as ordered, not ranked
@@ -93,7 +94,7 @@ def test_a_reduction_whose_lead_condition_is_denied_is_not_applied():
 
 
 def test_a_sentence_read_for_its_window_still_names_its_replacement():
-    said = heavier()
+    said = {**heavier(), "modality": "may"}
     window = {"kind": "repeat_window", "source": said["source"], "path": ["1."], "conditions": [], "unparsed": "",
               "params": {"years": "3", "same": "same violation"}}
     cells = [cell(1, "6개월", "가. 위반", "2차", {"type": "duration", "value": "6", "unit": "개월"})]
