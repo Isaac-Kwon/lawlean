@@ -1081,7 +1081,9 @@ def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_agai
 
     part = {"cells": [cell(1, 0, "1/3옥타브", "key", ["주파수"], rs=2), cell(1, 1, "160", columns=["주파수"]),
                       cell(1, 2, "45", columns=["전진"]), cell(2, 1, "200", columns=["주파수"]),
-                      cell(2, 2, "44", columns=["전진"])]}
+                      cell(2, 2, "44", columns=["전진"]), cell(3, 1, "250", columns=["주파수"]),
+                      cell(3, 2, "43", columns=["전진"])]}
+    part["cells"][0]["rs"] = 3
     spanned_keys([part])
     assert [c.get("row_key") for c in part["cells"] if c["literal"] in ("45", "44")] == [["160"], ["200"]]
     part = {"block": 0, "cells": [cell(1, 0, "등  급", "header"), cell(1, 1, "10"), cell(1, 2, "9"),

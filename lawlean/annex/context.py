@@ -249,8 +249,8 @@ def ordinals_beside(parts: list[dict]) -> None:
 
 
 
-RE_END = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*([십백천만억]*)\s*([^\d\s|]{0,6}?)\s?(이상|초과|이하|미만)")
-SCALES = {"십": 10, "백": 100, "천": 1000, "만": 10 ** 4, "억": 10 ** 8}
+RE_END = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*([십백천만억조]*)\s*([^\d\s|]{0,6}?)\s?(이상|초과|이하|미만)")
+SCALES = {"십": 10, "백": 100, "천": 1000, "만": 10 ** 4, "억": 10 ** 8, "조": 10 ** 12}
 
 
 def _band(text: str) -> tuple | None:
@@ -435,7 +435,11 @@ def spanned_keys(parts: list[dict]) -> None:
                 beside.setdefault((c["c"], tuple(map(str, c.get("row_key") or []))), []).append(c)
         for (j, _), cells in beside.items():
             said = [_norm(c["literal"]) for c in cells]
-            if len(cells) < 2 or len(set(said)) != len(said) or not all(RE_PLAIN.fullmatch(x) for x in said):
+            # three or more figures that run one way are a scale; two, or "× 2" under an operator, are a formula's
+            figures = [float(x.replace(",", "")) for x in said if RE_PLAIN.fullmatch(x)]
+            if len(figures) < 3 or len(figures) != len(said) or len(set(figures)) != len(figures) \
+                    or figures not in (sorted(figures), sorted(figures, reverse=True)) \
+                    or any(k["literal"].rstrip().endswith(("×", "÷", "+", "=")) for k in keys):
                 continue
             for c in cells:
                 c["role"] = "key"
