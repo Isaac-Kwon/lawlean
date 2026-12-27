@@ -661,3 +661,10 @@ def test_an_item_too_long_to_be_a_title_ends_the_items_named_before_it():
     titles.open((0, 3), "3. 배출허용기준 가. 2015년까지")
     titles.passed((1, 2))
     assert titles.chain() == ["3. 배출허용기준"]
+
+
+def test_upper_ends_one_line_short_are_closed_only_where_each_meets_the_next_lower_end():
+    from lawlean.annex.tables import _open_ended
+    multi = {1: ["", "50 초과", "100 초과"], 2: ["50 이하", "100 이하"]}
+    assert _open_ended(multi)[2] == ["50 이하", "100 이하", "-"]
+    assert _open_ended({1: ["", "60 초과", "100 초과"], 2: ["50 이하", "100 이하"]})[2] == ["50 이하", "100 이하"]

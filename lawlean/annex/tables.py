@@ -383,6 +383,23 @@ def _beside(multi: dict[int, list[str]], places: dict[int, list[str]]) -> dict[i
     return out
 
 
+def _open_ended(multi: dict) -> dict:
+    """Upper ends written one line short, the last bracket having none ("50 이하 … 9,000 이하" beside "(empty) | 50 초과
+    … 9,000 초과"): a dash closes the column, only where every upper end meets the lower end on the line after it."""
+    for low, ls in multi.items():
+        lows = [values.parse(x) for x in ls[1:]]
+        if ls[:1] != [""] or not all(v and v["type"] == "range" and v["lower"] and not v["upper"] for v in lows):
+            continue
+        for up, own in multi.items():
+            ups = [values.parse(x) for x in own]
+            if len(own) == len(lows) >= 2 and all(
+                    a and a["type"] == "range" and a["upper"] and not a["lower"] and a["unit"] == b["unit"]
+                    and a["upper"]["value"] == b["lower"]["value"] and a["upper"]["closed"] != b["lower"]["closed"]
+                    for a, b in zip(ups, lows)):
+                return {**multi, up: [*own, "-"]}
+    return multi
+
+
 # how a list inside one cell numbers its items
 ITEM_MARKS = (r"\d+\)", r"\d+\.", r"[가-하]\)", r"[가-하]\.", r"\(\d+\)")
 
@@ -473,7 +490,7 @@ def unstack(block: dict) -> tuple[dict, list[tuple[int, int | None]], dict[int, 
         cells = [j for j in range(len(row)) if anchor[i][j] and row[j]]
         multi = {j: _rejoined(paras[f"{i},{j}"]) for j in cells if f"{i},{j}" in paras and values.parse(row[j]) is None}
         multi = _beside(multi, {j: places[f"{i},{j}"] for j in cells if f"{i},{j}" in places})
-        multi = _staggered(multi)
+        multi = _open_ended(_staggered(multi))
         counts = {len(ls) for ls in multi.values() if _alike(ls)}
         if len(counts) > 1:         # a column of charges per unit need not have a line for every bracket
             counts = {len(ls) for ls in multi.values() if _alike(ls) and not _per_unit(ls)}
@@ -1643,6 +1660,21 @@ def printed_once(block: dict) -> list[tuple[list[int], int]]:
     return found
 
 
+def _mark_unpaired(parts: list[dict], blocks: list[dict]) -> None:
+    """A cell that still lists several values, in a row where another cell has as many lines: the lines were not paired
+    (nothing showed which stands beside which), and the cell says so with `unpaired_lines`."""
+    for part in parts:
+        paras = blocks[part["block"]].get("paras") or {}
+        for c in part["cells"]:
+            if c["role"] != "value" or c.get("part") is not None:
+                continue
+            lines = _rejoined(paras.get(f"{c['r']},{c['c']}", []))
+            if len(lines) >= 2 and _alike(lines) and any(
+                    k != f"{c['r']},{c['c']}" and k.split(",")[0] == str(c["r"]) and len(v) == len(lines)
+                    for k, v in paras.items()):
+                c["unpaired_lines"] = len(lines)
+
+
 def _not_printed(parts: list[dict], blocks: list[dict]) -> None:
     """A blank cell of a value column that no line parts from the cell above or below, and that nothing joins to an
     amount: the row says that no amount is printed in it, so that no neighbour's amount is taken for it."""
@@ -1893,6 +1925,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.bracket_rows(parts, blocks)
     context.priced_strips(parts, blocks)
     context.unread_scale_rows(parts, blocks)
+    _mark_unpaired(parts, blocks)
     for part in parts:
         for c in part["cells"]:
             if (part["block"], c["r"], c["c"]) in joined and c["role"] == "value":
