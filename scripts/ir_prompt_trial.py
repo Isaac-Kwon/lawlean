@@ -784,7 +784,7 @@ def cmd_packets(a, view) -> None:
     base = a.packet_dir or a.run / "arms"
     base.mkdir(parents=True, exist_ok=True)
     index_p.parent.mkdir(parents=True, exist_ok=True)
-    atomicio.write_text(base / "HOW.md", HOW.format(lines="five lines"))
+    atomicio.write_text(base / "HOW.md", HOW.format(lines="five, or fewer in the last packet"))
     for arm in a.arms.split(","):
         name, effect, _ = ARMS[arm]
         use = articles_of(a.run, "articles_repaired.jsonl") if arm in REPAIRED else arts
