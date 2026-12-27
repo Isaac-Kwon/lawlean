@@ -1010,6 +1010,17 @@ def _heaviest_ends(m):
     return _rec("heaviest", scope="several violations", conditions=_plain_cond(m["lead"]), by="heaviest standard")
 
 
+# a window counted from the end of the earlier measure, not from its date
+@clause(r"(?P<items>제2호[가-하]목(?:\d+\)부터 \d+\)까지)?)의 (?P<s>참여 ?제한) 횟수 누적에 따른 참여 ?제한 ?기간은 "
+        r"이전의 참여 ?제한 ?기간이 끝(?:나는|난) 날부터 (?P<n>\d+)년 이내에 같은 참여 ?제한 사유로 적발된 경우에 적용한다")
+def _window_after_end(m):
+    r = _rec("repeat_window", scope=m["s"], conditions=[{"mark": "", "text": m["items"], "of": "items"}],
+             years=m["n"], same="same violation", counted_from="end_of_previous_measure")
+    r["items"] = {"only": m["items"]}
+    r["unparsed"] = "not read by the calculator: a window counted from the end of the earlier measure"
+    return r
+
+
 # one act that is several violations; several violations otherwise
 @clause(r"(?P<lead>(?:하나의 (?:위반 ?)?행위가|하나의 음주운전이) (?:[^.]|Ⅱ\. ){0,60}?(?:둘|두|2) ?(?:개 )?이상의 [^.]{0,30}?(?:해당하는 경우))에는 "
         r"(?:각각의 처리 ?기준 중 )?가장 무거운 (?:(?:행정 ?)?처분|처리) ?기준(?:만)?(?:을)? ?적용한다")

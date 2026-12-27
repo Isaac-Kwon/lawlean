@@ -130,3 +130,31 @@ def test_both_tables_referred_to():
     text = "그 징계기준은 「가 규칙」 별표 1 또는 「나 규칙」 별표 1을 준용한다."
     got = mended("reference", text, {"ref": "「나 규칙」 별표 1"})
     assert [r["params"]["ref"] for r in got["rules"]] == ["「나 규칙」 별표 1", "「가 규칙」 별표 1"]
+
+
+def test_arrears_inside_the_case_bar_the_reduction():
+    text = "다음의 어느 하나에 해당하는 경우로서 위반행위자가 과태료를 체납하고 있지 않은 경우에는 그 금액을 줄일 수 있다."
+    record = rules._rec("reduction", "may", conditions=[{"mark": "", "of": "inline", "text":
+                        "다음의 어느 하나에 해당하는 경우로서 위반행위자가 과태료를 체납하고 있지 않은 경우에는"}])
+    record.update(source=text, path=["1."], origin="pattern")
+    got = {"segments": [{"path": ["1."], "text": text, "status": "full", "rules": ["reduction"]}], "rules": [record]}
+    rules_forms.hold_arrears("A", got, Counter(), [])
+    assert [c["text"] for c in record["conditions"]] == ["다음의 어느 하나에 해당하는 경우"]
+    assert [c["text"] for c in record["unless"]] == ["과태료를 체납하고 있는 위반행위자"]
+
+
+def test_arrears_sentence_of_its_own_bars_the_reduction_beside_it():
+    record = rules._rec("reduction", "may")
+    record.update(source="줄일 수 있다.", path=["1."], origin="pattern")
+    bar = "다만, 과태료를 체납하고 있는 경우에는 그러하지 아니한다."
+    got = {"segments": [{"path": ["1."], "text": bar, "status": "none", "rules": []}], "rules": [record]}
+    rules_forms.hold_arrears("A", got, Counter(), [])
+    assert record["unless"] and got["segments"][0]["status"] == "full"
+
+
+def test_window_from_the_end_of_the_earlier_measure_is_typed_and_not_computed():
+    got = rules.parse_annex({"general_rules": [{"text": "1. 일반기준"}, {"text":
+        "가. 제2호나목의 참여제한 횟수 누적에 따른 참여제한 기간은 이전의 참여제한 기간이 끝난 날부터 5년 이내에 같은 참여제한 사유로 "
+        "적발된 경우에 적용한다."}]})
+    [r] = got["rules"]
+    assert r["params"]["counted_from"] == "end_of_previous_measure" and r["unparsed"].startswith("not read by the calc")

@@ -477,6 +477,57 @@ def take_lead_modality(annex: str, got: dict, stats: Counter, log: list[dict]) -
             log.append({"annex": annex, "outcome": "held", "check": "modality", "detail": lead, "text": r["source"]})
 
 
+# ---- arrears bar a reduction --------------------------------------------------------------------------------------
+_MONEY = r"(?P<m>과태료|과징금)"
+# "…경우로서 위반행위자가 과태료를 체납하고 있지 않은 경우에는 … 줄일 수 있다": the bar stands inside the case
+_NOT_IN_ARREARS = re.compile(r",? ?(?:위반 ?행위자가 )?" + _MONEY + r"(?:를|을)? ?(?:체납|미납)하고 있지 (?:않은|아니한) 경우(?:에는|에)?$")
+# "다만, 과태료를 체납하고 있는 위반행위자의 경우에는 제외한다", stated as a sentence of its own
+_BARS = re.compile(_MONEY + r"(?:를|을) ?(?:체납|미납)하고 있는 (?:위반 ?행위자|위반 ?행위|사업자|경우)[^.\[(]{0,40}?"
+                   r"(?:그렇지 않|그러하지 아니|제외한다|(?:줄일|감경할|감경하거나 면제할|줄이거나 면제할) 수 ?(?:는 )?없"
+                   r"|감경하지 아니한다|줄이지 않)")
+
+
+def hold_arrears(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A reduction that arrears bar carries the bar as an exception, which the query's `arrears` decides."""
+    reductions = [r for r in got["rules"] if r["kind"] == "reduction"]
+
+    def bar(r: dict, money: str, source: str) -> None:
+        unless = r.get("unless") or []
+        if any("체납" in c["text"] or "미납" in c["text"] for c in unless):
+            return
+        r["unless"] = [*unless, {"mark": "", "of": "inline",
+                                 "text": money + ("를" if money == "과태료" else "을") + " 체납하고 있는 위반행위자"}]
+        stats["arrears.held"] += 1
+        log.append({"annex": annex, "outcome": "held", "check": "arrears", "detail": "unless", "text": source})
+
+    for r in reductions:
+        kept = []
+        for c in r.get("conditions") or []:
+            text = c.get("text", "").strip(" ,")
+            if not (m := _NOT_IN_ARREARS.search(text)):
+                kept.append(c)
+                continue
+            bar(r, m["m"], r["source"])
+            rest = text[:m.start()]
+            rest = re.sub(r"경우로서$", "경우", re.sub(r"해당하고$", "해당하는 경우", rest))
+            if rest:
+                kept.append({**c, "text": rest})
+        if r.get("conditions"):
+            r["conditions"] = kept
+    for s in got["segments"]:
+        if not (m := _BARS.search(s["text"])):
+            continue
+        if any(r["kind"] == "exclusion" and r["source"] == s["text"] for r in got["rules"]):
+            continue
+        near = [r for r in reductions if r.get("path") == s["path"]] if s["text"].startswith("다만") else reductions
+        for r in near:
+            bar(r, m["m"], s["text"])
+        if near and not s["rules"] and len(s["text"]) <= 80:
+            s.update(status="full", read_by="the reduction it bars")
+            s.pop("unparsed", None)
+            s.pop("missing", None)
+
+
 # ---- forms of sentence a reading gets wrong ----------------------------------------------------------------------
 _EACH_GROUND = re.compile(r"(?:사유|경우|건|항목|요소)[^.]{0,6}마다[^.]{0,80}?씩")
 _ACT_NAMED = re.compile(r"법 ?제\d+")
