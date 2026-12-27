@@ -636,6 +636,13 @@ Each entry of `items.list` says in `names` what it names: a `row` of the table, 
 rule or a section, which limits no row), or `unsure` where general rules and rows carry the same number. A reader limits
 rows by `row` entries only and takes `unsure` as open. An item of an Act is no item of the annex and is not listed.
 
+### The exception of a lead
+
+A sentence that goes on from a lead ("이 경우 …", or an item under a lead that announces "다음의 기준에 따라") stands under the
+lead's exception: its records carry the same `unless` and `items.except`. An exception written after the word of one
+direction (감경) stays with that direction. One written on a measure the later sentence does not speak of is not carried;
+where the words leave the reach open, the record is marked and not applied.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
