@@ -8,7 +8,7 @@ import json
 from .calc import Refuse
 
 LOOKUP = frozenset({"row", "column", "section", "num", "of", "share", "year", "unit", "annex"})
-QUERY = LOOKUP | {"id", "compute", "facts", "b"}
+QUERY = LOOKUP | {"id", "compute", "facts", "b", "as_of"}
 MORE = "cdefgh"                                                  # further lookups written under their own names
 OFFENCE = frozenset({"count", "of", "priors"})
 PRIOR = frozenset({"ordinal", "years_ago", "years_since_end", "counts"})

@@ -71,7 +71,7 @@ def safe_answer(query: dict, record: dict | None, rule_record: dict | None, rule
         parts = query["also"]
         first = {k: v for k, v in query.items() if k != "also"}
         got = safe_answer(first, record, rule_record, rules_given, ceilings, text)
-        shared = {k: first[k] for k in ("annex", "facts") if k in first}
+        shared = {k: first[k] for k in ("annex", "facts", "as_of") if k in first}
         if not isinstance(parts, list) or not parts or len(parts) > MOST_PARTS \
                 or not all(isinstance(p, dict) and not {"id", "annex", "also"} & set(p) for p in parts):
             parts = [None]
@@ -225,6 +225,23 @@ def coverage(record: dict) -> Counter:
     return n
 
 
+def in_force(tables: dict, units) -> None:
+    """Puts on every annex record the 시행일자 of its instrument, as `laws.jsonl` of the enumerate run states it (from
+    the front matter of the pinned file), where the record and the law are of one version (MST)."""
+    laws = Path(units or "") / "laws.jsonl"
+    if not units or not laws.is_file():
+        return
+    wanted = {r["law_uid"] for r in tables.values()}
+    for x in read_records(laws):
+        if x["uid"] not in wanted or not x.get("effective"):
+            continue
+        for r in tables.values():
+            if r["law_uid"] == x["uid"] and str(r.get("mst")) == str(x.get("mst")):
+                r["in_force"] = {"date": x["effective"],
+                                 "source": f"{laws.parent.name}/laws.jsonl effective (시행일자 of "
+                                           f"{str(x.get('file', '')).replace(chr(92), '/')})"}
+
+
 def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
     unused(dest, ANSWERS_FILE)
     scope = Scope(a.laws)
@@ -272,6 +289,7 @@ def annex_calc(a, cache: Cache, board: Board, dest: Path) -> None:
         board.step("annexes")
         wanted = {q["annex"] for q in queries}
         tables = records_of(source, wanted)
+        in_force(tables, a.units)
         given = rule_path is not None
         rule_records = records_of(rule_path, wanted) if given else {}
         looked = ceiling_rows(ceiling_path, wanted) if ceiling_path else None

@@ -30,10 +30,15 @@ import re
 from fractions import Fraction
 
 from .values import DURATION, QUANTITY
-from . import calc_except, values as cell_values
+from . import calc_except, calc_valid, values as cell_values
 
 # units a query may ask in; anything else is refused
-UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *DURATION, *QUANTITY}
+# the unit of an amount in a foreign currency: the words a query may write, and the currency each one names
+CURRENCY = {"달러": "USD", "엔": "JPY", "유로": "EUR", "파운드": "GBP", "위안": "CNY", "런민비": "CNY", "크로나": "SEK",
+            "크로네": "NOK", "프랑": "CHF",
+            **{c: c for c in ("USD", "JPY", "EUR", "GBP", "CNY", "SEK", "NOK", "CHF", "CAD", "AUD", "NZD", "TWD", "SGD",
+                              "HKD")}}
+UNITS = {"원", "ratio", "action", "susp", "날짜", "num", *CURRENCY, *DURATION, *QUANTITY}
 # units a duration may be written in, as a multiple of the unit asked for
 SPANS = {"개월": {"개월": 1, "년": 12}, "일": {"일": 1, "주": 7}}
 RATES = {"%": 100, "‰": 1000, "ratio": 1, None: 1}
@@ -892,7 +897,9 @@ def resolve(record: dict, query: dict) -> dict:
                     else {"mo": got["value"], "day": zero}}
     hit = find(record, query)
     if not hit:
-        if got := _carried_on(record, query) or _text_cell(record, query):
+        if unit not in CURRENCY and (got := _carried_on(record, query) or _text_cell(record, query)):
+            if isinstance(n := got.get("table"), int):
+                calc_valid.seen(record["tables"][n], None)
             return got
         if not record.get("tables"):
             raise Refuse("no row fits: the annex has no table, and only rows of tables are looked up"
@@ -945,7 +952,13 @@ def resolve(record: dict, query: dict) -> dict:
                      and "unit" in (r[2].cell.get("context_missing") or [])), None):
         raise Refuse(f"the unit of the figure is stated outside the cell and was not read "
                      f"(\"{str(lost.get('literal', ''))[:80]}\"): the number alone is not the answer")
+    # the title over the value is a picture: which of several alike tables is the one asked about cannot be told
+    if any(isinstance(r[2], Doubts) and _unnamed_section(record, r[2].tb, r[2].cell) for r in every):
+        raise Refuse("the title over this value is a picture and is not read, and another table of the annex has the "
+                     "same row or columns: which section the value belongs to is not established")
     pool = match
+    if unit in CURRENCY or any(_foreign(r[1]) for r in every):
+        return _in_currency(record, query, hit, every, unit)
     for v in (r[1] for r in pool):
         if v["type"] == "at_cost":
             raise Refuse(f"at_cost: actual cost, capped at {v.get('cap')}; the amount is not in the annex")
@@ -993,7 +1006,11 @@ def resolve(record: dict, query: dict) -> dict:
                 facts[name] = number(nums[v.get("unit")])
         elif all(any(k[1] == name and k[2] == v for k in pad(r[0])) for r in pool):
             facts[name] = v
-    doubts = sorted({*(d for _, _, dd in match for d in (dd or [])), *([longer] if longer else [])})
+    doubts = sorted({*(d for _, _, dd in match for d in (dd or [])), *([longer] if longer else []),
+                     *(d for r in every if (d := _taken_over(r[1])))})
+    for r in every:
+        if isinstance(r[2], Doubts):
+            calc_valid.seen(r[2].tb, r[2].cell)
     out = {"doubts": doubts, "table": ti, "matched": [r[1] for r in every], "period": "",
            "labels": [[k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
                       for r in (x for _, m in hit.values() for x in m)],
@@ -1047,6 +1064,66 @@ def resolve(record: dict, query: dict) -> dict:
         values[u] = (ends[0], ends[-1])
     out["value"] = {"mo": values["개월"], "day": values["일"]} if unit == "susp" else values[unit]
     return out
+
+
+# where a unit came from when neither the cell nor its column header writes it (`unit_from` of the tables)
+UNIT_PLACES = {"title": "the title of the table", "caption": "the lines above the table",
+               "caption_uniform": "the lines above the table", "row": "the row label"}
+
+
+def _taken_over(v: dict) -> str:
+    """The doubt of a figure whose unit is taken over from elsewhere, with the words it was taken from; else ""."""
+    said = v.get("unit_from") or {}
+    if said.get("source") not in UNIT_PLACES:
+        return ""
+    return (f"the unit is not written in the cell or its column header: it is taken over from "
+            f"{UNIT_PLACES[said['source']]} (\"{str(said.get('text', ''))[:80]}\")")
+
+
+def _unnamed_section(record: dict, table: dict, cell: dict) -> bool:
+    """A cell whose section title was not read, in an annex where another table has a value with its row labels or
+    its columns: more than one section could hold the row."""
+    if "section_title" not in (cell.get("context_missing") or []):
+        return False
+    return any((cell.get("row_key") and x.get("row_key") == cell["row_key"])
+               or (cell.get("columns") and x.get("columns") == cell["columns"])
+               for t in record.get("tables") or [] if t is not table and t != table
+               for x in t.get("cells") or [] if x.get("role") == "value")
+
+
+def _foreign(v: dict) -> bool:
+    return "foreign_money" in (v.get("type"), v.get("of_kind"))
+
+
+def _in_currency(record: dict, query: dict, hit: dict, every: list, unit: str) -> dict:
+    """An amount in a foreign currency, asked in that currency: the figure of the cell, no general rule, no
+    conversion. A currency the table does not establish is never taken for the one asked."""
+    if not all(r[1]["type"] == "foreign_money" for r in every):
+        raise Refuse("the matching cells are not all single amounts in a foreign currency"
+                     + (f": {unit} is not answered from them" if unit in CURRENCY else ""))
+    said = {}
+    for r in every:
+        v, cell = r[1], r[2].cell if isinstance(r[2], Doubts) else {}
+        if not v.get("currency") or "currency" in (cell.get("context_missing") or []):
+            raise Refuse(f"the amount is in a foreign currency (\"{v.get('unit')}\") and which currency is not "
+                         f"established: \"{str(cell.get('literal', ''))[:80]}\" is not said to be {unit}")
+        said[(number(v["value"]), v["currency"])] = v
+    codes = sorted({c for _, c in said})
+    if unit not in CURRENCY or codes != [CURRENCY[unit]]:
+        raise Refuse(f"the amount is in {', '.join(codes)}, not {unit}: it is not converted, ask it in its currency")
+    if len(said) > 1:
+        raise Refuse(f"{len(said)} values fit")
+    (amount, code), = said
+    ti = next(iter(hit))
+    labels = [[k[2] if k[0] == "is" else k[2]["literal"] for k in r[0] if k[1].startswith("r")]
+              for r in (x for _, m in hit.values() for x in m)]
+    doubts = {d for _, m in hit.values() for _, _, dd in m for d in (dd or [])}
+    doubts |= {d for r in every if (d := _taken_over(r[1]))}
+    for r in every:
+        if isinstance(r[2], Doubts):
+            calc_valid.seen(r[2].tb, r[2].cell)
+    return {"value": (amount, amount), "currency": code, "table": ti, "labels": labels,
+            "doubts": sorted(doubts)}
 
 
 def _exact(hit: dict, query: dict) -> dict:

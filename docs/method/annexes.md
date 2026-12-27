@@ -1110,6 +1110,7 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `b`, `c`, ... `h` | further lookups, each an object with only the keys that differ from the first (of those above: `row`, `column`, `section`, `num`, `of`, `share`, `year`, `unit`). Either one object under each name, without a gap, or one list of objects under `b` |
 | `compute` | arithmetic over the looked-up values; default `"a"` (the first lookup). See below |
 | `facts` | which general rules the case calls for. See below |
+| `as_of` | the date the case is asked about, `YYYY-MM-DD`. See "Periods of validity" below |
 
 | `unit` | The cell holds | The answer is in |
 |---|---|---|
@@ -1121,8 +1122,34 @@ The answers are in `calc_answers.jsonl` of the new run. `--text` is needed only 
 | `개월`, `일`, `년`, `주`, `시간`, `분` | a duration | the same unit |
 | a quantity unit (`㎡`, `톤`, `명`, `점`, `배`, `건`, ...) | a quantity | the same unit |
 | `num` | a bare number | `num` |
+| a foreign currency (`달러`, `엔`, `유로`, `파운드`, `위안`, `크로나`, `크로네`, `프랑`, or a code such as `USD`, `SGD`) | an amount in that currency. `달러` is `USD` only | the currency code |
 
 Any other `unit` refuses.
+
+**Periods of validity.** A statement of when an annex holds is read from the bracket over it ("[적용일자: … 까지]",
+"[시행일: …]", a 부칙 expiry "… 까지 유효함", "[시행미지정]"), from its title, and from the heading of the table and the
+row and column labels of the answering cell ("… 까지 적용", "… 부터 적용"). The answer carries `valid_from` /
+`valid_until`; without `as_of` the first doubt says until or from when it holds; with `as_of` outside the period the
+query is refused and the period named. The date is the query's: the clock of the machine is not read. A statement over
+a part that is not identified ("[시행일: …] 제2호카목", the expiry of one item) is warned of, and refused where `as_of` is
+outside it, since which rows that part is is not read. A period stated in a sentence of the notes is warned of only.
+**The date of the text.** The corpus holds one version of an instrument. Its 시행일자 (the front matter of the pinned
+file, taken from `laws.jsonl` of the enumerate run for the same MST) is carried as `in_force_from`, with
+`in_force_source`. An `as_of` before it, or before an amendment mark of the annex ("<개정 …>", "<신설 …>",
+"삭제 <…>"), is refused: the text of that date is not in the corpus. Where the date is not in the records, a query with
+`as_of` is refused. Without `as_of`, a text in force only after the date of the corpus (2026-12-09) is warned of first.
+
+Not read: periods written without "적용", "시행" or "유효" in a label ("2012. 1. 1.부터 2012. 12. 31.까지", "2026년",
+"2030년 이후"), relative periods ("공포 후 1년", "영 시행일부터", "해당 연도"), and periods that a note states in other words
+("… 까지 인증을 받고 … 기준을 적용한다").
+
+**A foreign currency.** An amount in a foreign currency is looked up only: no general rule, no ceiling, no `facts`,
+`compute` or second lookup, and no conversion. A currency the table does not establish, or another one than asked,
+refuses with the reason.
+
+**What the table could not read.** Where the title over a value is a picture and another table of the annex has the
+same row labels or columns, the query is refused. Where the unit of a figure was taken over from the title of the
+table, the lines above it or a row label, a doubt names the place and the words.
 
 **No key is passed over in silence.** A key that is not in these tables refuses and is named, wherever it stands: in
 the query, in a further lookup, in `facts`, in `facts.offence` or one of its `priors`, or in a `compute` node. A known
