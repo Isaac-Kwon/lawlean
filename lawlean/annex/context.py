@@ -247,6 +247,36 @@ def ordinals_beside(parts: list[dict]) -> None:
                     c["row_key"] = [*c["row_key"], said]
 
 
+RE_BAND = re.compile(r"\d[\d,.]*\s*[^\d\s|]{0,6}\s?(?:이상|이하|미만|초과)")
+
+
+def bands_beside(parts: list[dict]) -> None:
+    """Rows of one key that differ by a band beside it ("상시근로자 50명 이상 500명 미만" and "500명 이상 …" under one
+    kind of business): the band is a key of the cells to its right that differ between those rows."""
+    for part in parts:
+        groups: dict[tuple, list] = {}
+        for r, cells in _values_by_row(part).items():
+            for key in {tuple(map(str, c["row_key"])) for c in cells if c.get("row_key")}:
+                groups.setdefault(key, []).append(cells)
+        for rows in groups.values():
+            if len(rows) < 2:
+                continue
+            at = [{c["c"]: c for c in cells} for cells in rows]
+            differ = (j for j in sorted(set.intersection(*map(set, at))) if len({_norm(row[j]["literal"]) for row in at}) > 1)
+            band = next(differ, None)                        # the first column beside them that differs
+            if band is not None and not (len({_norm(row[band]["literal"]) for row in at}) == len(at)
+                                         and all(RE_BAND.search(row[band]["literal"]) for row in at)):
+                band = None
+            if band is None:
+                continue
+            for row in at:
+                said = _clean(row[band]["literal"])
+                for j, c in row.items():
+                    if j > band and c.get("row_key") and said not in c["row_key"] \
+                            and any(j in other and _norm(other[j]["literal"]) != _norm(c["literal"]) for other in at):
+                        c["row_key"] = [*c["row_key"], said]
+
+
 def nested_strip_labels(parts: list[dict], blocks: list[dict]) -> None:
     """A small table inside a cell, "설계속도 | 20 | 30" over "거리 | 20 | 40": a figure named "설계속도, 20" stands in
     the row that starts with its own label, and that label is a key of it."""

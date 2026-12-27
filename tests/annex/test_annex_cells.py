@@ -981,3 +981,17 @@ def test_an_order_then_a_cancellation_is_two_actions_and_names_again_are_a_new_b
     assert _same_names_again(["6급", "66개월 이내의 환산", "66개월을 초과하는 환산"],
                              ["5급", "72개월 이내의 환산", "72개월을 초과하는 환산"])
     assert _scores(["구 분", "3점", "2점", "1점", "0점"])
+
+
+def test_rows_of_one_key_take_the_band_that_tells_them_apart():
+    from lawlean.annex.context import bands_beside
+
+    def cell(r, c, literal):
+        return {"r": r, "c": c, "role": "value", "literal": literal, "row_key": ["제조업"]}
+
+    part = {"cells": [cell(1, 1, "상시근로자 50명 이상 500명 미만"), cell(1, 2, "1명 이상"),
+                      cell(2, 1, "상시근로자 500명 이상"), cell(2, 2, "2명 이상")]}
+    bands_beside([part])
+    assert [c["row_key"][-1] for c in part["cells"] if c["c"] == 2] == [
+        "상시근로자 50명 이상 500명 미만", "상시근로자 500명 이상"]
+    assert part["cells"][0]["row_key"] == ["제조업"]

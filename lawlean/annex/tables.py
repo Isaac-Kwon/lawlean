@@ -2390,6 +2390,7 @@ def type_annex(blocks: list[dict]) -> dict:
     context.lead_in_parents(parts, blocks)
     context.names_above_scores(parts, blocks)
     context.ordinals_beside(parts)
+    context.bands_beside(parts)
     _outer_units(parts, blocks)
     _past_a_band(parts, blocks)
     _mark_unpaired(parts, blocks)
