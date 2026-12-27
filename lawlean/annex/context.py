@@ -260,9 +260,13 @@ def _band(text: str) -> tuple | None:
         number = float(m[1].replace(",", ""))
         for x in m[2]:
             number *= SCALES[x]
+        word = m[3]
+        if word in SAME_MEASURE:                 # "6개월 이상 1년 미만" is one measure
+            word, times = SAME_MEASURE[word]
+            number *= times
         if unit is None:
-            unit = m[3]
-        if m[3] and m[3] != unit:
+            unit = word
+        if word and word != unit:
             break
         if m[4] in ("이상", "초과") and lower is None:
             lower = (number, m[4] == "이상")
@@ -273,14 +277,26 @@ def _band(text: str) -> tuple | None:
     return (unit, *(lower or (float("-inf"), False)), *(upper or (float("inf"), False)))
 
 
-def _bands_apart(texts: list[str]) -> bool:
-    """Bands of one unit no two of which overlap: each row is its own case. "1명 이상" and "2명 이상" overlap — they
-    are what the rows require, not which row applies."""
+SAME_MEASURE = {"년": ("개월", 12), "kW": ("W", 1000), "kw": ("W", 1000), "㎾": ("W", 1000)}
+
+
+def _tells_rows_apart(texts: list[str]) -> bool:
+    """Bands of one measure at most one of which has no upper end: the steps of a ladder. "1명 이상" and "2명 이상", or
+    the scores "530점 이상" and "490점 이상", are what the rows require, not which row applies."""
     bands = [_band(t) for t in texts]
-    if None in bands or len({b[0] for b in bands}) > 1:
-        return False
-    bands.sort(key=lambda b: (b[1], b[3]))
-    return all(a[3] < b[1] or a[3] == b[1] and not (a[4] and b[2]) for a, b in zip(bands, bands[1:]))
+    # rows whose words differ beside their figures are named apart, whatever the figures are
+    if None not in bands and len({re.sub(r"[\d,.\s]+", "", t) for t in texts}) == len(texts):
+        return True
+    return None not in bands and len({b[0] for b in bands}) == 1 and sum(b[3] == float("inf") for b in bands) <= 1
+
+
+def _sibling(band: dict, row: dict) -> bool:
+    """The band is one of the values of its row, not a label of it: a cell right of it under the same upper heading
+    words a band of the same measure ("일반 응시자 625점 이상 | 청각장애 375점 이상" under "합격에 필요한 점수")."""
+    mine, above = _band(band["literal"]), (band.get("columns") or [])[:-1]
+    return bool(above) and any(
+        j > band["c"] and (c.get("columns") or [])[:-1] == above and (other := _band(c["literal"]))
+        and other[0] == mine[0] for j, c in row.items())
 
 
 def bands_beside(parts: list[dict]) -> None:
@@ -298,7 +314,8 @@ def bands_beside(parts: list[dict]) -> None:
             differ = (j for j in sorted(set.intersection(*map(set, at))) if len({_norm(row[j]["literal"]) for row in at}) > 1)
             band = next(differ, None)                        # the first column beside them that differs
             if band is not None and not (len({_norm(row[band]["literal"]) for row in at}) == len(at)
-                                         and _bands_apart([row[band]["literal"] for row in at])):
+                                         and _tells_rows_apart([row[band]["literal"] for row in at])
+                                         and not any(_sibling(row[band], row) for row in at)):
                 band = None
             if band is None:
                 continue
@@ -393,15 +410,16 @@ def formula_layouts(parts: list[dict], blocks: list[dict]) -> None:
     for part in parts:
         rows = blocks[part["block"]].get("rows") or []
         # the "=" stands beside both lines of a fraction: the cell is merged down over them
-        if len(rows) > 10 or not any(RE_FORMULA.search(c) and j < len(below) and below[j] == c
-                                     for row, below in zip(rows, rows[1:]) for j, c in enumerate(row)):
-            continue
+        lines = {k for n, (row, below) in enumerate(zip(rows, rows[1:])) for j, c in enumerate(row)
+                 if RE_FORMULA.search(c) and j < len(below) and below[j] == c for k in (n, n + 1)}
         for c in part["cells"]:
+            if c["r"] not in lines:
+                continue
             c["role"], c["value"] = "value", None
             for field in ("columns", "row_key", "columns_covered", "row_keys_covered", "range_as"):
                 c.pop(field, None)
             add_missing(c, "parent_label")
-        part["header_rows"] = []
+        part["header_rows"] = [r for r in part.get("header_rows") or [] if r not in lines]
 
 
 def spanned_keys(parts: list[dict]) -> None:

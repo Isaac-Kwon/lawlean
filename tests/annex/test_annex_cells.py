@@ -1034,12 +1034,13 @@ def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
 
 
 def test_bands_are_keys_only_where_no_two_of_them_overlap():
-    from lawlean.annex.context import _bands_apart, bands_beside
+    from lawlean.annex.context import _tells_rows_apart, bands_beside
 
-    assert _bands_apart(["50명 이상 500명 미만", "500명 이상 2천명 미만", "2천명 이상"])
-    assert not _bands_apart(["1명 이상", "2명 이상"]) and not _bands_apart(["PBT 530점 이상", "PBT 490점 이상"])
-    part = {"cells": [{"r": r, "c": c, "role": "value", "literal": x, "row_key": ["토플"]}
-                      for r, c, x in ((1, 1, "PBT 530점 이상"), (1, 2, "PBT 490점 이상"),
+    assert _tells_rows_apart(["50명 이상 500명 미만", "500명 이상 2천명 미만", "2천명 이상"])
+    assert _tells_rows_apart(["3개월 이상 6개월 미만", "6개월 이상 1년 미만", "1년 이상 2년 미만", "7년 이상"])
+    assert not _tells_rows_apart(["1명 이상", "2명 이상"]) and _tells_rows_apart(["20만㎡ 이하", "100만㎡ 이하", "100만㎡ 초과"])
+    part = {"cells": [{"r": r, "c": c, "role": "value", "literal": x, "row_key": ["토플"], "columns": ["기준점수", str(c)]}
+                      for r, c, x in ((1, 1, "PBT 600점 이하"), (1, 2, "PBT 490점 이상"),
                                       (2, 1, "IBT 71점 이상"), (2, 2, "IBT 58점 이상"))]}
     bands_beside([part])
     assert all(c["row_key"] == ["토플"] for c in part["cells"])
