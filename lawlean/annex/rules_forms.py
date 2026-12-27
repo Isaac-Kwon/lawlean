@@ -422,6 +422,73 @@ def drop_extra_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) 
                     "text": r["source"]})
 
 
+# ---- an item takes the discretion of its lead -----------------------------------------------------------------------
+_RAISES = r"(?:가중|늘리|늘려|늘릴)"
+_LOWERS = r"(?:감경|경감|줄이|줄여|줄일|낮출|낮추)"
+
+
+def _lead_grants(segments: list[dict], path: list, act: str) -> str:
+    """The sentence over an item that gives discretion over the act, "" where the nearest sentence that speaks of the
+    act orders it or none speaks. A lead "다목에 따라 … 가중하는 경우에는 다음의 구분에 따른다" passes the word to 다목."""
+    may = re.compile(act + r"[^.]{0,30}?수 (?:있|있으)")
+    for depth in range(len(path) - 1, 0, -1):
+        for s in segments:
+            if s["path"] != path[:depth]:
+                continue
+            if may.search(s["text"]):
+                return s["text"]
+            if m := re.search(r"([가-하])목에 따라[^.]{0,40}?" + act, s["text"]):
+                for x in segments:
+                    if x["path"] == [*s["path"][:-1], m[1] + "."] and may.search(x["text"]):
+                        return x["text"]
+            elif re.search(act + r"[^.]{0,20}?(?:하여야|해야)", s["text"]):
+                return ""
+    return ""
+
+
+def take_lead_modality(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"…의 경우에는 … 가중하거나 감경할 것" under "…가중하거나 감경할 수 있다": the item says how much, the lead says that it
+    is a power, so the record is `may`. An item that orders the act itself ("하여야 한다") stays `must`."""
+    for r in got["rules"]:
+        kind, path = r["kind"], r.get("path") or []
+        if kind not in ("reduction", "aggravation", "replacement") or r["modality"] != "must" or len(path) < 2:
+            continue
+        act = _RAISES if kind == "aggravation" or r["params"].get("direction") == "heavier" else _LOWERS
+        if re.search(act + r"[^.]{0,30}?(?:하여야|해야)|(?:하여야|해야) ?한다", r["source"]):
+            continue
+        if lead := _lead_grants(got["segments"], path, act):
+            r["modality"] = "may"
+            stats["modality.of_the_lead"] += 1
+            log.append({"annex": annex, "outcome": "held", "check": "modality", "detail": lead, "text": r["source"]})
+
+
+# ---- a lead sentence that only announces its items ----------------------------------------------------------------
+_ITEM_LEAD = re.compile(r"둘 이상[^.]{0,120}?(?:경우|때)(?:에는|에)? ?다음(?: 각 목)?의 (?:기준|구분)에 따라 (?:행정)?처분(?:을)? ?한다\.?$")
+
+
+def drop_read_leads(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"둘 이상의 위반행위를 한 경우 …에는 다음의 기준에 따라 처분한다": where every item under it is read in full,
+    the items say all that the sentence says, so a model's record that only keeps it as text is taken out. The case of
+    the sentence stays with its text, which stands over the items."""
+    for s in got["segments"]:
+        path = s["path"]
+        if not path or not _ITEM_LEAD.search(" ".join(s["text"].split())):
+            continue
+        items = [x for x in got["segments"] if len(x["path"]) > len(path) and x["path"][:len(path)] == path]
+        if not items or any(x["status"] != "full" for x in items):
+            continue
+        kept = [r for r in got["rules"] if r["source"] == s["text"] and r.get("path") == path]
+        if any(r["kind"] != "other" for r in kept):
+            continue
+        _without(got, kept)
+        s.update(status="full", read_by_items=True)
+        s.pop("unparsed", None)
+        s.pop("missing", None)
+        stats["lead.read_by_items"] += 1
+        log.append({"annex": annex, "outcome": "kept", "check": "lead", "detail": "read by the items under it",
+                    "text": s["text"]})
+
+
 # ---- "이 경우" as a condition says nothing ------------------------------------------------------------------------
 _POINTER = re.compile(r"(?:다만,? ?)?(?:이|그|위의?|그러한|이러한) ?(?:경우|때)(?:에(?:는|도)?)?")
 _CASE_CLAUSE = re.compile(r"^.*?(?:경우|때)(?:에는)?(?=[ ,.]|$)")
