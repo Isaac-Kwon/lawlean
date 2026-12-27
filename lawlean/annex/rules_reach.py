@@ -728,7 +728,7 @@ def weighing(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
 _ITEM_CASE = re.compile(r"(?P<items>" + rules.ITEMS + r"(?: ?\d\)(?:ㆍ\d\))*)?)"
                         r"(?:에 해당하(?:면|는 (?:경우|때)(?:에는)?)|의 위반 ?행위)")
 _ITEM_BAR = re.compile(r"다만,? " + _ITEM_CASE.pattern + r",? (?:낮출|감경할|경감할|줄일) 수 (?:는 )?없다\.?")
-_LOWERING = ("reduction", "replacement", "step_replacement")
+_LOWERING = ("reduction", "replacement", "step_replacement", "other")
 
 
 def _listed_items(words: str, key: str) -> dict | None:
@@ -770,7 +770,8 @@ def item_bars(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
                 continue
             below = [x for x in segments[at + 1:] if len(x["path"]) > len(s["path"])
                      and x["path"][:len(s["path"])] == s["path"]]
-            targets = [t for x in (lead, *below) for t in _of(got, x) if t["kind"] in _LOWERING]
+            targets = [t for x in (lead, *below) for t in _of(got, x) if t["kind"] in _LOWERING
+                       and (t["kind"] != "other" or re.search(r"낮[추출]|감경|경감|줄[이일]", t["source"]))]
             if targets and r.get("unparsed") == "the sentence it qualifies was not read":
                 r["unparsed"] = ""
             if not (_BY_THE_FOLLOWING.search(lead["text"]) and below):
@@ -823,12 +824,111 @@ def repeat_then(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
             got["rules"].append(new)
         _held(log, stats, annex, "a_repeat_brings_another_measure", new)
         if m["same"] and not any(r["kind"] == "repeat_window" for r in got["rules"]):
-            window = {"kind": "repeat_window", **source, "conditions": [],
+            # the window is that of this repeat: it counts after the disposition the sentence names
+            window = {"kind": "repeat_window", **source, "conditions": [{"mark": "", "of": "inline", "text": case}],
                       "params": {"years": m["n"], "same": "same violation"}}
             basis = {"kind": "repeat_count_basis", **source, "conditions": [],
                      "params": {"start": "disposition_received", "end": "violated_again"}}
             got["rules"] += [window, basis]
             _held(log, stats, annex, "a_window_the_repeat_states", window)
+
+
+# ---- "지정취소의 경우에는 업무정지 6개월로 낮출 수 있다" ------------------------------------------------------------------
+_LOWERED_TO = re.compile(r"(?P<from>지정 ?취소|허가 ?취소|등록 ?취소|영업 ?폐쇄)의 경우에는 (?P<to>업무 ?정지|영업 ?정지) (?P<v>\d+개월)로 "
+                         r"(?:낮출|감경할|경감할|줄일) 수 있다\.?")
+
+
+def lowered_to(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    for r in got["rules"]:
+        m = r["kind"] == "other" and _LOWERED_TO.fullmatch(" ".join(r["source"].split()))
+        if not m:
+            continue
+        r.update(kind="replacement", modality="may", unparsed="",
+                 params={"mode": "exact", "from": m["from"], "to": m["to"], "value": m["v"]})
+        _held(log, stats, annex, "a_cancellation_lowered_to_a_suspension", r)
+
+
+# ---- what concerns one reduction only, and general sentences no pattern read ------------------------------------------
+_LIMIT_OF_ITS_OWN = re.compile(r"감경 ?기간은 ?\d+(?:일|개월)을 초과할 수 없다")
+_BAR_ON_A_GROUND = re.compile(r"(?:을|를) 사유로 (?:한 )?(?:감경|경감)(?:을)? (?:받을|할) 수 (?:는 )?없다")
+_UNREAD_RULES = (
+    ("sum_of_several", re.compile(r"(?:제한|정지)[^.]{0,30}(?:기간|일수)[^.]*합산한다\.?$")),
+    ("cap", re.compile(r"초과(?:하면|하는 경우에는)[^.]{0,40}(?:개월|년)(?:로|으로) (?:본다|한다)\.?$")),
+    ("other", re.compile(r"(?:위반행위를 (?:하면|한 경우에는)|업무를 (?:수행|한) 경우에는)[^.]*(?:제한|정지|취소)한다\.?$")),
+)
+
+
+def one_reduction_only(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """"감경기간은 15일을 초과할 수 없다", "건설업 교육을 사유로 감경을 받을 수 없다": a limit or a bar on the reduction for
+    one ground. No record says which reduction that is, so it is marked rather than applied to all."""
+    for r in got["rules"]:
+        said = " ".join(r["source"].split())
+        why = "the limit is on the reduction of its own sentence only" \
+            if r["kind"] == "cap" and r.get("applies_to") is None and _LIMIT_OF_ITS_OWN.search(said) else \
+            "only the reduction on the ground the sentence names is barred" \
+            if r["kind"] == "exclusion" and _BAR_ON_A_GROUND.search(said) else ""
+        if why:
+            _mark(got, r, why)
+            _held(log, stats, annex, "one_reduction_only", r)
+
+
+def mark_unread_rules(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A sum, a cap on it or another measure that no pattern read and no record states goes on record as unread."""
+    for s in got["segments"]:
+        if s.get("status") != "none" or _of(got, s):
+            continue
+        text = " ".join(s["text"].split())
+        kind = next((k for k, words in _UNREAD_RULES if words.search(text)), None)
+        if not kind:
+            continue
+        r = {"kind": kind, "modality": "must", "scope": "", "params": {}, "limit": None, "conditions": [],
+             "source": s["text"], "path": s["path"], "origin": "mark", "unparsed": s["text"], "applies_to": None,
+             **{k: s[k] for k in ("where", "slot") if k in s}}
+        got["rules"].append(r)
+        _held(log, stats, annex, "unread_rule_marked", r)
+
+
+# ---- "~인지 여부" under "…을 고려하여" ---------------------------------------------------------------------------------
+def matters_weighed(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """A listed item "…인지 여부" under a lead that says what is considered is a matter weighed, not a case one of
+    which must hold. Where no listed item beside it names a case, the others are matters too."""
+    segments = got["segments"]
+    paths = {" ".join(s["text"].split()): s["path"] for s in segments}
+    for r in got["rules"]:
+        listed = [c for c in r.get("conditions") or [] if c.get("of") == "listed"]
+        asked = [c for c in listed if re.search(r"여부\.?$", c["text"])
+                 and (path := paths.get(" ".join(c["text"].split())))
+                 and any(x["path"] == path[:-1] and "고려" in x["text"] for x in segments)]
+        if not asked:
+            continue
+        if not any(re.search(r"(?:경우|때)(?:\([^()]*\))?\.?$", c["text"]) for c in listed):
+            asked = listed
+        gone = {c["text"] for c in asked}
+        r["conditions"] = [c for c in r["conditions"] if not (c.get("of") == "listed" and c["text"] in gone)]
+        r["params"] = {**r["params"], "weighed": list(dict.fromkeys([*r["params"].get("weighed", []), *sorted(gone)]))}
+        _held(log, stats, annex, "matters_weighed", r)
+
+
+# ---- "식품의약품안전처장, … 구청장은 다음의 어느 하나에 해당하는 경우에는" ------------------------------------------------
+def actor_in_case(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
+    """Who may reduce is no condition: the actor is taken off the words of the case, and off the record where only
+    the announcement of the listed grounds is left."""
+    for r in got["rules"]:
+        actor = r["params"].get("actor")
+        if not actor:
+            continue
+        listed = any(c.get("of") == "listed" for c in r.get("conditions") or [])
+        kept = []
+        for c in r.get("conditions") or []:
+            text = c.get("text", "")
+            rest = next((text[len(actor) + 2:] for p in ("은 ", "는 ") if text.startswith(actor + p)), None)
+            if c.get("of") != "inline" or rest is None:
+                kept.append(c)
+                continue
+            if not (listed and rules.RE_BARE_LEAD.fullmatch(rest)):
+                kept.append({**c, "text": rest})
+            _held(log, stats, annex, "actor_is_no_condition", r)
+        r["conditions"] = kept
 
 
 # ---- what the words of `items` name -----------------------------------------------------------------------------------
@@ -918,11 +1018,16 @@ def items_name(annex: str, got: dict, record: dict, stats: Counter, log: list[di
 
 
 def reach(annex: str, got: dict, record: dict, stats: Counter, log: list[dict]) -> None:
+    lowered_to(annex, got, stats, log)
     for step in STEPS:
         step(annex, got, stats, log)
     item_bars(annex, got, stats, log)
     repeat_then(annex, got, stats, log)
     weighing(annex, got, stats, log)
+    matters_weighed(annex, got, stats, log)
+    actor_in_case(annex, got, stats, log)
+    one_reduction_only(annex, got, stats, log)
+    mark_unread_rules(annex, got, stats, log)
     split_grounds(annex, got, record, stats, log)
     alternatives(annex, got, record, stats, log)
     mark_waivers(annex, got, stats, log)

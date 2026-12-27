@@ -2123,13 +2123,18 @@ def _is_raise(r: dict) -> bool:
     return r["kind"] == "aggravation" and r["params"].get("object") == "heaviest standard"
 
 
+# "둘 이상의 처분기준이 모두 조종면허의 효력정지인 경우": standards of one kind, so not the case of those that differ
+_ALL_OF_A_KIND = re.compile(r"(?:기준|처분)이 (?:모두|같은|동일한) [가-힣 ]*?(?:인|일) ?(?:경우|때)")
+
+
 def _share_condition(got: list[dict]) -> None:
     """"각각의 처분기준이 다른 경우에는 … 따르고, … 2분의 1까지 늘릴 수 있다": the case named first is the case of the raise
     too, unless the raise names standards that are equal."""
     differ = _differ_cases(got)
     for r in got:
         if differ and _is_raise(r) and re.search(r"따르(?:고|며|되)", r["source"]) \
-                and not any(_EQUAL.search(c["text"]) or _DIFFER.search(c["text"]) for c in r["conditions"]):
+                and not any(_EQUAL.search(c["text"]) or _DIFFER.search(c["text"]) or _ALL_OF_A_KIND.search(c["text"])
+                            for c in r["conditions"]):
             r["conditions"] = [dict(differ[0]), *r["conditions"]]
 
 

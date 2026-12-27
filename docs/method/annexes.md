@@ -702,6 +702,14 @@ under a lead that goes on in sub-items, the reductions of the lead and the sub-i
 **Words of a limit that set none** (the bracket on delegated detailed standards, an amount below an actual-cost ceiling)
 make no `floor` or `cap` record.
 
+**A list that a lead points at.** "다음 1) 및 2)의 사유", "1)부터 3)까지에 해당하는 사유" and "아래에 해당하는 사유" announce
+listed grounds, for the lead, the sentence that goes on and a lighter replacement. Where the record does not have the
+list, the words stay a condition and the record is marked. Listed items "…인지 여부" under a lead that says what is
+considered are matters weighed (`params.weighed`), not grounds.
+
+**One reduction only, and unread general sentences.** A limit or a bar that concerns the reduction on one ground is
+marked. An unread sum of periods, a cap on it, or another measure has a marked record, so nothing is computed past it.
+
 ## Limits
 
 PDF and HWP 3 are not read. Equations, pictures and OLE objects are marked in the text (`⟦equation: …⟧`, `⟦picture⟧`)
