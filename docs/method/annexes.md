@@ -920,9 +920,17 @@ record applies.
 **Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
 refused where two looked-up rows are bands of one measure.
 
-**Listed items.** A record with `items.list` holds for the looked-up rows the list names (`only`) or for all others
-(`except`). A bare "나목" or "제3호" in a sentence of the general rules that have a paragraph of that mark names the
-paragraph, not a row, and limits no row. Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
+**Listed items.** A record with `items.list` holds for the looked-up rows its `row` entries name (`only`) or for all
+others (`except`); `paragraph` entries limit no row and an `unsure` entry is open. Where the rows do not show their
+item, the answer is conditional on it (`facts.holds` / `not_holds`).
+
+**Listed grounds.** Conditions of `of` "listed" are alternatives: any one suffices, and denying some rules the record out
+only when none is left. A condition that only says what is taken into account ("…을 고려하여") is met where the query
+states the reduction or the raise. A phrase that fits a ground of a reduction and one of a raise is taken for the side
+the query states.
+
+**Joined cases.** Cases of a conditional answer with the same outcome are one case: `assume` holds one set of
+conditions and `or_assume` the others.
 
 **Rounding half up.** `round: true` also applies a `rounding` record of mode `half_up`: a remainder of `half` or more
 goes up to the next `below`; the record's note is given as a doubt.

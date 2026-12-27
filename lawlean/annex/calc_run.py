@@ -152,7 +152,8 @@ def _shown(got: dict) -> str | None:
         value = f"{_said(got)} (formula taken from the text)" if got.get("formula_from_text") else _said(got)
         value = f"{value} (unadjusted standard)" if got.get("unadjusted") else value
         return None if value is None else value + _grounds(got)
-    return " | ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in c["assume"])
+    return " | ".join(" or ".join(", ".join(f"{a['id']}={'yes' if a['holds'] else 'no'}" for a in path)
+                                  for path in (c["assume"], *c.get("or_assume", [])))
                       + f": {_said(c)} {c['unit'] or ''}" for c in got["cases"]) + _grounds(got)
 
 

@@ -44,7 +44,7 @@ def test_a_rule_holds_for_the_items_it_lists():
 
 
 def test_a_paragraph_of_the_general_rules_is_no_row():
-    listed = {"only": "다목", "list": [{"under": "", "mark": "다"}]}
+    listed = {"only": "다목", "list": [{"under": "", "mark": "다", "names": "paragraph"}]}
     r = {**HALF, "items": listed, "where": "general_rules"}
     record = {"rules": [r], "segments": [{"path": ["1.", "다."], "where": "general_rules", "text": "금액은 곱한다.", "status": "full"}]}
     got = calc_run.safe_answer({"id": "t", "annex": "A", "unit": "원", "row": ["가."], "column": ["과태료"],

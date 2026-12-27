@@ -109,7 +109,7 @@ def test_a_case_that_may_be_reduced_and_may_not_be_exempted():
 
 
 def test_a_waiver_of_an_unknown_value_exempts_nothing():
-    value, got = answers(with_params(waiver="allowed_for_some_grounds"), "가. 신고하지 않은 경우", 100000000,
+    value, got = answers(with_params(waiver="allowed_on_approval"), "가. 신고하지 않은 경우", 100000000,
                          {"arrears": False})
     assert value == "50000000..100000000" and any("not taken" in d for d in got["doubts"])
 
@@ -127,3 +127,11 @@ def test_the_heaviest_is_not_answered_past_the_longer_of_two_measures():
                                    {"id": "A", "title": "과태료", "tables": [{"cells": cells}]},
                                    {"rules": rules, "segments": []}, True, {}, None)
         assert got["status"] == status, got["reason"]
+
+
+def test_an_exemption_for_some_of_the_grounds():
+    rules = with_params(waiver="allowed_for_some_grounds", waiver_grounds=["불가항력인 경우"])
+    assert answers(rules, "가. 신고하지 않은 경우", 100000000, {"arrears": False})[0] == \
+        {"0", "50000000..100000000"}
+    no = {"arrears": False, "not_holds": ["불가항력인 경우"]}
+    assert answers(rules, "가. 신고하지 않은 경우", 100000000, no)[0] == "50000000..100000000"

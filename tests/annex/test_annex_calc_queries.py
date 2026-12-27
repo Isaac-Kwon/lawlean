@@ -125,8 +125,9 @@ def test_the_unit_is_what_was_computed():
 def test_outcomes_that_agree_are_merged():
     many = [rec("reduction", f"{w} 문장.", params=HALF, conditions=[cond(f"{w}의 경우")]) for w in "가나다라마"]
     got = with_rules(many, facts={"reduce": True})
-    assert got["status"] == "conditional" and len(got["cases"]) == 6 and {c["value"] for c in got["cases"]} == \
+    assert got["status"] == "conditional" and len(got["cases"]) == 2 and {c["value"] for c in got["cases"]} == \
         {"1000000..2000000", "2000000"}
+    assert sum(1 + len(c.get("or_assume", [])) for c in got["cases"]) == 6
 
 
 def test_a_disposition_that_does_not_count_is_left_out():
