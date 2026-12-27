@@ -865,8 +865,12 @@ that lies within what a multiple of the earlier standard allows, the range is gi
 end of a reduced amount or period down to 0; a doubt quotes the sentence and gives how far a reduction short of an
 exemption goes. A sanction in words is given with the same doubt: the exemption is another possible outcome.
 
+**Sums of what happens together.** A sum stated for two kinds of damage that occur together ("같이 발생한 경우") is
+refused where two looked-up rows are bands of one measure.
+
 **Listed items.** A record with `items.list` holds for the looked-up rows the list names (`only`) or for all others
-(`except`). Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
+(`except`). A bare "나목" or "제3호" in a sentence of the general rules that have a paragraph of that mark names the
+paragraph, not a row, and limits no row. Where the rows do not show their item, the answer is conditional on it (`facts.holds` / `not_holds`).
 
 **Rounding half up.** `round: true` also applies a `rounding` record of mode `half_up`: a remainder of `half` or more
 goes up to the next `below`; the record's note is given as a doubt.

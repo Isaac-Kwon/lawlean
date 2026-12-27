@@ -42,6 +42,15 @@ def test_a_rule_holds_for_the_items_it_lists():
     assert ask(but, {"reduce": True}, row="나.")["value"] == "3000000"
 
 
+def test_a_paragraph_of_the_general_rules_is_no_row():
+    listed = {"only": "다목", "list": [{"under": "", "mark": "다"}]}
+    r = {**HALF, "items": listed, "where": "general_rules"}
+    record = {"rules": [r], "segments": [{"path": ["1.", "다."], "where": "general_rules", "text": "금액은 곱한다.", "status": "full"}]}
+    got = calc_run.safe_answer({"id": "t", "annex": "A", "unit": "원", "row": ["가."], "column": ["과태료"],
+                                "facts": {"reduce": True}}, table(("가. 신고", 100)), record, True, {}, None)
+    assert got["value"] == "500000..1000000"
+
+
 def test_an_entry_of_the_list_and_a_row():
     listed = calc_rules._listed
     assert listed({"from": "가", "to": "다", "under": "제2호"}, 2, ("나",), []) is True
@@ -49,6 +58,7 @@ def test_an_entry_of_the_list_and_a_row():
     assert listed({"mark": "마", "sub": ["1)"]}, None, ("마",), []) is None
     assert listed({"mark": "마", "sub_from": "1)", "sub_to": "3)"}, None, ("마", "2)"), []) is True
     assert listed({"mark": "제5호"}, None, None, ["5. 검사 거부"]) is True
+    assert listed({"mark": "제9호"}, 2, ("다",), ["9.", "다."]) is True
     assert listed({"from": "제2호", "to": "제4호"}, None, None, ["5. 검사 거부"]) is False
 
 
@@ -58,6 +68,15 @@ def test_a_half_of_the_unit_is_rounded_up():
     third = rule("reduction", "3분의 1의 범위에서 줄일 수 있다.", fraction="1/3", mode="up_to")
     got = ask([third, half_up], {"reduce": True, "round": True}, rows=(("가.", 5),))
     assert got["value"] == "30000..50000"                           # 33,333.. and 50,000
+
+
+def test_two_bands_of_one_measure_are_not_what_happens_together():
+    case = "인명피해와 재산 피해가 같이 발생한 경우"
+    summed = rule("sum_of_several", f"{case}에는 합산한다.", "must", [case], mode="summed")
+    deaths = (("가. 사망자가 100명 이상 150명 미만인 경우", 100), ("나. 사망자가 50명 이상 100명 미만인 경우", 50))
+    assert "bands of one measure" in ask([summed], {"combine": "sum"}, rows=deaths, b={"row": ["나."]})["reason"]
+    got = ask([summed], {"combine": "sum"}, b={"row": ["나."]})
+    assert got["status"] == "conditional" and "4000000" in [c["value"] for c in got["cases"]]
 
 
 ONE_ACT = "하나의 행위가 둘 이상에 해당하는 경우"

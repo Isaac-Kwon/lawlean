@@ -212,9 +212,9 @@ def _listed(entry: dict, ho: int | None, path: tuple | None, labels: list) -> bo
             return None
     ends = [entry.get("mark") or entry.get("from") or "", entry.get("to") or ""]
     if ends[0].startswith("제"):                 # rows that are numbered: "제5호의2"
-        marks = [m for x in labels if (m := re.match(r"\s*(\d+)(?:의 ?(\d+))?\.", str(x)))]
+        marks = [m for x in labels[:1] if (m := re.match(r"\s*(\d+)(?:의 ?(\d+))?\.", str(x)))]
         named = [m for e in ends if e and (m := re.fullmatch(r"제(\d+)호(?:의(\d+))?", e.replace(" ", "")))]
-        if path or len(marks) != 1 or len(named) != len([e for e in ends if e]) or "sub" in entry:
+        if not marks or len(named) != len([e for e in ends if e]) or "sub" in entry:
             return None
         own = (int(marks[0][1]), int(marks[0][2] or 0))
         low, high = (int(named[0][1]), int(named[0][2] or 0)), (int(named[-1][1]), int(named[-1][2] or 0))
@@ -558,6 +558,8 @@ class Rules:
         key = next((k for k in ("only", "except") if items.get(k)), None)
         if not key or not items.get("list"):
             return None
+        if self._names_paragraphs(r, items["list"]):     # "나목에 따른 금액": the rows are not its items
+            return (True, items[key], key) if key == "only" else None
         rows = self.item_rows or [(None, row, []) for row in self.rows]
         got = set()
         for ho, path, labels in rows:
@@ -565,6 +567,30 @@ class Rules:
             got.add(True if True in listed else None if None in listed else False)
         among = got.pop() if len(got) == 1 else None
         return (None if among is None else among == (key == "only")), items[key], key
+
+    def _items_left_open(self, r: dict) -> str | None:
+        """The words of the items a record holds for, where the query left that open and it was taken as not met."""
+        if not (held := self.items_hold(r)) or held[0] is not None:
+            return None
+        words = f"the row asked is {'one' if held[2] == 'only' else 'none'} of {held[1]}"
+        return words if self.assume.get(key_of(words)) is False else None
+
+    def _names_paragraphs(self, r: dict, entries: list) -> bool:
+        """A sentence of the general rules that says "나목" or "제3호" and nothing over it names its own annex's
+        paragraphs of that mark, where the general rules have them."""
+        path = r.get("path") or []
+        if r.get("where") != "general_rules" or any(e.get("under") for e in entries):
+            return False
+        have = {tuple(s.get("path") or []) for s in (self.record or {}).get("segments", [])
+                if s.get("where") == "general_rules"}
+        for e in entries:
+            for mark in filter(None, (e.get("mark"), e.get("from"), e.get("to"))):
+                if m := re.fullmatch(r"제 ?(\d+)호", mark):
+                    if (f"{m[1]}.",) not in have:
+                        return False
+                elif not path or (path[0], f"{mark}.") not in have:
+                    return False
+        return True
 
     def carried(self, r: dict) -> list[dict]:
         """A "이 경우" sentence continues the reduction sentence of its item: that one's conditions hold for it too."""
@@ -1078,6 +1104,7 @@ class Rules:
                 return None
         if held := self.items_hold(r):
             got, listed, key = held
+            self.said(listed)                        # the rows decide it; a fact in these words is read
             words = f"the row asked is {'one' if key == 'only' else 'none'} of {listed}"
             if got is None:
                 got = self.said(words)
@@ -1228,7 +1255,8 @@ class Rules:
         # not met: that case is not stated, and no rule read speaks of the other one
         for r in self.of(kind):
             if words := next((c["text"] for c in r.get("conditions") or []
-                              if c.get("text") and self.assume.get(key_of(c["text"])) is False), None):
+                              if c.get("text") and c.get("of") != "items"
+                              and self.assume.get(key_of(c["text"])) is False), None) or self._items_left_open(r):
                 return NotRead(f"not stated: the query does not say whether \"{words}\"; the {kind} rule read holds "
                                "where it is so, and no rule read holds where it is not")
         why = ("no annex_rules run is given" if not self.given else
@@ -2436,6 +2464,12 @@ def _set_aside(rules: Rules, kinds: list, out: dict) -> list:
     return every
 
 
+def _band(labels: list) -> str:
+    """The words of a row without its mark, figures and bounds: two bands of one measure read alike."""
+    text = re.sub(r"^\s*[가-힣]\.|^\s*\d+[.)]", "", str(labels[-1]) if labels else "")
+    return re.sub(r"[\d,.]+|[천만억조]|이상|이하|미만|초과|\s", "", text)
+
+
 def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
     """The looked-up values of several violations (two or more)."""
     total = (sum((x[0] for x in parts), Fraction(0)), sum((x[1] for x in parts), Fraction(0)))
@@ -2454,6 +2488,10 @@ def _combine(how: str, parts: list, facts: dict, rules: Rules) -> tuple:
         if apart := next((r for r in added if r["params"].get("how") == "separately" or not r["params"].get("how")
                           and "summed" not in (r["params"].get("mode") or "summed")), None):
             raise Refuse(f"the sentence does not say that the standards are added: \"{apart.get('source', '')[:200]}\"")
+        both = next((r for r in added if any("같이 발생" in c.get("text", "") for c in r.get("conditions") or [])), None)
+        if both and len(bands := [_band(labels) for _, _, labels in rules.item_rows]) != len(set(bands)):
+            raise Refuse("two of the looked-up rows are bands of one measure, and the sentence adds what happens "
+                         f"together: \"{both.get('source', '')[:200]}\"")
         rules.one("sum_of_several", added, lambda r: "sum")
         return total
     if how != "heaviest":
