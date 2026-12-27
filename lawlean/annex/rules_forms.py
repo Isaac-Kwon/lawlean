@@ -653,6 +653,9 @@ def mend_forms(annex: str, got: dict, stats: Counter, log: list[dict]) -> None:
 # ---- a ceiling that lost the sum it is, or the raise it limits ---------------------------------------------------
 _SUM_BESIDE = r"합산한 (?:기간|금액)(?:이나|이거나| 또는|과) ?"
 _WITH_THIS = re.compile(r"(?:다만, ?)?이 경우")
+_ONLY_RAISING = re.compile(r"(?:다만,? ?)?(?:이 경우,? )?(?:[^ ]+(?:을|를) )?(?:늘릴 때|늘리는 경우|가중하는 경우|가중 ?처분하는 경우"
+                           r"|늘리더라도|가중하더라도)(?:에도|에는|라도)?")
+_SUBJECT_IN_FACTOR = re.compile(r"^.*(?:금액|부과액)은 ")
 _CASE_AND_BASIS = re.compile(r"(?P<a>다음의 어느 하나에 해당하는 경우로서),? (?P<b>[^,]*?처분 ?기준이 [^,]*?인 경우(?:에는|에)?)")
 
 
@@ -672,6 +675,19 @@ def link_ceilings(annex: str, got: dict, stats: Counter, log: list[dict]) -> Non
                 at = r["conditions"].index(c)
                 r["conditions"][at:at + 1] = [{**c, "text": m["a"]}, {**c, "text": m["b"]}]
                 note("case_and_basis", r)
+        if r["kind"] == "proportional_formula":
+            for k in ("factor_a", "factor_b"):
+                if _SUBJECT_IN_FACTOR.match(str(r["params"].get(k) or "")):
+                    r["params"][k] = _SUBJECT_IN_FACTOR.sub("", r["params"][k])
+                    note("subject_is_no_factor", r)
+        if r["kind"] == "cap":
+            # "늘릴 때에도" says which value the ceiling is for, which the sentence shows without a condition
+            held_to = [c for c in r.get("conditions") or [] if _ONLY_RAISING.fullmatch(c.get("text", "").strip(" ,"))]
+            if held_to:
+                r["conditions"] = [c for c in r["conditions"] if c not in held_to]
+                if r.get("applies_to") is None and (at := _raise_before(got, r)) is not None:
+                    r["applies_to"] = at
+                note("raising_is_no_condition", r)
         limit = r.get("limit") or {}
         if r["kind"] != "cap" or limit.get("kind") != "fixed":
             continue

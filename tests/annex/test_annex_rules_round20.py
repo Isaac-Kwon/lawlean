@@ -203,3 +203,18 @@ def test_computed_amount_over_the_ceiling_of_the_act_is_that_ceiling():
     got = rules.parse_annex({"general_rules": [{"mark": "1.", "text": text}], "notes": []})
     [r] = [r for r in got["rules"] if r["kind"] == "cap"]
     assert r["limit"] == {"kind": "statutory_maximum", "ref": "법에 따라 산정된 벌금액의 상한"} and not r["unparsed"]
+
+
+def test_in_case_of_raising_is_no_condition_of_the_ceiling():
+    text = "이 경우 늘릴 때에도 그 기간은 6개월을 초과할 수 없다."
+    record = rules._rec("cap", "must", value="6개월")
+    record.update(source=text, path=["1."], origin="model", conditions=[{"mark": "", "text": "이 경우 늘릴 때에도"}])
+    rules_forms.link_ceilings("A", {"segments": [], "rules": [record]}, Counter(), [])
+    assert record["conditions"] == []
+
+
+def test_subject_of_the_sentence_is_no_factor():
+    record = rules._rec("proportional_formula", "must", factor_a="과징금의 금액은 사용정지의 기간", factor_b="1일당 금액")
+    record.update(source="x", path=["1."], origin="model")
+    rules_forms.link_ceilings("A", {"segments": [], "rules": [record]}, Counter(), [])
+    assert record["params"]["factor_a"] == "사용정지의 기간"
