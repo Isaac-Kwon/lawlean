@@ -472,7 +472,7 @@ def drawing_notes(parts: list[dict]) -> None:
 RE_COUNT = re.compile(r"\d{1,3}|-")
 
 
-def names_of_strips(parts: list[dict]) -> None:
+def names_of_strips(parts: list[dict], blocks: list[dict] | None = None) -> None:
     """A row of figures that the typing gave no column, every one of which names the column of the cells below it
     ("W(톤) | 2이하 | 3 | 4" over "Cs | 2.64 | 2.52 | 2.46"), is a header row, not a row of values."""
     for part in parts:
@@ -492,12 +492,13 @@ def names_of_strips(parts: list[dict]) -> None:
             # took its figures as column names below is taken back
             figures = {c["c"]: _norm(c["literal"]) for c in own}
             above = [rows[k, p] for k, p in sorted(rows, key=str) if p is None and r - 4 <= k < r]
-            label = next((_norm(c["literal"]) for c in cells if c["c"] == 0), None)
-            again = label and any(_norm(c["literal"]) == label for (k, _p), other in rows.items() if k < r
-                                  for c in other if c["c"] == 0)        # "등 급 | 10 | 9" … "등 급 | 5 | 4"
+            # the rows above are those of the table, not of this part: a title or a gap may have cut the part off
+            source = blocks[part["block"]].get("rows") or [] if blocks else []
+            figure = lambda k, j: _clean(source[k][j]) if 0 <= k < len(source) and j < len(source[k]) else ""
+            label = figure(r, 0)
+            again = label and any(figure(k, 0) == label for k in range(r))  # "등 급 | 10 | 9" … "등 급 | 5 | 4"
             if not again and all(f.isdigit() for f in figures.values()) and any(
-                    set(figures) <= (held := {c["c"] for c in other if RE_COUNT.fullmatch(c["literal"].strip())})
-                    for other in above):
+                    all(RE_COUNT.fullmatch(figure(k, j)) for j in figures) for k in range(max(r - 4, 0), r)):
                 for c in part["cells"]:
                     if c["role"] == "value" and c["r"] > r and c.get("columns") \
                             and figures.get(c["c"]) == _norm(str(c["columns"][-1])):

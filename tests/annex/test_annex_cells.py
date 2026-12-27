@@ -1026,10 +1026,10 @@ def test_a_row_of_counts_under_counts_is_not_read_as_column_names():
     def cell(r, c, literal, columns=()):
         return {"r": r, "c": c, "role": "value", "literal": literal, "columns": list(columns)}
 
-    part = {"cells": [cell(1, 1, "-"), cell(1, 2, "1"), cell(2, 1, "4"), cell(2, 2, "5"),
-                      cell(3, 1, "7", ["4"]), cell(3, 2, "11", ["5"])]}
-    names_of_strips([part])
-    assert [c["role"] for c in part["cells"]] == ["value"] * 6
+    part = {"block": 0, "cells": [cell(2, 1, "4"), cell(2, 2, "5"), cell(3, 1, "7", ["4"]), cell(3, 2, "11", ["5"])]}
+    # the row of counts above stands in another part of the same table
+    names_of_strips([part], [{"rows": [[], ["책임자", "-", "1"], ["상담원", "4", "5"], ["요원", "7", "11"]]}])
+    assert [c["role"] for c in part["cells"]] == ["value"] * 4
     assert part["cells"][-1]["columns"] == [] and "parent_label" in part["cells"][-1]["context_missing"]
 
 
@@ -1083,8 +1083,8 @@ def test_a_second_column_under_the_key_heading_is_a_key_and_a_band_of_names_agai
                       cell(2, 2, "44", columns=["전진"])]}
     spanned_keys([part])
     assert [c.get("row_key") for c in part["cells"] if c["literal"] in ("45", "44")] == [["160"], ["200"]]
-    part = {"cells": [cell(1, 0, "등  급", "header"), cell(1, 1, "10"), cell(1, 2, "9"),
+    part = {"block": 0, "cells": [cell(1, 0, "등  급", "header"), cell(1, 1, "10"), cell(1, 2, "9"),
                       cell(3, 0, "등  급", "header"), cell(3, 1, "5"), cell(3, 2, "4"),
                       cell(4, 1, "115", columns=["5"]), cell(4, 2, "105", columns=["4"])]}
-    names_of_strips([part])
+    names_of_strips([part], [{"rows": [[], ["등  급", "10", "9"], [], ["등  급", "5", "4"], ["비율", "115", "105"]]}])
     assert [c["role"] for c in part["cells"] if c["r"] == 3] == ["header"] * 3
