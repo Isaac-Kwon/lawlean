@@ -194,6 +194,8 @@ reader must skip a type it does not handle. `까지` closes a range of money onl
 Two measures that only stand side by side ("경고 영업정지 10일", two lines of a cell run together) are not one suspension
 and stay untyped. Under a declared won, a bracket that leaves "원" out ("1억 초과 ~ 2억 이하") is a range of money.
 
+A figure written as zeros only ("000,000.0", "0000원", "00") or as circles ("○○") is a specimen's blank and stays untyped; "0" and "0.00" are values.
+
 Digits that write a code are not typed: in a column that writes some runs of digits with a leading zero ("06", "051",
 and rates written without their point, "500" beside "024"), and in the item columns of a budget classification
 ("과목" over 관, 항, 목).
