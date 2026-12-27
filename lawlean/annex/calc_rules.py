@@ -59,8 +59,8 @@ from datetime import date
 from fractions import Fraction
 
 from . import ceilings as statute
-from . import calc_bands, calc_base, calc_each, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, values
-from .calc import TWO, UNNUMBERED, ByCase, Refuse, _has, _has_path, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
+from . import calc_bands, calc_base, calc_each, calc_except, calc_expr, calc_grade, calc_query, calc_scope, calc_steps, calc_valid, values
+from .calc import CURRENCY, TWO, UNNUMBERED, ByCase, Refuse, _has, _has_path, _summed, action_guard, evaluate, find, inside, number, resolve, show, show_span, sq
 
 # words by which a sentence not fully read may be about a rule
 TOPICS = {"reduction": r"감경|줄[이여일]", "aggravation": r"가중|늘[리려릴]", "cap": r"상한|넘을 수 없|초과할 수 없|넘지 못",
@@ -3066,6 +3066,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
     """`_solve`, with the keys of the query that the answer does not depend on listed in `unused_facts`."""
     def solve(q: dict) -> dict:
         return _solve(q, record, rule_record, rules_given, ceilings, text)
+    calc_valid.start()
     asked = _as_the_raise(query, rule_record)
     if asked is not query:
         got = answer(asked, record, rule_record, rules_given, ceilings, text)
@@ -3084,7 +3085,7 @@ def answer(query: dict, record: dict | None, rule_record: dict | None = None, ru
                    "open_caps": [], "ruled_out": [], "unread_rules": 0}
     out = got or calc_query.unused(query, solve(query), solve)
     out["established"] = established(query, out)
-    return out
+    return calc_valid.apply(query, record, out)
 
 
 def _as_the_raise(query: dict, rule_record: dict | None) -> dict:
@@ -4224,10 +4225,24 @@ def _multiplied(compute, name: str) -> bool:
     return compute[0] in ("*", "×", "mul") and uses(compute) or any(_multiplied(x, name) for x in compute[1:])
 
 
+def _foreign_amount(query: dict, record: dict, rules: Rules, out: dict) -> None:
+    """A lookup of an amount in a foreign currency. The general rules, the ceilings and computations are about won:
+    a query that asks for any of them is refused."""
+    if asked := [k for k in ("facts", "compute", "b") if query.get(k)]:
+        raise Refuse(f"an amount in a foreign currency is looked up only: \"{asked[0]}\" is not applied to it")
+    got = resolve(record, query)
+    out.update(status="value", value=show(got["value"][0]), unit=got["currency"],
+               doubts=[*got["doubts"], *(["no general rule of the annex is applied to an amount in a foreign currency"]
+                                         if rules.unread() or (rules.record or {}).get("rules") else [])])
+
+
 def _answer(query: dict, record: dict, rules: Rules, out: dict) -> None:
     facts = query.get("facts", {})
     if facts.get("unsupported"):
         raise Refuse(f"needs a rule this calculator does not apply: {facts['unsupported']}")
+    if query.get("unit") in CURRENCY:
+        _foreign_amount(query, record, rules, out)
+        return
     formula = _is_formula(query)
     lookups = [] if formula else _lookups(query)
     names = "abcdefgh"
